@@ -37,21 +37,34 @@
     photos: photos,
     showreelVimeo: '1149425273',
     showreel: films.music.final,
-    shoposMark: 'assets/shopos-mark.svg',
-    // small pictures set inside the editorial text
-    inline: {
-      films: [films.party.final.poster, films.menswear.final.poster, films.footwear.final.poster, films.music.final.poster],
-      culture: photos.team
+    // Ring icon art: a poster, or a glyph class (see .g-* in site.css)
+    icons: {
+      'shopos-films': { img: films.party.final.poster },
+      'ai-dramas': { img: films.empire.eps[0].poster },
+      'van-heusen': { glyph: 'g-vh', text: 'VH', small: 'personalised' },
+      'shein': { glyph: 'g-shein', text: 'SHEIN', small: '5,000+ / month' },
+      'fizzy-goblet': { glyph: 'g-fizzy', text: 'fg', small: 'hybrid film' },
+      'amazon-basics': { glyph: 'g-os', text: 'OS', small: 'brandos' }
     },
-    // the four homepage films: clip per id in CONTENT.reel.items
-    reel: { menswear: films.menswear.final, party: films.party.final, empire: films.empire.eps[0], footwear: films.footwear.final },
-    // home case cards: a real still where one exists
+    // Career images, most recent job first (placeholders from the current site, confirm with Akshaan)
+    chapters: [photos.monitor, photos.stage, photos.mountains, photos.vr, photos.techsparks, photos.team],
+    // Dial cards, by brand
+    dial: {
+      'Prime Video': films.music.final, 'SHEIN': films.menswear.final, 'Van Heusen': films.party.final,
+      'Fizzy Goblet': films.footwear.final, 'Samsung': { poster: photos.vr }
+    },
+    // Reel bento: [clip, label]
+    reel: [
+      [films.empire.eps[1], 'AI drama'], [films.party.bts, 'On set'], [films.menswear.final, 'Generated'], [films.phoenix.eps[0], 'AI drama'], [films.earbuds.final, 'Hybrid'],
+      [films.footwear.bts, 'VFX'], [films.previz.final, 'Previz'], null, [films.witch.eps[2], 'AI drama'], [films.music.final, 'Music video'],
+      [films.witch.eps[0], 'AI drama'], [films.footwear.final, 'VFX'], null, [films.party.final, 'Hybrid'], [films.phoenix.eps[2], 'AI drama']
+    ],
+    reelHero: films.party.final,
+    // Case cards: a real still where one exists
     cases: { 'fizzy-goblet': films.footwear.final.poster, 'van-heusen': films.party.final.poster },
-    // career posters: a real photo where one fits the job, otherwise the poster is typographic
-    posters: { shopos: films.previz.final.poster, creatiwe: photos.stage, fork: photos.monitor },
     // About: the wireframe's six tiles, in its order. [photo, caption]; a null photo is an empty slot waiting for the real picture.
     life: [
-      [photos.camera, 'Film sets'], [null, 'Music & guitar'], [photos.mountains, 'Travel'],
+      [photos.camera, 'Film sets'], [null, 'Music & guitar'], [photos.aurora, 'Travel'],
       [null, 'Golden retriever / Head of employee morale'], [null, 'College memories'], [photos.team, 'Creative team']
     ]
   };
