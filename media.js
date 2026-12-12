@@ -51,13 +51,15 @@
     showreelVimeo: '1149425273',
     showreel: films.music.final,
     // Ring icon art: a poster, or a glyph class (see .g-* in site.css)
-    icons: {
-      'shopos-films': { img: films.party.final.poster },
-      'ai-dramas': { img: films.empire.eps[0].poster },
-      'van-heusen': { glyph: 'g-vh', text: 'VH', small: 'personalised' },
-      'shein': { glyph: 'g-shein', text: 'SHEIN', small: '5,000+ / month' },
-      'fizzy-goblet': { glyph: 'g-fizzy', text: 'fg', small: 'hybrid film' },
-      'amazon-basics': { glyph: 'g-os', text: 'OS', small: 'brandos' }
+    // 02 ShopOS deck: each engagement's film (video + poster) and the brand's logo. A logo of null shows the name set in type;
+    // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
+    work: {
+      'shopos-films': { clip: films.music.final, mark: true },
+      'ai-dramas': { clip: films.empire.eps[0], mark: true },
+      'van-heusen': { clip: films.party.final, logo: 'assets/brands/van-heusen.png' },
+      'shein': { clip: films.menswear.final, logo: 'assets/brands/shein.png' },
+      'fizzy-goblet': { clip: films.footwear.final, logo: null },
+      'amazon-basics': { clip: null, logo: 'assets/brands/amazon-basics.png' }
     },
     // Career images, most recent job first (placeholders from the current site, confirm with Akshaan)
     chapters: [photos.monitor, photos.stage, photos.mountains, photos.vr, photos.techsparks, photos.team],
