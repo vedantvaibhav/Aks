@@ -102,17 +102,18 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 html:not(.js) .buddy { display: none; }
 
 /* Seats: where the guide sits, with its line */
-.seat { display: flex; align-items: center; gap: 14px; max-width: 340px; min-height: 76px; }
+.seat { display: flex; align-items: center; gap: 14px; max-width: 540px; min-height: 76px; }
 .seat.center { margin: 0 auto; }
 .seat-slot { flex: 0 0 72px; height: 72px; }
-.seat-say { font-size: 15px; line-height: 1.5; color: var(--muted); transition: opacity .28s var(--ease); }
+.seat-say { font-size: 15px; line-height: 1.5; color: var(--faint); text-wrap: balance; transition: opacity .28s var(--ease); }
 .seat-say.swap { opacity: 0; }
-.seat-say .w { display: inline-block; opacity: 0; transform: translateY(2px); transition: opacity .45s var(--ease), transform .45s var(--ease); }
-.seat-say .w.on { opacity: 1; transform: none; }
-.seat-say .lead { color: var(--ink); font-weight: 400; }
-html:not(.js) .seat-say .w { opacity: 1; }
+.seat-say .w { color: var(--faint); transition: color .35s var(--ease); }
+html.js .seat:not(.said) .seat-say { opacity: 0; }
+html.js .seat.said .seat-say { transition: opacity .5s var(--ease); }
+.seat-say .w.on { color: var(--ink); }
+html:not(.js) .seat-say .w { color: var(--ink); }
 .seat.bubble {
-  background: #fff; border-radius: 999px; padding: 10px 22px 10px 10px; max-width: 380px;
+  background: #fff; border-radius: 999px; padding: 10px 24px 10px 10px; max-width: 560px;
   box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 10px 30px rgba(0,0,0,.08);
 }
 .seat.bubble .seat-slot { flex-basis: 56px; height: 56px; }
@@ -317,7 +318,7 @@ img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; backg
 .dial-stage small { display: block; margin-top: 26px; font-size: 15px; color: var(--muted); }
 .dial-brand { margin-top: 10px; font-size: 15px; font-weight: 400; min-height: 36px; }
 .dial-line { font-size: 13px; color: var(--muted); min-height: 16px; margin-top: 6px; }
-.dial-sec .seat { position: absolute; left: 50%; top: calc(14vh + 54px); transform: translateX(-50%); z-index: 3; width: max-content; max-width: 380px; }
+.dial-sec .seat { position: absolute; left: 50%; top: calc(14vh + 54px); transform: translateX(-50%); z-index: 3; width: max-content; max-width: 540px; }
 
 /* ---------- Clients train ---------- */
 .clients { padding: 14vh 0 12vh; }
@@ -475,14 +476,14 @@ html.menu-open .buddy { display: none; }
 .role > .above { transform: translateY(-100%); opacity: 0; }
 
 /* Cue's hello: a seat in the middle of the page, its line underneath. When it closes, Cue leaves for its seat in the hero. */
-.intro-stage { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 45; display: none; flex-direction: column; gap: 16px; width: min(340px, calc(100vw - 48px)); max-width: none; text-align: center; pointer-events: none; }
+.intro-stage { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 45; display: none; flex-direction: column; gap: 16px; width: min(480px, calc(100vw - 48px)); max-width: none; text-align: center; pointer-events: none; }
 html.intro-on .intro-stage, .intro-stage.leave { display: flex; }
 .intro-stage .seat-slot { flex: 0 0 auto; width: 150px; height: 150px; }
 .intro-stage .seat-say { min-height: 3em; }
 .intro-stage.leave .seat-slot { width: 0; }
 .intro-stage.leave .seat-say { opacity: 0; }
 
-/* The first screen: the introduction on the left, read a paragraph at a time; beside it a pile of photos, each with a
+/* The first screen: the introduction on the left, read a paragraph at a time; beside it photos one below the other, each with a
    line under it, above the record. `.pinned` is set while the screen is big enough to hold still. */
 .hero-main { display: grid; grid-template-columns: minmax(0, 620px) 300px; justify-content: space-between; gap: 48px; align-items: end; min-height: 0; }
 .story { min-width: 0; }
@@ -492,38 +493,26 @@ html.intro-on .intro-stage, .intro-stage.leave { display: flex; }
 /* what matters gets a pen line under it, drawn left to right as it is read: a paper-coloured band over the line
    shrinks away to the right */
 .story-track em {
-  font-style: normal; padding-bottom: .1em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
-  background:
-    linear-gradient(var(--paper), var(--paper)) no-repeat right bottom / 100% .42em,
-    var(--scribble) no-repeat left bottom / 100% .42em;
-  transition: background-size .9s cubic-bezier(.65, 0, .35, 1);
+  font-style: normal; padding-bottom: 1px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background: linear-gradient(var(--ink), var(--ink)) no-repeat left bottom / 0% 1.5px;
+  transition: background-size .8s cubic-bezier(.65, 0, .35, 1);
 }
-.story-track em:nth-of-type(3n+1) { --scribble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9.5C38 5 70 11 104 7.5S168 5.5 197 8' fill='none' stroke='%237c2fc4' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
-.story-track em:nth-of-type(3n+2) { --scribble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M2 7C30 10 64 4.5 98 8.5S160 11 198 6.5M18 11.5C70 9 130 12 186 10' fill='none' stroke='%237c2fc4' stroke-width='1.9' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
-.story-track em:nth-of-type(3n) { --scribble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M4 8.5C46 6 82 9.5 120 6.5C150 4.5 176 7 196 10' fill='none' stroke='%237c2fc4' stroke-width='2.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
-.story-track em.lit { background-size: 0% .42em, 100% .42em; }
-html:not(.motion) .story-track span { color: var(--ink); }
-html:not(.motion) .story-track em { background-size: 0% .42em, 100% .42em; }
+.story-track em.lit { background-size: 100% 1.5px; }
+html:not(.motion) .story-track em { background-size: 100% 1.5px; }
 .hero.pinned .hero-pin { position: sticky; top: 0; height: 100svh; }
 .hero.pinned .story-view { height: min(50svh, 470px); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); }
-.hero.pinned .story-track { transition: transform .9s var(--ease); will-change: transform; }
-.hero.pinned .story-track p.past { opacity: .4; }
+.hero.pinned .story-track { will-change: transform; }
 .story .ctas { margin-top: 22px; justify-content: space-between; }
 .story-step { font-size: 15px; color: var(--faint); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .story-step b { font-weight: 400; color: var(--ink); }
 .side { display: flex; flex-direction: column; align-items: stretch; min-height: 0; }
-.pile { position: relative; align-self: center; width: min(220px, 24svh); aspect-ratio: 4 / 5; margin-bottom: 26px; }
-.pile figure {
-  position: absolute; inset: 0; margin: 0; border-radius: 18px; overflow: hidden; background: var(--well);
-  box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 18px 40px rgba(0,0,0,.14);
-  opacity: 0; filter: blur(10px); transform: translate(var(--x), calc(var(--y) + 80px)) rotate(calc(var(--r) * 3)) scale(.85);
-  transition: opacity .45s var(--ease), filter .6s var(--ease), transform .8s cubic-bezier(.34, 1.4, .64, 1);
-}
-.pile figure.on { opacity: 1; filter: none; transform: translate(var(--x), var(--y)) rotate(var(--r)); }
-.pile img { width: 100%; height: 100%; object-fit: cover; }
-.pile-cap { margin: 0 0 22px; min-height: 1.5em; text-align: center; font-size: 13px; color: var(--muted); transition: opacity .22s var(--ease), transform .22s var(--ease); }
-.pile-cap.swap { opacity: 0; transform: translateY(3px); }
-.pile:empty, .pile:empty + .pile-cap { display: none; }
+.strip { height: min(40svh, 340px); overflow: hidden; margin-bottom: 18px; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.strip-track { will-change: transform; }
+.strip figure { margin: 0 0 26px; }
+.strip .ph { border-radius: 16px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--well); box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
+.strip img { width: 100%; height: 100%; object-fit: cover; }
+.strip figcaption { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.strip-track:empty, .strip:has(.strip-track:empty) { display: none; }
 .stats.record { width: 100%; }
 .record li { max-height: 0; padding: 0; overflow: hidden; opacity: 0; filter: blur(4px); transform: translateY(8px); transition: max-height .6s var(--ease), padding .6s var(--ease), opacity .6s var(--ease), filter .6s var(--ease), transform .6s var(--ease); }
 .record li.on { max-height: 60px; padding: 4px 0; opacity: 1; filter: none; transform: none; }
@@ -557,12 +546,13 @@ html.menu-open .nav-cv { opacity: 0; pointer-events: none; }
 /* when the browser holds Cue's voice back until the page is touched */
 .voice-pill {
   position: fixed; left: 50%; bottom: 26px; z-index: 61; transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
-  display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 999px; font-size: 13px;
+  display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 999px; font-size: 13px; white-space: nowrap;
   background: var(--ink); color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.18);
   transition: opacity .4s var(--ease), transform .4s var(--ease);
 }
 .voice-pill svg { width: 14px; height: 14px; }
 html.voice-held .voice-pill { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
 
 /* 02 ShopOS: the words under the ring */
 .launched-foot { max-width: 460px; }
@@ -632,7 +622,7 @@ html.voice-held .voice-pill { opacity: 1; transform: translate(-50%, 0); pointer
   .story .ctas { margin-top: 22px; }
   .story-step { display: none; }
   .side { margin-top: 34px; }
-  .pile, .pile-cap { display: none; }
+  .strip { display: none; }
   .nav-cv { right: 18px; padding: 0 13px 0 15px; }
   .nav-cv .long { display: none; }
   .seat { max-width: 100%; }

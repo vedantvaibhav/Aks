@@ -207,7 +207,7 @@
         var tok = ++token;
         (function next(i) {
           if (over || tok !== token) return;
-          if (i >= lines.length) { wait(1100).then(function () { if (tok === token) end(); }); return; }
+          if (i >= lines.length) { wait(html.classList.contains('voice-held') ? 4500 : 1100).then(function () { if (tok === token) end(); }); return; }
           at = i;
           if (i === lines.length - 1) { if (who) who.classList.add('in'); Cue.gaze(-.9, -.55, 420, 2600); Cue.look('wink'); }   // "this is Akshaan": he appears, Cue looks his way
           Cue.tell(say, lines[i]).then(function () { if (tok === token) wait(550).then(function () { next(i + 1); }); });
@@ -278,10 +278,11 @@
       setTimeout(function () { if (old.parentNode) roleEl.removeChild(old); }, 700);
     }, 2400);
 
-    /* 01 Hero. The first screen stays put while the introduction is read. Each stretch of scroll reads the next
-       paragraph: its words light up, the rows it earned join the record, a photo lands on the pile and Cue dresses for it.
-       Where the screen is too small to hold still (phones), the paragraphs simply light as they pass. */
-    var heroEl = $('[data-hero]'), pin = $('.hero-pin'), track = $('[data-story]'), view = track.parentNode, story = C.hero.story, SN = story.length;
+    /* 01 Hero. The first screen stays put while the introduction is read, and everything in it moves with the scroll
+       itself. Each stretch of scroll reads a paragraph: its words light up, then the text glides up to the next one.
+       Photos sit one below the other beside it and glide up with it. What has been read, and what is still to come,
+       stays faint. Where the screen is too small to hold still (phones), the paragraphs simply light as they pass. */
+    var heroEl = $('[data-hero]'), track = $('[data-story]'), view = track.parentNode, story = C.hero.story, SN = story.length;
     track.innerHTML = story.map(function (s) {
       var out = '';
       s.text.split(/\s+/).forEach(function (w) {
@@ -295,30 +296,36 @@
     var statsEl = $('[data-stats]'), rowsHTML = '';
     story.forEach(function (s, i) { (s.record || []).forEach(function (r) { rowsHTML += '<li data-b="' + i + '"><span>' + esc(r.label) + '</span><b data-count="' + esc(r.value) + '">' + esc(r.value) + '</b></li>'; }); });
     statsEl.innerHTML = rowsHTML;
-    var rowEls = $$('li', statsEl), TILT = [-5, 4, -3, 6, -4, 3, -6, 5], pileEl = $('[data-pile]');
-    var photos = M.story || [], capEl = $('[data-pile-cap]'), capNow = -1;
-    pileEl.innerHTML = photos.map(function (ph, i) {
-      return ph ? '<figure data-b="' + i + '" style="--r:' + TILT[i % 8] + 'deg;--x:' + (TILT[(i + 3) % 8] * 2) + 'px;--y:' + (TILT[(i + 5) % 8] * 2) + 'px"><img src="' + ph.src + '" alt="" decoding="async"' + (ph.at ? ' style="object-position:' + ph.at + '"' : '') + '></figure>' : '';
+    var rowEls = $$('li', statsEl);
+    var photos = M.story || [], stripEl = $('[data-strip]');
+    stripEl.innerHTML = photos.map(function (ph, i) {
+      return ph ? '<figure data-b="' + i + '"><div class="ph"><img src="' + ph.src + '" alt="" decoding="async"' + (ph.at ? ' style="object-position:' + ph.at + '"' : '') + '></div><figcaption>' + esc(ph.cap || '') + '</figcaption></figure>' : '';
     }).join('');
-    // the line under the pile belongs to the photo on top, and changes with it
-    function caption(b) {
-      var top = -1; for (var i = 0; i <= b; i++) if (photos[i]) top = i;
-      if (top === capNow) return; capNow = top;
-      capEl.classList.add('swap');
-      setTimeout(function () { capEl.textContent = top >= 0 ? photos[top].cap || '' : ''; capEl.classList.remove('swap'); }, 220);
-    }
-    var figs = $$('figure', pileEl), stepEl = $('[data-story-step]'), heroSeat = $('[data-hero-seat]'), beat = -1, pinned = false, heroLive = false;
+    var figs = $$('figure', stripEl), figB = figs.map(function (f) { return +f.dataset.b; });
+    var stepEl = $('[data-story-step]'), heroSeat = $('[data-hero-seat]'), beat = -1, pinned = false, heroLive = false;
     // the opening paragraph is already read when the page arrives, so it takes only a short stretch of scroll
     var W = story.map(function (s, i) { return i ? 1 : .4; }), CUM = [0], TOTAL = 0;
     W.forEach(function (w) { TOTAL += w; CUM.push(TOTAL); });
+    var READ = .6;                                       // share of a paragraph's stretch spent reading it; the rest glides on
+    var tY = null, sY = null, opP = [], opF = [];
     function two(n) { return (n < 10 ? '0' : '') + n; }
+    function smooth(t) { return t * t * (3 - 2 * t); }
     function light(i, k) {
       var ws = words[i], n = Math.ceil(k * ws.length);
       if (litN[i] === n) return; litN[i] = n;
       ws.forEach(function (w, j) { w.classList.toggle('lit', j < n); });
       ems[i].forEach(function (em) { em.classList.toggle('lit', em.lastElementChild.classList.contains('lit')); });
     }
-    function place() { track.style.transform = pinned && beat >= 0 ? 'translateY(' + Math.round(view.clientHeight * .28 - ps[beat].offsetTop) + 'px)' : ''; }
+    function at(list, x) {                               // a position between two items' offsets
+      var i = Math.max(0, Math.min(list.length - 1, Math.floor(x))), j = Math.min(list.length - 1, i + 1);
+      return list[i] + (list[j] - list[i]) * (x - i);
+    }
+    function fade(els, store, x, behind, ahead) {
+      els.forEach(function (el, i) {
+        var d = i - x, o = d < 0 ? Math.max(behind, 1 + d * 1.7) : Math.max(ahead, 1 - d * 1.1);
+        if (store[i] == null || Math.abs(store[i] - o) > .005) { store[i] = o; el.style.opacity = o.toFixed(3); }
+      });
+    }
     function dress() {
       if (!cueOk || reduce || !heroLive || Cue.at() !== heroSeat) return;
       Cue.don(story[beat].wear || 'none');
@@ -327,40 +334,55 @@
     function setBeat(b) {
       if (b === beat) return;
       var first = beat < 0; beat = b;
-      ps.forEach(function (p, i) { p.classList.toggle('past', i < b); p.classList.toggle('now', i === b); });
       rowEls.forEach(function (li) {
         var rb = +li.dataset.b, on = rb <= b;
         if (on && !li.classList.contains('on') && heroLive) countUp([li.lastElementChild]);
         li.classList.toggle('on', on); li.classList.toggle('now', rb === b);
       });
-      figs.forEach(function (f) { f.classList.toggle('on', +f.dataset.b <= b); });
-      caption(b);
       stepEl.innerHTML = '<b>' + two(b + 1) + '</b> / ' + two(SN);
-      place();
       if (!first && heroLive) { Sound.tick(); dress(); }
     }
     function heroFrame(vh) {
       if (reduce) return;
       var b = 0, i;
-      if (pinned) {
-        var pos = progress(heroEl) * TOTAL;
-        while (b < SN - 1 && pos >= CUM[b + 1]) b++;
-        setBeat(b);
-        for (i = 0; i < SN; i++) light(i, i < b || !i ? 1 : i > b ? 0 : clamp((pos - CUM[b]) / W[b] / .72, .1, 1));
-      } else {
+      if (!pinned) {
         ps.forEach(function (p, j) {
           var r = p.getBoundingClientRect(), k = j ? clamp((vh * .92 - r.top) / (r.height + vh * .08), 0, 1) : 1;
           light(j, k); if (k > 0) b = j;
         });
         setBeat(b);
+        return;
       }
+      var pos = progress(heroEl) * TOTAL;
+      while (b < SN - 1 && pos >= CUM[b + 1]) b++;
+      var frac = clamp((pos - CUM[b]) / W[b], 0, 1);
+      setBeat(b);
+      for (i = 0; i < SN; i++) light(i, i < b || !i ? 1 : i > b ? 0 : clamp(frac / READ, .08, 1));
+      // where the reading is: on paragraph b, gliding towards the next one in the last part of its stretch
+      var g = b + (b < SN - 1 ? smooth(clamp((frac - READ) / (1 - READ), 0, 1)) : 0);
+      var offs = ps.map(function (p) { return p.offsetTop; });
+      var target = view.clientHeight * .24 - at(offs, g);
+      tY = tY == null ? target : tY + (target - tY) * .16;
+      if (Math.abs(target - tY) < .2) tY = target;
+      track.style.transform = 'translate3d(0,' + tY.toFixed(2) + 'px,0)';
+      fade(ps, opP, g, .1, .26);
+      if (!figs.length) return;
+      // the photos follow: each one moves up as its own paragraph comes in
+      var k = 0; while (k < figs.length - 1 && figB[k + 1] <= g) k++;
+      var q = figB[0] > g ? 0 : k + (k < figs.length - 1 ? clamp(g - (figB[k + 1] - 1), 0, 1) : 0);
+      var fo = figs.map(function (f) { return f.offsetTop; });
+      var ft = -at(fo, q);
+      sY = sY == null ? ft : sY + (ft - sY) * .16;
+      if (Math.abs(ft - sY) < .2) sY = ft;
+      stripEl.style.transform = 'translate3d(0,' + sY.toFixed(2) + 'px,0)';
+      fade(figs, opF, q, .06, .22);
     }
     function heroMode() {
-      // the screen holds still on anything wider than a phone and tall enough to fit the three columns
+      // the screen holds still on anything wider than a phone and tall enough to fit both columns
       pinned = !reduce && innerWidth > 640 && innerHeight >= 600;
       heroEl.classList.toggle('pinned', pinned);
-      heroEl.style.height = pinned ? 'calc(100svh + ' + Math.round(TOTAL * 44) + 'vh)' : '';
-      place();
+      heroEl.style.height = pinned ? 'calc(100svh + ' + Math.round(TOTAL * 52) + 'vh)' : '';
+      if (!pinned) { track.style.transform = stripEl.style.transform = ''; ps.concat(figs).forEach(function (el) { el.style.opacity = ''; }); opP = []; opF = []; tY = sY = null; }
     }
     heroMode(); addEventListener('resize', heroMode);
     if (reduce) { ps.forEach(function (p, i) { light(i, 1); }); rowEls.forEach(function (li) { li.classList.add('on'); }); stepEl.hidden = true; }

@@ -35,9 +35,9 @@
   window.MEDIA = {
     films: films,
     photos: photos,
-    portrait: 'assets/akshaan.webp',                     // the small round photo beside the hello (cropped from `museum`)
-    // One photo for each paragraph of the hero's story (null for none). They land on a pile beside the text as the
-    // paragraphs are read, each with a short line under it. `at` says which part of a wide photo the upright frame keeps.
+    portrait: 'assets/akshaan.webp',                     // the small round photo beside the hello: black and white, cropped from `museum`
+    // One photo for each paragraph of the hero's story (null for none). They sit one below the other beside the text and
+    // glide up as the paragraphs are read, each with a short line under it. `at` says which part of the photo the frame keeps.
     story: [
       { src: photos.camera, cap: 'On set, behind the camera.' },
       null,

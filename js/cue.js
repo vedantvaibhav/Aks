@@ -332,10 +332,10 @@
     function hiss(c, type, f, q, dest, t, len) { var s = c.createBufferSource(); s.buffer = noise; s.playbackRate.value = .8 + Math.random() * .4; var b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; s.connect(b).connect(dest); s.start(t, Math.random() * .5, len); }
     function tone(c, type, f, dest, t, len, f2) { var o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len); o.connect(dest); o.start(t); o.stop(t + len + .02); }
     var S = {
-      on: (function () { try { return localStorage.getItem('cue-sound') !== 'off'; } catch (e) { return true; } })(),
+      on: (function () { try { return localStorage.getItem('cue-voice-on') !== 'off'; } catch (e) { return true; } })(),
       unlock: function () { var c = make(); if (c && c.state === 'suspended') c.resume().catch(function () {}); },
       set: function (v) {
-        this.on = v; try { localStorage.setItem('cue-sound', v ? 'on' : 'off'); } catch (e) {}
+        this.on = v; try { localStorage.setItem('cue-voice-on', v ? 'on' : 'off'); } catch (e) {}
         document.querySelectorAll('[data-sound-toggle]').forEach(function (b) { b.setAttribute('aria-pressed', String(v)); });
         if (v) { this.unlock(); setTimeout(function () { S.ting(); }, 60); }
         document.dispatchEvent(new CustomEvent('sound-change', { detail: v }));
@@ -433,7 +433,7 @@
   })();
 
   /* ---------- Seats & speech ---------- */
-  // a line is one span per word, so words can appear as they are spoken; its first sentence is the lead
+  // a line is one span per word: the whole line shows in grey and each word turns dark as it is spoken
   function setLine(say, text) {
     var m = text.match(/^(.+?[.!?])(\s|$)/), lead = (m ? m[1] : text).split(/\s+/).length;
     say.innerHTML = text.split(/\s+/).map(function (w, i) { return '<span class="w' + (i < lead ? ' lead' : '') + '">' + w + '</span>'; }).join(' ');
@@ -460,6 +460,7 @@
   }
   function speak(seat) {
     look(seat.dataset.look || 'normal');
+    seat.classList.add('said');                         // a line only shows once Cue is there to say it
     if (seat.dataset.spoken) return; seat.dataset.spoken = '1';
     sayLine(seat.querySelector('.seat-say'));
   }
@@ -641,7 +642,8 @@
       document.body.appendChild(root);
       var pill = document.createElement('button');
       pill.type = 'button'; pill.className = 'voice-pill';
-      pill.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>Tap to hear Cue';
+      pill.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>' +
+        (matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click') + ' to turn on Cue\'s voice';
       document.body.appendChild(pill);
       look('normal');
       seats = [].slice.call(document.querySelectorAll('.seat'));
