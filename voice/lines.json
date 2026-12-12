@@ -18,10 +18,32 @@
   {
    "id": "seed",
    "label": "Bengaluru-London (Seed)",
-   "note": "Seed Audio 1.5, a described voice; only the first four lines are recorded so far"
+   "note": "Seed Audio 1.5, a described voice; the hello and the first four section lines are recorded so far"
   }
  ],
  "lines": [
+  {
+   "id": "intro_cue",
+   "caption": "Hey, I'm Cue.",
+   "spoken": "Hey! I'm Cue.",
+   "takes": {
+    "alice": "voice/alice/bbf0d481904d.mp3",
+    "ananya": "voice/ananya/bbf0d481904d.mp3",
+    "gemini": "voice/gemini/bbf0d481904d.mp3",
+    "seed": "voice/seed/bbf0d481904d.mp3"
+   }
+  },
+  {
+   "id": "intro_this",
+   "caption": "This is Akshaan. A creative scientist, among other things.",
+   "spoken": "So, this is Akshaan. Um, a creative scientist... among other things.",
+   "takes": {
+    "alice": "voice/alice/d23a48db9845.mp3",
+    "ananya": "voice/ananya/d23a48db9845.mp3",
+    "gemini": "voice/gemini/d23a48db9845.mp3",
+    "seed": "voice/seed/d23a48db9845.mp3"
+   }
+  },
   {
    "id": "hero",
    "caption": "Aristotle believed all knowledge was connected. LinkedIn would prefer a single job title.",

@@ -332,7 +332,7 @@
     function hiss(c, type, f, q, dest, t, len) { var s = c.createBufferSource(); s.buffer = noise; s.playbackRate.value = .8 + Math.random() * .4; var b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; s.connect(b).connect(dest); s.start(t, Math.random() * .5, len); }
     function tone(c, type, f, dest, t, len, f2) { var o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len); o.connect(dest); o.start(t); o.stop(t + len + .02); }
     var S = {
-      on: (function () { try { return localStorage.getItem('cue-sound') === 'on'; } catch (e) { return false; } })(),
+      on: (function () { try { return localStorage.getItem('cue-sound') !== 'off'; } catch (e) { return true; } })(),
       unlock: function () { var c = make(); if (c && c.state === 'suspended') c.resume().catch(function () {}); },
       set: function (v) {
         this.on = v; try { localStorage.setItem('cue-sound', v ? 'on' : 'off'); } catch (e) {}
@@ -405,10 +405,27 @@
         a.onended = function () { if (done === res) { for (var i = 0; i < n; i++) if (onWord) onWord(i); finish(true); } };
         a.src = ROOT + v.src; a.volume = .95;
         var p = a.play();
-        if (p && p.catch) p.catch(function () { if (done === res) fallback(); });
+        if (p && p.catch) p.catch(function (err) { if (err && err.name === 'NotAllowedError') held(); if (done === res) fallback(); });
       });
     }
     document.addEventListener('sound-change', function (e) { if (!e.detail) stop(); });
+    // Browsers keep a page quiet until the visitor has touched it. When that happens the line shows as text, a small
+    // "tap to hear Cue" pill appears, and the first tap or key anywhere unlocks the voice and says the line again.
+    var waiting = false, EVS = ['pointerdown', 'keydown', 'touchend'];
+    function held() {
+      if (waiting) return; waiting = true;
+      document.documentElement.classList.add('voice-held');
+      EVS.forEach(function (ev) { addEventListener(ev, unlock, true); });
+    }
+    function unlock() {
+      if (!waiting) return; waiting = false;
+      EVS.forEach(function (ev) { removeEventListener(ev, unlock, true); });
+      document.documentElement.classList.remove('voice-held');
+      Sound.unlock();
+      // play the audio element once, silently, inside the tap: Safari only lets an element play after that
+      try { a.muted = true; var q = a.play(); if (q && q.then) q.then(function () { a.pause(); a.muted = false; }, function () { a.muted = false; }); else a.muted = false; } catch (e) { a.muted = false; }
+      setTimeout(function () { document.dispatchEvent(new CustomEvent('voice-unlocked')); }, 30);
+    }
     var list = (window.VOICE && window.VOICE.voices) || [], saved = null;
     try { saved = localStorage.getItem('cue-voice'); } catch (e) {}
     var pick = list.filter(function (x) { return x.id === saved; })[0] || list[0] || { id: '' };
@@ -622,6 +639,10 @@
       hit = document.createElement('div'); hit.className = 'buddy-hit'; root.appendChild(hit);
       hit.setAttribute('title', 'Click me'); hit.addEventListener('click', poke);
       document.body.appendChild(root);
+      var pill = document.createElement('button');
+      pill.type = 'button'; pill.className = 'voice-pill';
+      pill.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>Tap to hear Cue';
+      document.body.appendChild(pill);
       look('normal');
       seats = [].slice.call(document.querySelectorAll('.seat'));
       seats.forEach(prepSeat);

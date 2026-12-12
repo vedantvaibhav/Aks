@@ -45,6 +45,14 @@
     b.innerHTML = '<span class="ico"><span class="a">' + b.innerHTML + '</span><span class="b">' + ALT[k] + '</span></span>';
   });
 
+  // the CV, always one tap away at the top right
+  if (C.person.cv && $('.nav')) {
+    var cvTop = d.createElement('a');
+    cvTop.className = 'nav-cv'; cvTop.href = cvHref; cvTop.title = C.tips.cv; cvTop.setAttribute('download', '');
+    cvTop.innerHTML = '<span class="long">Download </span>CV<span class="ico"><span class="a">&darr;</span><span class="b">&darr;</span></span>';
+    d.body.appendChild(cvTop);
+  }
+
   /* ---------- Menu ---------- */
   function href(h) { return page === 'home' ? h.replace(/^index\.html(?=#)/, '') : ROOT + h; }
   var here = location.pathname;
@@ -90,9 +98,13 @@
   } else sndBtn.addEventListener('click', function () { Sound.set(!Sound.on); });
   d.addEventListener('sound-change', soundLabel);
 
-  // Cue says hello from the middle of the page once a visit. Someone who has been here before gets a different one.
+  // Cue says hello from the middle of the page on every load. Someone back for a new visit gets a different hello;
+  // a reload in the same visit hears the first one again.
   var stage = $('[data-intro]'), back = false;
-  try { back = !!localStorage.getItem('akshaanVisited'); localStorage.setItem('akshaanVisited', '1'); } catch (e) {}
+  try {
+    back = !!localStorage.getItem('akshaanVisited') && !sessionStorage.getItem('aks-visit');
+    localStorage.setItem('akshaanVisited', '1'); sessionStorage.setItem('aks-visit', '1');
+  } catch (e) {}
   var introOn = !!stage && html.classList.contains('intro-on');
   if (stage && !introOn) { stage.parentNode.removeChild(stage); stage = null; }
 
@@ -172,39 +184,50 @@
   });
 
   /* ---------- Cue's hello: it pops up in the middle of the page, says who it is and who Akshaan is, then heads for its seat.
-     Any scroll, key or tap cuts it short. ---------- */
+     Scrolling cuts it short. If the browser held the voice back, a tap brings it in and the current line starts again. ---------- */
   function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
   function hello() {
     return new Promise(function (res) {
       var say = $('.seat-say', stage), who = $('.who'), lines = back ? [C.buddy.lines.heroBack] : C.buddy.intro, over = false;
-      var evs = ['wheel', 'touchmove', 'keydown', 'pointerdown'];
+      var token = 0, at = -1, safety;
+      function skipKey(e) { if (/^(ArrowDown|ArrowUp|PageDown|PageUp|Space| |End|Home|Escape)$/.test(e.key)) end(); }
       function end() {
         if (over) return; over = true;
-        evs.forEach(function (ev) { removeEventListener(ev, end); });
+        removeEventListener('wheel', end); removeEventListener('touchmove', end); removeEventListener('keydown', skipKey);
+        d.removeEventListener('voice-unlocked', again);
+        clearTimeout(safety);
         Voice.stop();
         stage.classList.add('leave');                    // its seat closes, so Cue sets off for the one in the hero
         setTimeout(function () { if (stage.parentNode) stage.parentNode.removeChild(stage); }, 600);
-        try { sessionStorage.setItem('aks-intro', '1'); } catch (e) {}
         res();
       }
-      function step(fn) { return function () { return over ? null : fn(); }; }
-      evs.forEach(function (ev) { addEventListener(ev, end, { passive: true }); });
+      function arm(ms) { clearTimeout(safety); safety = setTimeout(end, ms); }
+      // say the lines from `from` on; starting again (a newer token) quietly drops the older run
+      function play(from) {
+        var tok = ++token;
+        (function next(i) {
+          if (over || tok !== token) return;
+          if (i >= lines.length) { wait(1100).then(function () { if (tok === token) end(); }); return; }
+          at = i;
+          if (i === lines.length - 1) { if (who) who.classList.add('in'); Cue.gaze(-.9, -.55, 420, 2600); Cue.look('wink'); }   // "this is Akshaan": he appears, Cue looks his way
+          Cue.tell(say, lines[i]).then(function () { if (tok === token) wait(550).then(function () { next(i + 1); }); });
+        })(from);
+      }
+      function again() { if (!over && at >= 0) { arm(20000); play(0); } }
+      addEventListener('wheel', end, { passive: true }); addEventListener('touchmove', end, { passive: true }); addEventListener('keydown', skipKey);
+      d.addEventListener('voice-unlocked', again);
+      scrollTo(0, 0);
       Cue.fx({ a: 0, s: .4 });
-      var chain = wait(250).then(step(function () {
+      arm(20000);
+      wait(250).then(function () {
+        if (over) return;
         Cue.hop(); Sound.sparkle();
         return tween(800, outExpo, function (e) { Cue.fx({ a: e, s: .4 + .6 * e }); });
-      })).then(step(function () { return wait(150); }));
-      lines.forEach(function (line, i) {
-        var last = i === lines.length - 1;
-        chain = chain.then(step(function () {
-          if (last) { if (who) who.classList.add('in'); Cue.gaze(-.9, -.55, 420, 2600); Cue.look('wink'); }   // "this is Akshaan": he appears, Cue looks his way
-          return Cue.tell(say, line);
-        })).then(step(function () { return wait(last ? 1100 : 550); }));
-      });
-      chain.then(end);
-      setTimeout(end, 16000);
+      }).then(function () { return wait(150); }).then(function () { if (!over) play(0); });
     });
   }
+  // once the browser lets the voice play, Cue says the line it is sitting next to (the hello handles its own)
+  d.addEventListener('voice-unlocked', function () { if (cueOk && !html.classList.contains('intro-on')) Cue.replay(); });
   var started = (introOn ? hello() : Promise.resolve()).then(function () {
     var hadHello = introOn;
     html.classList.remove('intro-on'); html.classList.add('ready');
@@ -273,11 +296,17 @@
     story.forEach(function (s, i) { (s.record || []).forEach(function (r) { rowsHTML += '<li data-b="' + i + '"><span>' + esc(r.label) + '</span><b data-count="' + esc(r.value) + '">' + esc(r.value) + '</b></li>'; }); });
     statsEl.innerHTML = rowsHTML;
     var rowEls = $$('li', statsEl), TILT = [-5, 4, -3, 6, -4, 3, -6, 5], pileEl = $('[data-pile]');
-    pileEl.innerHTML = (M.story || []).map(function (src, i) {
-      var at = src && src.pop ? src[1] : '';
-      if (src && src.pop) src = src[0];
-      return src ? '<figure data-b="' + i + '" style="--r:' + TILT[i % 8] + 'deg;--x:' + (TILT[(i + 3) % 8] * 4) + 'px;--y:' + (TILT[(i + 5) % 8] * 3) + 'px"><img src="' + src + '" alt="" decoding="async"' + (at ? ' style="object-position:' + at + '"' : '') + '></figure>' : '';
+    var photos = M.story || [], capEl = $('[data-pile-cap]'), capNow = -1;
+    pileEl.innerHTML = photos.map(function (ph, i) {
+      return ph ? '<figure data-b="' + i + '" style="--r:' + TILT[i % 8] + 'deg;--x:' + (TILT[(i + 3) % 8] * 2) + 'px;--y:' + (TILT[(i + 5) % 8] * 2) + 'px"><img src="' + ph.src + '" alt="" decoding="async"' + (ph.at ? ' style="object-position:' + ph.at + '"' : '') + '></figure>' : '';
     }).join('');
+    // the line under the pile belongs to the photo on top, and changes with it
+    function caption(b) {
+      var top = -1; for (var i = 0; i <= b; i++) if (photos[i]) top = i;
+      if (top === capNow) return; capNow = top;
+      capEl.classList.add('swap');
+      setTimeout(function () { capEl.textContent = top >= 0 ? photos[top].cap || '' : ''; capEl.classList.remove('swap'); }, 220);
+    }
     var figs = $$('figure', pileEl), stepEl = $('[data-story-step]'), heroSeat = $('[data-hero-seat]'), beat = -1, pinned = false, heroLive = false;
     // the opening paragraph is already read when the page arrives, so it takes only a short stretch of scroll
     var W = story.map(function (s, i) { return i ? 1 : .4; }), CUM = [0], TOTAL = 0;
@@ -305,7 +334,8 @@
         li.classList.toggle('on', on); li.classList.toggle('now', rb === b);
       });
       figs.forEach(function (f) { f.classList.toggle('on', +f.dataset.b <= b); });
-      stepEl.textContent = two(b + 1) + ' / ' + two(SN);
+      caption(b);
+      stepEl.innerHTML = '<b>' + two(b + 1) + '</b> / ' + two(SN);
       place();
       if (!first && heroLive) { Sound.tick(); dress(); }
     }
@@ -333,7 +363,7 @@
       place();
     }
     heroMode(); addEventListener('resize', heroMode);
-    if (reduce) { ps.forEach(function (p, i) { light(i, 1); }); rowEls.forEach(function (li) { li.classList.add('on'); }); stepEl.parentNode.hidden = true; }
+    if (reduce) { ps.forEach(function (p, i) { light(i, 1); }); rowEls.forEach(function (li) { li.classList.add('on'); }); stepEl.hidden = true; }
     else setBeat(0);
 
     /* Cue's hello ends, then the hero rises and its first numbers count up */

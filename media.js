@@ -35,10 +35,19 @@
   window.MEDIA = {
     films: films,
     photos: photos,
-    portrait: 'assets/akshaan.webp',                     // the small round photo beside the hello (cropped from `mountains`)
-    // one photo for each paragraph of the hero's story (null for none); they land on a pile as the paragraphs are read.
-    // A photo can be [src, 'x% y%'] to say which part of it the upright frame should keep.
-    story: [photos.camera, null, null, photos.monitor, photos.vr, photos.team, [photos.museum, '62% 60%'], [photos.aurora, '60% 60%']],
+    portrait: 'assets/akshaan.webp',                     // the small round photo beside the hello (cropped from `museum`)
+    // One photo for each paragraph of the hero's story (null for none). They land on a pile beside the text as the
+    // paragraphs are read, each with a short line under it. `at` says which part of a wide photo the upright frame keeps.
+    story: [
+      { src: photos.camera, cap: 'On set, behind the camera.' },
+      null,
+      null,
+      { src: photos.monitor, cap: 'Particular about the edit. Still.' },
+      { src: photos.vr, cap: 'Building for headsets, too.' },
+      { src: photos.team, cap: 'The people who make the work.' },
+      { src: photos.museum, at: '62% 60%', cap: 'Borrowing ideas from the old masters.' },
+      { src: photos.aurora, at: '60% 60%', cap: 'Chasing the northern lights.' }
+    ],
     showreelVimeo: '1149425273',
     showreel: films.music.final,
     // Ring icon art: a poster, or a glyph class (see .g-* in site.css)
