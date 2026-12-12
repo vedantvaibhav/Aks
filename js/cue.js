@@ -1,6 +1,7 @@
 /* Cue: the chrome guide. A real 3D orb: the sphere, its face and everything it wears are ray-traced in one small
    WebGL shader, so they turn together in 3D. Plus seat-following, sound and voice.
-   window.Cue exposes: init(), set({x,y,r}), fx(), gaze(), hop(), look(name), setLine(), sayLine(), faceAlpha(a), state */
+   window.Cue exposes: init(), set({x,y,r}), fx(), gaze(), hop(), look(name), setLine(), sayLine(), tell(el, text),
+   don(outfit), at(), faceAlpha(a), state */
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));   // always at least 2x, so 3D edges stay smooth
@@ -427,6 +428,14 @@
     var ws = say.querySelectorAll('.w');
     return Voice.say(say.textContent, function (i) { if (ws[i]) ws[i].classList.add('on'); }).then(function () { showAll(say); });
   }
+  function tell(say, text) {
+    Voice.stop();
+    return new Promise(function (res) {
+      var had = !reduce && say.textContent.trim();
+      say.classList.add('swap');
+      setTimeout(function () { say.dataset.line = text; setLine(say, text); say.classList.remove('swap'); sayLine(say).then(res); }, had ? 280 : 0);
+    });
+  }
   function prepSeat(seat) {
     var say = seat.querySelector('.seat-say');
     if (!say || say.dataset.line) return;
@@ -531,7 +540,7 @@
         if (outfit !== spin.to) { outfit = spin.to; spin.then(); }
         wearS = outBack(Math.min(1, (sp - .5) / .5));
       }
-      if (sp >= 1) { spin = null; wearS = 1; }
+      if (sp >= 1) { spin = null; wearS = 1; if (wantWear != null && wantWear !== outfit) don(wantWear); }
     }
     var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), spp = Math.sin(pitch);
     rotM[0] = cy; rotM[1] = 0; rotM[2] = -sy; rotM[3] = sy * spp; rotM[4] = cp; rotM[5] = cy * spp; rotM[6] = sy * cp; rotM[7] = -spp; rotM[8] = cy * cp;
@@ -560,8 +569,17 @@
   /* ---------- Outfits: click Cue and it turns right round in 3D into the next one, then says a line about it ---------- */
   var SPIN_MS = 1250, OUTFITS = (window.CONTENT && window.CONTENT.buddy.outfits) || [];
   var WEAR_ID = { none: 0, phones: 1, beret: 2, headset: 3, hardhat: 4, goggles: 5, gradcap: 6 };
+  var wantWear = null;
+  function don(id) {
+    if (WEAR_ID[id] == null) id = 'none';
+    wantWear = id;
+    if (spin || id === outfit) return;
+    if (reduce) { outfit = id; return; }
+    spin = { t0: performance.now(), to: id, then: function () {} }; hopAt = spin.t0;
+  }
   function poke() {
     if (spin || !active || !OUTFITS.length) return;
+    wantWear = null;
     var next = OUTFITS[(OUTFITS.map(function (o) { return o.id; }).indexOf(outfit) + 1) % OUTFITS.length];
     // Cue only ever says its section's line, so an outfit change is silent: a new face for a moment, then back
     function settle() { look(next.look); Sound.pop(); setTimeout(function () { if (!spin) look(active ? active.dataset.look : 'normal'); }, 2200); }
@@ -616,7 +634,7 @@
     gaze: function (x, y, ms, hold) { gaze = { x: x, y: y, ms: ms || 380, until: performance.now() + (hold || 4000) }; },
     hop: function () { if (!reduce) hopAt = performance.now(); },
     wear: function (id) { outfit = WEAR_ID[id] != null ? id : 'none'; },
-    poke: poke, replay: replay, style: style, styles: LOOKSETS, currentStyle: function () { return styleId; },
+    poke: poke, don: don, tell: tell, at: function () { return active; }, replay: replay, style: style, styles: LOOKSETS, currentStyle: function () { return styleId; },
     look: look,
     setLine: setLine, sayLine: sayLine,
     faceAlpha: function (v) { faceAlpha = v; },

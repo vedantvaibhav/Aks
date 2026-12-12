@@ -6,12 +6,12 @@
 <script>
   (function () {
     var d = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, seen = false;
-    try { seen = !!sessionStorage.getItem('aks-splash'); } catch (e) {}
+    try { seen = !!sessionStorage.getItem('aks-intro'); } catch (e) {}
     d.classList.add('js');
     if (!reduce) d.classList.add('motion');
-    // the loading word plays once a visit, and never when a link points straight at a section
-    d.classList.add(!reduce && !seen && !location.hash && !/[?&]nointro/.test(location.search) ? 'loading' : 'no-splash');
-    setTimeout(function () { if (!d.classList.contains('ready')) { d.classList.remove('motion', 'loading'); d.classList.add('no-splash'); } }, 6000);
+    // Cue says hello from the middle of the page once a visit, and never when a link points straight at a section
+    if (!reduce && !seen && !location.hash && !/[?&]nointro/.test(location.search)) d.classList.add('intro-on');
+    setTimeout(function () { if (!d.classList.contains('ready')) d.classList.remove('motion', 'intro-on'); }, 9000);
   })();
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%239a9a9f%27/%3E%3Cstop offset=%271%27 stop-color=%27%23222%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2729%27 fill=%27url(%23g)%27/%3E%3Ccircle cx=%2723%27 cy=%2730%27 r=%274%27 fill=%27%23111%27/%3E%3Ccircle cx=%2741%27 cy=%2730%27 r=%274%27 fill=%27%23111%27/%3E%3C/svg%3E">
@@ -21,12 +21,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Bebas+Neue&family=Bricolage+Grotesque:opsz,wght@12..96,800&text=Aa&display=block">
-<link rel="stylesheet" href="css/site.css?v=1213a">
+<link rel="stylesheet" href="css/site.css?v=1213b">
 </head>
 <body data-page="home">
 
-<!-- The loading word: "Akshaan", its first letter changing typeface until the page is ready -->
-<div id="loader" aria-hidden="true"><p class="word" data-loader-word></p></div>
+<!-- Cue's hello: it arrives here, in the middle of the page, says who it is and who Akshaan is, then goes to its seat -->
+<div class="intro-stage seat" data-intro data-look="happy" data-spoken="1" aria-hidden="true"><div class="seat-slot"></div><p class="seat-say"></p></div>
 
 <nav class="nav" aria-label="Site">
   <a class="nav-btn" href="index.html" aria-label="Home"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H10V10H6v3.5H3a.5.5 0 0 1-.5-.5z"/></svg></a>
@@ -37,30 +37,26 @@
 <div class="menu" data-menu-sheet></div>
 
 <main>
-  <!-- 01 Hello -->
-  <section class="hero wrap" id="top">
-    <div class="hero-top">
-      <div class="who reveal">
-        <div class="avatar" aria-hidden="true"><span>A</span><span>K</span></div>
-        <div><h1 data-c="hero.hello"></h1><p><span data-c="hero.rolePrefix"></span> <span class="role" data-role aria-live="polite"></span></p></div>
+  <!-- 01 Hello. The first screen stays put while the introduction is read: each scroll reads the next paragraph,
+       lights its words, adds what it earned to the record and drops a photo on the pile. -->
+  <section class="hero" id="top" data-hero>
+    <div class="hero-pin wrap">
+      <div class="hero-top">
+        <div class="who reveal">
+          <img class="avatar" data-portrait alt="Akshaan Kumar" width="56" height="56">
+          <div><h1 data-c="hero.hello"></h1><p><span data-c="hero.rolePrefix"></span> <span class="role" data-role aria-live="polite"></span></p></div>
+        </div>
+        <div class="seat" data-hero-seat data-look="wink"><div class="seat-slot"></div><div><p class="seat-say" data-c="buddy.lines.hero"></p></div></div>
       </div>
-      <div class="seat" data-look="wink"><div class="seat-slot"></div><div><p class="seat-say" data-hero-line></p></div></div>
-    </div>
-    <div class="hero-mid"></div>
-    <div class="hero-bottom">
-      <div class="lede reveal">
-        <strong data-c="hero.strong"></strong>
-        <p data-c="hero.soft"></p>
-        <div class="ctas"><a class="btn-chrome" href="#shopos" data-c="hero.ctaPrimary"></a><a class="link-arrow" data-cv data-c="hero.ctaSecondary"></a></div>
+      <div class="hero-main">
+        <div class="story reveal">
+          <div class="story-view"><div class="story-track" data-story></div></div>
+          <div class="ctas"><a class="btn-chrome" data-cv data-c="hero.cta"></a><span class="story-step"><b data-story-step></b><i data-c="hero.hint"></i></span></div>
+        </div>
+        <div class="pile reveal" data-pile aria-hidden="true"></div>
+        <ul class="stats record reveal" data-stats></ul>
       </div>
-      <ul class="stats reveal" data-stats></ul>
     </div>
-  </section>
-
-  <!-- The rest of the introduction, read line by line -->
-  <section class="statement wrap" id="intro">
-    <p class="lines" data-statement></p>
-    <a class="article-card" href="#shopos"><span class="thumb">&darr;</span><span><b data-c="statement.cardTitle"></b><small data-c="statement.cardSub"></small></span><span class="muted">&#8599;</span></a>
   </section>
 
   <!-- 02 ShopOS -->
@@ -178,10 +174,10 @@
 
 <div class="player" data-player role="dialog" aria-label="Film player"><button>Close &times;</button><video controls playsinline></video></div>
 
-<script src="content.js?v=1213a"></script>
-<script src="media.js?v=1213a"></script>
-<script src="voice/manifest.js?v=1213a"></script>
-<script src="js/cue.js?v=1213a"></script>
-<script src="js/app.js?v=1213a"></script>
+<script src="content.js?v=1213b"></script>
+<script src="media.js?v=1213b"></script>
+<script src="voice/manifest.js?v=1213b"></script>
+<script src="js/cue.js?v=1213b"></script>
+<script src="js/app.js?v=1213b"></script>
 </body>
 </html>

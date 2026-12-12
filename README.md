@@ -8,18 +8,18 @@ Portfolio site for Akshaan Kumar, a creative scientist. It is a static site with
 python3 -m http.server 4321
 ```
 
-Then open http://localhost:4321. Add `?nointro` to skip the loading word.
+Then open http://localhost:4321. Add `?nointro` to skip Cue's hello.
 
 ## What's where
 
-- `index.html`: the home page. It is the original site's design (ring, statement, reel wall, dial, brand train, chapter carousel, showreel, cards, closing), with its sections put in the order of Akshaan's unified wireframe (V21) and filled with the wireframe's copy: hello, introduction, ShopOS, brands, films, cases, career and education, lab, about, contact.
+- `index.html`: the home page. It is the original site's design (ring, reel wall, dial, brand train, chapter carousel, showreel, cards, closing), with its sections put in the order of Akshaan's unified wireframe (V21) and filled with the wireframe's copy: hello, introduction, ShopOS, brands, films, cases, career and education, lab, about, contact.
 - `case-studies.html`, `case-studies/*.html`, `lab.html`, `lab/*.html`, `404.html`: generated from the wireframe by `tools/import_wireframe.py`. The words are the wireframe's; the look is the home page's (small type, greys, soft wells).
 - `films.html`: the films page.
 - `content.js`: the home page copy, including the only lines Cue says. Read its `notes` before publishing: they list every fact, credit and asset that still needs confirming.
 - `media.js`: links to film, image and showreel media.
 - `js/cue.js`: Cue, the narrator. The body, face and outfits are ray-traced in one WebGL shader, so they turn together in 3D. Also seat following, sound and voice.
-- `js/app.js`: page behaviour (loading word, navigation, each section, films page, player).
-- `css/site.css`: the original styles, plus a block at the end for what the new order needs (loading word, voice list, phone fixes). `css/pages.css`: case studies, Lab and 404.
+- `js/app.js`: page behaviour (Cue's hello, the scroll-read first screen, navigation, each section, films page, player).
+- `css/site.css`: the original styles, plus a block at the end for what the new order needs (Cue's hello, the first screen, voice list, phone fixes). `css/pages.css`: case studies, Lab and 404.
 - `voice/`: Cue's recorded lines, one folder per voice. `lines.json` is the source; `manifest.js` is generated from it.
 - `assets/Akshaan_CV.pdf`: the CV the "Download CV" links serve.
 

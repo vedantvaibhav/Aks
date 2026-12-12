@@ -32,6 +32,19 @@
   $$('[data-cv]').forEach(function (a) { a.href = cvHref; a.title = C.tips.cv; if (C.person.cv) a.setAttribute('download', ''); });
   $$('[data-tip]').forEach(function (a) { if (C.tips[a.dataset.tip]) a.title = C.tips[a.dataset.tip]; });
 
+  $$('[data-portrait]').forEach(function (img) { if (M && M.portrait) img.src = ROOT + M.portrait; });
+
+  /* ---------- Nav: on hover each button's icon rolls away and a second one rolls in ---------- */
+  var ALT = {
+    home: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2.1 1.7 7.3V13a.8.8 0 0 0 .8.8h3.7V10h3.6v3.8h3.7a.8.8 0 0 0 .8-.8V7.3z"/></svg>',
+    sound: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 6.6v2.8M6.3 4v8M9.7 5.6v4.8M13 7v2"/></svg>',
+    menu: '<svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.6" cy="8" r="1.35"/><circle cx="8" cy="8" r="1.35"/><circle cx="12.4" cy="8" r="1.35"/></svg>'
+  };
+  $$('.nav-btn').forEach(function (b) {
+    var k = b.hasAttribute('data-menu') ? 'menu' : b.hasAttribute('data-sound-toggle') ? 'sound' : 'home';
+    b.innerHTML = '<span class="ico"><span class="a">' + b.innerHTML + '</span><span class="b">' + ALT[k] + '</span></span>';
+  });
+
   /* ---------- Menu ---------- */
   function href(h) { return page === 'home' ? h.replace(/^index\.html(?=#)/, '') : ROOT + h; }
   var here = location.pathname;
@@ -77,17 +90,15 @@
   } else sndBtn.addEventListener('click', function () { Sound.set(!Sound.on); });
   d.addEventListener('sound-change', soundLabel);
 
-  // someone who has been here before gets a different hello from Cue (set before Cue reads its seats)
-  var heroLine = $('[data-hero-line]');
-  if (heroLine) {
-    var back = false;
-    try { back = !!localStorage.getItem('akshaanVisited'); localStorage.setItem('akshaanVisited', '1'); } catch (e) {}
-    heroLine.textContent = back ? C.buddy.lines.heroBack : C.buddy.lines.hero;
-    if (back) heroLine.insertAdjacentHTML('afterend', '<p class="seat-also">' + esc(C.buddy.lines.hero) + '</p>');
-  }
+  // Cue says hello from the middle of the page once a visit. Someone who has been here before gets a different one.
+  var stage = $('[data-intro]'), back = false;
+  try { back = !!localStorage.getItem('akshaanVisited'); localStorage.setItem('akshaanVisited', '1'); } catch (e) {}
+  var introOn = !!stage && html.classList.contains('intro-on');
+  if (stage && !introOn) { stage.parentNode.removeChild(stage); stage = null; }
 
   /* ---------- Cue ---------- */
   var cueOk = window.Cue && Cue.init();
+  if (stage && !cueOk) { stage.parentNode.removeChild(stage); stage = null; introOn = false; }
   soundLabel();
 
   /* ---------- Reveal ---------- */
@@ -107,7 +118,7 @@
       if (running) requestAnimationFrame(step);
     }
     addEventListener('wheel', function (e) {
-      if (e.ctrlKey || html.classList.contains('loading')) return;
+      if (e.ctrlKey || html.classList.contains('intro-on')) return;
       if (e.target.closest && e.target.closest('.menu.open, .player.open, [data-lenis-prevent]')) return;
       var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
       if (Math.abs(e.deltaX) > Math.abs(dy)) return;
@@ -160,40 +171,45 @@
     Sound.tick();
   });
 
-  // "Akshaan": the first letter flickers through typefaces (now and then in colour) while the page loads,
-  // settles, and the dark sheet wipes up off the page. Once a visit.
-  function loader() {
-    var el = $('#loader');
-    if (!el) return Promise.resolve();
-    if (!html.classList.contains('loading')) { el.parentNode.removeChild(el); return Promise.resolve(); }
-    var word = $('[data-loader-word]'), txt = C.loader.word, FACES = ['f-base', 'f-serif', 'f-bebas', 'f-bric', 'f-bold', 'f-mono'];
-    word.innerHTML = '<i><span class="f-base">' + esc(txt[0]) + '</span></i>' + txt.slice(1).split('').map(function (c) { return '<i>' + esc(c) + '</i>'; }).join('');
-    var first = $('span', word), face = 'f-base', changes = 0;
-    function flick(settle) {
-      var next = face;
-      if (settle) next = 'f-base'; else while (next === face) next = FACES[Math.random() * FACES.length | 0];
-      changes++;
-      first.className = face = next;
-      first.style.color = !settle && changes % 5 === 0 ? '#b98cf0' : '';
-    }
-    var beat = setInterval(function () { flick(false); }, 130);
-    var fontsReady = d.fonts && d.fonts.ready ? d.fonts.ready : Promise.resolve();
-    var loaded = new Promise(function (res) { if (d.readyState === 'complete') res(); else addEventListener('load', res, { once: true }); setTimeout(res, 3200); });
-    var minTime = new Promise(function (res) { setTimeout(res, 1700); });
-    return Promise.all([fontsReady, loaded, minTime]).then(function () {
-      clearInterval(beat); flick(true);
-      return new Promise(function (res) { setTimeout(res, 220); });
-    }).then(function () {
-      el.classList.add('leave');
-      html.classList.remove('loading'); html.classList.add('no-splash');
-      try { sessionStorage.setItem('aks-splash', '1'); } catch (e) {}
-      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 800);
+  /* ---------- Cue's hello: it pops up in the middle of the page, says who it is and who Akshaan is, then heads for its seat.
+     Any scroll, key or tap cuts it short. ---------- */
+  function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+  function hello() {
+    return new Promise(function (res) {
+      var say = $('.seat-say', stage), who = $('.who'), lines = back ? [C.buddy.lines.heroBack] : C.buddy.intro, over = false;
+      var evs = ['wheel', 'touchmove', 'keydown', 'pointerdown'];
+      function end() {
+        if (over) return; over = true;
+        evs.forEach(function (ev) { removeEventListener(ev, end); });
+        Voice.stop();
+        stage.classList.add('leave');                    // its seat closes, so Cue sets off for the one in the hero
+        setTimeout(function () { if (stage.parentNode) stage.parentNode.removeChild(stage); }, 600);
+        try { sessionStorage.setItem('aks-intro', '1'); } catch (e) {}
+        res();
+      }
+      function step(fn) { return function () { return over ? null : fn(); }; }
+      evs.forEach(function (ev) { addEventListener(ev, end, { passive: true }); });
+      Cue.fx({ a: 0, s: .4 });
+      var chain = wait(250).then(step(function () {
+        Cue.hop(); Sound.sparkle();
+        return tween(800, outExpo, function (e) { Cue.fx({ a: e, s: .4 + .6 * e }); });
+      })).then(step(function () { return wait(150); }));
+      lines.forEach(function (line, i) {
+        var last = i === lines.length - 1;
+        chain = chain.then(step(function () {
+          if (last) { if (who) who.classList.add('in'); Cue.gaze(-.9, -.55, 420, 2600); Cue.look('wink'); }   // "this is Akshaan": he appears, Cue looks his way
+          return Cue.tell(say, line);
+        })).then(step(function () { return wait(last ? 1100 : 550); }));
+      });
+      chain.then(end);
+      setTimeout(end, 16000);
     });
   }
-  var started = loader().then(function () {
-    html.classList.add('ready');
-    if (!cueOk || reduce) return;
-    // Cue pops in once the page is there
+  var started = (introOn ? hello() : Promise.resolve()).then(function () {
+    var hadHello = introOn;
+    html.classList.remove('intro-on'); html.classList.add('ready');
+    if (hadHello || !cueOk || reduce) return;
+    // no hello this time: Cue just pops in at its seat
     Cue.fx({ a: 0, s: .5 });
     setTimeout(function () { Cue.hop(); Sound.pop(); tween(700, outExpo, function (e) { Cue.fx({ a: e, s: .5 + .5 * e }); }); }, 350);
   });
@@ -202,19 +218,18 @@
   if (page === 'films') films();
   if (page === 'sub') started.then(revealAll);
   groupReveal(page === 'home'
-    ? '.launched .kicker, .ring-ctrl, .launched-foot, .statement .article-card, .clients h4, .clients-note, .chapters .kicker, .chap-title, .chap-text, .chap-ctrl, .edu-title, .edu .stats, .edu-close, .reel-head, .reel-cap, .explore .kicker, .explore .head, .cards > .card, .explore > .article-card, .explore .more, .life > *, .mentors, .closing .kicker-row, .closing > h2, .closing > p, .closing > .ctas, .outro, .foot'
+    ? '.launched .kicker, .ring-ctrl, .launched-foot, .clients h4, .clients-note, .chapters .kicker, .chap-title, .chap-text, .chap-ctrl, .edu-title, .edu .stats, .edu-close, .reel-head, .reel-cap, .explore .kicker, .explore .head, .cards > .card, .explore > .article-card, .explore .more, .life > *, .mentors, .closing .kicker-row, .closing > h2, .closing > p, .closing > .ctas, .outro, .foot'
     : page === 'films' ? '.fsec-head, .fgrid > .film, .series > h3, .series > p, .closing > h2, .closing > p, .foot'
       : '.cs-hero > *:not(.seat), .cs-section > *:not(.seat), .cs-foot > *, .foot');
 
   /* =================================================================== HOME */
   function home() {
-    /* Stats */
-    $('[data-stats]').innerHTML = C.hero.stats.map(function (s) { return '<li><span>' + esc(s.label) + '</span><b data-count="' + esc(s.value) + '">' + esc(s.value) + '</b></li>'; }).join('');
-    function countUp() {
-      $$('[data-count]').forEach(function (b, k) {
+    /* Numbers count up as they arrive */
+    function countUp(els) {
+      els.forEach(function (b, k) {
         var raw = b.dataset.count, m = raw.match(/^([^\d]*)([\d,.]+)(.*)$/);
         if (!m || reduce) return;
-        var n = parseFloat(m[2].replace(/,/g, '')), comma = m[2].indexOf(',') > -1, t0 = performance.now() + k * 120, dur = 1500;
+        var n = parseFloat(m[2].replace(/,/g, '')), comma = m[2].indexOf(',') > -1, t0 = performance.now() + k * 120, dur = 1300;
         (function tick(now) {
           var p = clamp((now - t0) / dur, 0, 1), v = Math.round(n * ease(p));
           var s = comma ? v.toLocaleString('en-US') : String(v);
@@ -225,18 +240,107 @@
       });
     }
 
-
-    /* The loading word leaves, then the hero rises and the numbers count up */
-    started.then(function () { revealAll(); setTimeout(countUp, 300); });
-
-    /* The identity under the name keeps changing */
+    /* The identity under the name keeps changing: the old one rolls up and out, the next rolls in from below */
     var roleEl = $('[data-role]'), roles = C.hero.roles, ri = 0;
-    roleEl.textContent = roles[0];
+    function roleSpan(t) { var s = d.createElement('span'); s.textContent = t; return s; }
+    var roleNow = roleSpan(roles[0]); roleEl.appendChild(roleNow);
     if (!reduce) setInterval(function () {
-      if (d.hidden || html.classList.contains('loading')) return;
-      ri = (ri + 1) % roles.length; roleEl.classList.add('out');
-      setTimeout(function () { roleEl.textContent = roles[ri]; roleEl.classList.remove('out'); }, 260);
+      if (d.hidden || html.classList.contains('intro-on')) return;
+      ri = (ri + 1) % roles.length;
+      var next = roleSpan(roles[ri]), old = roleNow;
+      next.className = 'below'; roleEl.appendChild(next);
+      roleEl.style.width = old.offsetWidth + 'px'; next.offsetWidth;
+      roleEl.style.width = next.offsetWidth + 'px';
+      next.className = ''; old.className = 'above'; roleNow = next;
+      setTimeout(function () { if (old.parentNode) roleEl.removeChild(old); }, 700);
     }, 2400);
+
+    /* 01 Hero. The first screen stays put while the introduction is read. Each stretch of scroll reads the next
+       paragraph: its words light up, the rows it earned join the record, a photo lands on the pile and Cue dresses for it.
+       Where the screen is too small to hold still (phones), the paragraphs simply light as they pass. */
+    var heroEl = $('[data-hero]'), pin = $('.hero-pin'), track = $('[data-story]'), view = track.parentNode, story = C.hero.story, SN = story.length;
+    track.innerHTML = story.map(function (s) {
+      var out = '';
+      s.text.split(/\s+/).forEach(function (w) {
+        if (w[0] === '*') { out += '<em>'; w = w.slice(1); }
+        var m = /\*([.,;:!?]*)$/.exec(w);
+        out += '<span>' + esc(m ? w.slice(0, m.index) : w) + '</span>' + (m ? '</em>' + (m[1] ? '<span>' + esc(m[1]) + '</span>' : '') : '') + ' ';
+      });
+      return '<p>' + out + '</p>';
+    }).join('');
+    var ps = $$('p', track), words = ps.map(function (p) { return $$('span', p); }), ems = ps.map(function (p) { return $$('em', p); }), litN = ps.map(function () { return -1; });
+    var statsEl = $('[data-stats]'), rowsHTML = '';
+    story.forEach(function (s, i) { (s.record || []).forEach(function (r) { rowsHTML += '<li data-b="' + i + '"><span>' + esc(r.label) + '</span><b data-count="' + esc(r.value) + '">' + esc(r.value) + '</b></li>'; }); });
+    statsEl.innerHTML = rowsHTML;
+    var rowEls = $$('li', statsEl), TILT = [-5, 4, -3, 6, -4, 3, -6, 5], pileEl = $('[data-pile]');
+    pileEl.innerHTML = (M.story || []).map(function (src, i) {
+      var at = src && src.pop ? src[1] : '';
+      if (src && src.pop) src = src[0];
+      return src ? '<figure data-b="' + i + '" style="--r:' + TILT[i % 8] + 'deg;--x:' + (TILT[(i + 3) % 8] * 4) + 'px;--y:' + (TILT[(i + 5) % 8] * 3) + 'px"><img src="' + src + '" alt="" decoding="async"' + (at ? ' style="object-position:' + at + '"' : '') + '></figure>' : '';
+    }).join('');
+    var figs = $$('figure', pileEl), stepEl = $('[data-story-step]'), heroSeat = $('[data-hero-seat]'), beat = -1, pinned = false, heroLive = false;
+    // the opening paragraph is already read when the page arrives, so it takes only a short stretch of scroll
+    var W = story.map(function (s, i) { return i ? 1 : .4; }), CUM = [0], TOTAL = 0;
+    W.forEach(function (w) { TOTAL += w; CUM.push(TOTAL); });
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    function light(i, k) {
+      var ws = words[i], n = Math.ceil(k * ws.length);
+      if (litN[i] === n) return; litN[i] = n;
+      ws.forEach(function (w, j) { w.classList.toggle('lit', j < n); });
+      ems[i].forEach(function (em) { em.classList.toggle('lit', em.lastElementChild.classList.contains('lit')); });
+    }
+    function place() { track.style.transform = pinned && beat >= 0 ? 'translateY(' + Math.round(view.clientHeight * .28 - ps[beat].offsetTop) + 'px)' : ''; }
+    function dress() {
+      if (!cueOk || reduce || !heroLive || Cue.at() !== heroSeat) return;
+      Cue.don(story[beat].wear || 'none');
+      if (story[beat].look) Cue.look(story[beat].look);
+    }
+    function setBeat(b) {
+      if (b === beat) return;
+      var first = beat < 0; beat = b;
+      ps.forEach(function (p, i) { p.classList.toggle('past', i < b); p.classList.toggle('now', i === b); });
+      rowEls.forEach(function (li) {
+        var rb = +li.dataset.b, on = rb <= b;
+        if (on && !li.classList.contains('on') && heroLive) countUp([li.lastElementChild]);
+        li.classList.toggle('on', on); li.classList.toggle('now', rb === b);
+      });
+      figs.forEach(function (f) { f.classList.toggle('on', +f.dataset.b <= b); });
+      stepEl.textContent = two(b + 1) + ' / ' + two(SN);
+      place();
+      if (!first && heroLive) { Sound.tick(); dress(); }
+    }
+    function heroFrame(vh) {
+      if (reduce) return;
+      var b = 0, i;
+      if (pinned) {
+        var pos = progress(heroEl) * TOTAL;
+        while (b < SN - 1 && pos >= CUM[b + 1]) b++;
+        setBeat(b);
+        for (i = 0; i < SN; i++) light(i, i < b || !i ? 1 : i > b ? 0 : clamp((pos - CUM[b]) / W[b] / .72, .1, 1));
+      } else {
+        ps.forEach(function (p, j) {
+          var r = p.getBoundingClientRect(), k = j ? clamp((vh * .92 - r.top) / (r.height + vh * .08), 0, 1) : 1;
+          light(j, k); if (k > 0) b = j;
+        });
+        setBeat(b);
+      }
+    }
+    function heroMode() {
+      // the screen holds still on anything wider than a phone and tall enough to fit the three columns
+      pinned = !reduce && innerWidth > 640 && innerHeight >= 600;
+      heroEl.classList.toggle('pinned', pinned);
+      heroEl.style.height = pinned ? 'calc(100svh + ' + Math.round(TOTAL * 44) + 'vh)' : '';
+      place();
+    }
+    heroMode(); addEventListener('resize', heroMode);
+    if (reduce) { ps.forEach(function (p, i) { light(i, 1); }); rowEls.forEach(function (li) { li.classList.add('on'); }); stepEl.parentNode.hidden = true; }
+    else setBeat(0);
+
+    /* Cue's hello ends, then the hero rises and its first numbers count up */
+    started.then(function () {
+      revealAll(); heroLive = true;
+      setTimeout(function () { countUp(rowEls.filter(function (li) { return li.classList.contains('on'); }).map(function (li) { return li.lastElementChild; })); }, 300);
+    });
 
     /* 01 Ring carousel */
     var ring = $('[data-ring]'), items = C.carousel.items, N = items.length, pos = 0, idx = 0;
@@ -280,11 +384,6 @@
     ringFrame();
 
     $('[data-shop-paras]').innerHTML = C.carousel.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
-
-    /* Statement word reveal */
-    var stEl = $('[data-statement]');
-    stEl.innerHTML = C.statement.lines.map(function (l) { return l.split(' ').map(function (w) { return '<span>' + esc(w) + '</span>'; }).join(' '); }).join('<br><br>');
-    var stWords = $$('span', stEl);
 
     /* Reel wall */
     var bento = $('[data-bento]'), tiles = '', list = M.reel.slice(), k = 0;
@@ -410,9 +509,7 @@
     /* Scroll-driven frame */
     function onFrame() {
       var vh = innerHeight;
-      // statement
-      var r = stEl.getBoundingClientRect(), p = clamp((vh * .85 - r.top) / (r.height + vh * .3), 0, 1), lit = Math.round(p * stWords.length);
-      stWords.forEach(function (w, i) { w.classList.toggle('lit', i < lit); });
+      heroFrame(vh);
       // showreel bleeds out to the edges as it rises (inset 4% 5% round 20px to nothing)
       if (!reduce) {
         var fr = sr.getBoundingClientRect(), bp = clamp((vh - fr.top) / (vh * .8), 0, 1);

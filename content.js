@@ -1,5 +1,5 @@
 /* Imagined by Akshaan: site copy. Words only; layout lives elsewhere.
-   The home page keeps the site's original pieces (ring, statement, reel wall, dial, brand train, chapter carousel,
+   The home page keeps the site's original pieces (ring, reel wall, dial, brand train, chapter carousel,
    showreel, cards, closing). Their order and words follow Akshaan's unified wireframe (V21), including every line Cue says.
    See `notes` before publishing. */
 window.CONTENT = {
@@ -17,9 +17,6 @@ window.CONTENT = {
     title: "Imagined by Akshaan | Akshaan Kumar, creative scientist",
     description: "A creative scientist working where storytelling, technology, business and human creativity meet. 8+ years across films, creative businesses and AI. Senior Creative Lead at ShopOS, Bengaluru."
   },
-
-  // the loading word: its first letter keeps changing typeface until the page is ready
-  loader: { word: "Akshaan" },
 
   // the menu, in the wireframe's order
   nav: [
@@ -42,6 +39,9 @@ window.CONTENT = {
 
   // Cue is the wireframe's narrator. These are its only lines: one per section, each about that section.
   buddy: {
+    // Cue's hello, said once a visit from the middle of the page before it goes to its seat.
+    // Someone who has been here before hears `lines.heroBack` instead.
+    intro: ["Hey, I'm Cue.", "This is Akshaan. A creative scientist, among other things."],
     lines: {
       hero: "Aristotle believed all knowledge was connected. LinkedIn would prefer a single job title.",
       heroBack: "Oh, you're back! Either you liked it or forgot something. Both are acceptable.",
@@ -69,30 +69,30 @@ window.CONTENT = {
     hello: "Hello, I'm Akshaan.",
     rolePrefix: "I'm",
     roles: ["a creative scientist.", "a storyteller.", "a filmmaker.", "a creative technologist.", "an AI-native builder.", "a creative business leader."],
-    strong: "For over 8 years, I've turned complex ideas into stories, directed films, built creative businesses and led multidisciplinary teams across AI, AR and VR.",
-    soft: "A B.A. in Hindustani Classical Music, a B.E. in Mechanical Engineering from Thapar, and Management in Creative Businesses at IIM Ahmedabad. An unusual combination. Surprisingly useful.",
-    ctaPrimary: "Explore my work",
-    ctaSecondary: "Download CV ↓",
-    stats: [
-      { label: "Years telling stories", value: "8+" },
-      { label: "Cumulative views, Creatiwe campaigns", value: "150M+" },
-      { label: "Creative assets a day, at peak", value: "2,000" },
-      { label: "Individualised ads at ShopOS", value: "15k" }
+    cta: "Download CV ↓",
+    hint: "Scroll",
+    // The introduction, read a paragraph at a time as the page scrolls.
+    //   text    *stars* mark the words that get the highlighter
+    //   record  rows that join the list on the right while this paragraph is read
+    //   wear    what Cue puts on for it: phones, beret, headset, hardhat, goggles, gradcap or none
+    story: [
+      { text: "For over 8 years, I've turned complex ideas into stories, *directed films*, built creative businesses and led multidisciplinary teams across *AI, AR and VR*.",
+        wear: "none", record: [{ label: "Years telling stories", value: "8+" }, { label: "Fiction and branded films", value: "100+" }] },
+      { text: "A B.A. in *Hindustani Classical Music*, a B.E. in *Mechanical Engineering* from Thapar, and Management in Creative Businesses at *IIM Ahmedabad*. An unusual combination. Surprisingly useful.",
+        wear: "gradcap", record: [{ label: "Disciplines studied", value: "3" }] },
+      { text: "*Music* taught me emotion. *Engineering* taught me systems. *Entrepreneurship* taught me that both need to make commercial sense.",
+        wear: "phones" },
+      { text: "I've *built a creative business from scratch* and worked with global brands. I still write scripts, direct films and build workflows. Leadership hasn't cured me of being particular about the edit.",
+        wear: "hardhat", record: [{ label: "Views on Creatiwe campaigns", value: "150M+" }, { label: "Programmes delivered at Creatiwe", value: "120+" }] },
+      { text: "We're entering a *creative renaissance*. AI has democratised execution, not imagination. Taste and judgment matter more than ever.",
+        wear: "headset", record: [{ label: "Creative assets a day, at peak", value: "2,000" }, { label: "Individualised ads at ShopOS", value: "15k" }] },
+      { text: "*Culture is the moat.* Creative businesses are emotional businesses. In the age of AI, I try to create rooms where people enter flow and do the best work of their lives.",
+        wear: "none", record: [{ label: "People on the ShopOS creative team", value: "29" }] },
+      { text: "I lead with curiosity, high standards and the audacity to own business outcomes. I dislike borrowed opinions and *mediocre ideas wearing expensive presentations*.",
+        wear: "goggles" },
+      { text: "I take the work seriously. *Myself, considerably less so.*",
+        wear: "none", look: "wink" }
     ]
-  },
-
-  // the rest of the introduction: each paragraph lights up word by word as it is read
-  statement: {
-    lines: [
-      "Music taught me emotion. Engineering taught me systems. Entrepreneurship taught me that both need to make commercial sense.",
-      "I've built a creative business from scratch and worked with global brands. I still write scripts, direct films and build workflows. Leadership hasn't cured me of being particular about the edit.",
-      "We're entering a creative renaissance. AI has democratised execution, not imagination. Taste and judgment matter more than ever.",
-      "Culture is the moat. Creative businesses are emotional businesses. In the age of AI, I try to create rooms where people enter flow and do the best work of their lives.",
-      "I lead with curiosity, high standards and the audacity to own business outcomes. I dislike borrowed opinions and mediocre ideas wearing expensive presentations.",
-      "I take the work seriously. Myself, considerably less so."
-    ],
-    cardTitle: "Enough about me.",
-    cardSub: "Here's what I actually do."
   },
 
   // 02 ShopOS: the ring holds the ShopOS work; the words below it are the wireframe's
