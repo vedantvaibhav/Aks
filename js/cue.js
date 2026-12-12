@@ -1,25 +1,28 @@
-/* Cue: the chrome guide. WebGL liquid chrome + SVG face and outfits + seat-following.
-   window.Cue exposes: init(), set({x,y,r,morph,melt}), fx(), gaze(), hop(), mode('intro'|'seats'), look(name), faceAlpha(a), setLine(), sayLine(), state */
+/* Cue: the chrome guide. A real 3D orb: the sphere, its face and everything it wears are ray-traced in one small
+   WebGL shader, so they turn together in 3D. Plus seat-following, sound and voice.
+   window.Cue exposes: init(), set({x,y,r}), fx(), gaze(), hop(), look(name), setLine(), sayLine(), faceAlpha(a), state */
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var dpr = Math.min(window.devicePixelRatio || 1, 2);
-  var root, canvas, gl, prog, uni = {}, face, hit;
-  var st = { x: innerWidth / 2, y: innerHeight / 2, r: 36, morph: 1, melt: 0, vx: 0, vy: 0 };
-  var tg = { x: st.x, y: st.y, r: 36, morph: 1 };
-  var mode = 'seats', active = null, seats = [], lookMouse = [0, 0], mouse = [innerWidth / 2, innerHeight / 2];
+  var dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));   // always at least 2x, so 3D edges stay smooth
+  var PAD = 1.78;                                                     // the canvas reaches this many radii from the centre: room for hats
+  var root, canvas, gl, prog, uni = {}, hit, tex;
+  var st = { x: innerWidth / 2, y: innerHeight / 2, r: 36, vx: 0, vy: 0 };
+  var tg = { x: st.x, y: st.y, r: 36 };
+  var active = null, seats = [], lookMouse = [0, 0], mouse = [innerWidth / 2, innerHeight / 2];
   var t0 = performance.now(), cssSize = 0, faceAlpha = 1, fx = { a: 1, s: 1, b: 0 }, gaze = null, hopAt = -1e9;
-  var curKey, trav = null, prevX = st.x, prevY = st.y, wearFace, wearBody, wearAt = '', spin = null, outfit = 'none';
+  var curKey, trav = null, prevX = st.x, prevY = st.y, spin = null, outfit = 'none', wearS = 1, lean = 0;
   var ride = false, riding = false, lastKey, lastDocY = 0, lastScroll = 0, flow = 0, flowSpeed = 0, lastNow = 0, lastR = 0;
+  var shown = 0, blinkUntil = 0;
   function inOut(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function outExpo(t) { return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); }
+  function outBack(t) { var c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }
 
   var VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   var FS = [
     'precision highp float;',
-    'uniform vec2 uRes;uniform float uTime,uMorph,uR,uMelt;uniform vec2 uLook;',
-    'float sdRBox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}',
-    'float shape(vec2 p){p+=uMelt*vec2(.16*sin(p.y*2.6+uTime*2.1)+.07*sin(p.y*5.+uTime*3.),.2*cos(p.x*2.2-uTime*1.7)-.12*p.x*p.x);return sdRBox(p,vec2(1.),mix(.18,1.,uMorph));}',
-    'float hgt(vec2 p){float d=-shape(p);float e=clamp(d/mix(.2,.62,uMorph),0.,1.);return sqrt(1.-(1.-e)*(1.-e));}',
+    'uniform vec2 uRes;uniform float uTime,uR,uFace,uBlink,uWear,uWearS;uniform mat3 uRot;uniform sampler2D uTex;',
+    'const float D=7.;',
+    // the room the chrome reflects: a bright ceiling, a dark floor, two soft lights
     'vec3 env(vec3 r,float t){',
     '  float y=r.y,x=r.x;',
     '  vec3 c=mix(vec3(.16,.16,.18),vec3(.99),smoothstep(-1.05,.5,y+.15*sin(x*2.+t*.4)));',
@@ -29,25 +32,125 @@
     '  c+=.5*exp(-pow((x+.55)*4.,2.)-pow((y+.35)*6.,2.));',
     '  c*=1.-.45*exp(-pow((y+.08)*8.,2.));',
     '  return c;}',
+    'float sdTorusZ(vec3 p,float R,float r){return length(vec2(length(p.xy)-R,p.z))-r;}',
+    'float sdRing(vec3 p,float R,vec2 h,float r){vec2 w=abs(vec2(length(p.xz)-R,p.y))-h;return length(max(w,0.))+min(max(w.x,w.y),0.)-r;}',
+    'float sdRBox(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}',
+    'float sdCap(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h)-r;}',
+    'float sdCylX(vec3 p,float r,float h,float e){vec2 d=vec2(length(p.yz)-r,abs(p.x)-h)+e;return min(max(d.x,d.y),0.)+length(max(d,0.))-e;}',
+    'float sdCylY(vec3 p,float r,float h,float e){vec2 d=vec2(length(p.xz)-r,abs(p.y)-h)+e;return min(max(d.x,d.y),0.)+length(max(d,0.))-e;}',
+    'float sdEll(vec3 p,vec3 r){float k0=length(p/r),k1=length(p/(r*r));return k0*(k0-1.)/k1;}',
+    'vec2 rot2(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}',
+    'vec2 un(vec2 a,vec2 b){return a.x<b.x?a:b;}',
+    // what Cue is wearing, in the orb's own space (radius 1, +z is the face). Returns distance and material.
+    'vec2 wearMap(vec3 q){',
+    '  vec2 d=vec2(9.,0.);',
+    '  if(uWear<.5)return d;',
+    '  if(uWear<1.5){',                                            // headphones (music)
+    '    d=un(d,vec2(max(sdTorusZ(q,1.14,.055),.02-q.y),1.));',
+    '    vec3 c=vec3(abs(q.x)-1.1,q.y+.02,q.z);',
+    '    d=un(d,vec2(sdCylX(c,.37,.15,.07),1.));',
+    '    d=un(d,vec2(sdCylX(c-vec3(.13,0.,0.),.2,.05,.03),2.));',
+    '  }else if(uWear<2.5){',                                      // beret (film director)
+    '    vec3 p=q-vec3(-.12,.93,0.);p.xy=rot2(p.xy,-.22);',
+    '    d=un(d,vec2(sdEll(p,vec3(.84,.25,.8)),3.));',
+    '    d=un(d,vec2(sdCap(p,vec3(0.,.23,0.),vec3(.04,.37,0.),.035),3.));',
+    '    d=un(d,vec2(length(vec2(length(p.xz)-.5,p.y+.17))-.055,1.));',
+    '  }else if(uWear<3.5){',                                      // headset (AR and VR)
+    '    vec3 p=q-vec3(0.,.1,.8);p.z+=.3*p.x*p.x;',
+    '    d=un(d,vec2(sdRBox(p,vec3(.68,.31,.3),.17),4.));',
+    '    d=un(d,vec2(max(sdRing(q-vec3(0.,.1,0.),1.03,vec2(.008,.085),.02),q.z-.7),1.));',
+    '  }else if(uWear<4.5){',                                      // hard hat (engineering)
+    '    vec3 p=q-vec3(0.,.04,0.);',
+    '    float dome=max(length(p)-1.1,.4-q.y);',
+    '    float ridge=max(length(p)-1.15,max(abs(q.x)-.09,.5-q.y));',
+    '    float brim=sdCylY(vec3(q.x,q.y-.42,(q.z-.12)*.9),1.3,.035,.03);',
+    '    d=un(d,vec2(min(min(dome,ridge),brim),6.));',
+    '  }else if(uWear<5.5){',                                      // lab goggles (the scientist)
+    '    vec3 e=vec3(abs(q.x)-.215,q.y-.06,q.z-.975);',
+    '    d=un(d,vec2(sdTorusZ(e,.185,.04),8.));',
+    '    d=un(d,vec2(sdCap(q,vec3(-.04,.09,1.01),vec3(.04,.09,1.01),.03),8.));',
+    '    d=un(d,vec2(max(sdRing(q-vec3(0.,.06,0.),1.02,vec2(.006,.06),.018),q.z-.92),2.));',
+    '  }else{',                                                    // mortarboard (IIM Ahmedabad)
+    '    vec3 p=q;p.xy=rot2(p.xy,.1);',
+    '    d=un(d,vec2(max(length(p)-1.06,.6-p.y),3.));',
+    '    vec3 b=p-vec3(0.,1.1,0.);b.xz=rot2(b.xz,.785);',
+    '    d=un(d,vec2(sdRBox(b,vec3(.8,.035,.8),.02),3.));',
+    '    d=un(d,vec2(length(p-vec3(0.,1.15,0.))-.06,7.));',
+    '    d=un(d,vec2(sdCap(p,vec3(0.,1.15,0.),vec3(.54,1.15,.54),.018),7.));',
+    '    d=un(d,vec2(sdCap(p,vec3(.54,1.15,.54),vec3(.57,.74,.57),.018),7.));',
+    '    d=un(d,vec2(sdCap(p,vec3(.57,.74,.57),vec3(.57,.56,.57),.05),7.));',
+    '  }',
+    '  return d;}',
+    // outfits grow out of the orb and sink back into it when they change
+    'vec2 wear(vec3 q){float s=max(uWearS,.02);vec2 d=wearMap(q/s);d.x*=s;return d;}',
+    'vec3 wearN(vec3 q){vec2 e=vec2(.004,-.004);return normalize(e.xyy*wear(q+e.xyy).x+e.yyx*wear(q+e.yyx).x+e.yxy*wear(q+e.yxy).x+e.xxx*wear(q+e.xxx).x);}',
+    'vec3 shadeWear(vec3 q,float m,vec3 rd){',
+    '  vec3 nl=wearN(q),n=uRot*nl;',
+    '  vec3 base=vec3(.045);float gloss=.55;',
+    '  if(m>1.5&&m<2.5){base=vec3(.29,.28,.9);gloss=.5;}',                                    // indigo accent
+    '  else if(m<3.5&&m>2.5){base=vec3(.07,.07,.085);gloss=.08;}',                           // felt
+    '  else if(m<4.5&&m>3.5){base=vec3(.9,.9,.92);gloss=.35;',                               // headset shell, dark glass at the front
+    '    float g=smoothstep(.55,.8,nl.z);base=mix(base,vec3(.03,.03,.05),g);gloss=mix(gloss,1.,g);}',
+    '  else if(m>5.5&&m<6.5){base=vec3(.98,.76,.06);gloss=.6;}',                             // hard-hat yellow
+    '  else if(m>6.5&&m<7.5){base=vec3(.85,.62,.16);gloss=.5;}',                             // gold tassel
+    '  else if(m>7.5){base=vec3(.1,.1,.12);gloss=.85;}',                                     // goggle rims
+    '  vec3 L=normalize(vec3(-.45,.75,.55));',
+    '  float dif=clamp(dot(n,L)*.6+.4,0.,1.);',
+    '  float sp=pow(max(dot(n,normalize(L-rd)),0.),mix(14.,80.,gloss));',
+    '  float fr=pow(1.-max(dot(n,-rd),0.),4.);',
+    '  vec3 rf=env(reflect(rd,n),uTime);',
+    '  return base*(.28+.9*dif)+rf*gloss*(.1+.4*fr)+vec3(sp)*gloss*.7;}',
     'void main(){',
     '  vec2 p=(gl_FragCoord.xy-uRes*.5)/uR;',
-    '  float s=shape(p);float aa=1.6/uR;',
-    '  float al=1.-smoothstep(-aa,aa,s);',
-    '  if(al<=0.){gl_FragColor=vec4(0.);return;}',
-    '  float e=.004,t=uTime;',
-    '  vec2 g=vec2(hgt(p+vec2(e,0.))-hgt(p-vec2(e,0.)),hgt(p+vec2(0.,e))-hgt(p-vec2(0.,e)))/(2.*e);',
-    '  vec2 w=vec2(sin(p.y*2.3+t*.9)+.5*sin(p.x*3.1-t*.7),cos(p.x*2.1-t*.8)+.5*cos(p.y*3.7+t*.6));',
-    '  g+=w*mix(.42,.3,uMorph);',
-    '  vec3 n=normalize(vec3(-g*.55+uLook*.25,1.));',
-    '  vec3 v=vec3(0.,0.,-1.);float k=.018*length(g)+.004;',
-    '  vec3 col=vec3(env(reflect(v,normalize(n+vec3(g*k,0.))),t).r,env(reflect(v,n),t).g,env(reflect(v,normalize(n-vec3(g*k,0.))),t).b);',
-    '  float rim=1.-n.z;',
-    '  col+=vec3(1.,.5,.12)*smoothstep(.3,.95,rim)*.3*(.5+.5*sin(p.x*4.+t));',
-    '  col+=vec3(.15,.45,1.)*smoothstep(.3,.95,rim)*.3*(.5+.5*cos(p.y*4.-t));',
-    // as a window (morph 0) the inside is a dark glass screen, so the terminal text always reads; it clears as Cue forms
-    '  float scr=(1.-smoothstep(0.,.6,uMorph))*smoothstep(.1,.16,-s);',
-    '  col=mix(col,min(col,1.)*.1+vec3(.04,.04,.045),scr);',
-    '  gl_FragColor=vec4(clamp(col,0.,1.)*al,al);}'
+    '  float t=uTime,aa=1.5/uR,k=D/sqrt(D*D-1.);',
+    '  vec3 ro=vec3(0.,0.,D),rd=normalize(vec3(p*k,-D));',
+    // the orb
+    '  float b=dot(ro,rd),h=b*b-(D*D-1.),ts=1e5,al=1.-smoothstep(1.-aa,1.+aa,length(p));',
+    '  vec3 col=vec3(0.);',
+    '  if(al>0.){',
+    '    ts=-b-sqrt(max(h,0.));',
+    '    vec3 pw=ro+rd*ts,n=normalize(pw),ql=pw*uRot;',
+    '    vec2 w=vec2(sin(pw.y*2.3+t*.9)+.5*sin(pw.x*3.1-t*.7),cos(pw.x*2.1-t*.8)+.5*cos(pw.y*3.7+t*.6));',
+    '    vec3 nn=normalize(n+vec3(w*.085,0.));',
+    '    vec2 g=nn.xy;float kk=.03*length(g)+.006;',
+    '    col=vec3(env(reflect(rd,normalize(nn+vec3(g*kk,0.))),t).r,env(reflect(rd,nn),t).g,env(reflect(rd,normalize(nn-vec3(g*kk,0.))),t).b);',
+    '    float rim=1.-n.z;',
+    '    col+=vec3(1.,.5,.12)*smoothstep(.3,.95,rim)*.3*(.5+.5*sin(p.x*4.+t));',
+    '    col+=vec3(.15,.45,1.)*smoothstep(.3,.95,rim)*.3*(.5+.5*cos(p.y*4.-t));',
+    // goggle lenses: a faint blue glass over the eyes
+    '    if(uWear>4.5&&uWear<5.5&&ql.z>0.){',
+    '      float ld=length(vec2(abs(ql.x)-.215*uWearS,ql.y-.06*uWearS))/max(uWearS,.02);',
+    '      float lens=1.-smoothstep(.17,.185,ld);',
+    '      col=mix(col,col*vec3(.72,.86,1.)+.06,lens*.7);',
+    '      col+=lens*.35*smoothstep(.03,0.,abs(ql.x*.7+ql.y-.12-.1*sign(ql.x)));}',
+    // the face is painted on the front of the sphere, so it turns with it
+    '    vec2 fu=ql.xy/1.25+.5;',
+    '    if(ql.z>0.&&fu.x>0.&&fu.x<1.&&fu.y>0.&&fu.y<1.){',
+    '      vec4 f=texture2D(uTex,vec2((fu.x+uBlink)*.5,1.-fu.y));',
+    '      col=mix(col,f.rgb,f.a*uFace*smoothstep(0.,.3,ql.z));}',
+    // whatever it wears casts a soft contact shadow on the chrome
+    '    if(uWear>.5){float o=wear(ql).x;col*=mix(.5,1.,clamp(o*7.+.25,0.,1.));}',
+    '    col=clamp(col,0.,1.);',
+    '  }',
+    // the outfit: marched in the orb's space, in front of or behind the sphere
+    '  if(uWear>.5){',
+    '    vec3 lo=ro*uRot,ld=rd*uRot;',
+    '    float bb=dot(lo,ld),hh=bb*bb-(dot(lo,lo)-3.2);',
+    '    if(hh>0.){',
+    '      float sq=sqrt(hh),tt=-bb-sq,te=min(-bb+sq,ts),md=1e5,tm=tt,mm=0.;bool got=false;',
+    '      for(int i=0;i<56;i++){',
+    '        if(tt>te)break;',
+    '        vec2 d=wear(lo+ld*tt);',
+    '        if(d.x<md){md=d.x;tm=tt;mm=d.y;}',
+    '        if(d.x<.0015){got=true;break;}',
+    '        tt+=d.x*.85;}',
+    '      float cov=got?1.:1.-smoothstep(0.,aa*1.6,md);',     // near misses soften the outfit's edge
+    '      if(cov>0.){',
+    '        vec3 c=clamp(shadeWear(lo+ld*tm,mm,rd),0.,1.);',
+    '        col=mix(col,c,cov);al=al+(1.-al)*cov;}',
+    '    }',
+    '  }',
+    '  gl_FragColor=vec4(col*al,al);}'
   ].join('\n');
 
   function initGL() {
@@ -57,15 +160,23 @@
     function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(s)); return s; }
     prog = gl.createProgram();
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
-    gl.linkProgram(prog); gl.useProgram(prog);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(prog)); return false; }
+    gl.useProgram(prog);
     var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     var a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    ['uRes', 'uTime', 'uMorph', 'uR', 'uLook', 'uMelt'].forEach(function (n) { uni[n] = gl.getUniformLocation(prog, n); });
+    ['uRes', 'uTime', 'uR', 'uFace', 'uBlink', 'uWear', 'uWearS', 'uRot', 'uTex'].forEach(function (n) { uni[n] = gl.getUniformLocation(prog, n); });
+    tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.uniform1i(uni.uTex, 0);
     return true;
   }
 
-  /* ---------- Face ---------- */
+  /* ---------- Face: drawn as SVG, then painted onto the sphere as a texture (open eyes on the left, a blink on the right) ---------- */
+  var blinkDraw = false;
   var LOOKS = {
     normal: function () { return eye(-1) + eye(1) + '<ellipse cx="50" cy="66" rx="3.2" ry="2.6" fill="#111"/>'; },
     wink: function () { return '<path d="M26 46 q8 -7 16 0" stroke="#111" stroke-width="4" fill="none" stroke-linecap="round"/>' + eye(1) + '<path d="M44 64 q6 5 12 0" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/>'; },
@@ -79,7 +190,7 @@
   };
   function eye(side, lid) {
     var cx = 50 + side * 16, ry = 11 * (lid || 1);
-    return '<g class="lid"><ellipse cx="' + cx + '" cy="' + (46 + (11 - ry) * .6) + '" rx="8.5" ry="' + ry + '" fill="#0b0b0b"/>' +
+    return '<g' + (blinkDraw ? ' transform="translate(0 46) scale(1 .1) translate(0 -46)"' : '') + '><ellipse cx="' + cx + '" cy="' + (46 + (11 - ry) * .6) + '" rx="8.5" ry="' + ry + '" fill="#0b0b0b"/>' +
       '<circle cx="' + (cx + 2.6) + '" cy="' + (41 + (11 - ry) * .9) + '" r="3.2" fill="#fff"/><circle cx="' + (cx - 2.6) + '" cy="' + (51) + '" r="1.4" fill="#fff" opacity=".85"/></g>';
   }
   function star(cx, cy) {
@@ -92,12 +203,28 @@
     for (i = 1; i < 40; i++) { a = i * .45; r = i * .28; d += ' L' + (cx + Math.cos(a) * r).toFixed(1) + ' ' + (cy + Math.sin(a) * r).toFixed(1); }
     return '<path d="' + d + '" stroke="#111" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
   }
-  var curLook = '';
+  var curLook = '', faces = {};
+  function paint(name) {
+    if (name !== curLook || !faces[name] || !faces[name].ready) return;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, faces[name].cv);
+  }
   function look(name) {
     name = LOOKS[name] ? name : 'normal';
     if (name === curLook) return;
     curLook = name;
-    face.querySelector('.feat').innerHTML = LOOKS[name]();
+    if (faces[name]) { paint(name); return; }
+    var S = 256, f = faces[name] = { cv: document.createElement('canvas'), ready: false, n: 0 };
+    f.cv.width = S * 2; f.cv.height = S;
+    [false, true].forEach(function (bl, i) {
+      blinkDraw = bl;
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="' + S + '" height="' + S + '">' + LOOKS[name]() + '</svg>';
+      blinkDraw = false;
+      var img = new Image();
+      img.onload = function () { f.cv.getContext('2d').drawImage(img, i * S, 0, S, S); if (++f.n === 2) { f.ready = true; paint(name); } };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
   }
 
   /* ---------- Sound: everything is synthesised live (noise bursts + sine/triangle tones), like the reference ---------- */
@@ -120,7 +247,7 @@
     function hiss(c, type, f, q, dest, t, len) { var s = c.createBufferSource(); s.buffer = noise; s.playbackRate.value = .8 + Math.random() * .4; var b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; s.connect(b).connect(dest); s.start(t, Math.random() * .5, len); }
     function tone(c, type, f, dest, t, len, f2) { var o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len); o.connect(dest); o.start(t); o.stop(t + len + .02); }
     var S = {
-      on: (function () { try { return localStorage.getItem('cue-sound') !== 'off'; } catch (e) { return true; } })(),
+      on: (function () { try { return localStorage.getItem('cue-sound') === 'on'; } catch (e) { return false; } })(),
       unlock: function () { var c = make(); if (c && c.state === 'suspended') c.resume().catch(function () {}); },
       set: function (v) {
         this.on = v; try { localStorage.setItem('cue-sound', v ? 'on' : 'off'); } catch (e) {}
@@ -223,20 +350,26 @@
     if (seat.dataset.spoken) return; seat.dataset.spoken = '1';
     sayLine(seat.querySelector('.seat-say'));
   }
+  // turning the voice on says the line Cue is sitting next to, out loud
+  document.addEventListener('sound-change', function (e) {
+    if (!e.detail || !active) return;
+    var say = active.querySelector('.seat-say');
+    setTimeout(function () { setLine(say, say.dataset.line); sayLine(say); }, 350);
+  });
   function pickSeat() {
     var vh = innerHeight, best = null, bd = 1e9;
     seats.forEach(function (s) {
       var r = s.querySelector('.seat-slot').getBoundingClientRect();
       if (!r.width) return;
       var c = r.top + r.height / 2;
-      if (c > vh * 0.06 && c < vh * 0.92) { var d = Math.abs(c - vh * 0.45); if (d < bd) { bd = d; best = s; } }
+      if (c > vh * 0.08 && c < vh * 0.92) { var d = Math.abs(c - vh * 0.45); if (d < bd) { bd = d; best = s; } }
     });
     return best;
   }
 
   /* ---------- Loop ---------- */
   function sizeCanvas(r) {
-    var css = Math.ceil(r * 2 + 18), settled = Math.abs(r - lastR) < .01; lastR = r;
+    var css = Math.ceil(r * 2 * PAD), settled = Math.abs(r - lastR) < .01; lastR = r;
     // grow at once, but shrink only when the size has stopped changing: resizing a canvas every frame stutters
     if (Math.abs(css - cssSize) < 2 || (css < cssSize && !settled)) return;
     cssSize = css;
@@ -244,117 +377,104 @@
     canvas.style.width = css + 'px'; canvas.style.height = css + 'px';
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
-  var lastBlink = 0, blinkAt = 2500;
+  var lastBlink = 0, blinkAt = 2500, rotM = new Float32Array(9);
   function frame(now) {
     requestAnimationFrame(frame);
-    var t = (now - t0) / 1000;
-    if (mode === 'seats') {
-      var s = pickSeat();
-      if (s && s !== active) { active = s; speak(s); }
-      var key = null;
-      if (active) {
-        var r = active.querySelector('.seat-slot').getBoundingClientRect();
-        tg.x = r.left + r.width / 2; tg.y = r.top + r.height / 2; tg.r = r.width * 0.46; tg.morph = 1; key = active;
-        if (tg.y < tg.r + 60 || tg.y > innerHeight - tg.r - 10) { tg.r = 26; tg.x = innerWidth - 26 - 22; tg.y = innerHeight - 26 - 22; key = 'park'; }
-        tg.x = Math.max(tg.r + 10, Math.min(innerWidth - tg.r - 10, tg.x));
-        // A seated Cue rides the page itself, so the browser scrolls it in step with its seat and it cannot shake.
-        // It stays fixed to the screen when parked in the corner, or when its seat is pinned (a sticky section):
-        // a pinned seat is one whose place in the document moves while its place on screen does not.
-        var docY = r.top + scrollY;
-        if (key === 'park') ride = false;
-        else if (key !== lastKey) ride = true;
-        else if (Math.abs(docY - lastDocY) > .5) ride = false;
-        else if (scrollY !== lastScroll) ride = true;
-        lastKey = key; lastDocY = docY; lastScroll = scrollY;
+    var t = (now - t0) / 1000, small = innerWidth < 700;
+    var s = pickSeat();
+    if (s && s !== active) { active = s; speak(s); }
+    var key = null, want = 0;
+    if (active) {
+      var r = active.querySelector('.seat-slot').getBoundingClientRect();
+      tg.x = r.left + r.width / 2; tg.y = r.top + r.height / 2; tg.r = r.width * 0.46; key = active; want = 1;
+      if (tg.y < tg.r + 64 || tg.y > innerHeight - tg.r - 10) {
+        // its seat has scrolled away: on a wide screen Cue waits small in the corner, on a phone it leaves the page clear
+        tg.r = 22; tg.x = innerWidth - 22 - 20; tg.y = innerHeight - 22 - 20; key = 'park'; want = small ? 0 : 1;
       }
-      if (key && key !== curKey) {
-        // a new destination: glide there along a soft arc, easing in and out
-        var dx = st.x - tg.x, dy = st.y - tg.y, dist = Math.hypot(dx, dy), moving = trav && now - trav.t0 < trav.dur;
-        trav = reduce || dist < 2 ? null : { fx: dx, fy: dy, fr: st.r - tg.r, t0: now, dur: Math.max(850, Math.min(1500, 700 + dist * .55)), arc: Math.min(90, dist * .14), ease: moving ? outExpo : inOut };
-        curKey = key;
-      }
-      if (trav) {
-        var p = Math.min(1, (now - trav.t0) / trav.dur), e = trav.ease(p), k = 1 - e;
-        st.x = tg.x + trav.fx * k; st.y = tg.y + trav.fy * k - trav.arc * Math.sin(Math.PI * p); st.r = tg.r + trav.fr * k;
-        if (p >= 1) trav = null;
-      } else { st.x = tg.x; st.y = tg.y; st.r = tg.r; }
-      st.vx = st.x - prevX; st.vy = st.y - prevY;
-      st.morph += (tg.morph - st.morph) * 0.12;
+      tg.x = Math.max(tg.r + 6, Math.min(innerWidth - tg.r - 6, tg.x));
+      // A seated Cue rides the page itself, so the browser scrolls it in step with its seat and it cannot shake.
+      var docY = r.top + scrollY;
+      if (key === 'park') ride = false;
+      else if (key !== lastKey) ride = true;
+      else if (Math.abs(docY - lastDocY) > .5) ride = false;
+      else if (scrollY !== lastScroll) ride = true;
+      lastKey = key; lastDocY = docY; lastScroll = scrollY;
     }
+    if (key && key !== curKey) {
+      // a new destination: glide there along a soft arc, easing in and out
+      var dx = st.x - tg.x, dy = st.y - tg.y, dist = Math.hypot(dx, dy), moving = trav && now - trav.t0 < trav.dur;
+      trav = reduce || dist < 2 || shown < .05 ? null : { fx: dx, fy: dy, fr: st.r - tg.r, t0: now, dur: Math.max(850, Math.min(1500, 700 + dist * .55)), arc: Math.min(90, dist * .14), ease: moving ? outExpo : inOut };
+      curKey = key;
+    }
+    if (trav) {
+      var p = Math.min(1, (now - trav.t0) / trav.dur), e = trav.ease(p), k = 1 - e;
+      st.x = tg.x + trav.fx * k; st.y = tg.y + trav.fy * k - trav.arc * Math.sin(Math.PI * p); st.r = tg.r + trav.fr * k;
+      if (p >= 1) trav = null;
+    } else { st.x = tg.x; st.y = tg.y; st.r = tg.r; }
+    st.vx = st.x - prevX; st.vy = st.y - prevY;
     prevX = st.x; prevY = st.y;
+    shown += (want - shown) * (reduce ? 1 : .14);
     // gentle bob
-    var bob = reduce || mode !== 'seats' || trav ? 0 : Math.sin(t * 1.3) * 2;
+    var bob = reduce || trav ? 0 : Math.sin(t * 1.3) * 2;
     var hp = (now - hopAt) / 480; if (hp >= 0 && hp < 1) bob -= Math.sin(Math.PI * hp) * (1 - hp * .35) * st.r * .32;
     sizeCanvas(st.r);
     var x = st.x - cssSize / 2, y = st.y - cssSize / 2 + bob;
-    if (mode !== 'seats') ride = false;
     if (ride !== riding) { riding = ride; root.style.position = ride ? 'absolute' : 'fixed'; }
     if (ride) { x += scrollX; y += scrollY; }
     // a small squash on every spoken word, so Cue looks like it's talking
     var tk = (now - talkAt) / 170, sq = !reduce && tk >= 0 && tk < 1 ? Math.sin(Math.PI * tk) * .045 : 0;
     root.style.transformOrigin = cssSize / 2 + 'px ' + cssSize / 2 + 'px';
-    var turn = 1;
-    if (spin) {
-      var sp = Math.min(1, (now - spin.t0) / SPIN_MS); turn = Math.cos(inOut(sp) * 2 * Math.PI);
-      if (sp >= .5 && outfit !== spin.to) { wear(spin.to); spin.then(); }
-      face.style.visibility = turn > .05 ? '' : 'hidden';
-      if (sp >= 1) spin = null;
-    }
-    root.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)' + (sq || turn !== 1 ? ' scale(' + (turn * (1 + sq * .6)).toFixed(3) + ',' + (1 - sq).toFixed(3) + ')' : '');
-    // look toward pointer
+    var sc = fx.s * (.6 + .4 * shown);
+    root.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + (sc * (1 + sq * .6)).toFixed(3) + ',' + (sc * (1 - sq)).toFixed(3) + ')';
+    root.style.opacity = (fx.a * shown).toFixed(3);
+    root.style.visibility = fx.a * shown < .01 ? 'hidden' : '';
+    canvas.style.filter = fx.b > .05 ? 'blur(' + fx.b.toFixed(1) + 'px)' : '';
+    // the head turns toward the pointer, sways a little on its own, and leans into a glide
     var lx = Math.max(-1, Math.min(1, (mouse[0] - st.x) / 400)), ly = Math.max(-1, Math.min(1, (mouse[1] - st.y) / 400));
     if (gaze && now < gaze.until) { lx = gaze.x; ly = gaze.y; } else gaze = null;
     var lk = gaze ? 1 - Math.pow(.001, 1 / Math.max(1, gaze.ms / 16.7)) : .08;
     lookMouse[0] += (lx - lookMouse[0]) * lk; lookMouse[1] += (ly - lookMouse[1]) * lk;
+    lean += ((trav ? Math.max(-1, Math.min(1, st.vx / 14)) : 0) - lean) * .1;
+    var yaw = lookMouse[0] * .5 + lean * .55 + (reduce ? 0 : Math.sin(t * .55) * .14);
+    var pitch = lookMouse[1] * .32 + (reduce ? 0 : Math.sin(t * .8 + 1) * .04);
+    // a poke: one full turn in 3D; the old outfit sinks into the orb on the way round and the new one grows out
+    if (spin) {
+      var sp = Math.min(1, (now - spin.t0) / SPIN_MS);
+      yaw += inOut(sp) * 2 * Math.PI;
+      pitch += Math.sin(Math.PI * sp) * -.18;
+      if (sp < .5) wearS = 1 - inOut(Math.min(1, sp / .42));
+      else {
+        if (outfit !== spin.to) { outfit = spin.to; spin.then(); }
+        wearS = outBack(Math.min(1, (sp - .5) / .5));
+      }
+      if (sp >= 1) { spin = null; wearS = 1; }
+    }
+    var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), spp = Math.sin(pitch);
+    rotM[0] = cy; rotM[1] = 0; rotM[2] = -sy; rotM[3] = sy * spp; rotM[4] = cp; rotM[5] = cy * spp; rotM[6] = sy * cp; rotM[7] = -spp; rotM[8] = cy * cp;
     var speed = trav ? Math.min(1, Math.hypot(st.vx, st.vy) / 30) : 0;
     flowSpeed += (speed - flowSpeed) * .08;
     flow += Math.min(.1, (now - (lastNow || now)) / 1000) * (1 + flowSpeed * 2); lastNow = now;
-    canvas.style.opacity = fx.a; canvas.style.transform = fx.s === 1 ? '' : 'scale(' + fx.s + ')'; canvas.style.filter = fx.b > .05 ? 'blur(' + fx.b.toFixed(1) + 'px)' : '';
+    if (!reduce && now - lastBlink > blinkAt) { lastBlink = now; blinkAt = 2200 + Math.random() * 3200; blinkUntil = now + 130; }
+    hit.style.width = hit.style.height = st.r * 2 + 'px'; hit.style.left = hit.style.top = (cssSize / 2 - st.r) + 'px';
+    hit.style.pointerEvents = shown > .5 ? 'auto' : 'none';
+    if (fx.a * shown < .01) return;
     gl.uniform2f(uni.uRes, canvas.width, canvas.height);
     gl.uniform1f(uni.uTime, reduce ? 1.0 : flow);
-    gl.uniform1f(uni.uMorph, st.morph);
-    gl.uniform1f(uni.uMelt, st.melt);
     gl.uniform1f(uni.uR, st.r * dpr);
-    gl.uniform2f(uni.uLook, lookMouse[0], -lookMouse[1]);
+    gl.uniform1f(uni.uFace, faceAlpha);
+    gl.uniform1f(uni.uBlink, now < blinkUntil ? 1 : 0);
+    gl.uniform1f(uni.uWear, WEAR_ID[outfit] || 0);
+    gl.uniform1f(uni.uWearS, wearS);
+    gl.uniformMatrix3fv(uni.uRot, false, rotM);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    // face
-    var fs = st.r * 1.25, fa = Math.max(0, (st.morph - .85) / .15) * faceAlpha;
-    var gx = lookMouse[0] * st.r * .12, gy = lookMouse[1] * st.r * .1;   // the face drifts toward the pointer
-    face.style.width = face.style.height = fs + 'px';
-    face.style.transform = 'translate(' + (cssSize / 2 - fs / 2 + gx) + 'px,' + (cssSize / 2 - fs / 2 + gy) + 'px)';
-    face.style.opacity = fa;
-    // hats and headphones stay on the body while the face drifts (the face box is 100 units across fs pixels)
-    if (wearBody.firstChild) {
-      var at = 'translate(' + (-gx * 100 / fs).toFixed(2) + ',' + (-gy * 100 / fs).toFixed(2) + ')';
-      if (at !== wearAt) wearBody.setAttribute('transform', wearAt = at);
-    }
-    hit.style.width = hit.style.height = st.r * 2 + 'px'; hit.style.left = hit.style.top = (cssSize / 2 - st.r) + 'px';
-    if (!reduce && now - lastBlink > blinkAt) { lastBlink = now; blinkAt = 2200 + Math.random() * 3200; root.classList.add('blink'); setTimeout(function () { root.classList.remove('blink'); }, 130); }
   }
 
-  /* ---------- Outfits: click Cue and it spins round into the next one, then says a line about it ---------- */
-  // drawn in the face's 100-unit box, where Cue's body is a circle of radius 80 around (50,50)
-  var SPIN_MS = 950, OUTFITS = (window.CONTENT && window.CONTENT.buddy.outfits) || [];
-  var WEAR = {
-    phones: { body: '<path d="M-34 50 A84 84 0 0 1 134 50" stroke="#111" stroke-width="8" fill="none"/>' +
-      '<rect x="-47" y="26" width="26" height="52" rx="12" fill="#111"/><rect x="121" y="26" width="26" height="52" rx="12" fill="#111"/>' +
-      '<rect x="-42" y="35" width="5" height="34" rx="2.5" fill="#fff" opacity=".28"/><rect x="137" y="35" width="5" height="34" rx="2.5" fill="#fff" opacity=".28"/>' },
-    shades: { face: '<path d="M20 41 L-27 35 M80 41 L127 35" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>' +
-      '<rect x="18" y="33" width="30" height="25" rx="10" fill="#111"/><rect x="52" y="33" width="30" height="25" rx="10" fill="#111"/>' +
-      '<path d="M47 41 Q50 38 53 41" stroke="#111" stroke-width="3.5" fill="none"/>' +
-      '<path d="M24 41 l8 -3 M58 41 l8 -3" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>' },
-    beret: { body: '<path d="M52 -47 l5 -12" stroke="#111" stroke-width="5" stroke-linecap="round"/>' +
-      '<ellipse cx="40" cy="-20" rx="68" ry="27" transform="rotate(-9 40 -20)" fill="#111"/>' +
-      '<path d="M-14 -6 Q46 12 104 -14" stroke="#fff" stroke-width="2.5" fill="none" opacity=".22" stroke-linecap="round"/>' }
-  };
-  function wear(id) {
-    outfit = id; var w = WEAR[id] || {};
-    wearFace.innerHTML = w.face || '';
-    wearBody.innerHTML = w.body || '';
-  }
+  /* ---------- Outfits: click Cue and it turns right round in 3D into the next one, then says a line about it ---------- */
+  var SPIN_MS = 1250, OUTFITS = (window.CONTENT && window.CONTENT.buddy.outfits) || [];
+  var WEAR_ID = { none: 0, phones: 1, beret: 2, headset: 3, hardhat: 4, goggles: 5, gradcap: 6 };
   function poke() {
-    if (mode !== 'seats' || spin || !active || !OUTFITS.length) return;
+    if (spin || !active || !OUTFITS.length) return;
     var next = OUTFITS[(OUTFITS.map(function (o) { return o.id; }).indexOf(outfit) + 1) % OUTFITS.length];
     var say = active.querySelector('.seat-say'), turn = say.turn = (say.turn || 0) + 1;
     // Cue says the outfit's line where it sits, then the seat's own line comes back (unless it was poked again meanwhile)
@@ -367,7 +487,7 @@
         }, 2600);
       });
     }
-    if (reduce) { wear(next.id); talk(); return; }
+    if (reduce) { outfit = next.id; talk(); return; }
     spin = { t0: performance.now(), to: next.id, then: talk }; hopAt = spin.t0; Sound.whoosh(SPIN_MS / 1000);
   }
   window.Cue = {
@@ -375,11 +495,6 @@
       root = document.createElement('div'); root.className = 'buddy'; root.setAttribute('aria-hidden', 'true');
       if (!initGL()) return false;
       root.appendChild(canvas);
-      face = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      face.setAttribute('viewBox', '0 0 100 100'); face.setAttribute('class', 'buddy-face'); face.style.opacity = 0;   // no face until the first frame says so
-      face.innerHTML = '<g class="feat"></g><g class="wear-face"></g><g class="wear-body"></g>';
-      wearFace = face.querySelector('.wear-face'); wearBody = face.querySelector('.wear-body');
-      root.appendChild(face);
       hit = document.createElement('div'); hit.className = 'buddy-hit'; root.appendChild(hit);
       hit.setAttribute('title', 'Click me'); hit.addEventListener('click', poke);
       document.body.appendChild(root);
@@ -394,7 +509,8 @@
     fx: function (o) { Object.assign(fx, o); },
     gaze: function (x, y, ms, hold) { gaze = { x: x, y: y, ms: ms || 380, until: performance.now() + (hold || 4000) }; },
     hop: function () { if (!reduce) hopAt = performance.now(); },
-    mode: function (m) { mode = m; root.style.zIndex = m === 'intro' ? 71 : ''; if (m === 'seats') { active = null; curKey = 'intro'; } },
+    wear: function (id) { outfit = WEAR_ID[id] != null ? id : 'none'; },
+    poke: poke,
     look: look,
     setLine: setLine, sayLine: sayLine,
     faceAlpha: function (v) { faceAlpha = v; },

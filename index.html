@@ -2,161 +2,203 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
   (function () {
-    var d = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var d = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, seen = false;
+    try { seen = !!sessionStorage.getItem('aks-splash'); } catch (e) {}
     d.classList.add('js');
     if (!reduce) d.classList.add('motion');
-    var home = !location.hash && !/[?&]nointro/.test(location.search);
-    d.classList.add(!reduce && home ? 'intro-on' : 'intro-skip');
-    setTimeout(function () { if (!d.classList.contains('ready')) { d.classList.remove('motion', 'intro-on'); d.classList.add('intro-skip'); } }, 4000);
+    // the loading word plays once a visit, and never when a link points straight at a section
+    d.classList.add(!reduce && !seen && !location.hash && !/[?&]nointro/.test(location.search) ? 'loading' : 'no-splash');
+    setTimeout(function () { if (!d.classList.contains('ready')) { d.classList.remove('motion', 'loading'); d.classList.add('no-splash'); } }, 6000);
   })();
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%239a9a9f%27/%3E%3Cstop offset=%271%27 stop-color=%27%23222%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2729%27 fill=%27url(%23g)%27/%3E%3Ccircle cx=%2723%27 cy=%2730%27 r=%274%27 fill=%27%23111%27/%3E%3Ccircle cx=%2741%27 cy=%2730%27 r=%274%27 fill=%27%23111%27/%3E%3C/svg%3E">
 <title>Imagined by Akshaan</title>
 <meta name="description" content="">
-<meta name="theme-color" content="#ffffff">
-<link rel="stylesheet" href="css/site.css?v=1210m">
+<meta name="theme-color" content="#F4F2ED">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Inter:wght@400;500&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Bebas+Neue&family=Bricolage+Grotesque:opsz,wght@12..96,800&text=Aa&display=block">
+<link rel="stylesheet" href="css/site.css?v=1212a">
 </head>
 <body data-page="home">
 
-<!-- Intro gate: a chrome window that installs Akshaan, then melts into Cue -->
-<div class="intro" aria-hidden="true">
-  <div class="sound-q"><span>&#128264; Sound</span><button data-v="on" aria-pressed="true">On</button><button data-v="off" aria-pressed="false">Off</button></div>
-  <button class="skip" data-skip>Skip intro</button>
-</div>
-<div class="term" aria-hidden="true">
-  <div class="term-text" data-term-text>
-    <div class="dots"><i></i><i></i><i></i></div>
-    <div data-term-lines></div>
-  </div>
-</div>
-<div class="term-hint" data-hint aria-hidden="true">
-  <span><span class="fine">Press <kbd>return &#9166;</kbd> or scroll</span><span class="coarse">Tap or swipe to start</span></span>
-  <button class="btn-chrome sm" data-run>Run &#9166;</button>
-</div>
-<p class="intro-hello" data-intro-hello aria-live="polite"></p>
+<!-- The loading word: "Akshaan", its first letter changing typeface until the page is ready -->
+<div id="loader" aria-hidden="true"><p class="word" data-loader-word></p></div>
 
-<nav class="nav" aria-label="Site">
-  <a class="nav-btn" href="index.html" aria-label="Home"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H10V10H6v3.5H3a.5.5 0 0 1-.5-.5z"/></svg></a>
-  <button class="nav-btn" data-sound-toggle aria-pressed="true" aria-label="Sound"><svg class="snd-on" viewBox="0 0 16 16" fill="currentColor"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg><svg class="snd-off" viewBox="0 0 16 16" fill="currentColor"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="m10.5 6 4 4m0-4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
-  <button class="nav-btn wide" data-menu aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 6h10M3 10h10"/></svg></button>
-</nav>
-<div class="menu" data-menu-sheet></div>
+<header class="nav" data-nav>
+  <a class="nav-mark" href="index.html#top" aria-label="Akshaan, home">AK.</a>
+  <nav class="nav-links" aria-label="Site" data-nav-links></nav>
+  <button class="nav-sound" data-sound-toggle aria-pressed="false" aria-label="Cue's voice and sound"><svg class="snd-on" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg><svg class="snd-off" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="m10.5 6 4 4m0-4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span data-sound-label>Voice off</span></button>
+  <button class="nav-menu" data-menu aria-expanded="false" aria-controls="menu">Menu</button>
+</header>
+<div class="menu" id="menu" data-menu-sheet></div>
 
 <main>
-  <!-- Hero -->
+  <!-- 01 Hello, I'm Akshaan -->
   <section class="hero wrap" id="top">
-    <div class="hero-top">
-      <div class="who reveal">
-        <div class="avatar" aria-hidden="true"><span>A</span><span>K</span></div>
-        <div><h1 data-c="hero.hello"></h1><p data-c="hero.tagline"></p></div>
+    <div class="hero-text">
+      <p class="eyebrow reveal" data-c="footer.line"></p>
+      <h1 class="reveal" data-c="hero.hello"></h1>
+      <p class="hero-tag reveal" data-c="hero.tagline"></p>
+      <p class="hero-place reveal" data-c="hero.place"></p>
+      <div class="ctas reveal"><a class="btn" href="#shopos" data-c="hero.ctaPrimary"></a><a class="btn ghost" data-cv data-c="hero.ctaSecondary"></a></div>
+      <div class="seat reveal" data-look="wink"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.hero"></p></div>
+    </div>
+    <figure class="hero-portrait reveal" data-portrait></figure>
+  </section>
+
+  <section class="prose wrap" id="intro" aria-label="Introduction">
+    <div class="prose-body" data-prose></div>
+    <p class="prose-next" data-c="intro.transition"></p>
+  </section>
+
+  <!-- 02 Currently building -->
+  <section class="chapter shopos wrap" id="shopos">
+    <div class="ch-head">
+      <span class="ch-no"><b>02</b><span data-c="shopos.label"></span></span>
+      <div class="seat" data-look="smug"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.shopos"></p></div>
+    </div>
+    <div class="shopos-top">
+      <div>
+        <span class="shopos-mark" data-shopos-mark aria-hidden="true"></span>
+        <h2 data-c="shopos.title"></h2>
+        <p class="ch-sub" data-c="shopos.role"></p>
       </div>
-      <div class="seat" data-look="wink"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.intro"></p></div>
+      <p class="ch-copy" data-c="shopos.copy"></p>
     </div>
-    <div class="hero-mid"></div>
-    <div class="hero-bottom">
-      <div class="lede reveal">
-        <strong data-c="hero.strong"></strong>
-        <p data-c="hero.soft"></p>
-        <div class="ctas"><a class="btn-chrome" data-mail data-c="hero.ctaPrimary"></a><a class="link-arrow" href="films.html" data-c="hero.ctaSecondary"></a></div>
+    <figure class="loop" data-loop><figcaption data-c="shopos.loopCaption"></figcaption></figure>
+    <dl class="metrics" data-metrics></dl>
+    <div class="shopos-foot">
+      <ul class="tags" data-shopos-tags></ul>
+      <a class="link-arrow" href="films.html"><span data-c="shopos.cta"></span> <i aria-hidden="true">&rarr;</i></a>
+    </div>
+  </section>
+
+  <!-- 03 Some good company -->
+  <section class="chapter brands wrap" id="brands">
+    <div class="ch-head">
+      <span class="ch-no"><b>03</b><span data-c="brands.label"></span></span>
+      <div class="seat" data-look="skeptic"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.brands"></p></div>
+    </div>
+    <h2 data-c="brands.title"></h2>
+    <ul class="wall" data-wall></ul>
+    <div class="wall-note" data-wall-note aria-live="polite"></div>
+  </section>
+
+  <!-- 04 Roll the films -->
+  <section class="chapter reel" id="films">
+    <div class="wrap">
+      <div class="ch-head">
+        <span class="ch-no"><b>04</b><span data-c="reel.label"></span></span>
+        <div class="seat" data-look="starry"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.films"></p></div>
       </div>
-      <ul class="stats reveal" data-stats></ul>
+      <h2 data-c="reel.title"></h2>
+      <div class="showreel" data-showreel></div>
+      <p class="reel-note" data-c="reel.note"></p>
+      <div class="reel-grid" data-reel-grid></div>
+      <a class="link-arrow" href="films.html"><span data-c="reel.cta"></span> <i aria-hidden="true">&rarr;</i></a>
     </div>
   </section>
 
-  <!-- 01 Shipped & ongoing -->
-  <section class="launched" id="work">
-    <div class="seat center" data-look="smug"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.carousel"></p></div>
-    <div class="center" style="margin-top:70px"><span class="kicker"><b>01</b><span data-c="carousel.kicker"></span></span></div>
-    <div class="ring" data-ring></div>
-    <div class="ring-meta" data-ring-meta></div>
-    <div class="ring-ctrl"><button data-ring-prev aria-label="Previous">&larr;</button><button class="dot" data-ring-open aria-label="Open"></button><button data-ring-next aria-label="Next">&rarr;</button></div>
-    <div class="launched-foot">
-      <p><strong data-c="carousel.footStrong"></strong><br><span data-c="carousel.footSoft"></span></p>
-      <p><a href="films.html" data-c="carousel.footCta"></a></p>
-      <span class="pill" data-c="carousel.pill"></span>
+  <!-- 05 Making complexity make sense -->
+  <section class="chapter cases wrap" id="cases">
+    <div class="ch-head">
+      <span class="ch-no"><b>05</b><span data-c="cases.label"></span></span>
+      <div class="seat" data-look="surprised"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.cases"></p></div>
     </div>
+    <h2 data-c="cases.title"></h2>
+    <p class="ch-sub" data-c="cases.sub"></p>
+    <div class="case-grid" data-cases></div>
   </section>
 
-  <!-- Statement -->
-  <section class="statement wrap">
-    <p class="lines" data-statement></p>
-    <a class="article-card" href="#about"><span class="thumb">&#8734;</span><span><b data-c="statement.cardTitle"></b><small data-c="statement.cardSub"></small></span><span class="muted">&#8599;</span></a>
-    <div class="seat" data-look="dizzy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.statement"></p></div>
-  </section>
-
-  <!-- Reel wall -->
-  <section class="reel" data-reel>
-    <div class="reel-sticky">
-      <div class="bento" data-bento></div>
-      <div class="seat bubble" data-look="starry"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.reel"></p></div>
+  <!-- 06 The plot thickens -->
+  <section class="chapter career" id="career">
+    <div class="wrap">
+      <div class="ch-head">
+        <span class="ch-no"><b>06</b><span data-c="career.label"></span></span>
+        <div class="seat" data-look="dizzy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.career"></p></div>
+      </div>
+      <div class="strip-head">
+        <h2 data-c="career.title"></h2>
+        <div class="strip-ctrl"><button data-strip-prev aria-label="Previous poster">&larr;</button><button data-strip-next aria-label="Next poster">&rarr;</button></div>
+      </div>
     </div>
-  </section>
-
-  <!-- Brand dial -->
-  <section class="dial-sec" data-dial-sec>
-    <div class="dial-sticky">
-      <div class="dial"><div class="dial-face" data-dial-face></div></div>
-      <div class="dial-knob"><i></i><b></b></div>
-      <div class="seat" data-look="dizzy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.dial"></p></div>
-      <div class="dial-stage">
-        <div class="dial-card" data-dial-card></div>
-        <small data-c="dial.kicker"></small>
-        <div class="dial-brand" data-dial-brand></div>
-        <div class="dial-line" data-dial-line></div>
+    <div class="strip" data-strip role="tablist" aria-label="Career, most recent first" tabindex="0"></div>
+    <div class="wrap">
+      <div class="job" data-job role="tabpanel" aria-live="polite"></div>
+      <div class="edu" id="education">
+        <div class="ch-head">
+          <h3 data-c="education.title"></h3>
+          <div class="seat" data-look="shy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.education"></p></div>
+        </div>
+        <div class="edu-grid" data-edu></div>
+        <p class="edu-close" data-c="education.closing"></p>
       </div>
     </div>
   </section>
 
-  <!-- Brands train -->
-  <section class="clients">
-    <div class="seat center" data-look="skeptic"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.clients"></p></div>
-    <h4 data-c="clients.label"></h4>
-    <div class="train"><div class="train-track" data-train></div></div>
+  <!-- 07 Things I believe. Things I build. -->
+  <section class="chapter lab wrap" id="lab">
+    <div class="ch-head">
+      <span class="ch-no"><b>07</b><span data-c="lab.label"></span></span>
+      <div class="seat" data-look="smug"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.lab"></p></div>
+    </div>
+    <h2 data-c="lab.title"></h2>
+    <div class="lab-top">
+      <div class="constellation" data-constellation></div>
+      <blockquote class="accent" data-c="lab.accent"></blockquote>
+    </div>
+    <div class="lab-grid" data-lab></div>
+    <span class="soon-note" data-c="lab.cta"></span>
   </section>
 
-  <!-- 02 Eight chapters -->
-  <section class="chapters" id="about">
-    <div class="seat center" data-look="shy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.chapters"></p></div>
-    <div class="center"><span class="kicker"><b>02</b><span data-c="chapters.kicker"></span></span></div>
-    <div class="chap-stage" data-chap-stage></div>
-    <div class="chap-text" data-chap-text></div>
-    <div class="chap-ctrl"><button data-chap-prev aria-label="Previous chapter">&larr;</button><span data-chap-count></span><button data-chap-next aria-label="Next chapter">&rarr;</button></div>
+  <!-- 08 Outside the brief -->
+  <section class="chapter life wrap" id="life">
+    <div class="ch-head">
+      <span class="ch-no"><b>08</b><span data-c="life.label"></span></span>
+      <div class="seat" data-look="happy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.life"></p></div>
+    </div>
+    <h2 data-c="life.title"></h2>
+    <div class="bento" data-life></div>
+    <div class="mentors">
+      <h3 data-c="life.mentorsTitle"></h3>
+      <ul data-mentors></ul>
+    </div>
   </section>
 
-  <!-- Showreel -->
-  <section class="showreel">
-    <div class="reel-frame" data-showreel></div>
-    <div class="reel-cap"><span data-c="showreel.caption"></span><a data-showreel-link target="_blank" rel="noopener" data-c="showreel.linkLabel"></a></div>
-  </section>
-
-  <!-- 03 Explore -->
-  <section class="explore wrap" id="explore">
-    <div class="seat center" data-look="happy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.explore"></p></div>
-    <div class="center" style="margin-top:40px"><span class="kicker"><b>03</b><span data-c="explore.kicker"></span></span></div>
-    <div class="head"><strong data-c="explore.title"></strong><p data-c="explore.sub"></p></div>
-    <div class="cards" data-cards></div>
-  </section>
-
-  <!-- Closing -->
-  <section class="closing wrap" id="contact">
-    <div class="seat" data-look="wink"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.outro"></p></div>
-    <h2 data-c="closing.title"></h2>
-    <p data-c="closing.sub"></p>
-    <a class="btn-chrome" data-mail data-c="closing.cta"></a>
+  <!-- 09 What's next? -->
+  <section class="chapter contact wrap" id="contact">
+    <div class="ch-head">
+      <span class="ch-no"><b>09</b><span data-c="contact.label"></span></span>
+      <div class="seat" data-look="wink"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.contact"></p></div>
+    </div>
+    <h2 data-c="contact.title"></h2>
+    <p class="ch-copy" data-c="contact.copy"></p>
+    <a class="contact-line" data-mail><span data-c="contact.line"></span> <i aria-hidden="true">&rarr;</i></a>
+    <div class="contact-links">
+      <a data-mail data-c="person.email"></a>
+      <a data-linkedin target="_blank" rel="noopener">LinkedIn</a>
+      <a data-cv data-c="contact.cv"></a>
+      <a class="btn" data-mail data-c="contact.cta"></a>
+    </div>
     <footer class="foot">
-      <span>&copy; 2026 <span data-c="person.name"></span> &middot; <a data-linkedin target="_blank" rel="noopener">LinkedIn</a> &middot; <a href="films.html">Films</a> &middot; <span data-c="footer.line"></span></span>
-      <span class="npx"><b>$</b> <span data-c="intro.cmd"></span></span>
+      <span class="foot-mark" data-c="footer.mark"></span>
+      <span data-c="footer.line"></span>
+      <span class="foot-cue" data-c="buddy.callback"></span>
     </footer>
   </section>
 </main>
 
-<script src="content.js?v=1210m"></script>
-<script src="media.js?v=1210m"></script>
-<script src="voice/manifest.js?v=1210m"></script>
-<script src="js/cue.js?v=1210m"></script>
-<script src="js/app.js?v=1210m"></script>
+<div class="player" data-player role="dialog" aria-modal="true" aria-label="Film player"><button>Close &times;</button><video controls playsinline></video></div>
+
+<script src="content.js?v=1212a"></script>
+<script src="media.js?v=1212a"></script>
+<script src="voice/manifest.js?v=1212a"></script>
+<script src="js/cue.js?v=1212a"></script>
+<script src="js/app.js?v=1212a"></script>
 </body>
 </html>

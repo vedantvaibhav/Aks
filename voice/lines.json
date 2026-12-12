@@ -1,0 +1,116 @@
+[
+ {
+  "id": "hero",
+  "caption": "We tried giving him a conventional job title. It got a little complicated.",
+  "spoken": "[Indian English accent] [conversational, wry] So, um... we tried giving him a conventional job title. [small laugh] It, uh... it got a little complicated.",
+  "source": "voice/bf4307afc46c.mp3"
+ },
+ {
+  "id": "shopos",
+  "caption": "Artificial intelligence arrived. Naturally, he found a way to make more work for himself.",
+  "spoken": "[Indian English accent] [conversational, wry] Artificial intelligence arrived. And, um, naturally... he found a way to make more work for himself.",
+  "source": ""
+ },
+ {
+  "id": "brands",
+  "caption": "Ah, the logo section. Professionally known as being humble in very good company.",
+  "spoken": "[Indian English accent] [conversational, amused] Ah, the logo section. Professionally known as, uh... being humble in very good company.",
+  "source": ""
+ },
+ {
+  "id": "films",
+  "caption": "For someone who makes films, he's used an impressive number of words so far.",
+  "spoken": "[Indian English accent] [conversational, teasing] Hmm. For someone who makes films, he's used an, um... impressive number of words so far.",
+  "source": ""
+ },
+ {
+  "id": "cases",
+  "caption": "Plot twist. There was a business problem behind all those pretty pictures.",
+  "spoken": "[Indian English accent] [conversational, wry] Plot twist. There was, uh, actually a business problem behind all those pretty pictures.",
+  "source": ""
+ },
+ {
+  "id": "career",
+  "caption": "His career has undergone more genre changes than a Christopher Nolan film.",
+  "spoken": "[Indian English accent] [conversational, amused] So... his career has undergone more genre changes than, um, a Christopher Nolan film.",
+  "source": ""
+ },
+ {
+  "id": "education",
+  "caption": "Three academic disciplines. Apparently, choosing one would have been too straightforward.",
+  "spoken": "[Indian English accent] [conversational, dry] Three academic disciplines. Apparently, um, choosing one would have been too straightforward.",
+  "source": ""
+ },
+ {
+  "id": "lab",
+  "caption": "Most people have hobbies. He has operating models.",
+  "spoken": "[Indian English accent] [conversational, wry] You know, most people have hobbies. He has, uh... operating models.",
+  "source": ""
+ },
+ {
+  "id": "life",
+  "caption": "Contrary to what the browser history suggests, he does occasionally close his laptop.",
+  "spoken": "[Indian English accent] [conversational, amused] Contrary to what the browser history suggests, he does, um, occasionally close his laptop.",
+  "source": ""
+ },
+ {
+  "id": "contact",
+  "caption": "Well, that's him. You can now close the tab with considerably more context.",
+  "spoken": "[Indian English accent] [conversational, warm] Well... that's him. You can now, uh, close the tab with considerably more context.",
+  "source": "voice/e0d14a29d2a9.mp3"
+ },
+ {
+  "id": "filmsPage",
+  "caption": "Films, finally. He made these with a studio full of machines. They still needed him.",
+  "spoken": "[Indian English accent] [conversational, wry] Films, finally. Um, he made these with a studio full of machines. They still needed him.",
+  "source": "voice/124a6dce0d9a.mp3"
+ },
+ {
+  "id": "filmsOutro",
+  "caption": "That's the screening. No popcorn, I'm afraid. Budget said no.",
+  "spoken": "[Indian English accent] [conversational, amused] So, that's the screening. No popcorn, I'm afraid. Um... budget said no.",
+  "source": "voice/371a0080202d.mp3"
+ },
+ {
+  "id": "outfit: phones",
+  "caption": "Headphones. He trained in Hindustani classical music, so I'm checking the mix.",
+  "spoken": "[Indian English accent] [conversational, playful] Headphones. He trained in Hindustani classical music, so, um, I'm checking the mix.",
+  "source": "voice/31e7b201586e.mp3"
+ },
+ {
+  "id": "outfit: beret",
+  "caption": "A director's beret. A hundred films in, it was this or a megaphone.",
+  "spoken": "[Indian English accent] [conversational, playful] A director's beret. A hundred films in, it was, uh, this or a megaphone.",
+  "source": "voice/eaff83d6c48f.mp3"
+ },
+ {
+  "id": "outfit: headset",
+  "caption": "A headset. He built worlds in AR and VR. I mostly bump into things.",
+  "spoken": "[Indian English accent] [conversational, playful] A headset. He built worlds in A.R. and V.R. I, um, mostly bump into things.",
+  "source": "voice/0c07b412080f.mp3"
+ },
+ {
+  "id": "outfit: hardhat",
+  "caption": "A hard hat. He's a mechanical engineer, so somebody had to wear one.",
+  "spoken": "[Indian English accent] [conversational, wry] A hard hat. He's a mechanical engineer, so, uh, somebody had to wear one.",
+  "source": "voice/f7f4b735f911.mp3"
+ },
+ {
+  "id": "outfit: goggles",
+  "caption": "Lab goggles. He's the creative scientist. I handle the safety briefing.",
+  "spoken": "[Indian English accent] [conversational, playful] Lab goggles. He's the creative scientist. I, um, handle the safety briefing.",
+  "source": "voice/6783baba7df8.mp3"
+ },
+ {
+  "id": "outfit: gradcap",
+  "caption": "A graduation cap. He studied at IIM Ahmedabad. I only audited.",
+  "spoken": "[Indian English accent] [conversational, dry] A graduation cap. He studied at I.I.M. Ahmedabad. I, uh... only audited.",
+  "source": "voice/dc1fe5360038.mp3"
+ },
+ {
+  "id": "outfit: none",
+  "caption": "Back to plain chrome. Still my best look.",
+  "spoken": "[Indian English accent] [conversational, content] Back to plain chrome. Um, still my best look.",
+  "source": "voice/95dddd2fb283.mp3"
+ }
+]

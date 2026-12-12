@@ -37,32 +37,29 @@
     photos: photos,
     showreelVimeo: '1149425273',
     showreel: films.music.final,
-    // Carousel icon art: a poster, or a glyph class (see .g-* in site.css)
-    icons: {
-      'shopos-films': { img: films.party.final.poster },
-      'ai-dramas': { img: films.empire.eps[0].poster },
-      'van-heusen': { glyph: 'g-vh', text: 'VH', small: 'personalised' },
-      'shein': { glyph: 'g-shein', text: 'SHEIN', small: '2,000 / day' },
-      'fizzy-goblet': { glyph: 'g-fizzy', text: 'fg', small: 'hybrid film' },
-      'creativeos': { glyph: 'g-os', text: 'OS', small: 'concept' },
-      'creatiwe': { glyph: 'g-cw', text: 'Cw', small: 'co-founded' },
-      'metabloqs': { glyph: 'g-mb', svg: 'cube', small: 'zurich' },
-      'immersio': { glyph: 'g-im', svg: 'vr', small: 'ar / vr' },
-      'fork-media': { glyph: 'g-fork', text: 'F', small: '100+ films' }
+    portrait: photos.camera,
+    shoposMark: 'assets/shopos-mark.svg',
+    shoposLoop: films.earbuds.final,
+    // small pictures set inside the introduction's text
+    inline: {
+      films: [films.party.final.poster, films.menswear.final.poster, films.footwear.final.poster, films.music.final.poster],
+      culture: photos.team,
+      me: photos.mountains
     },
-    // Chapter images (placeholders from the current site, confirm with Akshaan)
-    chapters: [photos.museum, photos.team, photos.techsparks, photos.vr, photos.mountains, photos.stage, photos.summit, photos.monitor],
-    // Dial cards, by brand
-    dial: {
-      'Prime Video': films.music.final, 'SHEIN': films.menswear.final, 'Van Heusen': films.party.final,
-      'Fizzy Goblet': films.footwear.final, 'Samsung': { poster: photos.vr }
+    // a project still for the brand wall, where one exists
+    brandStills: {
+      'Prime Video': films.music.final.poster, 'SHEIN': films.menswear.final.poster,
+      'Van Heusen': films.party.final.poster, 'Fizzy Goblet': films.footwear.final.poster
     },
-    // Reel bento: [clip, label]
-    reel: [
-      [films.empire.eps[1], 'AI drama'], [films.party.bts, 'On set'], [films.menswear.final, 'Generated'], [films.phoenix.eps[0], 'AI drama'], [films.earbuds.final, 'Hybrid'],
-      [films.footwear.bts, 'VFX'], [films.previz.final, 'Previz'], null, [films.witch.eps[2], 'AI drama'], [films.music.final, 'Music video'],
-      [films.witch.eps[0], 'AI drama'], [films.footwear.final, 'VFX'], null, [films.party.final, 'Hybrid'], [films.phoenix.eps[2], 'AI drama']
-    ],
-    reelHero: films.party.final
+    // the four homepage films: clip per id in CONTENT.reel.items
+    reel: { menswear: films.menswear.final, party: films.party.final, empire: films.empire.eps[0], footwear: films.footwear.final },
+    cases: { 'van-heusen': films.party.final.poster },
+    // career posters: a real photo where one fits the job, otherwise the poster is typographic
+    posters: { shopos: films.previz.final.poster, creatiwe: photos.stage, fork: photos.monitor },
+    // Outside the brief: [photo, caption]. A null photo is an empty slot waiting for the real picture.
+    life: [
+      [photos.team, 'The team'], [photos.mountains, 'In the mountains'], [null, 'The golden retriever', 'dog'], [photos.museum, 'At the museum'],
+      [photos.aurora, 'Northern lights'], [photos.stage, 'On stage'], [null, 'Guitar and music'], [photos.summit, 'Tech & Innovation Summit, 2023'], [null, 'College']
+    ]
   };
 })();
