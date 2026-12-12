@@ -5,10 +5,10 @@ Portfolio site for Akshaan Kumar, a creative scientist. It is a static site with
 ## Run it locally
 
 ```bash
-python3 -m http.server 4321
+python3 tools/preview.py
 ```
 
-Then open http://localhost:4321. Add `?nointro` to skip Cue's hello.
+Run it once and leave it open (on a Mac you can double-click `Preview.command` instead). It opens the site, pulls new commits from GitHub every few seconds, and reloads the page by itself whenever a file changes. Nothing is cached. Add `?nointro` to skip Cue's hello.
 
 ## What's where
 
