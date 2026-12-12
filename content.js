@@ -1,5 +1,7 @@
 /* Imagined by Akshaan: site copy. Words only; layout lives elsewhere.
-   Copy follows the designer brief (Imagined_by_Akshaan_Designer_Brief) and Akshaan's CV. See `notes` before publishing. */
+   The home page follows Akshaan's unified wireframe (V21) section for section, including every line Cue says.
+   Case studies, the Lab and the 404 page are generated from the same wireframe by tools/import_wireframe.py.
+   See `notes` before publishing. */
 window.CONTENT = {
   person: {
     name: "Akshaan Kumar",
@@ -8,7 +10,7 @@ window.CONTENT = {
     linkedin: "https://www.linkedin.com/in/akshaancreatiwe/",
     location: "HSR, Bangalore",
     domain: "imaginedbyakshaan.com",
-    cv: ""   // path to the CV PDF, e.g. "assets/Akshaan_Kumar_CV.pdf". While empty, "Download CV" opens an email asking for it.
+    cv: "assets/Akshaan_CV.pdf"
   },
 
   meta: {
@@ -20,217 +22,198 @@ window.CONTENT = {
   loader: { word: "Akshaan" },
 
   nav: [
-    { label: "Films", href: "films.html" },
-    { label: "Case Studies", href: "index.html#cases" },
-    { label: "Lab", href: "index.html#lab" },
-    { label: "About", href: "index.html#career" },
-    { label: "CV", cv: true }
+    { label: "Films", href: "index.html#films" },
+    { label: "Case Studies", href: "case-studies.html" },
+    { label: "Lab", href: "lab.html" },
+    { label: "Career", href: "index.html#career" },
+    { label: "About", href: "index.html#about" },
+    { label: "CV ↓", cv: true }
   ],
 
-  // Cue, the chrome orb: one line per chapter. `say` is the caption on the page; the recording may add a breath or an "um".
+  // the small asides that show when a link is hovered
+  tips: {
+    cv: "Eight years of following his curiosity. Now available in PDF.",
+    cases: "Restraint was never his strongest creative discipline.",
+    lab: "Good ideas are more fun with good company.",
+    contact: "Civilisation has advanced considerably through conversation. Worth a try."
+  },
+
+  // Cue, the chrome orb, is the wireframe's narrator. These are its only lines: one per section, each about that section.
   buddy: {
     lines: {
-      hero: "We tried giving him a conventional job title. It got a little complicated.",
-      shopos: "Artificial intelligence arrived. Naturally, he found a way to make more work for himself.",
-      brands: "Ah, the logo section. Professionally known as being humble in very good company.",
-      films: "For someone who makes films, he's used an impressive number of words so far.",
-      cases: "Plot twist. There was a business problem behind all those pretty pictures.",
-      career: "His career has undergone more genre changes than a Christopher Nolan film.",
-      education: "Three academic disciplines. Apparently, choosing one would have been too straightforward.",
-      lab: "Most people have hobbies. He has operating models.",
-      life: "Contrary to what the browser history suggests, he does occasionally close his laptop.",
-      contact: "Well, that's him. You can now close the tab with considerably more context.",
-      filmsPage: "Films, finally. He made these with a studio full of machines. They still needed him.",
-      filmsOutro: "That's the screening. No popcorn, I'm afraid. Budget said no."
+      hero: "Aristotle believed all knowledge was connected. LinkedIn would prefer a single job title.",
+      heroBack: "Oh, you're back! Either you liked it or forgot something. Both are acceptable.",
+      shopos: "Every renaissance begins with a new way of seeing the world. At ShopOS, he's helping build the next one for e-commerce.",
+      brands: "He insisted this wasn't showing off. Then asked me to make the logos bigger.",
+      films: "He spent eight years learning how to tell stories visually. Then wrote an entire website about it.",
+      cases: "Behind every beautiful frame is a business problem. And usually someone asking for another revision.",
+      career: "Radio, films, virtual worlds, entrepreneurship and AI. Apparently, career progression is not a linear concept.",
+      education: "Da Vinci never had to choose between art and engineering.",
+      lab: "The trouble with knowing a little about many things is discovering how little you know about everything.",
+      about: "Some lovely people he met along the way. Each left him a little more curious about the world.",
+      contact: "If you've made it this far, we should probably stop pretending this is a casual encounter.",
+      outro: "You know enough about him now to introduce him at a dinner party."
     },
     callback: "He'll probably redesign this next week.",
-    // click Cue and it turns round in 3D into the next outfit, then says the line. Each one is a part of Akshaan's work.
+    // click Cue and it turns round in 3D into the next outfit. Each one is a part of Akshaan's work. It says nothing new.
     outfits: [
-      { id: "phones", look: "happy", say: "Headphones. He trained in Hindustani classical music, so I'm checking the mix." },
-      { id: "beret", look: "wink", say: "A director's beret. A hundred films in, it was this or a megaphone." },
-      { id: "headset", look: "surprised", say: "A headset. He built worlds in AR and VR. I mostly bump into things." },
-      { id: "hardhat", look: "smug", say: "A hard hat. He's a mechanical engineer, so somebody had to wear one." },
-      { id: "goggles", look: "starry", say: "Lab goggles. He's the creative scientist. I handle the safety briefing." },
-      { id: "gradcap", look: "shy", say: "A graduation cap. He studied at IIM Ahmedabad. I only audited." },
-      { id: "none", look: "normal", say: "Back to plain chrome. Still my best look." }
+      { id: "phones", look: "happy" }, { id: "beret", look: "wink" }, { id: "headset", look: "surprised" },
+      { id: "hardhat", look: "smug" }, { id: "goggles", look: "starry" }, { id: "gradcap", look: "shy" }, { id: "none", look: "normal" }
     ]
   },
 
   hero: {
-    hello: "Hello, I'm Akshaan.",
-    tagline: "A creative scientist.",
-    place: "HSR, Bangalore.",
+    eyebrow: "Imagined by Akshaan / 2026",
+    hello: ["Hello,", "I'm Akshaan."],
+    rolePrefix: "I'm",
+    roles: ["a creative scientist.", "a storyteller.", "a filmmaker.", "a creative technologist.", "an AI-native builder.", "a creative business leader."],
+    roleNext: "Next identity",
+    rolePause: "Pause rotation",
+    rolePlay: "Play rotation",
     ctaPrimary: "Explore my work",
     ctaSecondary: "Download CV",
-    portraitAlt: "Akshaan on a film set, holding a cinema camera"
+    scroll: "Scroll to get acquainted"
   },
 
   // Editorial introduction. [[key|phrase]] marks a phrase that carries a small inline artefact (see ART in js/app.js).
   intro: {
     paragraphs: [
-      "For over [[years|8 years]], I've turned complex ideas into compelling stories, [[films|directed films]], built creative businesses and led multidisciplinary teams across [[xr|AI, AR, VR]] and traditional media.",
-      "I hold a B.A. in [[music|Hindustani Classical Music]], a B.E. in Mechanical Engineering from [[thapar|Thapar]], and have studied Management in Creative Businesses at [[iima|IIM Ahmedabad]]. An unusual combination on paper. Surprisingly useful in practice.",
-      "Music taught me emotion. [[gears|Engineering taught me systems.]] Entrepreneurship taught me that both eventually need to make commercial sense.",
-      "Having built a [[network|creative business]] from scratch, I understand both sides of creativity — the art of making something exceptional and the economics of making it sustainable.",
-      "I still write scripts, direct films, [[nodes|build workflows]] and obsess over individual frames. Leadership hasn't cured me of being particular about the edit.",
-      "I believe we're entering a [[renaissance|creative renaissance]]. AI has democratised execution, not imagination. Taste, judgment and interdisciplinary thinking are becoming more valuable, not less.",
-      "[[culture|Culture]] is the moat. Creative businesses are emotional businesses, and in the age of artificial intelligence, emotional intelligence becomes even more valuable.",
-      "I try to create rooms where people lose track of time, enter [[flow|flow states]] and produce the best work of their lives.",
-      "I lead with curiosity, high creative standards, the courage to own business outcomes and an inconvenient need to understand how everything works.",
-      "I dislike borrowed opinions, unnecessary complexity and mediocre ideas wearing expensive presentations."
+      "For over [[years|8 years]], I've turned complex ideas into stories, directed films, built creative businesses and led multidisciplinary teams across AI, AR and VR.",
+      "A B.A. in [[music|Hindustani Classical Music]], a B.E. in Mechanical Engineering from [[thapar|Thapar]], and Management in Creative Businesses at [[iima|IIM Ahmedabad]]. An unusual combination. Surprisingly useful.",
+      "Music taught me emotion. Engineering taught me systems. Entrepreneurship taught me that both need to make commercial sense.",
+      "I've built a creative business from scratch and worked with global brands. I still write scripts, direct films and [[filmnodes|build workflows]]. Leadership hasn't cured me of being particular about the edit.",
+      "We're entering a [[renaissance|creative renaissance]]. AI has democratised execution, not imagination. Taste and judgment matter more than ever.",
+      "Culture is the moat. Creative businesses are emotional businesses. In the age of AI, I try to create rooms where people enter [[teamflow|flow]] and do the best work of their lives.",
+      "I lead with curiosity, high standards and the audacity to own business outcomes. I dislike borrowed opinions and mediocre ideas wearing expensive presentations."
     ],
-    closing: ["I take the work seriously.", "[[me|Myself]], considerably less so."],
-    transition: "Anyway, enough about me. Let's look at what I've actually done."
+    closing: ["I take the work seriously.", "Myself, considerably less so."],
+    transition: "Enough about me. Here's what I actually do."
   },
 
   shopos: {
-    label: "Currently building",
+    label: "ShopOS",
     title: "Currently, at ShopOS.",
-    role: "Senior Creative Lead · Bengaluru.",
-    copy: "At ShopOS, I'm exploring what happens when creativity meets machine intelligence — from generative filmmaking and hyper-personalisation to enterprise transformation and intelligent creative operating systems.",
-    metrics: [
-      { value: "15,000", label: "Individualised advertisements" },
-      { value: "2,000", label: "Creative assets/day at peak" },
-      { value: "29", label: "Team members" },
-      { value: "67%", label: "Production cost reduction" },
-      { value: "75%", label: "Shorter production timelines" },
-      { value: "₹1 Cr+", label: "Business in four months" }
+    company: "A $20M-funded AI-native creative and commerce technology startup, backed by Binny Bansal's 3STATE Ventures.",
+    role: "Senior Creative Lead · 2026–Present",
+    paragraphs: [
+      "I work with enterprise brands to figure out what AI can actually do for their [[strategy|business.]]",
+      "I direct [[films|generative and hybrid films]], build [[nodes|multimodal and agentic workflows]], and explore how to codify taste without losing the human touch.",
+      "I help teams move from one-off campaigns to scalable creative systems, hyper-personalisation and [[system|BrandOS]].",
+      "I also own the commercial conversation — from understanding a client's problem to shaping the proposal and leading execution."
     ],
-    tags: ["AI-native filmmaking", "Enterprise transformation", "BrandOS", "Creative intelligence"],
-    cta: "Explore my work at ShopOS",
-    loopCaption: "From the ShopOS studio"
+    aside: "AI has made production faster. Getting everyone to agree on the brief remains a human problem.",
+    cta: "Explore selected engagements"
   },
 
   brands: {
-    label: "Some good company",
+    label: "Brands",
     title: "Different brands. Different worlds.",
-    caption: "Selected engagements across my professional career, companies and collaborations.",
-    hint: "Hover or tap a name.",
-    // colour is the brand's own; `work` and `via` stay empty where the sources give no specific project (see notes)
-    items: [
-      { name: "BMW", colour: "#1C69D4", work: "3D visualisation", via: "Creatiwe Global" },
-      { name: "LEGO", colour: "#D01012", work: "", via: "Creatiwe Global" },
-      { name: "L'Oréal", colour: "#111111", work: "", via: "Metabloqs" },
-      { name: "Samsung", colour: "#1428A0", work: "Immersive technology", via: "Immersio Labs" },
-      { name: "Porsche", colour: "#B12B28", work: "", via: "" },
-      { name: "PwC", colour: "#D04A02", work: "", via: "" },
-      { name: "CRED", colour: "#0E0E0E", work: "", via: "ShopOS" },
-      { name: "SHEIN", colour: "#222222", work: "Catalogue and lifestyle production at scale", via: "ShopOS" },
-      { name: "Prime Video", colour: "#0F79AF", work: "AI-led creative", via: "ShopOS" },
-      { name: "Van Heusen", colour: "#1B2A49", work: "AI-powered creative production", via: "ShopOS" },
-      { name: "Indian Oil", colour: "#D9541E", work: "AR and VR experiences", via: "Immersio Labs" },
-      { name: "Jio", colour: "#0A2885", work: "", via: "" },
-      { name: "Dabur", colour: "#0B6B3A", work: "", via: "" },
-      { name: "Kookaburra", colour: "#0B7A43", work: "Brand work", via: "Creatiwe Global" },
-      { name: "Fizzy Goblet", colour: "#C2326F", work: "Hybrid film with celebrity likeness", via: "ShopOS" },
-      { name: "Saudi Ministry", colour: "#006C35", work: "", via: "" }
+    kicker: "Brands, agencies & collaborators",
+    caption: "Selected engagements and collaborations across my career.",
+    // two rows that drift sideways; a name with `href` opens its case study
+    rows: [
+      [{ name: "Van Heusen", href: "case-studies/van-heusen.html" }, { name: "Kookaburra", href: "case-studies/kookaburra.html" }, { name: "BMW" }, { name: "Porsche" }, { name: "Samsung" },
+        { name: "SHEIN", href: "case-studies/shein.html" }, { name: "Mothercare" }, { name: "Dabur" }, { name: "Rediffusion" }, { name: "WLDD" }, { name: "One Hand Clap" }, { name: "Amazon Basics" }],
+      [{ name: "Indian Oil" }, { name: "Coca-Cola" }, { name: "CRED" }, { name: "L'Oréal" }, { name: "PwC" }, { name: "Accenture" }, { name: "Saudi Ministry of Investment" },
+        { name: "Emami" }, { name: "Schbang" }, { name: "RX Global" }, { name: "Swarovski" }]
     ]
   },
 
   reel: {
-    label: "Roll the films",
+    label: "Films",
     title: "Enough talking. Roll the films.",
-    play: "Play the showreel",
-    note: "Sound starts only when you press play.",
+    play: "Play showreel",
+    note: "Optional playback. Sound starts only when you press play.",
     cta: "Explore all films",
-    // four homepage films: id is the key in media.js
+    // four homepage films, one per category: id is the key in media.js
     items: [
       { id: "menswear", kind: "Generative AI", title: "Festive menswear film", brand: "ShopOS studio", year: "2026", role: "Creative lead", method: "Fully generated. No camera, no set." },
-      { id: "party", kind: "Brand film", title: "Fashion party film", brand: "ShopOS studio", year: "2026", role: "Creative lead", method: "Green-stage shoot, generated world." },
-      { id: "empire", kind: "Fiction", title: "Empire of Shadows", brand: "ShopOS studio", year: "2026", role: "Creative lead", method: "AI micro-drama, 41 vertical episodes." },
+      { id: "party", kind: "Brand films", title: "Fashion party film", brand: "ShopOS studio", year: "2026", role: "Creative lead", method: "Green-stage shoot, generated world." },
+      { id: "empire", kind: "Fiction & storytelling", title: "Empire of Shadows", brand: "ShopOS studio", year: "2026", role: "Creative lead", method: "AI micro-drama, 41 vertical episodes." },
       { id: "footwear", kind: "Hybrid production", title: "Celebrity footwear campaign", brand: "ShopOS studio", year: "2026", role: "Creative lead", method: "Agency shoot, AI set design and VFX." }
     ]
   },
 
   cases: {
-    label: "Making complexity make sense",
+    label: "Cases",
     title: "Good stories. Better outcomes.",
-    sub: "I start with the problem, not the medium.",
-    soon: "Full case study soon",
+    lead: "I start with the problem, not the medium. A few selected projects; the full collection is one click away.",
+    cta: "Explore all case studies",
     items: [
-      { id: "van-heusen", client: "Van Heusen / ShopOS", title: "Personalising creativity at scale.",
-        blurb: "What changes when an advertisement is made for one viewer at a time, and the system has to make thousands of them.",
-        tags: ["Enterprise AI transformation", "Personalisation", "Generative film"] },
-      { id: "bmw", client: "BMW / Creatiwe", title: "Enterprise 3D visualisation.", tags: ["Creative technology", "3D"] },
-      { id: "metabloqs", client: "Metabloqs", title: "Making complex technology understandable.", tags: ["Investor storytelling", "Product narrative"] },
-      { id: "creatiwe", client: "Creatiwe Global", title: "Building a creative business.", tags: ["Commercial leadership", "Entrepreneurship"] },
-      { id: "creativeos", client: "CreativeOS", title: "Operating model innovation.", tags: ["Concept, not a shipped platform", "Creative operations"] }
+      { id: "fizzy-goblet", client: "Fizzy Goblet / ShopOS", title: "A castle without the cost.", stat: "3.8M views · 85% reported cost reduction" },
+      { id: "van-heusen", client: "Van Heusen / Aditya Birla Group", title: "One of our largest AI campaigns.", stat: "12,476 personalised films · 3 festivals" },
+      { id: "diljit-dosanjh", client: "BMW JOYTOWN / Diljit Dosanjh", title: "Live edits. Real-time artist storytelling.", stat: "Artist BTS · Live reels · Two days" },
+      { id: "gail-fire-simulation", client: "GAIL / ONGC", title: "Making dangerous situations safe to experience.", stat: "Industry 4.0 · VR · Safety training" }
     ]
   },
 
   career: {
-    label: "The plot thickens",
+    label: "Career",
     title: "A career with a few plot twists.",
-    hint: "Pick a poster.",
     items: [
-      { id: "shopos", company: "ShopOS", dates: "2026–present", role: "Senior Creative Lead", genre: "Science fiction",
-        tagline: "The future arrived. It needed a pitch deck.",
-        points: ["Enterprise AI", "29-member team", "BrandOS"] },
-      { id: "creatiwe", company: "Creatiwe Global", dates: "2022–2025", role: "Co-Founder & Creative Marketing Head", genre: "Entrepreneurial comedy",
-        tagline: "Seventeen departments. One phone number.",
-        points: ["₹2 Cr annual revenue", "25 core members, 250+ specialist network", "120+ programmes, 150M+ cumulative views"] },
-      { id: "metabloqs", company: "Metabloqs", dates: "2021–2022", role: "Creative Head", genre: "Virtual-world adventure",
-        tagline: "Explaining imaginary worlds to very real investors.",
-        points: ["Brand and product narratives", "Investor communications", "Supporting CHF 1.25M fundraising"] },
-      { id: "immersio", company: "Immersio Labs", dates: "2020", role: "Experiential Marketing Lead", genre: "Technology thriller",
-        tagline: "Reality was apparently not enough.",
-        points: ["AR and VR experiences", "Samsung", "Indian Oil"] },
-      { id: "fork", company: "Fork Media", dates: "2018–2020", role: "Head of Fiction Content", genre: "Independent cinema",
-        tagline: "Lights. Camera. Deadline.",
-        points: ["100+ fiction and branded films", "Mashable, IGN, AskMen", "Hauterfly, Curly Tales"] },
-      { id: "mirchi", company: "Radio Mirchi", dates: "2018", role: "Content Creator / Digital Intern", genre: "Coming-of-age",
-        tagline: "It started with a microphone.",
-        points: ["Early digital content", "Storytelling"] }
+      { id: "shopos", company: "ShopOS", dates: "2026–Present", role: "Senior Creative Lead", poster: "The Future Is Now",
+        summary: "Enterprise AI, 29-member team, BrandOS.", tagline: "The future arrived. It needed a pitch deck." },
+      { id: "creatiwe", company: "Creatiwe Global", dates: "2022–2025", role: "Co-Founder & Creative Marketing Head", poster: "The Founder",
+        summary: "₹2 Cr annual revenue; 25 core team members; 250+ specialists; 120+ programmes; 150M+ cumulative views.", tagline: "Seventeen departments. One phone number." },
+      { id: "metabloqs", company: "Metabloqs", dates: "2021–2022", role: "Creative Head", poster: "A World Beyond",
+        summary: "Product narratives and investor communication supporting CHF 1.25M fundraising.", tagline: "Explaining imaginary worlds to very real investors." },
+      { id: "immersio", company: "Immersio Labs", dates: "2020", role: "Experiential Marketing Lead", poster: "Reality, Extended",
+        summary: "AR/VR for Samsung and Indian Oil.", tagline: "Reality was apparently not enough." },
+      { id: "fork", company: "Fork Media", dates: "2018–2020", role: "Head of Fiction Content", poster: "Lights. Camera. Deadline.",
+        summary: "100+ fiction and branded films across digital media brands.", tagline: "Plot twists were easier than production schedules." },
+      { id: "mirchi", company: "Radio Mirchi", dates: "2018", role: "Content Creator / Digital Intern", poster: "On Air",
+        summary: "Early digital content and storytelling.", tagline: "It started with a microphone." }
     ]
   },
 
   education: {
-    title: "An unusual education",
+    title: "An unusual education.",
     closing: "Apparently, it all connects.",
     items: [
-      { id: "iima", place: "IIM Ahmedabad", years: "2026", degree: "Management in Creative Businesses", theme: "Strategy and scale",
-        detail: "Studied with Prof. Amit Karna, and developed the CreativeOS concept." },
-      { id: "thapar", place: "Thapar Institute", years: "2014–2018", degree: "B.E. Mechanical Engineering", theme: "Logic and systems",
-        detail: "Engineering by day; theatre, TEDx and cultural festivals the rest of the time." },
-      { id: "prayag", place: "Prayag Sangeet Samiti", years: "2012", degree: "B.A. Hindustani Classical Music", theme: "Emotion and expression",
+      { id: "iima", place: "IIM Ahmedabad", years: "2026", degree: "Management in Creative Businesses", theme: "Strategy & scale",
+        detail: "Prof. Amit Karna; CreativeOS concept." },
+      { id: "thapar", place: "Thapar Institute", years: "2014–2018", degree: "Mechanical Engineering", theme: "Logic & systems",
+        detail: "Theatre, TEDx, cultural festivals." },
+      { id: "prayag", place: "Prayag Sangeet Samiti", years: "2012", degree: "B.A. Hindustani Classical Music", theme: "Emotion & expression",
         detail: "First Division with Distinction." }
     ]
   },
 
   lab: {
-    label: "Things I believe. Things I build.",
+    label: "Lab",
     title: "Different disciplines. Connected thinking.",
     centre: "Creative Scientist",
     nodes: ["Music", "Engineering", "Technology", "Business", "Cinema", "Culture"],
-    accent: "AI has democratised execution. Not imagination.",
-    cta: "The Lab opens soon",
+    lead: "Good taste. Better systems. Human intelligence.",
     cards: [
-      { id: "creativeos", status: "Concept", title: "CreativeOS",
-        blurb: "An intent-to-execution concept connecting brand memory, specialised creative pods and tokenised capacity." },
-      { id: "workflows", status: "Prototypes", title: "AI workflows",
-        blurb: "ComfyUI graphs, Python scripts, APIs and agentic demonstrations." },
-      { id: "taste", status: "Practice", title: "Codifying taste",
-        blurb: "Repeatable human-in-the-loop evaluation and creative standards." },
-      { id: "culture", status: "Practice", title: "Creative culture",
-        blurb: "The conditions for flow, experimentation and emotional intelligence in a team." }
-    ]
+      { id: "creativeos", title: "CreativeOS", sub: "Operating model innovation", blurb: "Concept: brand memory, creative pods and tokenised capacity." },
+      { id: "workflows", title: "AI workflows", sub: "Applied creative intelligence", blurb: "ComfyUI graphs, Python, APIs and agentic demos." },
+      { id: "taste", title: "Codifying taste", sub: "Human judgment in machine systems", blurb: "Human-in-the-loop evaluation and standards." },
+      { id: "culture", title: "Creative culture", sub: "High-performing human teams", blurb: "Team sessions, experimentation and flow." }
+    ],
+    open: {
+      kicker: "Open Lab / Work in progress",
+      title: "Problems I'm currently losing sleep over.",
+      copy: "Explore active experiments, follow the thinking, and propose a contribution. First up: computational geometry for Jaipur Rugs.",
+      cta: "Enter the Lab"
+    }
   },
 
-  life: {
-    label: "Outside the brief",
+  about: {
+    label: "About",
     title: "Not everything needs a business model.",
-    dog: "Head of employee morale.",
     mentorsTitle: "People who shaped my thinking.",
     mentors: ["Prof. Amit Karna", "Aanchal Jain", "Nitin Saluja", "Chitra Malik", "Megha", "Marc"]
   },
 
   contact: {
-    label: "What's next?",
+    label: "Contact",
     title: "Curious about what comes next.",
     copy: "I'm interested in ambitious problems, meaningful stories and organisations that believe creativity and technology can change how businesses work.",
     line: "Let's make something interesting.",
     cta: "Get in touch",
-    cv: "Download CV"
+    cv: "Download CV",
+    outro: "The next chapter might be with you. Shall we talk?"
   },
 
   footer: {
@@ -284,23 +267,18 @@ window.CONTENT = {
   },
 
   notes: [
-    "1. Film titles match the ShopOS showcase labels (Fashion party film, Earbuds launch film, etc.). Swap in client-approved names if they exist.",
-    "2. Films are credited to the ShopOS studio and Akshaan's role reads 'Creative lead' on the home page. Confirm his exact role on each film, the brand behind each, and whether named team credits should be added.",
-    "3. Do not name the Fizzy Goblet celebrity until likeness and client clearance are confirmed. Footwear campaign celebrity also left unnamed.",
-    "4. ShopOS metrics (15,000 / 2,000 / 29 / 67% / 75% / ₹1 Cr+) are CV-reported. Verify scope, evidence and permission before publication.",
-    "5. 2,000 assets/day is labelled 'at peak' everywhere. Keep it that way.",
-    "6. CreativeOS: the CV reports selection at IIM-A Ventures / OpenAI Summer Residency. That wording is held off the page until the exact programme name is verified.",
-    "7. Brand wall: LEGO, L'Oréal, Porsche, PwC, CRED, Jio, Dabur and Saudi Ministry have no specific project in the sources, so their reveal shows the employer only, or 'Selected engagement' where the sources give no employer either (Porsche, PwC, Jio, Dabur, Saudi Ministry). Fill in or drop.",
-    "8. Brand wall uses typeset names, not logos. Swap in official logos once permission is confirmed.",
-    "9. Saudi entry reads 'Saudi Ministry' as in the brief; the earlier blueprint said 'Saudi Ministry of Investment'. Confirm the name.",
-    "10. CV spells 'Van Huesen'; the site uses 'Van Heusen'. CV should be corrected.",
-    "11. Case study cards are not links yet: the dedicated pages come next. Only Van Heusen has a real visual; the others are typographic until real artefacts are supplied.",
-    "12. Career posters are typographic. The brief asks for posters featuring Akshaan as protagonist; replace when the artwork exists.",
-    "13. Hero portrait is the on-set photo from the current site. 'Myself, considerably less so' uses the mountain photo. Supply a proper portrait and a genuinely funny photo.",
-    "14. Outside the brief: the dog, guitar and college tiles are empty slots waiting for real photos. Mentors show initials until portraits, full names, designations and permissions are confirmed. No testimonials are implied.",
-    "15. Thapar and IIM Ahmedabad inline artefacts are illustrations (a gear blueprint, a brick arch), not the official logos. Swap in authorised logos.",
-    "16. CV: set person.cv to the PDF path. Until then 'Download CV' opens an email asking for it.",
-    "17. CHF 1.25M is always 'supporting' fundraising. Creatiwe ₹2 Cr is annual revenue, not ARR; it stays out of the introduction and appears only in the career detail.",
-    "18. Cue's lines are jokes, not facts. Voice is off until the visitor turns it on; captions always show."
+    "1. Copy, order and Cue's lines on the home page are the unified wireframe (V21) verbatim. Case studies, Lab and 404 are generated from it; edit the wireframe and re-run tools/import_wireframe.py, or edit the generated HTML.",
+    "2. ShopOS: '$20M-funded ... backed by Binny Bansal's 3STATE Ventures' is from the wireframe and CV. Confirm it may be stated publicly.",
+    "3. The CV at assets/Akshaan_CV.pdf was taken from inside the wireframe file. It shows a date of birth and a phone number: swap in a version without them if they should not be public.",
+    "4. Brand rows use typeset names, not logos. Swap in official logos once permission is confirmed. The list (including agencies and collaborators) is the wireframe's.",
+    "5. Home films: titles match the ShopOS showcase labels; role reads 'Creative lead'. The wireframe asks for 'Project / exact role': confirm the role, brand and year on each.",
+    "6. Home case cards: Fizzy Goblet and Van Heusen use a film still; BMW JOYTOWN and GAIL / ONGC are typographic until real artefacts are supplied.",
+    "7. Case study pages keep every figure and caveat from the wireframe, including its own 'to be confirmed' notes. Boxes marked + are media the wireframe says is still pending.",
+    "8. The Fizzy Goblet case study names the celebrity, as the wireframe does. Confirm likeness and client clearance before publishing.",
+    "9. Career posters are typographic. The brief asks for posters featuring Akshaan as protagonist; replace when the artwork exists.",
+    "10. About: Music & guitar, Golden retriever and College memories are empty slots waiting for real photos. Mentors show initials until portraits, full names and permissions are confirmed.",
+    "11. Thapar and IIM Ahmedabad inline artefacts are illustrations (a gear blueprint, a brick arch), not the official logos.",
+    "12. Films page (films.html) is not in the wireframe, which marks the film library as a concept. It keeps the earlier ShopOS studio copy; Cue reuses its Films and closing lines there.",
+    "13. Voice: four candidate voices are recorded for the home page lines so one can be chosen (voice/lines.json). Lines on case study and Lab pages show captions only until the voice is picked."
   ].join("\n")
 };

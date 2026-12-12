@@ -37,29 +37,22 @@
     photos: photos,
     showreelVimeo: '1149425273',
     showreel: films.music.final,
-    portrait: photos.camera,
     shoposMark: 'assets/shopos-mark.svg',
-    shoposLoop: films.earbuds.final,
-    // small pictures set inside the introduction's text
+    // small pictures set inside the editorial text
     inline: {
       films: [films.party.final.poster, films.menswear.final.poster, films.footwear.final.poster, films.music.final.poster],
-      culture: photos.team,
-      me: photos.mountains
-    },
-    // a project still for the brand wall, where one exists
-    brandStills: {
-      'Prime Video': films.music.final.poster, 'SHEIN': films.menswear.final.poster,
-      'Van Heusen': films.party.final.poster, 'Fizzy Goblet': films.footwear.final.poster
+      culture: photos.team
     },
     // the four homepage films: clip per id in CONTENT.reel.items
     reel: { menswear: films.menswear.final, party: films.party.final, empire: films.empire.eps[0], footwear: films.footwear.final },
-    cases: { 'van-heusen': films.party.final.poster },
+    // home case cards: a real still where one exists
+    cases: { 'fizzy-goblet': films.footwear.final.poster, 'van-heusen': films.party.final.poster },
     // career posters: a real photo where one fits the job, otherwise the poster is typographic
     posters: { shopos: films.previz.final.poster, creatiwe: photos.stage, fork: photos.monitor },
-    // Outside the brief: [photo, caption]. A null photo is an empty slot waiting for the real picture.
+    // About: the wireframe's six tiles, in its order. [photo, caption]; a null photo is an empty slot waiting for the real picture.
     life: [
-      [photos.team, 'The team'], [photos.mountains, 'In the mountains'], [null, 'The golden retriever', 'dog'], [photos.museum, 'At the museum'],
-      [photos.aurora, 'Northern lights'], [photos.stage, 'On stage'], [null, 'Guitar and music'], [photos.summit, 'Tech & Innovation Summit, 2023'], [null, 'College']
+      [photos.camera, 'Film sets'], [null, 'Music & guitar'], [photos.mountains, 'Travel'],
+      [null, 'Golden retriever / Head of employee morale'], [null, 'College memories'], [photos.team, 'Creative team']
     ]
   };
 })();

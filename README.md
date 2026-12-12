@@ -12,28 +12,36 @@ Then open http://localhost:4321. Add `?nointro` to skip the loading word.
 
 ## What's where
 
-- `index.html`: the home page. One vertical scroll in nine chapters: hello and introduction, ShopOS, brands, films, case studies, career and education, lab, outside the brief, contact.
+- `index.html`: the home page. It follows Akshaan's unified wireframe (V21) section for section: hello and introduction, ShopOS, brands, films, cases, career and education, lab, about, contact.
+- `case-studies.html`, `case-studies/*.html`, `lab.html`, `lab/*.html`, `404.html`: generated from the wireframe by `tools/import_wireframe.py`. The words are the wireframe's; the look is this site's.
 - `films.html`: the films page.
-- `content.js`: all the copy, including Cue's lines and outfits. Read its `notes` before publishing: they list every fact, credit and asset that still needs confirming.
+- `content.js`: the home page copy, including the only lines Cue says. Read its `notes` before publishing: they list every fact, credit and asset that still needs confirming.
 - `media.js`: links to film, image and showreel media.
-- `js/cue.js`: Cue, the chrome orb. The sphere, its face and its outfits are ray-traced in one WebGL shader, so they turn together in 3D. Also seat following, sound and voice.
-- `js/app.js`: page behaviour (loading word, navigation, each chapter, films page, player).
-- `css/site.css`: styles. Palette: warm ivory `#F4F2ED`, ink `#181818`, grey `#C7C8C5`, indigo `#4B47E5`.
-- `voice/`: Cue's recorded lines. `lines.json` lists each line (caption, what the recording says, the audio file); `manifest.js` is generated from it.
-- `tools/build_voice.py`: rebuilds `voice/manifest.js` and the mp3 files from `voice/lines.json`.
+- `js/cue.js`: Cue, the narrator. The body, face and outfits are ray-traced in one WebGL shader, so they turn together in 3D. Also seat following, sound and voice.
+- `js/app.js`: page behaviour (loading word, navigation, each section, films page, player).
+- `css/site.css`: shared styles and the home page. `css/pages.css`: case studies, Lab and 404. Palette: warm ivory `#F4F2ED`, ink `#181818`, grey `#C7C8C5`, indigo `#4B47E5`.
+- `voice/`: Cue's recorded lines, one folder per voice. `lines.json` is the source; `manifest.js` is generated from it.
+- `assets/Akshaan_CV.pdf`: the CV the "Download CV" links serve.
 
-## Cue's voice
+## Re-importing the wireframe
 
-The voice is off until a visitor turns it on in the navigation; captions always show. To add or replace a recording, put its
-file path or URL in that line's `source` in `voice/lines.json` and run:
+```bash
+python3 tools/import_wireframe.py path/to/Akshaan_Unified_Website_Wireframe.html
+```
+
+This rewrites the case study, Lab and 404 pages. The home page is not generated: update `content.js` by hand.
+
+## Cue's voice and look (still being chosen)
+
+The button in the navigation opens a short list: four candidate voices and eight looks (orb or ghost, in several fills).
+The voice is off until a visitor picks one; captions always show. A look can also be set from the address bar, for example `?cue=aurora` or `?cue=ghost`.
+
+Once a voice is chosen, delete the other voices and their takes from `voice/lines.json`, then run:
 
 ```bash
 python3 tools/build_voice.py
 ```
 
-A line with no `source` still shows its caption, word by word, without audio.
+Once a look is chosen, keep only that entry in `LOOKSETS` in `js/cue.js`. With one voice and one look left, the list goes back to a plain on/off button.
 
-## Still to come
-
-Assets the page is waiting for are marked on the page itself ("Photo to come", "Full case study soon") and listed in `content.js` notes:
-the CV PDF (`person.cv`), a portrait, official logos, career poster artwork, personal and mentor photos, and the case study, lab and about pages.
+A line with no recording still shows its caption, word by word, without audio.
