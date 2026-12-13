@@ -106,7 +106,7 @@ html:not(.js) .buddy { display: none; }
 .seat { display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 10px; width: 100%; max-width: none; min-height: 0; margin-left: 0; margin-right: 0; }
 .seat .seat-slot { flex: 0 0 auto; width: 56px; height: 56px; }
 .seat .seat-say { max-width: 460px; text-wrap: pretty; }
-.seat-say { font-size: 15px; line-height: 1.5; color: var(--faint); text-wrap: balance; transition: opacity .28s var(--ease); }
+.seat-say { font-size: 15px; line-height: 1.5; color: var(--faint); text-wrap: balance; transition: opacity .14s var(--ease); }
 .seat-say.swap { opacity: 0; }
 .seat-say .w { color: var(--faint); transition: color .35s var(--ease); }
 html.js .seat:not(.said) .seat-say { opacity: 0; }
@@ -517,7 +517,7 @@ html[data-mark="violet"] { --mark: #8a3ffc; }
 @keyframes twinkle { 0%, 100% { opacity: 1; transform: none; } 50% { opacity: .35; transform: scale(.7) rotate(20deg); } }
 html:not(.motion) .marks .pen { stroke-dashoffset: 0; }
 .hero.pinned .hero-pin { position: sticky; top: 0; height: 100svh; }
-.hero.pinned .story-view { height: min(42svh, 420px); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); }
+.hero.pinned .story-view { margin: 0 -24px; padding: 0 24px; height: min(42svh, 420px); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); }
 .hero.pinned .story-track { will-change: transform; }
 .story-step { margin: 0 0 10px; font-size: 15px; color: var(--faint); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .story-step b { font-weight: 400; color: var(--ink); }

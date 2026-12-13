@@ -228,7 +228,7 @@
           if (i >= lines.length) { wait(html.classList.contains('voice-held') ? 4500 : 1100).then(function () { if (tok === token) end(); }); return; }
           at = i;
           if (i === lines.length - 1) { if (who) who.classList.add('in'); Cue.gaze(-.9, -.55, 420, 2600); Cue.look('wink'); }   // "this is Akshaan": he appears, Cue looks his way
-          Cue.tell(say, lines[i]).then(function () { if (tok === token) wait(550).then(function () { next(i + 1); }); });
+          Cue.tell(say, lines[i]).then(function () { if (tok === token) wait(90).then(function () { next(i + 1); }); });
         })(from);
       }
       function again() { if (!over && at >= 0) { arm(20000); play(0); } }
@@ -237,11 +237,14 @@
       scrollTo(0, 0);
       Cue.fx({ a: 0, s: .4 });
       arm(20000);
-      wait(250).then(function () {
+      var set = window.VOICE && VOICE.lines && VOICE.lines[Voice.id];
+      lines.forEach(function (l) { var v = set && set[l]; if (v) { var a = new Audio(); a.preload = 'auto'; a.src = ROOT + v.src; } });
+      wait(120).then(function () {
         if (over) return;
         Cue.hop(); Sound.sparkle();
-        return tween(800, outExpo, function (e) { Cue.fx({ a: e, s: .4 + .6 * e }); });
-      }).then(function () { return wait(150); }).then(function () { if (!over) play(0); });
+        tween(800, outExpo, function (e) { Cue.fx({ a: e, s: .4 + .6 * e }); });
+        return wait(260);
+      }).then(function () { if (!over) play(0); });
     });
   }
   // once the browser lets the voice play, Cue says the line it is sitting next to (the hello handles its own)
@@ -378,12 +381,14 @@
     statsEl.innerHTML = rowsHTML;
     var rowEls = $$('li', statsEl);
     // the photo groups: three small blocks each, tilted, dropped into the open space beside the text
-    var SHOTS = M.shots || {}, shotsEl = $('[data-shots]'), SLOTS = [
-      { l: 4, t: 0, w: 38, r: -6 }, { l: 52, t: 30, w: 44, r: 4 }, { l: 10, t: 64, w: 36, r: -3 }
-    ], SHAPE = { tall: '4 / 5', wide: '4 / 3', square: '1 / 1' };
+    var SHOTS = M.shots || {}, shotsEl = $('[data-shots]'), SLOTS = {    // where the photos sit, by how many there are
+      1: [{ l: 12, t: 16, w: 52, r: -4 }],
+      2: [{ l: 4, t: 2, w: 42, r: -5 }, { l: 50, t: 36, w: 46, r: 4 }],
+      3: [{ l: 4, t: 0, w: 38, r: -6 }, { l: 52, t: 30, w: 44, r: 4 }, { l: 10, t: 64, w: 36, r: -3 }]
+    }, SHAPE = { tall: '4 / 5', wide: '4 / 3', square: '1 / 1' };
     shotsEl.innerHTML = Object.keys(SHOTS).map(function (k) {
       return SHOTS[k].map(function (sh, j) {
-        var sl = SLOTS[j % SLOTS.length];
+        var set = SLOTS[Math.min(3, SHOTS[k].length)], sl = set[j % set.length];
         return '<figure data-b="' + k + '" style="left:' + sl.l + '%;top:' + sl.t + '%;width:' + sl.w + '%;--r:' + sl.r + 'deg;--d:' + (j * 90) + 'ms;aspect-ratio:' + (SHAPE[sh[1]] || '1 / 1') + '"><img src="' + sh[0] + '" alt="" decoding="async" loading="lazy"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></figure>';
       }).join('');
     }).join('');
@@ -429,7 +434,7 @@
         li.classList.toggle('on', on); li.classList.toggle('now', rb === b);
       });
       stepEl.innerHTML = '<b>' + two(b + 1) + '</b> / ' + two(SN);
-      shotEls.forEach(function (f) { f.classList.toggle('on', +f.dataset.b === b); });
+      shotEls.forEach(function (f) { f.classList.toggle('on', heroLive && +f.dataset.b === b); });
       if (!first && heroLive) { Sound.tick(); dress(); }
     }
     function heroFrame(vh) {
@@ -493,6 +498,7 @@
     /* Cue's hello ends, then the hero rises and its first numbers count up */
     started.then(function () {
       revealAll(); heroLive = true;
+      shotEls.forEach(function (f) { f.classList.toggle('on', +f.dataset.b === beat); });
       setTimeout(function () { countUp(rowEls.filter(function (li) { return li.classList.contains('on'); }).map(function (li) { return li.lastElementChild; })); }, 300);
     });
 

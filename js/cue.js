@@ -450,7 +450,7 @@
     return new Promise(function (res) {
       var had = !reduce && say.textContent.trim();
       say.classList.add('swap');
-      setTimeout(function () { say.dataset.line = text; setLine(say, text); say.classList.remove('swap'); sayLine(say).then(res); }, had ? 280 : 0);
+      setTimeout(function () { say.dataset.line = text; setLine(say, text); say.classList.remove('swap'); sayLine(say).then(res); }, had ? 140 : 0);
     });
   }
   function prepSeat(seat) {
