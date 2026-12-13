@@ -303,11 +303,17 @@
         })(from);
       }
       function again() { if (!over && at >= 0) { arm(20000); play(0); } }
+      // a label whose letters roll up and round, one after another, when the button is pointed at
+      function roll(text) {
+        var row = text.split('').map(function (ch, i) { return '<i style="--i:' + i + '">' + (ch === ' ' ? '&nbsp;' : esc(ch)) + '</i>'; }).join('');
+        return '<span class="roll" aria-hidden="true"><span>' + row + '</span><span>' + row + '</span></span>';
+      }
       // the question, under Cue, once it has appeared: nothing is said or written until one of the two is chosen
       function ask() {
         box = d.createElement('div'); box.className = 'intro-ask';
-        box.innerHTML = '<button type="button" class="ask-yes"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg><span>Unlock voice</span></button>' +
-          '<button type="button" class="ask-no">Continue without it</button>';
+        box.innerHTML = '<button type="button" class="ask-yes"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>' + roll('Unlock voice') + '</button>' +
+          '<button type="button" class="ask-no">' + roll('Continue without it') + '</button>';
+        box.firstChild.setAttribute('aria-label', 'Unlock voice'); box.lastChild.setAttribute('aria-label', 'Continue without it');
         stage.appendChild(box); stage.classList.add('asking'); html.classList.add('asking');
         requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('in'); }); });
         box.firstChild.addEventListener('click', function () { pick(true); });
