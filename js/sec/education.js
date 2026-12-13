@@ -71,7 +71,7 @@
           row.scrollTo({ left: snapAt, behavior: 'smooth' });
           for (q = k; q < n; q++) shift[q] = sx;
         } else {
-          var slot = row.getBoundingClientRect(), pad = clamp(slot.left - 10, 0, 26), lo = slot.left - pad, hi = slot.right + pad, step = w + g;
+          var slot = row.getBoundingClientRect(), pad = clamp(slot.left - 14, 0, 26), lo = slot.left - pad, hi = slot.right + pad, step = w + g;
           var gapL = k > 0 ? r[k].left - r[k - 1].right - g : r[k].left - lo;                  // clear space beside the book as things stand
           var gapR = k < n - 1 ? r[k + 1].left - r[k].right - g : hi - r[k].right;
           var roomL = k > 0 ? Math.max(0, r[k].left - lo - k * step - gapL) : 0;               // what the neighbours could give up by closing ranks
@@ -128,7 +128,8 @@
     });
     document.addEventListener('pointerdown', function (e) { if (open >= 0 && !(e.target.closest && e.target.closest('.ed-item'))) set(-1); });
     row.addEventListener('scroll', function () { if (open >= 0 && phone.matches && performance.now() > holdUntil && Math.abs(row.scrollLeft - snapAt) > 30) set(-1); }, { passive: true });
-    addEventListener('resize', function () { if (open >= 0) set(-1); });
+    var lastW = innerWidth;
+    addEventListener('resize', function () { if (innerWidth !== lastW) { lastW = innerWidth; if (open >= 0) set(-1); } });   // a phone's address bar coming and going is not a new layout
 
     // the pen lines between the books draw themselves when the row comes into view
     if (!api.reduce && 'IntersectionObserver' in window) {

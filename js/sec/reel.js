@@ -155,7 +155,7 @@
       screen.insertBefore(shot, playIcon);
       if (!first) { var s = shot; requestAnimationFrame(function () { requestAnimationFrame(function () { s.classList.add('on'); }); }); }
       if (old) { var v = old.querySelector('video'); if (v) { try { v.pause(); } catch (e) {} } setTimeout(function () { dropShot(old); }, reduce ? 0 : 650); }
-      capT.textContent = t; capN.textContent = two(k + 1) + ' / ' + two(N);
+      capT.textContent = t; capN.textContent = two(k + 1);              // the same number as the one lit beside its window
       view.setAttribute('aria-label', (t ? 'Play “' + t + '”' : 'Play film ' + (k + 1)) + ' with sound');
       disc.setAttribute('aria-label', 'Reel of films. In the viewer: film ' + (k + 1) + ' of ' + N + (t ? ', ' + t : '') + '. Left and right arrow keys turn the reel, Enter plays this film with sound.');
       clearTimeout(vidTimer);
