@@ -48,6 +48,13 @@
     showreelVimeo: '1149425273',
     showreel: films.music.final,
     // Ring icon art: a poster, or a glyph class (see .g-* in site.css)
+    // Brand logos (official marks, from Wikimedia Commons and the Katalog site). A brand with no entry shows its name in type.
+    logos: {
+      'Prime Video': 'assets/brands/prime-video.svg', 'SHEIN': 'assets/brands/shein.svg', 'Van Heusen': 'assets/brands/van-heusen.png',
+      'BMW': 'assets/brands/bmw.svg', 'LEGO': 'assets/brands/lego.svg', "L'Oréal": 'assets/brands/loreal.svg', 'Samsung': 'assets/brands/samsung.svg',
+      'Porsche': 'assets/brands/porsche.svg', 'Mothercare': 'assets/brands/mothercare.svg', 'Amazon Basics': 'assets/brands/amazon-basics.png',
+      'Indian Oil': 'assets/brands/indian-oil.svg', 'Coca-Cola': 'assets/brands/coca-cola.svg', 'PwC': 'assets/brands/pwc.svg', 'Accenture': 'assets/brands/accenture.svg'
+    },
     // 02 ShopOS deck: each engagement's film (video + poster) and the brand's logo. A logo of null shows the name set in type;
     // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
     work: {

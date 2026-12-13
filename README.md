@@ -19,6 +19,8 @@ Run it once and leave it open (on a Mac you can double-click `Preview.command` i
 - `media.js`: links to film, image and showreel media.
 - `js/cue.js`: Cue, the narrator. The body, face and outfits are ray-traced in one WebGL shader, so they turn together in 3D. Also seat following, sound and voice.
 - `js/helix.js`: the ShopOS work as a spiral of cards that breaks into print grain at its edges (a plain-JavaScript port of the dither helix carousel reference; WebGL2, with a plain list as the fallback).
+- The films floor (in `js/app.js` and `css/site.css`): the film stills lie on a tilted ground grid that runs toward you as you scroll, after labs.griflan.com; our own CSS 3D build.
+- `assets/brands/`: official brand logos (Wikimedia Commons, the Katalog site). A brand without a file shows its name in type; add the file and a line in `media.js` → `logos`.
 - `js/app.js`: page behaviour (Cue's hello, the scroll-read first screen, navigation, each section, films page, player).
 - `css/site.css`: the original styles, plus a block at the end for what the new order needs (Cue's hello, the first screen, voice list, phone fixes). `css/pages.css`: case studies, Lab and 404.
 - `voice/`: Cue's recorded lines, one folder per voice. `lines.json` is the source; `manifest.js` is generated from it.

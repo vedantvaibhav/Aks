@@ -1,5 +1,5 @@
 /* Imagined by Akshaan. Structural recreation of the adamperlis.com home page. */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Geist+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap");
 
 :root {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter Variable", "Inter", system-ui, sans-serif;
@@ -307,12 +307,26 @@ img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; backg
 .statement .seat { margin: 60px auto 0; }
 
 /* ---------- Reel bento ---------- */
-.reel { height: 230vh; }
+.reel { height: 340vh; }
 .reel-sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; place-items: center; }
-.bento {
-  display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 15vh; gap: 14px;
-  width: max(1250px, 112vw); transform-origin: 50% 50%; will-change: transform;
+/* the films floor: a ground plane tilted away to a horizon, the work lying on it in small groups */
+.floor { position: absolute; inset: 0; overflow: hidden; perspective: 1000px; perspective-origin: 50% 18%; -webkit-mask-image: linear-gradient(transparent 2%, #000 34%); mask-image: linear-gradient(transparent 2%, #000 34%); }
+.floor-plane {
+  position: absolute; left: 50%; bottom: 0; width: 5200px; margin-left: -2600px; transform-origin: 50% 100%; will-change: transform;
+  background-image: linear-gradient(to right, rgba(0,0,0,.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,.1) 1px, transparent 1px);
+  background-size: 200px 200px; background-position: 50% 100%;
 }
+.floor-groups { position: absolute; left: 50%; bottom: 0; }
+.fgroup { position: absolute; width: 560px; height: 330px; display: grid; grid-template-columns: 1.55fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; }
+.fgroup .ftile:nth-child(3) { grid-column: 1; }
+.ftile { position: relative; display: block; border-radius: 6px; overflow: hidden; background: var(--well); box-shadow: 0 0 0 1px rgba(0,0,0,.05); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+.ftile img, .ftile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ftile video { opacity: 0; transition: opacity .3s var(--ease); }
+.ftile video.on { opacity: 1; }
+.ftile.stat { display: grid; place-content: center; text-align: center; background: #fff; }
+.ftile.stat b { font-size: 34px; font-weight: 500; letter-spacing: -.04em; line-height: 1.1; }
+.ftile.stat span { font-size: 13px; color: var(--muted); }
+@media (hover: hover) { a.ftile:hover { transform: translateZ(26px); box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 30px 40px rgba(0,0,0,.18); z-index: 2; } }
 .tile { position: relative; border-radius: 22px; overflow: hidden; background: var(--well); box-shadow: inset 0 0 0 1px rgba(0,0,0,.04); }
 .tile img, .tile video { width: 100%; height: 100%; object-fit: cover; }
 .tile.t2 { grid-row: span 2; }
@@ -330,7 +344,7 @@ img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; backg
 .dial-face { position: absolute; inset: 0; border-radius: 50%; will-change: transform; }
 .dial-face .tick { position: absolute; left: 50%; top: 0; width: 1px; height: 10px; background: #c8c7c0; transform-origin: 50% calc(min(1500px, 122vw) / 2); }
 .dial-face .tick.major { height: 22px; width: 1.5px; background: #9d9c95; }
-.dial-face .lab { position: absolute; left: 50%; top: 40px; transform-origin: 50% calc(min(1500px, 122vw) / 2 - 40px); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.dial-face .lab { transition: opacity .4s var(--ease); position: absolute; left: 50%; top: 40px; transform-origin: 50% calc(min(1500px, 122vw) / 2 - 40px); font-size: 13px; color: var(--muted); white-space: nowrap; }
 .dial-face .lab span { display: inline-block; transform: translateX(-50%); transition: color .3s, font-weight .3s; }
 .dial-face .lab.on span { color: var(--ink); font-weight: 400; }
 .dial-knob { position: absolute; left: 50%; top: calc(14vh - 26px); transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; }
@@ -352,7 +366,22 @@ img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; backg
 .clients h4 { text-align: center; font-size: 15px; color: var(--muted); font-weight: 400; margin: 0 0 22px; }
 .train { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
 .train-track { display: flex; gap: 56px; width: max-content; animation: train 60s linear infinite; padding: 6px 0; }
-.train-track span { font-size: 13px; white-space: nowrap; color: var(--muted); }
+.train-track span { display: inline-flex; align-items: center; height: 44px; font-size: 15px; white-space: nowrap; color: var(--muted); }
+/* brand logos: grey until pointed at, sized by eye so wordmarks and badges carry the same weight */
+.blogo { display: block; height: 22px; width: auto; filter: grayscale(1) contrast(1.1); opacity: .62; transition: filter .3s, opacity .3s; }
+.blogo[data-brand="bmw"], .blogo[data-brand="lego"], .blogo[data-brand="indian-oil"] { height: 36px; }
+.blogo[data-brand="pwc"] { height: 62px; margin: 0 -14px; }
+.blogo[data-brand="coca-cola"], .blogo[data-brand="amazon-basics"], .blogo[data-brand="prime-video"] { height: 32px; }
+.blogo[data-brand="accenture"], .blogo[data-brand="mothercare"] { height: 27px; }
+.blogo[data-brand="shein"], .blogo[data-brand="samsung"], .blogo[data-brand="porsche"], .blogo[data-brand="l-or-al"] { height: 17px; }
+.blogo[data-brand="van-heusen"] { height: 20px; }
+@media (hover: hover) { .train-track span:hover .blogo { filter: none; opacity: 1; } }
+.dial-face .lab .blogo { height: 13px; }
+.dial-face .lab .blogo[data-brand="bmw"], .dial-face .lab .blogo[data-brand="lego"] { height: 22px; }
+.dial-face .lab .blogo[data-brand="prime-video"] { height: 19px; }
+.dial-face .lab.on .blogo { filter: none; opacity: 1; }
+.dial-card .wordcard .blogo.big { height: auto; width: 38%; max-height: 40%; filter: none; opacity: 1; object-fit: contain; }
+.dial-card .wordcard .blogo.big[data-brand="lego"], .dial-card .wordcard .blogo.big[data-brand="bmw"] { width: 22%; }
 @keyframes train { to { transform: translateX(-50%); } }
 
 /* ---------- 02 Chapters (testimonial carousel shape) ---------- */
@@ -464,9 +493,6 @@ img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; backg
   .hero-top { flex-direction: column; gap: 22px; }
   .dial-sec .seat { top: auto; bottom: 5vh; max-width: calc(100vw - 36px); }
   .cards, .fgrid.two { grid-template-columns: 1fr; }
-  .bento { grid-template-columns: repeat(3, 1fr); width: 150vw; }
-  .bento .tile:nth-child(n+10) { display: none; }
-  .tile.hero-tile { grid-column: 2; }
   .chap-card { border-radius: 20px; }
   .chap-stage { height: 230px; }
 }
@@ -697,7 +723,7 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
   .cards { grid-template-columns: 1fr 1fr; gap: 26px 14px; }
   .card h3 em { display: block; }
   .card .thumb { border-radius: 16px; }
-  .reel { height: 200vh; }
+  .reel { height: 260vh; }
   .reel .seat.bubble { left: auto; right: 14px; bottom: 4vh; max-width: calc(100% - 28px); }
   .reel-frame { aspect-ratio: 16 / 10; }
   .reel-cap { flex-direction: column; gap: 6px; padding: 12px 18px; }
@@ -718,3 +744,16 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
   .voice-pop { position: fixed; left: 12px; right: 12px; top: 68px; width: auto; transform: none; }
   .tile .tag { font-size: 11px; }
 }
+
+/* =====================================================================================================
+   Consistency pass
+   ===================================================================================================== */
+/* One typeface. What was set in a monospace (years, small tags, the menu's numbers) now uses the body face with
+   even-width figures; only the Lab's code thumbnails keep a code face. */
+:root { --font-mono: var(--font-sans); }
+.lab-thumb div { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.menu li a span, .edu .stats li > b, .helix-count, .story-step, .chap-ctrl { font-variant-numeric: tabular-nums; }
+/* One size for every section's title line: the reading size of the introduction, in the regular weight */
+.explore .head strong, .reel-head strong, .chap-title, .edu-title, .closing h2, .dial-brand { font-size: 22px; line-height: 1.35; font-weight: 400; letter-spacing: -.02em; }
+.explore .head { max-width: 560px; }
+.explore .head p { margin-top: 8px; }

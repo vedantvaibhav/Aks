@@ -153,7 +153,26 @@
       return sgn;
     }
     step.busy = function () { return performance.now() < lockUntil; };   // still settling the last step
+    step.hold = function () { acc = 0; stepAt = performance.now(); lockUntil = stepAt + 620; };   // swallow the rest of the gesture that brought us here
     return step;
+  }
+  // One stop per swipe through a section that holds the screen: `count` stops, `cur()` the one showing, `go(n)` moves to
+  // stop n. Arriving in the section ends the swipe that brought you there; past the last stop, or above the first, the
+  // page carries on.
+  function stepThrough(sec, count, cur, enabled, go) {
+    var det = Detent(), inside = false;
+    wheelGuards.push(function (dy) {
+      if (!enabled()) return false;
+      var top = sec.getBoundingClientRect().top + scrollY, span = sec.offsetHeight - innerHeight, y = scrollY - top;
+      if (y < -2 || y > span + 2) { inside = false; return false; }
+      if (!inside) { inside = true; if (y < span * .5 ? dy > 0 : dy < 0) { det.hold(); glideTo(top + (dy > 0 ? 0 : span)); return true; } }
+      var i = cur();
+      if (dy > 0 && i === count - 1 && y >= span - 2 && !det.busy()) return false;
+      if (dy < 0 && i === 0 && y <= 2 && !det.busy()) return false;
+      var st = det(dy);
+      if (st) go(Math.max(0, Math.min(count - 1, i + st)), top, span);
+      return true;
+    });
   }
   // the feel of landing somewhere: a tick (with sound on), a short buzz where the device allows it, a small give
   function landed(el) {
@@ -645,43 +664,88 @@
 
     $('[data-shop-paras]').innerHTML = C.carousel.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
 
-    /* Reel wall */
-    var bento = $('[data-bento]'), tiles = '', list = M.reel.slice(), k = 0;
-    var statTiles = [['15,000', 'individualised ads'], ['2,000', 'assets a day, at peak'], ['40', 'episodes a series'], ['75%', 'shorter timelines']];
-    var playIdx = { 1: 1, 4: 1, 9: 1, 13: 1 };
-    for (var i = 0; i < 18; i++) {
-      if (i === 7) tiles += '<div class="tile hero-tile"><video src="' + M.reelHero.video + '" poster="' + M.reelHero.poster + '" muted loop playsinline preload="metadata" data-autoplay></video></div>';
-      var it = list[i % list.length];
-      if (!it) { var stt = statTiles[k++ % statTiles.length]; tiles += '<div class="tile" style="display:grid;place-items:center;text-align:center;background:#fff"><div><div style="font-size:30px;font-weight:600;letter-spacing:-.04em">' + stt[0] + '</div><div class="muted" style="font-size:11px">' + stt[1] + '</div></div></div>'; continue; }
-      var c = it[0];
-      tiles += '<div class="tile">' + (playIdx[i] ? '<video src="' + c.video + '" poster="' + c.poster + '" muted loop playsinline preload="none" data-autoplay></video>' : '<img src="' + c.poster + '" alt="" loading="lazy">') + '<span class="tag">' + esc(it[1]) + '</span></div>';
+    /* 04 Films: a bird's-eye floor, after labs.griflan.com (our own build, in CSS 3D). The work lies in small groups on a
+       ground grid that tilts away to a horizon; scrolling runs the ground toward you, the pointer (or a sideways swipe)
+       slides it left and right, and a tile plays its film while the pointer is on it. */
+    var floorEl = $('[data-floor]'), planeEl = $('[data-floor-plane]'), reelSec = $('[data-reel]');
+    var pool = [];
+    (M.reel || []).forEach(function (it) { if (it) pool.push(it[0]); });
+    Object.keys(M.films).forEach(function (k) {
+      var f = M.films[k];
+      [f.final, f.bts].concat(f.eps || []).forEach(function (c) { if (c && pool.indexOf(c) < 0) pool.push(c); });
+    });
+    var F_COLS = 3, F_ROWS = 6, CW = 560, CH = 330, GAP_X = 210, PITCH = 590, F_W = F_COLS * CW + (F_COLS - 1) * GAP_X;
+    var floorStats = [['15,000', 'individualised ads'], ['2,000', 'assets a day, at peak'], ['40', 'episodes a series'], ['75%', 'shorter timelines']];
+    var fh2 = '', pi = 0, si = 0;
+    for (var fr = 0; fr < F_ROWS; fr++) for (var fc = 0; fc < F_COLS; fc++) {
+      var cells = '', flip = (fr + fc) % 2;
+      for (var ft = 0; ft < 4; ft++) {
+        var big = flip ? (ft === 1 || ft === 2) : (ft === 0 || ft === 3);
+        if (ft === 3 && (fr * F_COLS + fc) % 4 === 1) { var stt = floorStats[si++ % floorStats.length]; cells += '<div class="ftile stat' + (big ? ' big' : '') + '"><b>' + stt[0] + '</b><span>' + stt[1] + '</span></div>'; continue; }
+        var c = pool[pi++ % pool.length];
+        cells += '<a class="ftile' + (big ? ' big' : '') + '" href="films.html" data-video="' + c.video + '" tabindex="-1"><img src="' + c.poster + '" alt="" loading="lazy" decoding="async"></a>';
+      }
+      // rows run from the far end (top of the plane) to the near end, so the first row to arrive is the last one drawn
+      fh2 += '<div class="fgroup" style="left:' + (fc * (CW + GAP_X)) + 'px;top:' + ((F_ROWS - 1 - fr) * PITCH) + 'px">' + cells + '</div>';
     }
-    bento.innerHTML = tiles;
-    var reelSec = $('[data-reel]');
-    var vids = $$('video[data-autoplay]', bento);
-    new IntersectionObserver(function (es) { es.forEach(function (e) { vids.forEach(function (v) { if (e.isIntersecting && !reduce) v.play().catch(function () {}); else v.pause(); }); }); }, { threshold: .05 }).observe(reelSec);
+    planeEl.innerHTML = '<div class="floor-groups" style="width:' + F_W + 'px;height:' + (F_ROWS * PITCH) + 'px;margin-left:' + (-F_W / 2) + 'px">' + fh2 + '</div>';
+    planeEl.style.height = (F_ROWS * PITCH) + 'px';
+    var fy = null, fx = 0, fxT = 0, fPan = 0, FLOOR_START = -150, FLOOR_TRAVEL = (F_ROWS - 2.2) * PITCH;
+    function floorFrame() {
+      var p = reduce ? 0 : progress(reelSec), ty = FLOOR_START + FLOOR_TRAVEL * p;
+      fy = fy == null ? ty : fy + (ty - fy) * .14;
+      fx += (fxT + fPan - fx) * .08;
+      var k = Math.max(.5, Math.min(1.15, innerWidth / 1440));      // the whole floor shrinks on a small screen
+      planeEl.style.transform = 'scale(' + k.toFixed(3) + ') rotateX(62deg) translate3d(' + fx.toFixed(1) + 'px,' + fy.toFixed(1) + 'px,0)';
+    }
+    floorEl.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') fxT = -(e.clientX / innerWidth - .5) * 260; });
+    floorEl.addEventListener('pointerleave', function () { fxT = 0; });
+    // a sideways swipe slides the ground; it eases back when left alone
+    floorEl.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { fPan = clamp(fPan - e.deltaX * .8, -520, 520); clearTimeout(floorEl._t); floorEl._t = setTimeout(function () { fPan = 0; }, 1600); } }, { passive: true });
+    // a tile plays its film while the pointer rests on it
+    planeEl.addEventListener('pointerover', function (e) {
+      var t = e.target.closest && e.target.closest('.ftile[data-video]');
+      if (!t || e.pointerType !== 'mouse' || reduce || t.querySelector('video')) return;
+      var v = d.createElement('video');
+      v.muted = true; v.loop = true; v.playsInline = true; v.src = t.dataset.video;
+      t.appendChild(v);
+      v.play().then(function () { v.classList.add('on'); }).catch(function () {});
+    });
+    planeEl.addEventListener('pointerout', function (e) {
+      var t = e.target.closest && e.target.closest('.ftile[data-video]');
+      if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return;
+      var v = t.querySelector('video'); if (v) { v.pause(); t.removeChild(v); }
+    });
 
     /* Brand dial */
     var dItems = C.dial.items, nD = dItems.length, step = 9, face = $('[data-dial-face]'), fh = '';
     for (var t = -120; t < 120; t++) fh += '<i class="tick' + (t % 6 === 0 ? ' major' : '') + '" style="transform:rotate(' + (t * 1.5) + 'deg)"></i>';
-    dItems.forEach(function (b, i) { fh += '<div class="lab" data-lab="' + i + '" style="transform:rotate(' + (i * step) + 'deg)"><span>' + esc(b.brand) + '</span></div>'; });
+    var LOGOS = M.logos || {};
+    function brandMark(name, cls) {                      // the brand's logo where we have it, its name in type where we do not
+      var src = LOGOS[name];
+      return src ? '<img class="blogo ' + (cls || '') + '" src="' + ROOT + src + '" alt="' + esc(name) + '" data-brand="' + esc(name.toLowerCase().replace(/[^a-z]+/g, '-')) + '" loading="lazy">' : esc(name);
+    }
+    dItems.forEach(function (b, i) { fh += '<div class="lab" data-lab="' + i + '" style="transform:rotate(' + (i * step) + 'deg)"><span>' + brandMark(b.brand) + '</span></div>'; });
     face.innerHTML = fh;
     var card = $('[data-dial-card]');
-    card.innerHTML = dItems.map(function (b) { var m = M.dial[b.brand]; return m && m.poster ? '<img src="' + m.poster + '" alt="" loading="lazy">' : '<div class="wordcard">' + esc(b.brand) + '</div>'; }).join('');
+    card.innerHTML = dItems.map(function (b) { var m = M.dial[b.brand]; return m && m.poster ? '<img src="' + m.poster + '" alt="" loading="lazy">' : '<div class="wordcard">' + brandMark(b.brand, 'big') + '</div>'; }).join('');
     var cards = [].slice.call(card.children), labs = $$('[data-lab]', face), dialSec = $('[data-dial-sec]'), brandEl = $('[data-dial-brand]'), lineEl = $('[data-dial-line]'), curD = -1, rot = 0;
     function setDial(i) {
-      if (i === curD) return; curD = i;
+      if (i === curD) return;
+      var firstD = curD < 0; curD = i;
       cards.forEach(function (c, j) { c.classList.toggle('on', j === i); });
-      labs.forEach(function (l, j) { l.classList.toggle('on', j === i); });
+      labs.forEach(function (l, j) { l.classList.toggle('on', j === i); l.style.opacity = Math.abs(j - i) > 4 ? '0' : ''; });
       brandEl.textContent = dItems[i].brand; lineEl.textContent = dItems[i].line;
-      Sound.tick();
+      if (!firstD) landed(null);
     }
     setDial(0);
+    stepThrough(dialSec, nD, function () { return curD; }, function () { return !reduce && getComputedStyle($('.dial-sticky')).position === 'sticky'; },
+      function (n, top, span) { glideTo(top + n / (nD - 1) * span); });
 
 
     /* Train: two rows of names, drifting opposite ways */
     C.clients.rows.forEach(function (row, i) {
-      var names = row.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('');
+      var names = row.map(function (n) { return '<span>' + brandMark(n) + '</span>'; }).join('');
       $('[data-train="' + i + '"]').innerHTML = names + names;
     });
 
@@ -717,7 +781,7 @@
     /* The timeline holds the screen while it is read: each scroll gesture moves one job along (the arrows and a swipe on
        the pictures too, moving the page to match). Past the last job, or above the first, the page carries on. Phones and
        short screens get the plain carousel. */
-    var chRun = $('[data-chap-run]'), chPinned = false, chStep = Detent();
+    var chRun = $('[data-chap-run]'), chPinned = false;
     function chMode() {
       chPinned = !reduce && innerWidth > 640 && innerHeight >= 600;
       chRun.classList.toggle('pinned', chPinned);
@@ -735,16 +799,7 @@
       requestAnimationFrame(chFrame);
     }
     requestAnimationFrame(chFrame);
-    wheelGuards.push(function (dy) {
-      if (!chPinned) return false;
-      var y = scrollY - chTop(), span = chSpan();
-      if (y < -2 || y > span + 2) return false;
-      if (dy > 0 && cur === ch.length - 1 && y >= span - 2) return false;
-      if (dy < 0 && cur === 0 && y <= 2) return false;
-      var st = chStep(dy);
-      if (st) chGo(cur + st);
-      return true;
-    });
+    stepThrough(chRun, ch.length, function () { return cur; }, function () { return chPinned; }, function (n) { chGo(n); });
     $('[data-chap-prev]').addEventListener('click', function () { chGo(cur - 1); });
     $('[data-chap-next]').addEventListener('click', function () { chGo(cur + 1); });
     var sx = null;
@@ -809,9 +864,7 @@
         bleed += (bp - bleed) * .1; var q = 1 - bleed;
         sr.style.clipPath = 'inset(' + (4 * q).toFixed(2) + '% ' + (5 * q).toFixed(2) + '% round ' + (20 * q).toFixed(1) + 'px)';
       }
-      // reel zoom out
-      var rp = reduce ? 1 : ease(progress(reelSec));
-      bento.style.transform = 'scale(' + (2.6 - 1.6 * rp).toFixed(3) + ')';
+      floorFrame();
       // dial
       var dp = reduce ? 0 : progress(dialSec), f = dp * (nD - 1);
       rot += (-f * step - rot) * .18;
