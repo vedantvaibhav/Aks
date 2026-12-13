@@ -1007,6 +1007,8 @@
     },
     set: function (o) { Object.assign(st, o); Object.assign(tg, o); },
     fx: function (o) { Object.assign(fx, o); },
+    rescan: function () { seats = [].slice.call(document.querySelectorAll('.seat')); seats.forEach(prepSeat); },
+    blink: function (slow) { blinkNow(performance.now(), !!slow); },
     gaze: function (x, y, ms, hold) { gaze = { x: x, y: y, ms: ms || 380, until: performance.now() + (hold || 4000) }; },
     hop: function () { if (!reduce) { hopAt = performance.now(); popAt = hopAt + 60; } },
     wear: function (id) { outfit = WEAR_ID[id] != null ? id : 'none'; },

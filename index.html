@@ -25,7 +25,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Instrument+Serif:ital@1&display=swap">
-<link rel="stylesheet" href="css/site.css?v=1214l">
+<link rel="stylesheet" href="css/site.css?v=1214m">
+<link rel="stylesheet" href="css/sec/reel.css?v=1214m">
+<link rel="stylesheet" href="css/sec/career.css?v=1214m">
+<link rel="stylesheet" href="css/sec/education.css?v=1214m">
+<link rel="stylesheet" href="css/sec/lab.css?v=1214m">
+<link rel="stylesheet" href="css/sec/about.css?v=1214m">
 </head>
 <body data-page="home">
 
@@ -77,16 +82,16 @@
         <div class="grid-note"><div class="gn"><i class="tape"></i><i class="pin"></i><svg class="doodle" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 4c-9 0-16 7-15.500 16.500C5 30 12 36 21 35.500 30 35 36 28 35.500 19 35 11 29 4 19 4.500"/><path d="M14 16v3M26 15v3M12 24c4 6 13 6 17-.500"/></svg><p data-c="carousel.aside"></p></div></div>
       </div>
       <div class="show" data-show>
-        <a class="show-frame" data-show-frame aria-label="Open the case study" tabindex="-1"></a>
-        <div class="show-cap" aria-live="polite">
-          <div class="show-info">
+        <div class="show-stage" data-show-frame></div>
+        <div class="show-cap">
+          <div class="show-info" aria-live="polite">
             <div class="helix-logo" data-hx-logo></div>
             <h3 data-hx-name></h3>
             <p class="helix-blurb" data-hx-blurb></p>
-            <a class="helix-open" data-hx-open>Open case study &rarr;</a>
           </div>
-          <div class="show-dots" data-show-dots></div>
+          <a class="helix-open" data-hx-open>Open case study &rarr;</a>
         </div>
+        <div class="show-bar"><span class="show-count" data-hx-count></span><div class="show-dots" data-show-dots></div></div>
       </div>
     </div>
   </section>
@@ -115,10 +120,7 @@
           <div class="logo-grid" data-logo-grid aria-label="Brands, agencies and collaborators"></div>
           <p class="clients-note" data-c="clients.caption"></p>
         </div>
-        <div class="reel-side">
-          <div class="vreel" data-vreel></div>
-          <div class="reel-cta"><button type="button" class="btn-chrome" data-showreel-open data-c="work.play"></button><a class="link-arrow" href="films.html" data-c="showreel.linkLabel"></a></div>
-        </div>
+        <div class="reel-side" data-sec="reel"></div>
       </div>
     </div>
   </section>
@@ -133,54 +135,34 @@
     <p class="more"><a class="link-arrow" href="case-studies.html" data-tip="cases" data-c="cases.allCta"></a></p>
   </section>
 
-  <!-- 06 Career: the jobs on the left, the one being read in the middle, its photo on the right. Then education. -->
-  <section class="career" id="career">
-    <div class="chap-run" data-chap-run>
-      <div class="cr-pin wrap">
-        <div class="sec-head">
-          <div><h2 class="sec-title" data-c="chapters.title"></h2></div>
-          <div class="seat" data-look="skeptical"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.career"></p></div>
-        </div>
-        <div class="cr-body">
-          <ol class="cr-list" data-chap-list></ol>
-          <div class="cr-text" data-chap-text aria-live="polite"></div>
-          <div class="cr-stage" data-chap-stage></div>
-        </div>
-        <div class="cr-ctrl"><button data-chap-prev aria-label="Previous job">&larr;</button><span data-chap-count></span><button data-chap-next aria-label="Next job">&rarr;</button></div>
-      </div>
-    </div>
-  </section>
+  <!-- 06 Career: the whole section is drawn by js/sec/career.js -->
+  <section class="career" id="career" data-sec="career"></section>
 
-  <!-- Education: three records on a shelf -->
+  <!-- Education: books (js/sec/education.js) -->
   <section class="edu-sec wrap" id="education">
     <div class="sec-head">
       <div><h2 class="sec-title" data-c="education.title"></h2><p class="sec-sub" data-c="education.closing"></p></div>
       <div class="seat" data-look="contemplative"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.education"></p></div>
     </div>
-    <div class="shelf" data-edu></div>
+    <div data-sec="education"></div>
   </section>
 
-  <!-- 07 Lab -->
+  <!-- 07 Lab: folders (js/sec/lab.js) -->
   <section class="lab-sec wrap" id="lab">
     <div class="sec-head">
       <div><h2 class="sec-title" data-c="lab.title"></h2><p class="sec-sub" data-c="lab.sub"></p></div>
       <div class="seat" data-look="confused"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.lab"></p></div>
     </div>
-    <div class="lab-cards" data-cards="lab"></div>
-    <a class="lab-open" href="lab.html" data-tip="lab"><span><b data-c="lab.openTitle"></b><small data-c="lab.openSub"></small></span><i aria-hidden="true">&#8599;</i></a>
+    <div data-sec="lab"></div>
   </section>
 
-  <!-- 08 About: photographs pinned up, a small note beside them, and the people who shaped his thinking -->
+  <!-- 08 About: a scrapbook page, then the people who shaped his thinking (js/sec/about.js) -->
   <section class="about-sec wrap" id="about">
-    <div class="about-grid">
-      <div class="pinboard" data-life></div>
-      <div class="about-side">
-        <div class="seat" data-look="affectionate"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.about"></p></div>
-        <p class="pinned-note" data-c="about.title"></p>
-        <h3 class="mentors-title" data-c="about.mentorsTitle"></h3>
-        <ul class="mentors" data-mentors></ul>
-      </div>
+    <div class="sec-head">
+      <div><h2 class="sec-title" data-c="about.title"></h2></div>
+      <div class="seat" data-look="affectionate"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.about"></p></div>
     </div>
+    <div data-sec="about"></div>
   </section>
 </main>
 
@@ -213,10 +195,15 @@
 
 <div class="player" data-player role="dialog" aria-label="Film player"><button>Close &times;</button><video controls playsinline></video></div>
 
-<script src="content.js?v=1214l"></script>
-<script src="media.js?v=1214l"></script>
-<script src="voice/manifest.js?v=1214l"></script>
-<script src="js/cue.js?v=1214l"></script>
-<script src="js/app.js?v=1214l"></script>
+<script src="content.js?v=1214m"></script>
+<script src="media.js?v=1214m"></script>
+<script src="voice/manifest.js?v=1214m"></script>
+<script src="js/cue.js?v=1214m"></script>
+<script src="js/sec/reel.js?v=1214m"></script>
+<script src="js/sec/career.js?v=1214m"></script>
+<script src="js/sec/education.js?v=1214m"></script>
+<script src="js/sec/lab.js?v=1214m"></script>
+<script src="js/sec/about.js?v=1214m"></script>
+<script src="js/app.js?v=1214m"></script>
 </body>
 </html>

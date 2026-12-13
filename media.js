@@ -37,16 +37,16 @@
     photos: photos,
     portrait: 'assets/akshaan.webp',                     // the small round photo beside the hello: black and white, cropped from `museum`
     // A photo drops in beside each paragraph of the hero's story, and clears away when
-    // the reading moves on. Keyed by paragraph (0 is the first). Each: [photo, shape (tall, wide or square), which part to keep].
+    // the reading moves on. Keyed by paragraph (0 is the first). Each: [photo, shape (tall, wide or square), which part to keep,
+    // how much lower to sit, in percent].
     shots: {
       0: [[photos.camera, 'tall']],
       1: [[photos.museum, 'wide', '60% 70%']],
-      2: [[photos.summit, 'wide']],
+      2: [[photos.summit, 'wide', null, 16]],
       3: [[photos.monitor, 'tall']],
       4: [[photos.vr, 'square', '70% 50%']],
       5: [[photos.team, 'wide', '50% 60%']],
-      6: [[photos.techsparks, 'square', '60% 40%']],
-      7: [[photos.aurora, 'wide', '60% 60%']]
+      6: [[photos.techsparks, 'square', '60% 40%']]
     },
     showreelVimeo: '1149425273',
     showreel: films.music.final,
@@ -59,9 +59,9 @@
       'Indian Oil': 'assets/brands/indian-oil.svg', 'Coca-Cola': 'assets/brands/coca-cola.svg', 'PwC': 'assets/brands/pwc.svg', 'Accenture': 'assets/brands/accenture.svg'
     },
     // 02 ShopOS deck: each engagement's film (video + poster) and the brand's logo. A logo of null shows the name set in type;
-    // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
+    // `mark` is the small ShopOS asterisk; `zoom` enlarges a still inside its frame. No film: the card shows the logo large on a plain ground.
     work: {
-      'shopos-films': { clip: films.music.final, mark: true },
+      'shopos-films': { clip: films.music.final, mark: true, zoom: 1.14 },     // zoom: this still has black bands top and bottom; enlarge it past them
       'ai-dramas': { clip: films.empire.eps[0], mark: true },
       'van-heusen': { clip: films.party.final, logo: 'assets/brands/van-heusen.png' },
       'shein': { clip: films.menswear.final, logo: 'assets/brands/shein.png' },

@@ -83,13 +83,13 @@ window.CONTENT = {
     rolePrefix: "I'm",
     roles: ["a creative scientist.", "a storyteller.", "a filmmaker.", "a creative technologist.", "an AI-native builder.", "a creative business leader."],
     // The introduction, read a paragraph at a time as the page scrolls.
-    //   text    *stars* mark the words that get the highlighter
+    //   text    *stars* mark a phrase for a hand-drawn loop (or an underline if it is long); ~tildes~ always underline
     //   record  rows that join the list on the right while this paragraph is read
     //   wear    what Cue puts on for it: phones, beret, headset, hardhat, goggles, gradcap or none
     //   look    Cue's face while it is read: neutral, welcome, amused, skeptical, contemplative, delighted, deadpan,
     //           surprised, proud, affectionate, confused or playful
     story: [
-      { text: "For over 8 years, I've turned complex ideas into stories, *directed films*, built *creative businesses* and led multidisciplinary teams across *AI, AR and VR*.",
+      { text: "For over 8 years, I've turned complex ideas into stories, ~directed films~, built *creative businesses* and led multidisciplinary teams across AI, AR and VR.",
         look: "welcome", wear: "none", record: [{ label: "Years telling stories", value: "8+" }, { label: "Fiction and branded films", value: "100+" }] },
       { text: "A B.A. in Hindustani Classical Music, a B.E. in Mechanical Engineering from Thapar, and Management in Creative Businesses at *IIM Ahmedabad*. An unusual combination. Surprisingly useful.",
         look: "contemplative", wear: "gradcap", record: [{ label: "Disciplines studied", value: "3" }] },
@@ -101,10 +101,8 @@ window.CONTENT = {
         look: "delighted", wear: "headset", record: [{ label: "Creative assets a day, at peak", value: "2,000" }, { label: "Individualised ads at ShopOS", value: "15k" }] },
       { text: "*Culture is the moat.* Creative businesses are emotional businesses. In the age of AI, I try to create rooms where people enter flow and do the best work of their lives.",
         look: "affectionate", wear: "none", record: [{ label: "People on the ShopOS creative team", value: "29" }] },
-      { text: "I lead with curiosity, high standards and the audacity to own business outcomes. I dislike borrowed opinions and mediocre ideas wearing expensive presentations.",
-        look: "skeptical", wear: "goggles" },
-      { text: "I take the work seriously. Myself, considerably less so.",
-        wear: "none", look: "playful" }
+      { text: "I lead with curiosity, high standards and the audacity to own business outcomes. I dislike borrowed opinions and mediocre ideas wearing expensive presentations. I take the work seriously. ~Myself, considerably less so.~",
+        look: "playful", wear: "goggles" }
     ]
   },
 
@@ -125,12 +123,11 @@ window.CONTENT = {
       { id: "amazon-basics", name: "Amazon Basics", status: "In progress",
         blurb: "One operating system. Ten thousand products.", meta: "BrandOS", href: "case-studies/amazon-basics.html" }
     ],
-    footSoft: "A $20M-funded AI-native creative and commerce technology startup, backed by Binny Bansal's 3STATE Ventures.",
+footSoft: "A $20M-funded AI-native creative and commerce startup, backed by Binny Bansal's 3STATE Ventures.",
     paragraphs: [
-      "I work with enterprise brands to figure out what AI can actually do for their business.",
+      "I work with enterprise brands to figure out what AI can actually do for their business, and I own the commercial conversation from the first problem to the proposal.",
       "I direct generative and hybrid films, build multimodal and agentic workflows, and explore how to codify taste without losing the human touch.",
-      "I help teams move from one-off campaigns to scalable creative systems, hyper-personalisation and BrandOS.",
-      "I also own the commercial conversation, from understanding a client's problem to shaping the proposal and leading execution."
+      "I help teams move from one-off campaigns to scalable creative systems, hyper-personalisation and BrandOS."
     ],
     aside: "AI has made production faster. Getting everyone to agree on the brief remains a human problem.",
     footCta: "Explore selected engagements →",

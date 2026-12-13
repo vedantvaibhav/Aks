@@ -322,6 +322,15 @@
         box.firstChild.setAttribute('aria-label', 'Unlock voice'); box.lastChild.setAttribute('aria-label', 'Continue without it');
         stage.appendChild(box); stage.classList.add('asking'); html.classList.add('asking');
         requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('in'); }); });
+        // while it waits, Cue looks about: left, right, down at the two buttons, back at you, with a blink now and then
+        var looks = [[-.7, -.15], [.7, -.1], [0, .6], [0, 0], [.5, .35], [-.45, .3], [0, 0]], li = 0;
+        (function lookAbout() {
+          if (over || picked) return;
+          var g = looks[li++ % looks.length];
+          Cue.gaze(g[0], g[1], 420, 1500);
+          if (li % 2 && Cue.blink) setTimeout(function () { if (!over && !picked) Cue.blink(li % 4 === 1); }, 620);
+          setTimeout(lookAbout, 1250);
+        })();
         box.firstChild.addEventListener('click', function () { pick(true); });
         box.lastChild.addEventListener('click', function () { pick(false); });
       }
@@ -371,7 +380,7 @@
   if (page === 'films') films();
   if (page === 'sub') started.then(revealAll);
   groupReveal(page === 'home'
-    ? '.show, .grid-note, .sec-head > div:first-child, .work-brands, .reel-side, .series-grid > .scard, .series-sec .more, .cr-body, .shelf, .lab-cards > .lcard, .lab-open, .pinboard, .about-side, .sf-main, .sf-side, .sf-outro, .sf-base'
+    ? '.show, .grid-note, .sec-head > div:first-child, .work-brands, .series-grid > .scard, .series-sec .more, .sf-main, .sf-side'
     : page === 'films' ? '.fsec-head, .fgrid > .film, .series > h3, .series > p, .closing > h2, .closing > p, .foot'
       : '.cs-hero > *:not(.seat), .cs-section > *:not(.seat), .cs-foot > *, .foot');
 
@@ -418,14 +427,15 @@
       var out = '';
       s.text.split(/\s+/).forEach(function (w) {
         if (w[0] === '*') { out += '<em>'; w = w.slice(1); }
-        var m = /\*([.,;:!?]*)$/.exec(w);
+        else if (w[0] === '~') { out += '<em class="u">'; w = w.slice(1); }
+        var m = /[*~]([.,;:!?]*)$/.exec(w);
         out += '<span>' + esc(m ? w.slice(0, m.index) : w) + '</span>' + (m ? '</em>' + (m[1] ? '<span>' + esc(m[1]) + '</span>' : '') : '') + ' ';
       });
       return '<p>' + out + '</p>';
     }).join('');
     var ps = $$('p', track), words = ps.map(function (p) { return $$('span', p); }), ems = ps.map(function (p) { return $$('em', p); }), litN = ps.map(function () { return -1; });
-    // Hand-drawn marks, as on atulkhola.com: a loose loop drawn round a short phrase, a drawn line under a longer one,
-    // and a couple of glints where a loop closes. They draw themselves as the words are read.
+    // Hand-drawn marks, as on atulkhola.com: a loose loop drawn round a short phrase, a drawn line under a longer one
+    // (or under any phrase written ~like this~). They draw themselves as the words are read.
     var NS = 'http://www.w3.org/2000/svg', marksSvg = document.createElementNS(NS, 'svg'), allEms = [];
     marksSvg.setAttribute('class', 'marks'); marksSvg.setAttribute('aria-hidden', 'true');
     track.appendChild(marksSvg);
@@ -453,7 +463,6 @@
       for (var i = 0; i <= n; i++) { var t = i / n; pts.push([x - 3 + t * (w + 8), y + Math.sin(t * Math.PI * 1.4 + s) * 1.6 + (rnd(s + i) - .5) * 1.4 - (t > .9 ? (t - .9) * 30 : 0)]); }
       return smoothPath(pts);
     }
-    function glint(x, y, r) { return 'M' + x + ' ' + (y - r) + 'L' + x + ' ' + (y + r) + 'M' + (x - r) + ' ' + y + 'L' + (x + r) + ' ' + y; }
     function drawMarks() {
       var base = track.getBoundingClientRect();
       marksSvg.innerHTML = '';
@@ -468,12 +477,11 @@
           else rects.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height });
         });
         if (!rects.length) return;
-        var r0 = rects[0], short = rects.length === 1 && em.textContent.length <= 20;
-        if (k % 2) g.setAttribute('class', 'v');           // every other mark is violet with yellow sparks; the rest the other way round
+        var r0 = rects[0], short = !em.classList.contains('u') && rects.length === 1 && em.textContent.length <= 20;
+        if (k % 2) g.setAttribute('class', 'v');           // every other mark is in the violet pen, the rest in yellow
         if (short) {
           var x = r0.left - base.left, y = r0.top - base.top, w = r0.width, h = r0.height;
           html += '<path class="pen" d="' + loop(x, y + 2, w, h - 4, k * 7) + '"/>';
-          html += '<path class="glint" style="--gd:.55s" d="' + glint(x + w + 14, y - 4, 5) + '"/><path class="glint" style="--gd:.68s" d="' + glint(x + w + 24, y + 8, 3) + '"/>';
         } else {
           rects.forEach(function (r, j) { html += '<path class="pen" style="--pd:' + (j * .35) + 's" d="' + under(r.left - base.left, r.bottom - base.top + 1, r.width, k * 7 + j) + '"/>'; });
         }
@@ -503,6 +511,7 @@
       return SHOTS[k].map(function (sh, j) {
         var set = SLOTS[Math.min(3, SHOTS[k].length)], sl = Object.assign({}, set[j % set.length]), g = GROW[sh[1]] || 1;
         if (g > 1) { var nw = Math.min(96, sl.w * g); sl.l = Math.max(0, sl.l - (nw - sl.w) / 2); sl.w = nw; }
+        if (sh[3]) sl.t += sh[3];
         return '<figure data-b="' + k + '" style="left:' + sl.l + '%;top:' + sl.t + '%;width:' + sl.w + '%;--r:' + sl.r + 'deg;--d:' + (j * 90) + 'ms;aspect-ratio:' + (SHAPE[sh[1]] || '1 / 1') + '"><div class="print"><img src="' + sh[0] + '" alt="" decoding="async" loading="lazy"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></div></figure>';
       }).join('');
     }).join('');
@@ -654,23 +663,29 @@
       setTimeout(function () { countUp(rowEls.filter(function (li) { return li.classList.contains('on'); }).map(function (li) { return li.lastElementChild; })); }, 300);
     });
 
-    /* 02 ShopOS: one picture of the work at a time, changing every few seconds (it holds while the pointer is on it).
-       Its name, or its logo, and one line sit underneath; a click opens the case study. Films come further down. */
+    /* 02 ShopOS: a slideshow of the work. The picture on show is large; the one before it stays in view, smaller, at the
+       left; the next comes in from the right every few seconds (it holds while the pointer is on it). Under it: the
+       name or logo and one line, the link to the case study on the right, then the count and the dots. */
     var hxItems = C.carousel.items, HXN = hxItems.length, HW = M.work || {}, showEl = $('[data-show]'), frameEl = $('[data-show-frame]'), dotsEl = $('[data-show-dots]');
-    var hxName = $('[data-hx-name]'), hxLogo = $('[data-hx-logo]'), hxBlurb = $('[data-hx-blurb]'), hxOpen = $('[data-hx-open]'), hxInfo = $('.show-info');
+    var hxName = $('[data-hx-name]'), hxLogo = $('[data-hx-logo]'), hxBlurb = $('[data-hx-blurb]'), hxOpen = $('[data-hx-open]'), hxInfo = $('.show-info'), hxCount = $('[data-hx-count]');
     frameEl.innerHTML = hxItems.map(function (it) {
       var w = HW[it.id] || {};
-      return w.clip ? '<img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async">' : '<span class="show-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span>';
+      return '<a class="slide" href="' + ROOT + it.href + '" tabindex="-1" aria-label="' + esc(it.name) + '">' + (w.clip ? '<span class="slide-pic"><img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async"' + (w.zoom ? ' style="scale:' + w.zoom + '"' : '') + '></span>' : '<span class="show-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span>') + '</a>';
     }).join('');
     dotsEl.innerHTML = hxItems.map(function (it, i) { return '<button type="button" aria-label="' + esc(it.name) + '" data-show-go="' + i + '"></button>'; }).join('');
-    var shows = [].slice.call(frameEl.children), dots = $$('button', dotsEl), showAt = -1, showHold = false, showT = 0;
+    hxCount.innerHTML = '<span class="num"><b></b></span> / ' + (HXN < 10 ? '0' : '') + HXN;
+    var shows = [].slice.call(frameEl.children), dots = $$('button', dotsEl), numEl = $('.num', hxCount), showAt = -1, showHold = false, showT = 0;
     function hxShow(i) {
       i = mod(i, HXN); if (i === showAt) return;
-      showAt = i;
+      var first = showAt < 0; showAt = i;
       var it = hxItems[i], w = HW[it.id] || {};
-      shows.forEach(function (el, j) { el.classList.toggle('on', j === i); });
+      shows.forEach(function (el, j) { var o = mod(j - i, HXN); el.className = 'slide ' + (o === 0 ? 'on' : o === HXN - 1 ? 'prev' : o === 1 ? 'next' : 'off'); });
       dots.forEach(function (el, j) { el.classList.toggle('on', j === i); });
-      frameEl.href = hxOpen.href = ROOT + it.href;
+      // the count rolls: the old number leaves upward as the new one comes up from below
+      var nb = d.createElement('b'), ob = numEl.lastChild; nb.textContent = (i < 9 ? '0' : '') + (i + 1);
+      if (first || reduce) { numEl.innerHTML = ''; numEl.appendChild(nb); }
+      else { nb.className = 'in'; numEl.appendChild(nb); if (ob) { ob.className = 'out'; setTimeout(function () { if (ob.parentNode) ob.parentNode.removeChild(ob); }, 500); } requestAnimationFrame(function () { requestAnimationFrame(function () { nb.className = ''; }); }); }
+      hxOpen.href = ROOT + it.href;
       hxInfo.classList.add('swap');
       setTimeout(function () {
         hxLogo.innerHTML = w.logo ? '<img src="' + ROOT + w.logo + '" alt="' + esc(it.name) + '">' : w.mark ? '<img class="mark" src="' + ROOT + 'assets/brands/shopos-dark.svg" alt="">' : '';
@@ -685,56 +700,17 @@
     showEl.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') showHold = true; });
     showEl.addEventListener('pointerleave', function () { showHold = false; });
     dotsEl.addEventListener('click', function (e) { var b = e.target.closest('[data-show-go]'); if (b) { hxShow(+b.dataset.showGo); landed(null); showRestart(); } });
+    frameEl.addEventListener('click', function (e) { var sl = e.target.closest('.slide'); if (sl && !sl.classList.contains('on')) { e.preventDefault(); hxShow(shows.indexOf(sl)); landed(null); showRestart(); } });
     hxShow(0); showRestart();
 
     $('[data-shop-paras]').innerHTML = C.carousel.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
 
-    /* 04 Work, the films: a paper reel (the kind a stereoscope takes), after the one on shopos.ai/about-us. Its windows
-       are films. It turns slowly on its own and with the page, a window plays its film while the pointer rests on it,
-       and a click opens the films page. */
     var pool = [];
     Object.keys(M.films).forEach(function (k) { var f = M.films[k]; [f.final].concat((f.eps || []).slice(0, 1)).forEach(function (c) { if (c && pool.indexOf(c) < 0) pool.push(c); }); });
-    var vreel = $('[data-vreel]'), VW = 6, vh2 = '';
-    for (var vi = 0; vi < VW; vi++) {
-      var vc = pool[vi % pool.length], va = vi * 360 / VW;
-      vh2 += '<a class="vwin" style="--a:' + va + 'deg" href="films.html" data-video="' + vc.video + '" tabindex="-1" draggable="false"><img src="' + vc.poster + '" alt="" loading="lazy" decoding="async" draggable="false"></a>' +
-        '<i class="vnotch" style="--a:' + (va + 180 / VW) + 'deg"></i>';
-    }
-    vreel.innerHTML = '<div class="vreel-disc" data-vreel-disc>' + vh2 + '<span class="vhub"></span></div>';
-    var vdisc = $('[data-vreel-disc]'), vAng = 0, vDrift = 0, vT = 0, vHover = false;
-    function vFit() { vreel.style.setProperty('--d', vreel.offsetWidth + 'px'); }   // the windows' taper is worked out from the reel's size
-    vFit(); addEventListener('resize', vFit);
-    vreel.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') vHover = true; });
-    vreel.addEventListener('pointerleave', function () { vHover = false; });
-    function vreelFrame() {
-      var rc = vreel.getBoundingClientRect();
-      if (rc.bottom < -80 || rc.top > innerHeight + 80) {   // off screen: nothing plays
-        if (vT && vreel._wins) vreel._wins.forEach(function (w) { var v = w.querySelector('video'); if (v) { v.pause(); w.removeChild(v); } });
-        vT = 0; return;
-      }
-      var now = performance.now(), dt = vT ? Math.min(50, now - vT) : 16; vT = now;
-      if (!vHover && !reduce) vDrift += dt * .006;                                         // about a turn a minute
-      var want = vDrift + (reduce ? 0 : (innerHeight - rc.top) * .06);                     // and a little more as the page moves
-      vAng += (want - vAng) * .12;
-      vdisc.style.transform = 'rotate(' + vAng.toFixed(2) + 'deg)';
-      // a window plays its film while it is on the visible side of the reel, and stops when it turns away
-      if (!reduce && (vT % 4 < 1 || !vreel._wins)) {
-        vreel._wins = vreel._wins || $$('.vwin', vreel);
-        var R = vreel.getBoundingClientRect(), cx = R.left + R.width / 2;
-        vreel._wins.forEach(function (w, i) {
-          var a = (i * 360 / VW + vAng) * Math.PI / 180, x = cx + Math.sin(a) * R.width * .34, on = x < innerWidth - 20 && R.bottom > 0 && R.top < innerHeight;
-          var v = w.querySelector('video');
-          if (on && !v) { v = d.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.src = w.dataset.video; w.appendChild(v); v.play().then(function () { v.classList.add('on'); }).catch(function () {}); }
-          else if (!on && v) { v.pause(); w.removeChild(v); }
-        });
-      }
-    }
     // the showreel plays in the film player
     var player = $('[data-player]'), pv = $('video', player), playerBack = null;
     function closePlayer() { pv.pause(); pv.removeAttribute('src'); pv.load(); player.classList.remove('open'); if (playerBack) playerBack.focus(); }
-    $('[data-showreel-open]').addEventListener('click', function () {
-      playerBack = this; pv.src = M.showreel.video; pv.poster = M.showreel.poster; player.classList.add('open'); pv.muted = false; pv.play().catch(function () {}); $('button', player).focus();
-    });
+    function playFilm(src, poster, from) { playerBack = from || null; pv.src = src; if (poster) pv.poster = poster; player.classList.add('open'); pv.muted = false; pv.play().catch(function () {}); $('button', player).focus(); }
     $('button', player).addEventListener('click', closePlayer);
     player.addEventListener('click', function (e) { if (e.target === player) closePlayer(); });
     addEventListener('keydown', function (e) { if (e.key === 'Escape' && player.classList.contains('open')) closePlayer(); });
@@ -808,100 +784,37 @@
     new IntersectionObserver(function (es) { gridSeen = es[0].isIntersecting; }, { threshold: .15 }).observe(gridEl);
     if (!reduce) setInterval(swapLogo, 1700);
 
-    /* 06 Career: the jobs in a list on the left, the one being read in the middle, its photo on the right. While the
-       section holds the screen each scroll gesture moves one job along; the list and the arrows do the same. Phones and
-       short screens get the plain version with the arrows. */
-    var ch = C.chapters.items, cur = 0, stage = $('[data-chap-stage]'), chList = $('[data-chap-list]'), chText = $('[data-chap-text]');
-    stage.innerHTML = ch.map(function (c, i) { return '<figure class="cr-photo"><img src="' + M.chapters[i % M.chapters.length] + '" alt="' + esc(c.place) + '" loading="lazy"></figure>'; }).join('');
-    chList.innerHTML = ch.map(function (c, i) { return '<li><button type="button" data-chap-go="' + i + '"><small>' + esc(c.years) + '</small><span>' + esc(c.place) + '</span></button></li>'; }).join('');
-    var chEls = [].slice.call(stage.children), chItems = $$('li', chList);
-    function setChap(n, quiet) {
-      var was = cur;
-      cur = Math.max(0, Math.min(ch.length - 1, n));
-      chEls.forEach(function (el, i) { el.classList.toggle('on', i === cur); el.classList.toggle('past', i < cur); });
-      chItems.forEach(function (li, i) { li.classList.toggle('on', i === cur); });
-      var c = ch[cur];
-      chText.classList.add('swap');
-      setTimeout(function () {
-        chText.innerHTML = '<p class="cr-n">' + esc(c.n) + ' <span>/ ' + (ch.length < 10 ? '0' : '') + ch.length + '</span></p><h3>' + esc(c.role) + '</h3><p class="cr-place">' + esc(c.place) + ' · ' + esc(c.years) + '</p>' +
-          '<blockquote>' + esc(c.quote) + '</blockquote><p class="cr-cap">' + esc(c.caption) + '</p>';
-        chText.classList.remove('swap');
-      }, quiet ? 0 : 160);
-      $('[data-chap-count]').textContent = (cur + 1) + ' / ' + ch.length;
-      if (!quiet && was !== cur) landed(chEls[cur]);
-    }
-    setChap(0, true);
-    var chRun = $('[data-chap-run]'), chPinned = false;
-    function chMode() {
-      chPinned = !reduce && innerWidth > 900 && innerHeight >= 620;
-      chRun.classList.toggle('pinned', chPinned);
-      chRun.style.height = chPinned ? 'calc(100svh + ' + (ch.length - 1) * 60 + 'vh)' : '';
-    }
-    chMode(); addEventListener('resize', chMode);
-    function chSpan() { return chRun.offsetHeight - innerHeight; }
-    function chTop() { return chRun.getBoundingClientRect().top + scrollY; }
-    function chGo(n) {
-      n = Math.max(0, Math.min(ch.length - 1, n));
-      if (chPinned) glideTo(chTop() + n / (ch.length - 1) * chSpan()); else setChap(n);
-    }
-    function chFrame() {
-      if (chPinned) { var p = clamp((scrollY - chTop()) / Math.max(1, chSpan()), 0, 1), n = Math.round(p * (ch.length - 1)); if (n !== cur) setChap(n); }
-      requestAnimationFrame(chFrame);
-    }
-    requestAnimationFrame(chFrame);
-    stepThrough(chRun, ch.length, function () { return cur; }, function () { return chPinned; }, function (n) { chGo(n); });
-    $('[data-chap-prev]').addEventListener('click', function () { chGo(cur - 1); });
-    $('[data-chap-next]').addEventListener('click', function () { chGo(cur + 1); });
-    chList.addEventListener('click', function (e) { var b = e.target.closest('[data-chap-go]'); if (b) chGo(+b.dataset.chapGo); });
-
-    /* Education: three records standing on a shelf, oldest first. Each sleeve is drawn here; the words sit under the shelf. */
-    var SLEEVES = {
-      'Prayag Sangeet Samiti': '<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="#e7a33c"/><circle cx="44" cy="44" r="22" fill="#f8e6b8"/><rect x="92" y="14" width="16" height="118" rx="5" fill="#27275f"/><circle cx="100" cy="146" r="46" fill="#27275f"/><g stroke="#f8e6b8" stroke-width="1.6"><path d="M95 18v150M98.5 18v154M101.5 18v154M105 18v150"/></g><circle cx="100" cy="146" r="9" fill="#e7a33c"/><path d="M0 186h200" stroke="#27275f" stroke-width="5"/></svg>',
-      'Thapar Institute': '<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="#2450c8"/><g stroke="#fff" stroke-opacity=".16" stroke-width="1"><path d="M0 25h200M0 50h200M0 75h200M0 100h200M0 125h200M0 150h200M0 175h200M25 0v200M50 0v200M75 0v200M100 0v200M125 0v200M150 0v200M175 0v200"/></g><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><circle cx="100" cy="100" r="44"/><circle cx="100" cy="100" r="15"/><g id="t"><rect x="92" y="38" width="16" height="16" rx="2"/></g><use href="#t" transform="rotate(45 100 100)"/><use href="#t" transform="rotate(90 100 100)"/><use href="#t" transform="rotate(135 100 100)"/><use href="#t" transform="rotate(180 100 100)"/><use href="#t" transform="rotate(225 100 100)"/><use href="#t" transform="rotate(270 100 100)"/><use href="#t" transform="rotate(315 100 100)"/></g><g stroke="#fff" stroke-width="1.2"><path d="M40 176h120M40 171v10M160 171v10"/></g></svg>',
-      'IIM Ahmedabad': '<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="#c2522b"/><path d="M0 0h200v70L0 150z" fill="#d1633a"/><circle cx="138" cy="66" r="42" fill="#f3e4cf"/><circle cx="138" cy="66" r="42" fill="none" stroke="#8e3618" stroke-width="5"/><g fill="#8e3618"><path d="M14 200v-62a26 26 0 0 1 52 0v62z"/><path d="M74 200v-62a26 26 0 0 1 52 0v62z"/><path d="M134 200v-62a26 26 0 0 1 52 0v62z"/></g><g fill="#f3e4cf"><path d="M24 200v-60a16 16 0 0 1 32 0v60z"/><path d="M84 200v-60a16 16 0 0 1 32 0v60z"/><path d="M144 200v-60a16 16 0 0 1 32 0v60z"/></g></svg>'
-    };
-    var eduItems = C.education.items.slice().reverse();
-    $('[data-edu]').innerHTML = '<div class="shelf-row">' + eduItems.map(function (e, i) {
-      return '<div class="record" style="--i:' + i + '"><i class="vinyl"></i><div class="sleeve">' + ((M.sleeves || {})[e.place] ? '<img src="' + ROOT + M.sleeves[e.place] + '" alt="" loading="lazy">' : SLEEVES[e.place] || '') + '</div></div>';
-    }).join('') + '</div><div class="shelf-board"></div><div class="shelf-caps">' + eduItems.map(function (e) {
-      var parts = e.detail.split(' · ');
-      return '<div><small>' + esc(e.years) + '</small><b>' + esc(e.place) + '</b><span>' + esc(parts[0]) + '</span>' + (parts[1] ? '<em>' + esc(parts[1]) + '</em>' : '') + '</div>';
-    }).join('') + '</div>';
-
-    /* 05 Cases: a numbered series. There are no approved pictures for these yet, so each card is a plate of colour with
-       its number and the brand's name. */
-    var TINTS = ['#e9e4d8', '#dfe7ea', '#ebe0e6', '#e2e8dc', '#e6e2ee', '#eee3d6'];
+    /* 05 Cases: a numbered series. Their pictures are still to come, so each card opens with an empty frame waiting for one. */
     $('[data-series]').innerHTML = C.cases.cards.map(function (c, i) {
-      return '<a class="scard" href="case-studies/' + c.id + '.html"><div class="scard-art" style="--tint:' + TINTS[i % TINTS.length] + '"><b>' + (i < 9 ? '0' : '') + (i + 1) + '</b><span>' + esc(c.brand) + '</span></div>' +
+      return '<a class="scard" href="case-studies/' + c.id + '.html"><div class="scard-art"><i>' + (i < 9 ? '0' : '') + (i + 1) + '</i></div><p class="scard-brand">' + esc(c.brand) + '</p>' +
         '<h3>' + esc(c.title) + '</h3><p>' + esc(c.meta) + '</p><span class="go">' + esc(C.cases.cta) + '</span></a>';
     }).join('');
 
-    /* 07 Lab: four cards, each with a small drawing of what it is about */
-    var LAB_ART = {
-      creativeos: '<svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="24" cy="40" r="9"/><circle cx="60" cy="18" r="9"/><circle cx="60" cy="62" r="9"/><circle cx="98" cy="40" r="9"/><path d="M32 35 52 23M32 45l20 12M69 22l21 13M69 58l21-13"/></svg>',
-      workflows: '<svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="12" width="34" height="20" rx="5"/><rect x="78" y="12" width="34" height="20" rx="5"/><rect x="43" y="50" width="34" height="20" rx="5"/><path d="M42 22h36M95 32v10q0 8-8 8H77M25 32v10q0 8 8 8h10"/></svg>',
-      taste: '<svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 40q46-44 92 0q-46 44-92 0z"/><circle cx="60" cy="40" r="13"/><path d="m54 40 5 5 8-10"/></svg>',
-      culture: '<svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="38" cy="30" r="11"/><circle cx="82" cy="30" r="11"/><circle cx="60" cy="24" r="12"/><path d="M16 66q4-20 22-20M104 66q-4-20-22-20M36 68q3-26 24-26t24 26"/></svg>'
+    /* The sections that live in their own files (js/sec/<name>.js, css/sec/<name>.css): each registers a function on
+       window.AKS.sections and is handed its slot in the page and the helpers below. */
+    var frameFns = [], AKS = window.AKS = window.AKS || { sections: {} };
+    AKS.api = {
+      C: C, M: M, ROOT: ROOT, reduce: reduce, $: $, $$: $$, esc: esc, clamp: clamp, mod: mod, pool: pool,
+      landed: landed,                                         // landed(el): the tick, the small buzz and the little give when something arrives
+      glideTo: function (y) { glideTo(y); },                  // ease the page to a scroll position
+      stepThrough: stepThrough,                               // one stop per swipe through a section that holds the screen
+      progress: progress,                                     // progress(el): 0..1 through a tall section with a sticky child
+      onFrame: function (fn) { frameFns.push(fn); },          // fn(now) every animation frame
+      reveal: groupReveal,                                    // reveal(selector): rise in out of a blur when scrolled to
+      playFilm: playFilm,                                     // playFilm(videoUrl, posterUrl, buttonToReturnTo): the full-screen player
+      Cue: cueOk ? window.Cue : null, Sound: Sound
     };
-    $('[data-cards="lab"]').innerHTML = C.lab.cards.map(function (c, i) {
-      return '<a class="lcard l' + i + '" href="lab.html"><div class="lcard-art">' + (LAB_ART[c.id] || '') + '<b>' + (i < 9 ? '0' : '') + (i + 1) + '</b></div><h3>' + esc(c.title) + '</h3><p class="lcard-meta">' + esc(c.meta) + '</p><p>' + esc(c.blurb) + '</p>' +
-        '<div class="chips">' + c.chips.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div></a>';
-    }).join('');
-
-    /* 08 About: photographs pinned up like prints on a wall, and the people who shaped his thinking */
-    $('[data-life]').innerHTML = M.life.filter(function (t) { return t[0]; }).map(function (t, i) {
-      return '<figure class="polaroid p' + i + '"><i class="pin"></i><img src="' + t[0] + '" alt="' + esc(t[1]) + '" loading="lazy"' + (t[2] ? ' style="object-position:' + t[2] + '"' : '') + '><figcaption>' + esc(t[1]) + '</figcaption></figure>';
-    }).join('');
-    $('[data-mentors]').innerHTML = C.about.mentors.map(function (m) {
-      var w = m.replace(/^Prof\.\s*/, '').split(/\s+/);
-      return '<li><div class="avatar" aria-hidden="true"><span>' + esc(w[0][0]) + '</span><span>' + esc((w[1] || w[0])[w[1] ? 0 : 1] || '').toUpperCase() + '</span></div><span>' + esc(m) + '</span></li>';
-    }).join('');
+    $$('[data-sec]').forEach(function (el) {
+      var fn = AKS.sections[el.dataset.sec];
+      if (fn) { try { fn(el, AKS.api); } catch (err) { if (window.console) console.error('section ' + el.dataset.sec, err); } }
+    });
+    if (cueOk && Cue.rescan) Cue.rescan();
 
     /* Scroll-driven frame */
     function onFrame() {
       var vh = innerHeight;
       heroFrame(vh);
-      vreelFrame();
+      for (var fi = 0; fi < frameFns.length; fi++) frameFns[fi](performance.now());
       // dial
       var dp = reduce ? 0 : progress(dialSec), f = dp * (nD - 1);
       rot += (-f * step - rot) * .22;
