@@ -1,1 +1,114 @@
-/* The career section (js/sec/career.js). */
+/* The career section (js/sec/career.js).
+   One job per panel in a row that travels sideways. `.cx-pinned`: the section holds the screen while the page scrolls and
+   the row moves a job at a time. `.cx-swipe`: touch screens, small screens and reduced motion get the same row as a
+   carousel that is swiped sideways and rests on each job. */
+.cx-root { position: relative; --cx-left: 28px; --cx-ink-a: var(--mark); --cx-ink-b: var(--mark-2); }
+.cx-wrap { width: min(1200px, 100% - 56px); margin: 0 auto; }
+.cx-head.sec-head { margin-bottom: 0; }
+.cx-track { list-style: none; margin: 0; padding: 0; display: flex; }
+.cx-panel { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 44%); column-gap: clamp(28px, 4.4vw, 72px); align-items: start; }
+
+/* ---------- A job: when and where, the title, one dry line, the facts ---------- */
+.cx-text { min-width: 0; padding-top: 6px; }
+.cx-pinned .cx-text { align-self: stretch; display: flex; flex-direction: column; padding-bottom: 46px; }
+.cx-pinned .cx-body { margin-top: auto; padding-top: clamp(20px, 3.8vh, 34px); }
+.cx-when { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 15px; line-height: 1.4; color: var(--faint); font-variant-numeric: tabular-nums; }
+.cx-when i { flex: none; width: 22px; height: 1px; background: currentColor; opacity: .6; }
+.cx-when b { font-weight: 400; color: var(--ink); }
+.cx-role { margin: 14px 0 0; font-size: clamp(30px, min(4.1vw, 6.6vh), 60px); line-height: 1.03; font-weight: 400; letter-spacing: -.047em; max-width: 11.5em; text-wrap: balance; }
+.cx-body { position: relative; margin-top: clamp(20px, 3.8vh, 34px); }
+.cx-quote { margin: 0; font-size: clamp(20px, min(2.05vw, 3.5vh), 29px); line-height: 1.38; letter-spacing: -.024em; max-width: 19em; text-wrap: balance; }
+.cx-facts { margin: clamp(14px, 2.4vh, 22px) 0 0; font-size: 15px; line-height: 1.6; color: var(--muted); max-width: 33em; text-wrap: pretty; }
+.cx-body em { font-style: normal; }
+.cx-body em.cx-nb { white-space: nowrap; }
+
+/* the pen: a line under the quote's phrase, a loop round the figure; yellow and violet swap from one job to the next */
+.cx-marks { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.cx-marks path { fill: none; stroke: var(--cx-ink-a); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; stroke-dashoffset: var(--len, 600); transition: stroke-dashoffset .2s ease-in; }
+.cx-marks path.cx-b { stroke: var(--cx-ink-b); stroke-width: 1.6; }
+.cx-alt { --cx-ink-a: var(--mark-2); --cx-ink-b: var(--mark); }
+.cx-drawn .cx-marks path { stroke-dashoffset: 0; transition: stroke-dashoffset .8s cubic-bezier(.6, .05, .3, 1) calc(.12s + var(--pd, 0s)); }
+.cx-still .cx-marks path, html:not(.motion) .cx-marks path { stroke-dashoffset: 0; transition: none; }
+
+/* ---------- Its picture, kept like a print with a note written on the border ---------- */
+.cx-shot { justify-self: end; width: 100%; margin: 0; padding: 10px 10px 0; background: #fff; border-radius: 12px; rotate: var(--cx-r, 1.5deg);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 2px 4px rgba(0,0,0,.04), 0 18px 30px -18px rgba(0,0,0,.2); }
+.cx-pic { aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden; background: var(--well); }
+.cx-pic img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s var(--ease); }
+.cx-pic img.cx-in { opacity: 1; }
+.cx-shot figcaption { padding: 12px 6px 14px; font-family: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; font-weight: 500; font-size: 25px; line-height: 1.05; color: #23221d; }
+
+/* ---------- Where you are: the count, the years, the arrows ---------- */
+.cx-bar { display: flex; align-items: center; gap: clamp(22px, 3.4vw, 48px); }
+.cx-count { flex: none; margin: 0; font-size: 14px; color: var(--faint); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 4px; }
+.cx-num { position: relative; display: inline-block; width: 1.3em; height: 1.4em; overflow: hidden; }
+.cx-num b { position: absolute; left: 0; top: 0; font-weight: 400; color: var(--ink); line-height: 1.4; transition: translate .45s var(--ease), opacity .3s var(--ease); }
+.cx-num b.cx-in { translate: 0 100%; opacity: 0; }
+.cx-num b.cx-out { translate: 0 -100%; opacity: 0; }
+.cx-ticks { position: relative; flex: 1 1 auto; max-width: min(400px, 50% - 224px); display: grid; grid-template-columns: repeat(var(--cx-n, 6), minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+.cx-ticks::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line); }
+.cx-ticks button { position: relative; display: block; width: 100%; padding: 13px 0 3px; text-align: left; font-size: 12px; line-height: 1.3; letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--faint); transition: color .3s var(--ease); }
+.cx-ticks button::before { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 6px; background: currentColor; opacity: .7; }
+.cx-ticks li.cx-on button { color: var(--ink); }
+.cx-ticks .cx-at { position: absolute; left: 0; top: -.5px; width: calc(100% / var(--cx-n, 6)); height: 2px; border-radius: 2px; background: var(--ink); translate: calc(var(--cx-at, 0) * 100%) 0; pointer-events: none; }
+.cx-arrows { flex: none; display: flex; gap: 8px; margin-left: auto; }
+.cx-arrows button { width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.07), 0 4px 14px rgba(0,0,0,.05); transition: transform .25s var(--ease), background .25s, color .25s, opacity .25s; }
+.cx-arrows svg { width: 15px; height: 15px; }
+.cx-prev svg { rotate: 180deg; }
+.cx-arrows button[aria-disabled="true"] { opacity: .35; cursor: default; }
+@media (hover: hover) {
+  .cx-arrows button:not([aria-disabled="true"]):hover { transform: scale(1.06); background: var(--ink); color: #fff; }
+  .cx-ticks button:hover { color: var(--ink); }
+}
+.cx-root button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* ---------- Holding the screen ---------- */
+.cx-pinned .cx-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; padding: clamp(70px, 10.5vh, 104px) 0 clamp(18px, 3.4vh, 36px); }
+.cx-pinned .cx-view { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 0; overflow: hidden; padding: clamp(16px, 3.4vh, 40px) 0 clamp(14px, 2.6vh, 30px); }
+@supports (overflow: clip) { .cx-pinned .cx-view { overflow-x: clip; overflow-y: visible; } }
+.cx-pinned .cx-track { padding-left: var(--cx-left); will-change: transform; }
+.cx-pinned .cx-panel { width: var(--cx-w, 80vw); margin-right: var(--cx-gap, 60px); }
+.cx-pinned .cx-panel:not(.cx-cur) { cursor: e-resize; }
+.cx-pinned .cx-panel.cx-past { cursor: w-resize; }
+.cx-pinned .cx-shot { width: min(100%, (var(--cx-vh, 600px) - 80px) * 1.3333); }
+/* the words trail the panel a little and the picture a little more; when the job lands they rise into place: the title,
+   then the line, then the picture */
+.cx-pinned .cx-text { translate: calc(var(--cx-d, 0) * 34px) 0; }
+.cx-pinned .cx-shot { translate: calc(var(--cx-d, 0) * 110px) 0; }
+.cx-pinned .cx-when, .cx-pinned .cx-role, .cx-pinned .cx-body { transform: translateY(12px); transition: transform .5s var(--ease); }
+.cx-pinned .cx-shot { opacity: 0; transform: translateY(22px) scale(.965); rotate: 0deg; transition: opacity .35s var(--ease), transform .5s var(--ease), rotate .5s var(--ease); }
+.cx-pinned .cx-on .cx-when, .cx-pinned .cx-on .cx-role, .cx-pinned .cx-on .cx-body { transform: none; transition: transform .95s var(--ease) .04s; }
+.cx-pinned .cx-on .cx-body { transition-delay: .14s; }
+.cx-pinned .cx-on .cx-shot { opacity: 1; transform: none; rotate: var(--cx-r, 1.5deg); transition: opacity .7s var(--ease) .24s, transform 1.1s var(--ease) .24s, rotate 1.1s var(--ease) .24s; }
+@media (hover: hover) { .cx-on .cx-shot:hover { rotate: 0deg; transition: rotate .45s var(--ease); } }
+
+/* ---------- The carousel ---------- */
+.cx-swipe { padding: 12vh 0 10vh; }
+.cx-swipe .cx-head.sec-head { margin-bottom: 44px; }
+.cx-swipe .cx-view { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-left: var(--cx-left); overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 10px 0 26px; }
+.cx-swipe .cx-view::-webkit-scrollbar { display: none; }
+.cx-swipe .cx-track { --cx-pw: min(86vw, 1040px); gap: clamp(18px, 4vw, 56px); padding-left: var(--cx-left); }
+.cx-swipe .cx-track::after { content: ""; flex: none; width: calc(100% - var(--cx-pw) - var(--cx-left) - clamp(18px, 4vw, 56px)); }
+.cx-swipe .cx-panel { width: var(--cx-pw); scroll-snap-align: start; scroll-snap-stop: always; opacity: .42; transition: opacity .45s var(--ease); }
+.cx-swipe .cx-panel.cx-cur { opacity: 1; }
+.cx-swipe .cx-shot { max-width: 520px; }
+.cx-swipe .cx-bar { margin-top: 6px; }
+.cx-still .cx-view { scroll-behavior: auto; }
+
+@media (max-width: 900px) {
+  .cx-swipe .cx-head.sec-head { margin-bottom: 34px; }
+  .cx-role { font-size: clamp(28px, 5.6vw, 44px); }
+  .cx-quote { font-size: clamp(19px, 2.9vw, 24px); }
+}
+@media (max-width: 700px) {
+  /* one column: the words, then the picture under them, level across the row */
+  .cx-swipe .cx-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; row-gap: 26px; }
+  .cx-swipe .cx-shot { justify-self: start; width: min(100%, 360px); align-self: end; }
+  .cx-shot figcaption { font-size: 22px; }
+}
+@media (max-width: 640px) {
+  .cx-wrap { width: calc(100% - 36px); }
+  .cx-swipe { padding: 9vh 0 8vh; }
+  .cx-bar { flex-wrap: wrap; row-gap: 18px; }
+  .cx-ticks { order: -1; flex: 1 0 100%; max-width: none; }
+}

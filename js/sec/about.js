@@ -1,7 +1,126 @@
-/* The about section. Registers itself on window.AKS.sections; js/app.js calls it with its slot and the helpers. */
+/* The about section. Registers itself on window.AKS.sections; js/app.js calls it with its slot and the helpers.
+   A scrapbook page in the centre (five photographs taped, clipped and pinned to a squared sheet, with their captions
+   written by hand), then the people who shaped his thinking as small name cards. Every word comes from content.js. */
 (function () {
   var AKS = window.AKS = window.AKS || { sections: {} };
+
+  /* Where each photograph sits is in css/sec/about.css (.ab-p0 to .ab-p4). Here: what kind of print it is, what holds
+     it, its lean, and which part of the picture to keep if media.js does not say. */
+  var SLOTS = [
+    { kind: 'pol', hold: 'tape', r: -4, pos: '50% 24%' },
+    { kind: 'print', hold: 'tapes', r: 1.5, pos: '60% 60%', side: 1 },
+    { kind: 'pol', hold: 'clip', r: -3, pos: '50% 60%' },
+    { kind: 'print', hold: 'pin', r: -2, pos: '86% 50%', side: 1 },
+    { kind: 'pol', hold: 'tape', r: 2.6, pos: '70% 60%' }
+  ];
+  var STUCK = { 0: 'camera', 2: 'heart' };               // stickers stuck on a photograph's corner (they move with it)
+  var CLIP_D ='M8 17v29a5 5 0 0 0 10 0V13a8.5 8.5 0 0 0-17 0v35a12 12 0 0 0 24 0V20';
+  var CLIP = '<svg class="ab-clip" viewBox="-2 -2 30 68" aria-hidden="true"><path d="' + CLIP_D + '"/><path class="hi" d="' + CLIP_D + '"/></svg>';
+  var ARROWS = [
+    '<svg class="ab-arrow" viewBox="0 0 64 46" aria-hidden="true"><path pathLength="1" d="M60 36C42 43 15 36 9 7"/><path pathLength="1" d="M3 17 9 6l9 8"/></svg>',
+    '<svg class="ab-arrow" viewBox="0 0 64 46" aria-hidden="true"><path pathLength="1" d="M4 38C24 44 48 34 54 8"/><path pathLength="1" d="M45 15 55 6l5 12"/></svg>'
+  ];
+
+  // a pen circle: a little more than one turn, never quite round (the same hand as the marks on the first screen)
+  function rnd(n) { var x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }
+  function ring(seed) {
+    var pts = [], n = 20, a0 = Math.PI * (1.02 + rnd(seed) * .3), d, i;
+    for (i = 0; i <= n; i++) {
+      var t = i / n, a = a0 + t * Math.PI * 2.2, wob = 1 + (rnd(seed * 7 + i) - .5) * .08 + t * .07;
+      pts.push([32 + Math.cos(a) * 28 * wob, 32 + Math.sin(a) * 27 * wob - t * 2]);
+    }
+    d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+    for (i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      d += 'C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' +
+        (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+    }
+    return d;
+  }
+  function initials(name) {
+    var w = name.replace(/^Prof\.\s*/, '').split(/\s+/);
+    return w[1] ? w[0].charAt(0) + w[1].charAt(0) : w[0].slice(0, 2);
+  }
+
   AKS.sections.about = function (root, api) {
-    root.innerHTML = '';
+    var C = api.C, M = api.M, esc = api.esc, A = C.about || {}, R = api.ROOT || '';
+    var life = ((M && M.life) || []).filter(function (t) { return t && t[0]; }).slice(0, SLOTS.length);
+
+    // the sticky note: a line of his own from the introduction (content.js, hero.story), nothing new
+    var note = '';
+    ((C.hero && C.hero.story) || []).forEach(function (s) {
+      var t = String(s.text || '').replace(/[*~]/g, ''), k = t.indexOf('I take the work seriously');
+      if (k >= 0) note = t.slice(k);
+    });
+    // the line along the top of the page: the section, the site, where he is
+    var top = [A.kicker, String((C.meta && C.meta.title) || '').split('|')[0].trim(), C.person && C.person.location];
+
+    var h = '<div class="ab-sheet"><div class="ab-paper"></div>';
+    h += '<p class="ab-top" aria-hidden="true">' + top.map(function (t) { return '<span>' + esc(t || '') + '</span>'; }).join('') + '</p>';
+    var sides = 0;
+    life.forEach(function (t, i) {
+      var s = SLOTS[i];
+      var hold = s.hold === 'clip' ? CLIP : s.hold === 'pin' ? '<i class="pin ab-pin"></i>' : s.hold === 'tapes' ? '<i class="ab-tape a"></i><i class="ab-tape b"></i>' : '<i class="ab-tape"></i>';
+      h += '<figure class="ab-ph ab-it ab-p' + i + ' ab-' + s.kind + '" style="--r:' + s.r + 'deg;--i:' + i + '">' + hold +
+        '<span class="ab-img"><img src="' + esc(t[0]) + '" alt="' + (s.side ? esc(t[1]) : '') + '" loading="lazy" decoding="async" draggable="false" style="object-position:' + esc(t[2] || s.pos) + '"></span>' +
+        (s.side ? '' : '<figcaption>' + esc(t[1]) + '</figcaption>') +
+        (STUCK[i] ? '<img class="ab-stk ab-s' + i + '" src="' + R + 'assets/stickers/' + STUCK[i] + '.webp" alt="" draggable="false">' : '') + '</figure>';
+      if (s.side) h += '<p class="ab-cap ab-it ab-c' + i + '" style="--i:' + i + '" aria-hidden="true"><span>' + esc(t[1]) + '</span>' + ARROWS[sides++ % 2] + '</p>';
+    });
+    if (note) h += '<p class="ab-sticky ab-it">' + (note.match(/[^.]+\.?/g) || [note]).map(function (t) { return '<span>' + esc(t.trim()) + '</span> '; }).join('') + '</p>';
+    h += '<img class="ab-stk ab-it ab-star" src="' + R + 'assets/stickers/star.webp" alt="" draggable="false"></div>';
+
+    h += '<div class="ab-people"><h3 class="ab-ptitle">' + esc(A.mentorsTitle || '') + '</h3><ul class="ab-tags">' +
+      (A.mentors || []).map(function (m, i) {
+        return '<li class="ab-tag' + (i % 2 ? ' v' : '') + '" style="--r:' + [-2, 1.4, -1, 2, -1.6, 1.2][i % 6] + 'deg">' +
+          (i % 2 ? '<i class="ab-tape"></i>' : '<i class="pin ab-pin"></i>') +
+          '<span class="ab-mono" aria-hidden="true"><svg viewBox="-4 -4 72 72"><path pathLength="1" d="' + ring(i + 3) + '"/></svg><b>' + esc(initials(m)) + '</b></span>' +
+          '<span class="ab-name">' + esc(m) + '</span></li>';
+      }).join('') + '</ul></div>';
+    root.innerHTML = h;
+
+    var sheet = root.querySelector('.ab-sheet'), phs = [].slice.call(root.querySelectorAll('.ab-ph'));
+    [].forEach.call(root.querySelectorAll('.ab-img img'), function (img) {
+      img.addEventListener('error', function () { img.style.visibility = 'hidden'; });
+    });
+
+    /* The photographs drop onto the sheet one after another when it is scrolled to; one soft landing for the lot. */
+    var GAP = 100, LEAD = 220;
+    function drop() {
+      if (sheet.classList.contains('ab-in')) return;
+      sheet.classList.add('ab-in');
+      setTimeout(function () { api.landed(sheet); }, LEAD + (phs.length - 1) * GAP + 300);
+      setTimeout(function () { sheet.classList.add('ab-done'); }, LEAD + phs.length * GAP + 1300);
+    }
+    if (api.reduce || !('IntersectionObserver' in window)) { sheet.classList.add('ab-in'); sheet.classList.add('ab-done'); }
+    else {
+      sheet.style.setProperty('--gap', GAP + 'ms'); sheet.style.setProperty('--lead', LEAD + 'ms');
+      var io = new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) { io.disconnect(); drop(); }
+      }, { threshold: innerHeight < sheet.offsetHeight * 1.6 ? .16 : .34 });
+      io.observe(sheet);
+    }
+    api.reveal('.ab-ptitle, .ab-tag');
+
+    /* With a mouse, a photograph can be nudged a little; let go and it springs back. Touch is left alone so the page scrolls. */
+    phs.forEach(function (el) {
+      var sx = 0, sy = 0, on = false;
+      function give(d) { var lim = 46; return lim * d / (lim + Math.abs(d)) * 1.25; }
+      el.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || e.button !== 0 || api.reduce) return;
+        on = true; sx = e.clientX; sy = e.clientY; el.classList.add('ab-drag');
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        e.preventDefault();
+      });
+      el.addEventListener('pointermove', function (e) {
+        if (!on) return;
+        el.style.setProperty('--dx', give(e.clientX - sx).toFixed(1) + 'px'); el.style.setProperty('--dy', give(e.clientY - sy).toFixed(1) + 'px');
+      });
+      function up() {
+        if (!on) return;
+        on = false; el.classList.remove('ab-drag'); el.style.removeProperty('--dx'); el.style.removeProperty('--dy');
+      }
+      el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+    });
   };
 })();
