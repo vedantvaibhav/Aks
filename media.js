@@ -84,6 +84,8 @@
     reelHero: films.party.final,
     // Case cards: a real still where one exists
     cases: { 'fizzy-goblet': films.footwear.final.poster, 'van-heusen': films.party.final.poster },
+    // Education: the art on each record sleeve (made for this site). A place with no entry gets a drawn sleeve.
+    sleeves: { 'Prayag Sangeet Samiti': 'assets/edu/music.webp', 'Thapar Institute': 'assets/edu/engineering.webp', 'IIM Ahmedabad': 'assets/edu/iima.webp' },
     // About: the photographs pinned up. [photo, caption, which part to keep]
 life: [
       [photos.camera, 'Film sets'], [photos.aurora, 'Chasing the aurora', '60% 60%'], [photos.team, 'The team', '50% 60%'],

@@ -875,7 +875,7 @@
     };
     var eduItems = C.education.items.slice().reverse();
     $('[data-edu]').innerHTML = '<div class="shelf-row">' + eduItems.map(function (e, i) {
-      return '<div class="record" style="--i:' + i + '"><i class="vinyl"></i><div class="sleeve">' + (SLEEVES[e.place] || '') + '</div></div>';
+      return '<div class="record" style="--i:' + i + '"><i class="vinyl"></i><div class="sleeve">' + ((M.sleeves || {})[e.place] ? '<img src="' + ROOT + M.sleeves[e.place] + '" alt="" loading="lazy">' : SLEEVES[e.place] || '') + '</div></div>';
     }).join('') + '</div><div class="shelf-board"></div><div class="shelf-caps">' + eduItems.map(function (e) {
       var parts = e.detail.split(' · ');
       return '<div><small>' + esc(e.years) + '</small><b>' + esc(e.place) + '</b><span>' + esc(parts[0]) + '</span>' + (parts[1] ? '<em>' + esc(parts[1]) + '</em>' : '') + '</div>';

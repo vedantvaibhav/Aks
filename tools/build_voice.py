@@ -6,6 +6,7 @@ voice/lines.json holds
   lines   one entry per line Cue says:
             caption  the words shown on the page (must match the text in content.js exactly)
             spoken   what the recording says: the caption plus any "um", "uh" or pause
+            spokenBy {voice id: what that voice's recording says}, where it differs from `spoken`
             takes    {voice id: path or https URL of that voice's recording}. A voice with no take for a line
                      shows the caption without sound.
 
@@ -117,7 +118,8 @@ def main():
                 if os.path.abspath(src) != os.path.abspath(out):
                     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', src, '-ac', '1', '-ar', '44100', '-b:a', '96k', out + '.tmp.mp3'], check=True)
                     os.replace(out + '.tmp.mp3', out)
-                words, ms = timings(cap, ln.get('spoken') or cap, out)
+                # a voice whose take says the line differently (no "um", say) gives its own words in spokenBy
+                words, ms = timings(cap, (ln.get('spokenBy') or {}).get(vid) or ln.get('spoken') or cap, out)
                 manifest['lines'][vid][cap] = {'src': rel, 'ms': ms, 'words': words}
                 keep.add(os.path.abspath(out))
     for folder, _, names in os.walk(VOICE):                 # recordings no line uses any more
