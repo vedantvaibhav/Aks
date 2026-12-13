@@ -1,7 +1,10 @@
-/* Cue: the chrome guide. A real 3D orb: the sphere, its face and everything it wears are ray-traced in one small
+/* Cue: the guide. A real 3D orb: the sphere, its face and everything it wears are ray-traced in one small
    WebGL shader, so they turn together in 3D. Plus seat-following, sound and voice.
-   window.Cue exposes: init(), set({x,y,r}), fx(), gaze(), hop(), look(name), setLine(), sayLine(), tell(el, text),
-   don(outfit), at(), faceAlpha(a), state */
+   Its looks ("Aura", "Bubble" and their quieter cousins, then the older chrome ones) are fills of that one shader.
+   On the new looks the face is drawn from a handful of numbers (two eyes, two brows, a mouth), so one expression
+   melts into the next, the eyes blink and glance about, and the mouth moves while a line is spoken.
+   window.Cue exposes: init(), set({x,y,r}), fx(), gaze(), hop(), look(name), expression(), expressions, accent(kind),
+   quip(), setLine(), sayLine(), tell(el, text), don(outfit), at(), style(id), styles, faceAlpha(a), state */
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));   // always at least 2x, so 3D edges stay smooth
@@ -13,7 +16,7 @@
   var t0 = performance.now(), cssSize = 0, faceAlpha = 1, fx = { a: 1, s: 1, b: 0 }, gaze = null, hopAt = -1e9;
   var curKey, trav = null, prevX = st.x, prevY = st.y, spin = null, outfit = 'none', wearS = 1, lean = 0;
   var ride = false, riding = false, lastKey, lastDocY = 0, lastScroll = 0, flow = 0, flowSpeed = 0, lastNow = 0, lastR = 0;
-  var shown = 0, blinkUntil = 0, form = 0, skinId = 0;
+  var shown = 0, form = 0, skinId = 0, skinVar = 0, faceKind = 'aura', inkCol = [1, 1, 1], glowAmt = 1;
   var ROOT = (document.body && document.body.dataset.root) || '';
   function inOut(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function outExpo(t) { return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); }
@@ -22,7 +25,10 @@
   var VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   var FS = [
     'precision highp float;',
-    'uniform vec2 uRes;uniform float uTime,uR,uFace,uBlink,uWear,uWearS,uForm,uSkin,uEye;uniform mat3 uRot;uniform sampler2D uTex;',
+    'uniform vec2 uRes;uniform float uTime,uR,uFace,uBlink,uWear,uWearS,uForm,uSkin,uEye,uVar;uniform mat3 uRot;uniform sampler2D uTex;',
+    // the drawn face: [0..3] left and right eye, [4,5] brows, [6,7] mouth, [8] blush, chevron eyes, hue, [9] warmth, glow, grey
+    'uniform vec4 uF[10];uniform vec3 uInk;',
+    'vec4 gA;',
     'const float D=7.;',
     // the room the chrome reflects: a bright ceiling, a dark floor, two soft lights
     'vec3 env(vec3 r,float t){',
@@ -120,8 +126,96 @@
     '  d=smax(d,-sdEll(eyeP(q),vec3(.165,.25*uEye+.004,.2)),.03);',
     '  return d;}',
     'vec3 ghostN(vec3 q){vec2 e=vec2(.004,-.004);return normalize(e.xyy*ghost(q+e.xyy)+e.yyx*ghost(q+e.yyx)+e.yxy*ghost(q+e.yxy)+e.xxx*ghost(q+e.xxx));}',
-    // fills: 0 liquid chrome, 1 dark glass with spectral ribbons circling the rim, 2 indigo glass
+    // the colours of the aura, round the ring: orange, pink, violet, blue, cyan, teal, azure, violet, magenta and back.
+    // Neighbours always mix cleanly, so no stretch of it turns muddy on a white page. A mood warms or greys it.
+    'vec3 pal(float h){',
+    '  h=fract(h+uF[8].w);',
+    '  vec3 c=vec3(1.,.5,.12);',
+    '  c=mix(c,vec3(1.,.3,.6),smoothstep(.05,.15,h));',
+    '  c=mix(c,vec3(.6,.3,1.),smoothstep(.15,.26,h));',
+    '  c=mix(c,vec3(.2,.4,1.),smoothstep(.26,.37,h));',
+    '  c=mix(c,vec3(.05,.78,1.),smoothstep(.37,.5,h));',
+    '  c=mix(c,vec3(.08,.86,.66),smoothstep(.5,.62,h));',
+    '  c=mix(c,vec3(.14,.55,1.),smoothstep(.62,.73,h));',
+    '  c=mix(c,vec3(.66,.28,1.),smoothstep(.73,.84,h));',
+    '  c=mix(c,vec3(1.,.24,.6),smoothstep(.84,.93,h));',
+    '  c=mix(c,vec3(1.,.5,.12),smoothstep(.93,1.,h));',
+    '  if(uSkin<4.5)c=mix(c,mix(vec3(.3,.32,.98),vec3(.1,.74,.98),.5+.5*sin(6.2832*h)),uVar);',
+    '  c=mix(c,mix(vec3(1.,.44,.16),vec3(1.,.28,.58),.5+.5*sin(6.2832*h+1.)),uF[9].x);',
+    '  return mix(c,vec3(dot(c,vec3(.3,.5,.2))),uF[9].z);}',
+    // the aura: four soft loops, each a slightly squashed ring turning slowly its own way, plus a halo that fades out.
+    // Returns the colour and how much of it there is (real alpha, so it shows on a white page).
+    'vec4 aura(vec2 p,float t){',
+    '  float rr=length(p);',
+    '  if(rr>1.62)return vec4(0.);',
+    '  float th=atan(p.y,p.x)/6.2832-.06,I=0.;vec3 c=vec3(0.);',
+    '  for(int k=0;k<4;k++){',
+    '    float fk=float(k),a=t*(.2+.06*fk)*(1.-2.*mod(fk,2.))+fk*1.9;',
+    '    vec2 q=rot2(p-.04*vec2(cos(a*1.7+fk),sin(a*1.3+fk*2.)),a);',
+    '    q.y*=1.07+.03*fk;',
+    '    float r=length(q),x=r-(.9-.014*fk),wd=x<0.?.04+.01*fk:.07+.016*fk;',
+    '    float g=exp(-x*x/(wd*wd))+.45*exp(-x*x/.0005);',
+    '    g*=.58+.42*q.x/max(r,.001);',
+    '    c+=pal(th+t*.022+fk*.07+.08*q.y)*g;I+=g;}',
+    '  float halo=exp(-max(rr-.93,0.)*7.5)*smoothstep(.7,.93,rr)*mix(.36,.28,uVar);',
+    '  c+=pal(th+t*.022)*halo;I+=halo;',
+    '  vec3 avg=c/max(I,1e-4);',
+    '  avg=mix(avg,vec3(1.),smoothstep(1.2,2.6,I)*.3);',
+    '  return vec4(avg,1.-exp(-I*2.1));}',
+    // one feature of the face: a rounded box of half-size w,h that can bend into an arc (or a chevron), turn, lose its
+    // top to a lid, and have a pupil bitten out of it. Eyes, brows and the mouth are all this one shape.
+    'float feat(vec2 p,vec4 a,vec4 b,float sh){',
+    '  p-=b.yz;p=rot2(p,-a.w);',
+    '  float w=max(a.x,.004),h=max(a.y,.004),bd=a.z,W=w;vec2 s=p;',
+    '  if(abs(bd)>.002){',
+    // bent: measure along and across the circle through its two ends and its raised middle (or, for a chevron, its two arms)
+    '    float R=(w*w+bd*bd)/(2.*bd),aR=abs(R),sg=sign(R),ln=sqrt(w*w+bd*bd);',
+    '    vec2 v=vec2(p.x,p.y-.5*bd+R),rl=vec2(abs(p.x),p.y-.5*bd);',
+    '    vec2 arc=vec2(aR*atan(v.x,v.y*sg),(length(v)-aR)*sg);',
+    '    vec2 chev=vec2(sign(p.x)*dot(rl,vec2(w,-bd))/ln,dot(rl,vec2(bd,w))/ln);',
+    '    s=mix(arc,chev,sh);W=mix(aR*asin(min(w/aR,1.)),ln,sh);}',
+    '  float r=min(W,h);',
+    '  vec2 q=abs(s)-vec2(W,h)+r;',
+    '  float d=length(max(q,0.))+min(max(q.x,q.y),0.)-r;',
+    '  d=max(d,s.y-h*(1.-2.*b.x));',
+    '  if(b.w>.001)d=max(d,b.w-length(s-vec2(W*.5,h*.5)));',
+    '  return d;}',
+    'vec3 face(vec3 col,vec2 q,float z,float aa){',
+    '  float d=min(feat(q,uF[0],uF[1],uF[8].y),feat(q,uF[2],uF[3],uF[8].z));',
+    '  if(uF[4].x>.004)d=min(d,feat(q,vec4(uF[4].x,.023,uF[4].zw),vec4(0.,uF[1].y,uF[1].z+uF[4].y,0.),0.));',
+    '  if(uF[5].x>.004)d=min(d,feat(q,vec4(uF[5].x,.023,uF[5].zw),vec4(0.,uF[3].y,uF[3].z+uF[5].y,0.),0.));',
+    '  float ma=uF[7].w,dm=feat(q,uF[6],vec4(uF[7].xyz,0.),0.),k=smoothstep(0.,.3,z)*uFace;',
+    '  float fill=max(1.-smoothstep(-aa,aa,d),(1.-smoothstep(-aa,aa,dm))*ma);',
+    '  float gl=max(exp(-max(d,0.)*20.),exp(-max(dm,0.)*20.)*ma)*uF[9].y;',
+    '  vec2 bq=vec2(abs(q.x)-.47,q.y+.11);',
+    '  col=mix(col,vec3(1.,.38,.52),uF[8].x*exp(-bq.x*bq.x*90.-bq.y*bq.y*260.)*.6*k);',
+    '  col+=mix(uInk,vec3(.5,.85,1.),.4)*gl*.3*k;',
+    '  return mix(col,uInk,fill*k);}',
+    // fills: 0 liquid chrome, 1 dark glass with spectral ribbons circling the rim, 2 indigo glass, 3 iridescent,
+    // 4 the aura's dark heart (its ring is laid over it in main), 5 a glass bubble (uVar 1: a pearl)
     'vec3 skin(vec3 n,vec3 pw,vec3 rd,vec2 p,float t){',
+    '  if(uSkin>4.5){',
+    '    float fr=1.-max(n.z,0.),th=atan(p.y,p.x)/6.2832-.06;',
+    '    vec3 ir=pal(th+t*.016+.07*sin(t*.3+p.y*2.4));',
+    // two thin crescents of light just inside the rim (top left, and a fainter one opposite) and one small soft glint
+    '    vec2 pn=normalize(p+1e-4);float ring=exp(-pow((length(p)-.9)/.022,2.));',
+    '    float sheen=ring*(smoothstep(.55,.98,dot(pn,vec2(-.6,.8)))+.35*smoothstep(.75,.99,dot(pn,vec2(.66,-.75))));',
+    '    float spec=pow(max(dot(n,normalize(vec3(-.4,.56,.72))),0.),60.);',
+    '    if(uVar>.5){',
+    '      vec3 c=mix(vec3(.985,.98,.99),vec3(.86,.86,.93),pow(fr,1.2));',
+    '      c=mix(c,mix(c,ir,.5),smoothstep(.3,1.,fr));',
+    '      c*=.94+.06*dot(n,normalize(vec3(-.4,.7,.6)));',
+    '      c=mix(c,vec3(.52,.5,.7),smoothstep(.86,1.,fr)*.5);',
+    '      return c+vec3(1.)*(sheen*.6+spec*.5);}',
+    // dark glass: colour bleeds in from the rim, most of all low down, where a bubble gathers the light
+    '    float low=smoothstep(.45,-1.,n.y);',
+    '    vec3 c=vec3(.02,.023,.042)+ir*(pow(fr,1.1)*(.36+.5*low)+.1*low*low);',
+    '    c=mix(c,ir*1.08+.16,smoothstep(.36,.9,fr));',
+    '    return c+vec3(.92,.96,1.)*(sheen*.6+spec*.14);}',
+    '  if(uSkin>3.5){',
+    '    vec2 g=p-vec2(-.38,-.34);',
+    '    vec3 c=vec3(.014,.018,.036)+vec3(0.,.2,.17)*exp(-dot(g,g)*5.)*.32*(1.-uF[9].z)*(1.-uF[9].x);',
+    '    return c+pal(atan(p.y,p.x)/6.2832-.06+t*.022)*smoothstep(.35,.95,length(p))*.13;}',
     '  if(uSkin<.5){',
     '    vec2 w=vec2(sin(pw.y*2.3+t*.9)+.5*sin(pw.x*3.1-t*.7),cos(pw.x*2.1-t*.8)+.5*cos(pw.y*3.7+t*.6));',
     '    vec3 nn=normalize(n+vec3(w*.085,0.));',
@@ -158,6 +252,7 @@
     'void main(){',
     '  vec2 p=(gl_FragCoord.xy-uRes*.5)/uR;',
     '  float t=uTime,aa=1.5/uR,k=D/sqrt(D*D-1.);',
+    '  gA=vec4(0.);if(uSkin>3.5&&uSkin<4.5)gA=aura(p,t);',
     '  vec3 ro=vec3(0.,0.,D),rd=normalize(vec3(p*k,-D)),lo=ro*uRot,ld=rd*uRot;',
     // where the head is: the whole orb, or the top of the ghost. The face and outfits live in the head's own space.
     '  vec3 hc=uForm>.5?vec3(0.,.3,0.):vec3(0.);float hr=uForm>.5?.76:1.;',
@@ -191,7 +286,9 @@
     '      col+=lens*.35*smoothstep(.03,0.,abs(qh.x*.7+qh.y-.12-.1*sign(qh.x)));}',
     // the face is painted on the front of the head, so it turns with it. On the dark and coloured fills it glows white.
     '    vec2 fu=qh.xy/1.25+.5;',
-    '    if(uForm<.5&&uSkin>.5&&uSkin<1.5){',
+    '    if(uForm<.5&&uSkin>3.5){',
+    '      if(qh.z>0.)col=face(col,qh.xy,qh.z,aa);',
+    '    }else if(uForm<.5&&uSkin>.5&&uSkin<1.5){',
     '      vec2 ep=vec2(abs(qh.x)-.2,qh.y-.06);float hh=.105*mix(1.,.12,uBlink);',
     '      float pd=length(vec2(ep.x,max(abs(ep.y)-hh,0.)))-.052;',
     '      col=mix(col,vec3(1.),(1.-smoothstep(-.008,.012,pd))*step(0.,qh.z)*uFace);',
@@ -212,6 +309,17 @@
     '    if(uWear>.5){float o=wear(qh).x*hr;col*=mix(.5,1.,clamp(o*7.+.25,0.,1.));}',
     '    col=clamp(col,0.,1.);',
     '  }',
+    // the aura: its dark heart fades out under the ring, and the ring lies over it and past it
+    '  if(uSkin>3.5&&uSkin<4.5){',
+    '    al*=1.-smoothstep(.82,.97,length(p));',
+    '    float a2=gA.a+al*(1.-gA.a);',
+    '    col=(gA.rgb*gA.a+col*al*(1.-gA.a))/max(a2,1e-4);al=a2;}',
+    // the bubble: a faint halo of its rim colour (the pearl: a soft shadow), and glass you can almost see through
+    '  if(uSkin>4.5){',
+    '    vec3 hc=uVar>.5?vec3(.5,.5,.66):pal(atan(p.y,p.x)/6.2832-.06+t*.016);',
+    '    float g=exp(-max(out0,0.)*(uVar>.5?13.:9.))*(uVar>.5?.2:.42);',
+    '    col=mix(hc,col,al);al=al+(1.-al)*g;',
+    '    if(uVar<.5)al*=mix(.94,1.,smoothstep(.2,.95,length(p)));}',
     // the ribbons spill a little past the edge as light trails
     '  if(uSkin>.5&&uSkin<1.5&&al<1.){',
     '    float th=atan(p.y,p.x),g=exp(-max(out0,0.)*24.)*(.55+.45*sin(th*2.+t*1.3))*.8;',
@@ -251,7 +359,7 @@
     var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     var a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    ['uRes', 'uTime', 'uR', 'uFace', 'uBlink', 'uWear', 'uWearS', 'uForm', 'uSkin', 'uEye', 'uRot', 'uTex'].forEach(function (n) { uni[n] = gl.getUniformLocation(prog, n); });
+    ['uRes', 'uTime', 'uR', 'uFace', 'uBlink', 'uWear', 'uWearS', 'uForm', 'uSkin', 'uEye', 'uVar', 'uRot', 'uTex', 'uF', 'uInk'].forEach(function (n) { uni[n] = gl.getUniformLocation(prog, n); });
     tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -290,15 +398,22 @@
   }
   var curLook = '', faces = {};
   function paint(name) {
-    if (name !== curLook || !faces[name] || !faces[name].ready) return;
+    if (!gl || name !== curLook || !faces[name] || !faces[name].ready) return;
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, faces[name].cv);
   }
+  // Cue.look(name) takes any of the twelve expressions, or one of the older names the pages still use
   function look(name) {
+    var ex = FACES.aura[name] ? name : OLD_NAMES[name] || 'neutral';
+    if (ex !== expr) { expr = ex; exprChanged(); }
+    texLook(LOOKS[name] ? name : TEX_NAMES[ex]);
+  }
+  function texLook(name) {
     name = LOOKS[name] ? name : 'normal';
     if (name === curLook) return;
     curLook = name;
+    if (!gl) return;
     if (faces[name]) { paint(name); return; }
     var S = 256, f = faces[name] = { cv: document.createElement('canvas'), ready: false, n: 0 };
     f.cv.width = S * 2; f.cv.height = S;
@@ -310,6 +425,173 @@
       img.onload = function () { f.cv.getContext('2d').drawImage(img, i * S, 0, S, S); if (++f.n === 2) { f.ready = true; paint(name); } };
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     });
+  }
+
+  /* ---------- The drawn face (the Aura and Bubble looks): twelve expressions, each a short list of numbers.
+     Lengths are in orb radii, measured on the front of the head. An eye is [half-width, half-height, bend, turn, lid,
+     dx, dy, pupil, chevron]: bend lifts the middle into an arc (negative: a closed, smiling U), lid cuts the top off
+     (0.5 leaves the lower half), chevron sharpens the bend into a "<". A brow is [half-width, height above its eye,
+     bend, turn]. The mouth is [half-width, half-height, bend, turn, lid, x, y]. `acc` is the small mark that pops up
+     beside the orb, `mood` is [hue shift, warmth, grey] for the ring or rim. ---------- */
+  var EXPRESSIONS = ['neutral', 'welcome', 'amused', 'skeptical', 'contemplative', 'delighted', 'deadpan', 'surprised', 'proud', 'affectionate', 'confused', 'playful'];
+  var OLD_NAMES = { normal: 'neutral', wink: 'playful', smug: 'amused', happy: 'welcome', skeptic: 'skeptical', starry: 'delighted', dizzy: 'confused', surprised: 'surprised', shy: 'affectionate' };
+  // the older looks keep their painted faces: each expression borrows the nearest one
+  var TEX_NAMES = { neutral: 'normal', welcome: 'happy', amused: 'smug', skeptical: 'skeptic', contemplative: 'normal', delighted: 'happy', deadpan: 'smug', surprised: 'surprised', proud: 'starry', affectionate: 'shy', confused: 'dizzy', playful: 'wink' };
+  var EX = .26, EY = .08, NF = 40;
+  function E(w, h, bend, rot, lid, dx, dy, pupil, chev) { return [w, h, bend || 0, rot || 0, lid || 0, dx || 0, dy || 0, pupil || 0, chev || 0]; }
+  function M(w, h, bend, rot, lid, x, y) { return [w, h, bend || 0, rot || 0, lid || 0, x || 0, y == null ? -.22 : y, 1]; }
+  var NO_MOUTH = [.04, .018, 0, 0, 0, 0, -.22, 0], NO_BROW = [0, .2, 0, 0];
+  var MOODS = {
+    neutral: [0, 0, 0], welcome: [.04, .22, 0], amused: [.07, .12, 0], skeptical: [-.03, 0, .3], contemplative: [-.09, 0, .12], delighted: [.05, .34, 0],
+    deadpan: [0, 0, .62], surprised: [.16, .16, 0], proud: [.03, .28, 0], affectionate: [0, .82, 0], confused: [-.12, 0, .28], playful: [.2, .1, 0]
+  };
+  var FACES = {
+    aura: {
+      neutral: { l: E(.06, .155), r: E(.06, .155) },
+      welcome: { l: E(.135, .04, .085, .06), r: E(.135, .04, .085, -.06) },
+      amused: { l: E(.125, .095, 0, -.1, .5, 0, .05), r: E(.125, .095, 0, .16, .5, 0, .065), m: M(.07, .026, -.04, .3, 0, .04, -.22) },
+      skeptical: { l: E(.12, .085, 0, 0, .5, 0, .04), r: E(.105, .09, 0, .05, .4, 0, .045), br: [.1, .16, .05, .14] },
+      contemplative: { l: E(.07, .1, 0, 0, 0, .05, .08, .05), r: E(.07, .1, 0, 0, 0, .05, .09, .05), m: M(.026, .026, 0, 0, 0, .1, -.16), acc: 'dots' },
+      delighted: { l: E(.13, .042, .085, .05), r: E(.13, .042, .085, .14), m: M(.105, .105, -.015, .04, .5, 0, -.15), acc: 'spark' },
+      deadpan: { l: E(.105, .03), r: E(.105, .03) },
+      surprised: { l: E(.058, .175, 0, .07, 0, 0, .03), r: E(.058, .175, 0, -.07, 0, 0, .03), m: M(.032, .032, 0, 0, 0, .01, -.25), acc: 'spark' },
+      proud: { l: E(.13, .038, -.075), r: E(.13, .038, -.075) },
+      affectionate: { l: E(.125, .042, .085), r: E(.125, .042, .085), acc: 'heart' },
+      confused: { l: E(.058, .125, 0, .36, 0, 0, -.035), r: E(.058, .125, 0, .36, 0, 0, .035), acc: 'question' },
+      playful: { l: E(.06, .155), r: E(.125, .04, .08, .12, 0, 0, .02), acc: 'spark' }
+    },
+    bubble: {
+      neutral: { l: E(.054, .135), r: E(.054, .135), m: M(.045, .02) },
+      welcome: { l: E(.14, .036, .1), r: E(.14, .036, .1), m: M(.06, .024, -.05), acc: 'spark' },
+      amused: { l: E(.14, .09, 0, -.05, .5, 0, .05), r: E(.14, .09, 0, .14, .5, 0, .065), m: M(.062, .024, -.045, .32, 0, .02, -.22) },
+      skeptical: { l: E(.13, .07, 0, 0, .5, 0, .04), r: E(.058, .135), br: [.1, .25, .055, .28] },
+      contemplative: { l: E(.12, .036, -.075, -.1, 0, -.02, -.02), r: E(.1, .036, -.065, .2, 0, -.02, 0), m: M(.05, .02, 0, .4, 0, .11, -.2), acc: 'dots' },
+      delighted: { l: E(.145, .038, .11), r: E(.145, .038, .11), m: M(.095, .095, -.01, 0, .5, 0, -.15), acc: 'spark' },
+      deadpan: { l: E(.13, .025), r: E(.13, .025), m: M(.04, .019) },
+      surprised: { l: E(.06, .15), r: E(.06, .15), bl: [.07, .26, .04, .22], br: [.07, .26, .04, -.22], m: M(.038, .058, 0, 0, 0, 0, -.26), acc: 'spark' },
+      proud: { l: E(.135, .036, -.08), r: E(.135, .036, -.08), m: M(.05, .023, -.04), acc: 'sparkle' },
+      affectionate: { l: E(.135, .036, .1), r: E(.135, .036, .1), m: M(.054, .024, -.045), blush: 1, acc: 'heart' },
+      confused: { l: E(.054, .125, 0, 0, 0, 0, -.01), r: E(.054, .135, 0, 0, 0, 0, .02), bl: [.08, .23, .035, .3], br: [.08, .25, .05, .2], m: M(.046, .02, 0, .35, 0, .06, -.22), acc: 'question' },
+      playful: { l: E(.054, .135), r: E(.085, .032, .115, 1.5708, 0, 0, 0, 0, 1), m: M(.054, .024, -.045, 0, 0, .02, -.22), acc: 'spark' }
+    }
+  };
+  // flatten each face into the forty numbers the shader reads, so morphing is a plain blend of two lists
+  Object.keys(FACES).forEach(function (kind) {
+    EXPRESSIONS.forEach(function (name) {
+      var f = FACES[kind][name], v = f.v = new Float32Array(NF), m = f.m || NO_MOUTH, bl = f.bl || NO_BROW, br = f.br || NO_BROW, mood = MOODS[name], i;
+      for (i = 0; i < 8; i++) { v[i] = f.l[i]; v[8 + i] = f.r[i]; v[24 + i] = m[i]; }
+      v[5] -= EX; v[13] += EX; v[6] += EY; v[14] += EY;
+      for (i = 0; i < 4; i++) { v[16 + i] = bl[i]; v[20 + i] = br[i]; }
+      v[32] = f.blush || 0; v[33] = f.l[8]; v[34] = f.r[8]; v[35] = mood[0]; v[36] = mood[1]; v[38] = mood[2];
+    });
+  });
+  var expr = 'neutral', F = new Float32Array(FACES.aura.neutral.v), U = new Float32Array(NF);
+  var nextBlink = 1800, blink = { t0: -1e9, c: 65, h: 35, o: 130 }, popAt = -1e9, landAt = -1e9, nodAt = -1e9;
+  var eyeAt = [0, 0], talking = false, talkAmt = 0, wordAt = -1e9, tilt = 0;
+  var idle = { next: 3200, type: '', t0: 0, dur: 0, x: 0, y: 0 };
+  function ease2(t) { return t * t * (3 - 2 * t); }
+  function blinkNow(now, slow) { blink.t0 = now; blink.c = slow ? 170 : 65; blink.h = slow ? 230 : 35; blink.o = slow ? 300 : 130; }
+  function blinkVal(now) {
+    var e = now - blink.t0;
+    if (e < 0) return 0;
+    if (e < blink.c) return ease2(e / blink.c);
+    e -= blink.c; if (e < blink.h) return 1;
+    e -= blink.h; return e < blink.o ? 1 - ease2(e / blink.o) : 0;
+  }
+  function faceNow() { return (FACES[faceKind] || FACES.aura)[expr]; }
+  // a new expression: the eyes close for an instant on the way, and its mark pops up (once Cue has landed, if it is flying)
+  function exprChanged() {
+    var now = performance.now();
+    if (!reduce) { blinkNow(now); nextBlink = now + 1400 + Math.random() * 2600; popAt = now + 120; }
+    accWant = true;
+    if (!trav) showAccent();
+  }
+  // small things Cue does on its own while it sits: a glance, a slow blink, a little squash, a tilt of the head
+  function idleStep(now) {
+    if (idle.type && now > idle.t0 + idle.dur) idle.type = '';
+    if (reduce || now < idle.next) return;
+    idle.next = now + 2400 + Math.random() * 4200;
+    if (trav || spin || shown < .5) return;
+    var r = Math.random(), a = faceNow().acc;
+    idle.t0 = now; idle.dur = 0;
+    if (r < .36 || talking) { idle.type = 'glance'; idle.dur = 650 + Math.random() * 900; idle.x = (Math.random() < .5 ? -1 : 1) * (.045 + Math.random() * .035); idle.y = (Math.random() - .35) * .05; }
+    else if (r < .54) { blinkNow(now, true); nextBlink = now + 1600 + Math.random() * 2400; }
+    else if (r < .72) nodAt = now;
+    else if (r < .88 || !a) { idle.type = 'tilt'; idle.dur = 1000 + Math.random() * 900; idle.x = (Math.random() < .5 ? -1 : 1) * (3 + Math.random() * 3.5); }
+    else showAccent();
+  }
+  // this frame's face: ease toward the expression, then lay the living things over it (blink, gaze, speech, surprise)
+  function faceStep(now, dt, lx, ly) {
+    var T = faceNow().v, k = reduce ? 1 : 1 - Math.exp(-dt * 11), i, e;
+    for (i = 0; i < NF; i++) F[i] += (T[i] - F[i]) * k;
+    U.set(F);
+    if (!reduce && now > nextBlink) { blinkNow(now); nextBlink = now + (Math.random() < .16 ? 250 : 1900 + Math.random() * 3600); }
+    var b = blinkVal(now), pe = (now - popAt) / 420, pop = pe > 0 && pe < 1 ? Math.sin(Math.PI * Math.min(1, pe * 1.6)) * (1 - pe) : 0;
+    talkAmt += ((talking ? 1 : 0) - talkAmt) * Math.min(1, dt * 10);
+    var wp = Math.exp(-Math.max(0, now - wordAt - 50) / 150), open = talkAmt * (.22 + .78 * wp * (.6 + .4 * Math.sin(now * .026)));
+    // the eyes lead the head: they dart toward where Cue is looking, and toward where it is flying
+    var gx = lx * .05, gy = -ly * .036;
+    if (idle.type === 'glance') { gx += idle.x; gy += idle.y; }
+    if (trav) { gx += Math.max(-1, Math.min(1, st.vx / 12)) * .04; gy -= Math.max(-1, Math.min(1, st.vy / 12)) * .028; }
+    e = reduce ? 1 : 1 - Math.exp(-dt * 20);
+    eyeAt[0] += (gx - eyeAt[0]) * e; eyeAt[1] += (gy - eyeAt[1]) * e;
+    for (i = 0; i < 16; i += 8) {
+      var h = U[i + 1] * (1 + .2 * pop + .05 * talkAmt * wp), shut = Math.min(h, .02);
+      U[i] *= 1 + .1 * b + .06 * pop;
+      U[i + 1] = h + (shut - h) * b;
+      U[i + 2] *= 1 - .5 * b;
+      U[i + 5] += eyeAt[0]; U[i + 6] += eyeAt[1] - .012 * b;
+      U[i + 7] *= 1 - b;
+    }
+    U[17] += .035 * pop; U[21] += .035 * pop;
+    // speaking: the mouth opens on each word and flutters between them; a face with no mouth grows a small one to talk with
+    U[31] = Math.max(U[31], Math.min(1, talkAmt * 1.4));
+    U[25] += open * .042; U[24] += (Math.max(U[24] * .82, .04) - U[24]) * open * .6;
+    U[29] += eyeAt[0] * .5; U[30] += eyeAt[1] * .5 - open * .012;
+    U[37] = glowAmt;
+    return b;
+  }
+
+  /* ---------- The marks beside the orb: spark lines, a heart, a question mark, thought dots, a sparkle. They pop in,
+     stay a moment and fade. Plain SVG over the canvas, coloured to read on a white page. ---------- */
+  var acc = null, accTimer = 0, accOn = false, accWant = false, accPos = '';
+  var ACCENTS = {
+    spark: '<g fill="none" stroke="#ff9d1c" stroke-width="3.6" stroke-linecap="round"><path class="s" d="M10 22 L14 7"/><path class="s" d="M18 27 L31 16"/><path class="s" d="M22 34 L35 32"/></g>',
+    heart: '<path class="s" fill="#ff5277" transform="rotate(12 20 20)" d="M20 33 C8 24 4 17 7 11.5 C10 6.5 17 7 20 13 C23 7 30 6.5 33 11.5 C36 17 32 24 20 33 Z"/>',
+    question: '<g class="s"><path fill="none" stroke="#7a5cff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" d="M13 13 C13 4.5 28 4.5 28 13 C28 19 20.5 19 20.5 26.500"/><circle cx="20.5" cy="35" r="2.8" fill="#7a5cff"/></g>',
+    dots: '<g fill="#8a8fa8"><circle class="s" cx="8" cy="32" r="2.8"/><circle class="s" cx="18" cy="23" r="3.7"/><circle class="s" cx="31" cy="12" r="4.8"/></g>',
+    sparkle: '<g fill="#ffb21c"><path class="s" d="M16 8 Q17.5 21.5 30 23 Q17.5 24.5 16 38 Q14.5 24.5 2 23 Q14.5 21.5 16 8 Z"/><path class="s" d="M32 2 Q32.8 8.2 39 9 Q32.8 9.8 32 16 Q31.2 9.8 25 9 Q31.2 8.2 32 2 Z"/></g>'
+  };
+  var ACC_CSS = '.buddy-acc{position:absolute;left:0;top:0;pointer-events:none;opacity:0;visibility:hidden}' +
+    '.buddy-acc svg{display:block;width:100%;height:100%;overflow:visible}' +
+    '.buddy-acc.on{opacity:1;visibility:visible}' +
+    '.buddy-acc.on .s{transform-box:fill-box;transform-origin:0% 100%;animation:cue-acc-pop .48s cubic-bezier(.3,1.7,.45,1) both}' +
+    '.buddy-acc.on .s:nth-child(2){animation-delay:.08s}.buddy-acc.on .s:nth-child(3){animation-delay:.16s}' +
+    '.buddy-acc.k-heart.on .s,.buddy-acc.k-question.on .s,.buddy-acc.k-sparkle.on .s{transform-origin:50% 60%}' +
+    '.buddy-acc.k-heart.on .s{animation:cue-acc-pop .48s cubic-bezier(.3,1.7,.45,1) both,cue-acc-beat 1.1s ease-in-out .5s 2}' +
+    '.buddy-acc.k-question.on .s{animation:cue-acc-pop .48s cubic-bezier(.3,1.7,.45,1) both,cue-acc-wag 1s ease-in-out .5s 2}' +
+    '.buddy-acc.out{opacity:0;visibility:visible;transform:translate(6%,-12%);transition:opacity .45s ease,transform .45s ease}' +
+    '@keyframes cue-acc-pop{0%{opacity:0;transform:scale(.1)}50%{opacity:1}100%{opacity:1;transform:scale(1)}}' +
+    '@keyframes cue-acc-beat{0%,100%{transform:scale(1)}40%{transform:scale(1.16)}}' +
+    '@keyframes cue-acc-wag{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}70%{transform:rotate(9deg)}}' +
+    '@media (prefers-reduced-motion:reduce){.buddy-acc.on .s{animation:none!important}.buddy-acc.out{transition:none}}';
+  function showAccent(kind, hold) {
+    kind = ACCENTS[kind] ? kind : faceNow().acc;
+    accWant = false;
+    if (!acc) return;
+    clearTimeout(accTimer);
+    if (!kind) { if (accOn) hideAccent(); return; }
+    acc.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true">' + ACCENTS[kind] + '</svg>';
+    acc.className = 'buddy-acc k-' + kind;
+    void acc.offsetWidth;                                 // start the pop again from the top
+    acc.className += ' on'; accOn = true; accPos = '';
+    accTimer = setTimeout(hideAccent, hold || 2600);
+  }
+  function hideAccent() {
+    clearTimeout(accTimer);
+    if (!acc || !accOn) return;
+    acc.className = acc.className.replace(' on', '') + ' out';
+    accTimer = setTimeout(function () { accOn = false; acc.className = 'buddy-acc'; }, 500);
   }
 
   /* ---------- Sound: everything is synthesised live (noise bursts + sine/triangle tones), like the reference ---------- */
@@ -382,17 +664,17 @@
     var a = new Audio(), timers = [], done = null;
     a.preload = 'auto';
     function clear() { timers.forEach(clearTimeout); timers = []; }
-    function stop() { clear(); if (!a.paused) a.pause(); if (done) { var d = done; done = null; d(false); } }
+    function stop() { clear(); talking = false; if (!a.paused) a.pause(); if (done) { var d = done; done = null; d(false); } }
     function say(text, onWord) {
       stop();
       var key = String(text).replace(/\s+/g, ' ').trim(), set = window.VOICE && window.VOICE.lines && window.VOICE.lines[Voice.id], v = set && set[key], n = key.split(' ').length;
       return new Promise(function (res) {
-        done = res;
-        function finish(ok) { if (done === res) { done = null; clear(); res(ok); } }
+        done = res; talking = true;                         // Cue's mouth moves for as long as this is true
+        function finish(ok) { if (done === res) { done = null; clear(); talking = false; res(ok); } }
         // no recording, sound off, or the browser blocked playback: show the words at reading pace with the chatter blips
         function fallback() {
           clear();
-          for (var i = 0; i < n; i++) (function (i) { timers.push(setTimeout(function () { if (onWord) onWord(i); if (i % 2 === 0) Sound.word(); }, i * 70)); })(i);
+          for (var i = 0; i < n; i++) (function (i) { timers.push(setTimeout(function () { if (onWord) onWord(i); wordAt = performance.now(); if (i % 2 === 0) Sound.word(); }, i * 70)); })(i);
           timers.push(setTimeout(function () { finish(true); }, n * 70 + 300));
         }
         if (!v || !Sound.on || reduce) { fallback(); return; }
@@ -400,7 +682,7 @@
         a.onplaying = function () {
           if (started || done !== res) return; started = true;
           var t0 = performance.now() - a.currentTime * 1000;
-          v.words.forEach(function (ms, i) { timers.push(setTimeout(function () { if (onWord) onWord(i); talkAt = performance.now(); }, Math.max(0, t0 + ms - performance.now()))); });
+          v.words.forEach(function (ms, i) { timers.push(setTimeout(function () { if (onWord) onWord(i); talkAt = wordAt = performance.now(); }, Math.max(0, t0 + ms - performance.now()))); });
         };
         a.onended = function () { if (done === res) { for (var i = 0; i < n; i++) if (onWord) onWord(i); finish(true); } };
         a.src = ROOT + v.src; a.volume = .95;
@@ -466,6 +748,46 @@
     if (seat.dataset.spoken) return; seat.dataset.spoken = '1';
     var say = seat.querySelector('.seat-say'); if (say) sayLine(say);
   }
+  /* A click also gets a quip: one short line from CONTENT.buddy.quips, said in the caption of the seat Cue is at (and
+     out loud when the voice has a clip for it). Afterwards the seat's own line comes back, complete and unspoken.
+     A seat with no caption just hears it. Never the same quip twice running. */
+  var quipNow = null, quipTimer = 0, lastQuip = -1, quipAt = -1e9;
+  function endQuip(quiet) {
+    var q = quipNow; if (!q) return;
+    quipNow = null; clearTimeout(quipTimer);
+    if (quiet) Voice.stop();
+    if (q.say) { setLine(q.say, q.own); showAll(q.say); q.say.classList.remove('swap'); }
+  }
+  function quip() {
+    var list = window.CONTENT && window.CONTENT.buddy && window.CONTENT.buddy.quips, now = performance.now();
+    if (!list || !list.length || !active || now - quipAt < 320) return false;
+    if (active.hasAttribute('data-intro') || document.documentElement.classList.contains('intro-on')) return false;   // the hello has the floor
+    var n = Math.floor(Math.random() * list.length);
+    if (list.length > 1 && n === lastQuip) n = (n + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
+    var text = String(list[n] == null ? '' : list[n]).replace(/\s+/g, ' ').trim();
+    if (!text) return false;
+    lastQuip = n; quipAt = now;
+    var say = active.querySelector('.seat-say'), own = quipNow && quipNow.say === say ? quipNow.own : say ? (say.dataset.line || say.textContent.replace(/\s+/g, ' ').trim()) : '';
+    if (quipNow && quipNow.say !== say) endQuip();
+    clearTimeout(quipTimer); Voice.stop();
+    var q = quipNow = { seat: active, say: say, own: own };
+    // long enough to read even when nothing is spoken
+    function rest() { if (quipNow === q) quipTimer = setTimeout(function () { if (quipNow === q) back(); }, Math.max(900, 1300 + text.length * 45 - (performance.now() - now))); }
+    function back() {
+      if (!q.say || reduce) { endQuip(); return; }
+      q.say.classList.add('swap');
+      quipTimer = setTimeout(function () { if (quipNow === q) endQuip(); }, 140);
+    }
+    if (!say) { if (reduce) { quipNow = null; return true; } Voice.say(text).then(function () { if (quipNow === q) quipNow = null; }); return true; }
+    active.classList.add('said');
+    say.classList.add('swap');
+    quipTimer = setTimeout(function () {
+      if (quipNow !== q) return;
+      setLine(say, text); say.classList.remove('swap');
+      sayLine(say).then(rest);
+    }, reduce ? 0 : 140);
+    return true;
+  }
   // turning the voice on says the line Cue is sitting next to, out loud
   document.addEventListener('sound-change', function (e) { if (e.detail) setTimeout(replay, 350); });
   function pickSeat() {
@@ -489,12 +811,12 @@
     canvas.style.width = css + 'px'; canvas.style.height = css + 'px';
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
-  var lastBlink = 0, blinkAt = 2500, rotM = new Float32Array(9);
+  var rotM = new Float32Array(9);
   function frame(now) {
     requestAnimationFrame(frame);
-    var t = (now - t0) / 1000, small = innerWidth < 700;
+    var t = (now - t0) / 1000, small = innerWidth < 700, dt = Math.min(.05, (now - (lastNow || now)) / 1000);
     var s = pickSeat();
-    if (s && s !== active) { active = s; speak(s); }
+    if (s && s !== active) { endQuip(true); active = s; speak(s); }
     var key = null, want = 0;
     if (active) {
       var r = active.querySelector('.seat-slot').getBoundingClientRect();
@@ -523,7 +845,11 @@
     if (trav) {
       var p = Math.min(1, (now - trav.t0) / trav.dur), e = trav.ease(p), k = 1 - e;
       st.x = tg.x + trav.fx * k; st.y = tg.y + trav.fy * k - trav.arc * Math.sin(Math.PI * p); st.r = tg.r + trav.fr * k;
-      if (p >= 1) trav = null;
+      if (p >= 1) {
+        // landed: it settles with a small squash, blinks, opens its eyes wide for a moment, and its mark pops up
+        trav = null; landAt = now; popAt = now + 90; blinkNow(now); nextBlink = now + 1500 + Math.random() * 2500; idle.next = now + 2200 + Math.random() * 2500;
+        if (curKey !== 'park' && (accWant || faceNow().acc)) showAccent(); else accWant = false;
+      }
     } else { st.x = tg.x; st.y = tg.y; st.r = tg.r; }
     st.vx = st.x - prevX; st.vy = st.y - prevY;
     prevX = st.x; prevY = st.y;
@@ -532,6 +858,17 @@
     var bob = reduce || trav ? 0 : form ? Math.sin(t * 1.1) * Math.max(3, st.r * .1) : Math.sin(t * 1.3) * 2;
     var roll = form && !reduce ? 4 + Math.sin(t * .7) * 5 + lean * 10 : 0;
     var hp = (now - hopAt) / 480; if (hp >= 0 && hp < 1) bob -= Math.sin(Math.PI * hp) * (1 - hp * .35) * st.r * .32;
+    // life: it breathes, settles when it lands, and now and then nods or tilts its head
+    idleStep(now);
+    var ld = (now - landAt) / 620, nd = (now - nodAt) / 700, press = 0;
+    if (!reduce) {
+      if (ld >= 0 && ld < 1) press += Math.sin(ld * Math.PI * 2.6) * Math.exp(-ld * 4.4) * .15;
+      if (nd >= 0 && nd < 1) press += Math.sin(nd * Math.PI * 2) * (1 - nd) * .05;
+      press += Math.sin(t * 1.9) * .01;
+      tilt += ((idle.type === 'tilt' ? idle.x : 0) - tilt) * Math.min(1, dt * 7);
+      if (!form) roll = tilt;
+    }
+    bob += press * st.r * .85;
     sizeCanvas(st.r);
     var x = st.x - cssSize / 2, y = st.y - cssSize / 2 + bob;
     if (ride !== riding) { riding = ride; root.style.position = ride ? 'absolute' : 'fixed'; }
@@ -540,7 +877,7 @@
     var tk = (now - talkAt) / 170, sq = !reduce && tk >= 0 && tk < 1 ? Math.sin(Math.PI * tk) * .045 : 0;
     root.style.transformOrigin = cssSize / 2 + 'px ' + cssSize / 2 + 'px';
     var sc = fx.s * (.6 + .4 * shown);
-    root.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + (sc * (1 + sq * .6)).toFixed(3) + ',' + (sc * (1 - sq)).toFixed(3) + ')' + (roll ? ' rotate(' + roll.toFixed(2) + 'deg)' : '');
+    root.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + (sc * (1 + sq * .6 + press * .7)).toFixed(3) + ',' + (sc * (1 - sq - press)).toFixed(3) + ')' + (Math.abs(roll) > .02 ? ' rotate(' + roll.toFixed(2) + 'deg)' : '');
     root.style.opacity = (fx.a * shown).toFixed(3);
     root.style.visibility = fx.a * shown < .01 ? 'hidden' : '';
     canvas.style.filter = fx.b > .05 ? 'blur(' + fx.b.toFixed(1) + 'px)' : '';
@@ -550,8 +887,11 @@
     var lk = gaze ? 1 - Math.pow(.001, 1 / Math.max(1, gaze.ms / 16.7)) : .08;
     lookMouse[0] += (lx - lookMouse[0]) * lk; lookMouse[1] += (ly - lookMouse[1]) * lk;
     lean += ((trav ? Math.max(-1, Math.min(1, st.vx / 14)) : 0) - lean) * .1;
-    var yaw = lookMouse[0] * .5 + lean * .55 + (reduce ? 0 : Math.sin(t * .55) * .14);
-    var pitch = lookMouse[1] * .32 + (reduce ? 0 : Math.sin(t * .8 + 1) * .04);
+    // on the drawn-face looks the head turns less and the eyes do more of the looking, so the face stays clear of the ring
+    var drawn = skinId > 3.5, turn = drawn ? .62 : 1;
+    var yaw = (lookMouse[0] * .5 + lean * .55) * turn + (reduce ? 0 : Math.sin(t * .55) * .14 * turn);
+    var pitch = lookMouse[1] * .32 * turn + (reduce ? 0 : Math.sin(t * .8 + 1) * .04);
+    var shut = faceStep(now, dt, lx, ly) > .5;
     // a poke: one full turn in 3D; the old outfit sinks into the orb on the way round and the new one grows out
     if (spin) {
       var sp = Math.min(1, (now - spin.t0) / SPIN_MS);
@@ -569,7 +909,11 @@
     var speed = trav ? Math.min(1, Math.hypot(st.vx, st.vy) / 30) : 0;
     flowSpeed += (speed - flowSpeed) * .08;
     flow += Math.min(.1, (now - (lastNow || now)) / 1000) * (1 + flowSpeed * 2); lastNow = now;
-    if (!reduce && now - lastBlink > blinkAt) { lastBlink = now; blinkAt = 2200 + Math.random() * 3200; blinkUntil = now + 130; }
+    if (accOn) {
+      // the mark sits up and to the right of the orb, a little further out when Cue is wearing something
+      var as = Math.max(15, st.r * .8), ao = outfit === 'none' ? 0 : .2, pos = Math.round(cssSize / 2 + st.r * (.6 + ao)) + '|' + Math.round(cssSize / 2 - st.r * (1.42 + ao)) + '|' + Math.round(as);
+      if (pos !== accPos) { accPos = pos; pos = pos.split('|'); acc.style.left = pos[0] + 'px'; acc.style.top = pos[1] + 'px'; acc.style.width = acc.style.height = pos[2] + 'px'; }
+    }
     hit.style.width = hit.style.height = st.r * 2 + 'px'; hit.style.left = hit.style.top = (cssSize / 2 - st.r) + 'px';
     hit.style.pointerEvents = shown > .5 ? 'auto' : 'none';
     if (fx.a * shown < .01) return;
@@ -577,12 +921,15 @@
     gl.uniform1f(uni.uTime, reduce ? 1.0 : flow);
     gl.uniform1f(uni.uR, st.r * dpr);
     gl.uniform1f(uni.uFace, faceAlpha);
-    gl.uniform1f(uni.uBlink, now < blinkUntil ? 1 : 0);
+    gl.uniform1f(uni.uBlink, shut ? 1 : 0);
     gl.uniform1f(uni.uWear, WEAR_ID[outfit] || 0);
     gl.uniform1f(uni.uWearS, wearS);
     gl.uniform1f(uni.uForm, form);
     gl.uniform1f(uni.uSkin, skinId);
-    gl.uniform1f(uni.uEye, now < blinkUntil ? .1 : 1);
+    gl.uniform1f(uni.uEye, shut ? .1 : 1);
+    gl.uniform1f(uni.uVar, skinVar);
+    gl.uniform3f(uni.uInk, inkCol[0], inkCol[1], inkCol[2]);
+    gl.uniform4fv(uni.uF, U);
     gl.uniformMatrix3fv(uni.uRot, false, rotM);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -610,12 +957,18 @@
   }
   // say the line Cue is sitting next to again (used when the voice is switched on or changed)
   function replay() {
+    endQuip();
     if (!active) return;
     var say = active.querySelector('.seat-say');
     if (say) { setLine(say, say.dataset.line); sayLine(say); }
   }
-  // Cue's looks: a shape (orb or ghost) and a fill (chrome, aurora, iris)
+  // Cue's looks: a shape (orb or ghost) and a fill. The first four have the drawn face: a dark heart inside a slowly
+  // turning ring of colour (Aura, and a quieter blue one), and a glass bubble (dark, and a pale pearl with ink eyes).
   var LOOKSETS = [
+    { id: 'aura', label: 'Aura', form: 0, skin: 4, v: 0, face: 'aura' },
+    { id: 'bubble', label: 'Bubble', form: 0, skin: 5, v: 0, face: 'bubble', ink: [1, .985, .93] },
+    { id: 'aura-quiet', label: 'Quiet aura', form: 0, skin: 4, v: 1, face: 'aura' },
+    { id: 'pearl', label: 'Pearl bubble', form: 0, skin: 5, v: 1, face: 'bubble', ink: [.085, .085, .14], glow: 0 },
     { id: 'chrome', label: 'Chrome orb', form: 0, skin: 0 },
     { id: 'aurora', label: 'Aurora orb', form: 0, skin: 1 },
     { id: 'holo', label: 'Iridescent orb', form: 0, skin: 3 },
@@ -624,13 +977,16 @@
     { id: 'ghost-chrome', label: 'Ghost, chrome', form: 1, skin: 0 },
     { id: 'ghost-aurora', label: 'Ghost, aurora', form: 1, skin: 1 },
     { id: 'ghost-iris', label: 'Ghost, iris', form: 1, skin: 2 }
-  ], styleId = 'chrome';
-  function style(id) {
+  ], styleId = '';
+  function style(id, keep) {
     var s = LOOKSETS.filter(function (x) { return x.id === id; })[0] || LOOKSETS[0];
-    styleId = s.id; form = s.form; skinId = s.skin;
-    try { localStorage.setItem('cue-look', s.id); } catch (e) {}
+    styleId = s.id; form = s.form; skinId = s.skin; skinVar = s.v || 0;
+    faceKind = s.face || 'aura'; inkCol = s.ink || [1, 1, 1]; glowAmt = s.glow == null ? 1 : s.glow;
+    if (keep !== false) try { localStorage.setItem('cue-look', s.id); } catch (e) {}
     return s.id;
   }
+  // someone with no saved choice gets the first look (Aura); nothing is stored until they pick one
+  style(LOOKSETS[0].id, false);
   (function () {
     var q = /[?&]cue=([\w-]+)/.exec(location.search), saved = null;
     try { saved = localStorage.getItem('cue-look'); } catch (e) {}
@@ -642,7 +998,9 @@
       if (!initGL()) return false;
       root.appendChild(canvas);
       hit = document.createElement('div'); hit.className = 'buddy-hit'; root.appendChild(hit);
-      hit.setAttribute('title', 'Click me'); hit.addEventListener('click', poke);
+      hit.setAttribute('title', 'Click me'); hit.addEventListener('click', function () { poke(); quip(); });
+      acc = document.createElement('div'); acc.className = 'buddy-acc'; root.appendChild(acc);
+      var css = document.createElement('style'); css.textContent = ACC_CSS; document.head.appendChild(css);
       document.body.appendChild(root);
       var pill = document.createElement('button');
       pill.type = 'button'; pill.className = 'voice-pill';
@@ -662,7 +1020,8 @@
     hop: function () { if (!reduce) hopAt = performance.now(); },
     wear: function (id) { outfit = WEAR_ID[id] != null ? id : 'none'; },
     poke: poke, don: don, tell: tell, at: function () { return active; }, replay: replay, style: style, styles: LOOKSETS, currentStyle: function () { return styleId; },
-    look: look,
+    look: look, expression: function () { return expr; }, expressions: EXPRESSIONS,
+    accent: function (kind, hold) { showAccent(kind, hold); }, quip: quip,
     setLine: setLine, sayLine: sayLine,
     faceAlpha: function (v) { faceAlpha = v; },
     state: st

@@ -434,9 +434,9 @@
       return d;
     }
     function loop(x, y, w, h, s) {                      // a little more than one turn, starting top left, never quite round
-      var cx = x + w / 2, cy = y + h / 2, rx = w / 2 + 9, ry = h / 2 + 5, pts = [], n = 22, a0 = Math.PI * 1.08;
+      var cx = x + w / 2, cy = y + h / 2, rx = w / 2 + 6, ry = h / 2 + 5, pts = [], n = 22, a0 = Math.PI * 1.08;
       for (var i = 0; i <= n; i++) {
-        var t = i / n, a = a0 + t * Math.PI * 2.18, wob = 1 + (rnd(s + i) - .5) * .08 + t * .07;
+        var t = i / n, a = a0 + t * Math.PI * 2.18, wob = 1 + (rnd(s + i) - .5) * .07 + t * .04;
         pts.push([cx + Math.cos(a) * rx * wob, cy + Math.sin(a) * ry * wob - t * 3]);
       }
       return smoothPath(pts);
