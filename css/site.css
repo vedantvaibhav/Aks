@@ -234,17 +234,16 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .launched { padding: 16vh 0 12vh; overflow-x: clip; }
 .launched-grid { display: grid; grid-template-columns: minmax(0, 540px) minmax(0, 1fr); gap: 64px; align-items: start; }
 .launched-grid > .seat { grid-column: 1 / -1; margin-bottom: 8px; }
-.kicker-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 18px; }
+.kicker-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 22px; }
 .kicker-logo { width: 24px; height: 26px; display: block; }
 .kicker-line .kicker { font-size: 17px; gap: 9px; }
 .kicker-line .pill { margin: 0; padding: 5px 12px; font-size: 11.5px; line-height: 1.3; }
-.launched-lead { margin: 0 0 8px; font-size: 22px; line-height: 1.35; font-weight: 400; letter-spacing: -.02em; }
 .launched-soft, .launched-more p { margin: 0 0 1.25em; font-size: 22px; line-height: 1.55; letter-spacing: -.02em; color: var(--ink); }   /* set like the introduction above */
 .launched-copy .aside { margin: 22px 0 0; font-size: 13px; color: var(--faint); }
 /* the aside, on a sticky note */
 .note {
-  position: relative; width: 232px; margin: 34px 0 0 6px; padding: 26px 20px 22px; rotate: -2.2deg;
-  background: linear-gradient(176deg, #fff3a6, #ffe980 70%, #fbe06a); color: #2c2710; font-size: 15px; line-height: 1.45; letter-spacing: -.01em;
+  position: relative; width: 244px; margin: 34px 0 0 6px; padding: 28px 22px 22px; rotate: -2.2deg;
+  background: linear-gradient(176deg, #fff3a6, #ffe980 70%, #fbe06a); color: #2c2710; font-family: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; font-weight: 500; font-size: 25px; line-height: 1.16; letter-spacing: 0;
   border-radius: 2px 2px 2px 14px / 2px 2px 2px 8px;
   box-shadow: 0 1px 1px rgba(60,50,0,.12), 0 10px 18px -8px rgba(60,50,0,.28), 0 22px 30px -18px rgba(60,50,0,.3);
   transition: rotate .4s var(--ease), translate .4s var(--ease);
@@ -361,8 +360,8 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .dial-face { position: absolute; inset: 0; border-radius: 50%; will-change: transform; }
 .dial-face .tick { position: absolute; left: 50%; top: 0; width: 1px; height: 10px; background: #c8c7c0; transform-origin: 50% calc(min(1500px, 122vw) / 2); }
 .dial-face .tick.major { height: 22px; width: 1.5px; background: #9d9c95; }
-.dial-face .lab { transition: opacity .4s var(--ease); position: absolute; left: 50%; top: 46px; height: 30px; display: flex; align-items: center; transform-origin: 50% calc(min(1500px, 122vw) / 2 - 46px); font-size: 13px; color: var(--muted); white-space: nowrap; }
-.dial-face .lab span { display: inline-block; transform: translateX(-50%); transition: color .3s, font-weight .3s; }
+.dial-face .lab { transition: opacity .4s var(--ease); position: absolute; left: 50%; top: 46px; height: 30px; display: flex; align-items: center; transform-origin: 0 calc(min(1500px, 122vw) / 2 - 46px); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.dial-face .lab span { display: inline-block; transform: translateX(-50%) rotate(calc(-1 * (var(--a, 0deg) + var(--rot, 0deg)))); transition: color .3s, font-weight .3s; }   /* centred under its mark on the rim, and level */
 .dial-face .lab.on span { color: var(--ink); font-weight: 400; }
 .dial-knob { position: absolute; left: 50%; top: calc(14vh - 26px); transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; }
 .dial-knob i { width: 12px; height: 12px; border-radius: 50%; background: #111; box-shadow: 0 0 0 3px #fff, 0 2px 6px rgba(0,0,0,.2); }
@@ -373,8 +372,7 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .dial-card > .on { opacity: 1; transform: none; }
 .dial-card .wordcard { display: grid; place-items: center; font-size: 40px; font-weight: 700; letter-spacing: -0.04em; background: #fff; }
 .dial-stage small { display: block; margin-top: 26px; font-size: 15px; color: var(--muted); }
-.dial-brand { margin-top: 10px; font-size: 15px; font-weight: 400; min-height: 36px; }
-.dial-line { font-size: 13px; color: var(--muted); min-height: 16px; margin-top: 6px; }
+.dial-line { font-size: 17px; line-height: 1.4; letter-spacing: -.01em; color: var(--ink); min-height: 24px; margin-top: 10px; }
 .dial-sec .seat { position: absolute; left: auto; right: max(28px, (100vw - 1200px) / 2); top: auto; bottom: 6vh; z-index: 3; width: auto; max-width: 300px; }   /* low on the right, clear of the names on the rim */
 
 /* ---------- Clients train ---------- */
@@ -385,21 +383,27 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .train-track { display: flex; gap: 56px; width: max-content; animation: train 60s linear infinite; padding: 6px 0; }
 .train-track span { display: inline-flex; align-items: center; height: 44px; font-size: 15px; white-space: nowrap; color: var(--muted); }
 /* brand logos: grey until pointed at, sized by eye so wordmarks and badges carry the same weight */
-.blogo { display: block; height: 22px; width: auto; filter: grayscale(1) contrast(1.1); opacity: .62; transition: filter .3s, opacity .3s; }
-.blogo[data-brand="bmw"], .blogo[data-brand="lego"], .blogo[data-brand="indian-oil"] { height: 36px; }
-.blogo[data-brand="pwc"] { height: 62px; margin: 0 -14px; }
-.blogo[data-brand="coca-cola"], .blogo[data-brand="amazon-basics"], .blogo[data-brand="prime-video"] { height: 32px; }
-.blogo[data-brand="accenture"], .blogo[data-brand="mothercare"] { height: 27px; }
-.blogo[data-brand="shein"], .blogo[data-brand="samsung"], .blogo[data-brand="porsche"], .blogo[data-brand="l-or-al"] { height: 17px; }
+/* brand logos, in their own colours; each height is set so that they all carry about the same weight */
+.blogo { display: block; height: 22px; width: auto; transition: opacity .3s, scale .4s var(--ease); }
+.blogo[data-brand="bmw"], .blogo[data-brand="lego"] { height: 34px; }
+.blogo[data-brand="indian-oil"] { height: 40px; }
+.blogo[data-brand="amazon-basics"] { height: 34px; }
+.blogo[data-brand="pwc"] { height: 28px; }
+.blogo[data-brand="coca-cola"] { height: 28px; }
+.blogo[data-brand="prime-video"] { height: 26px; }
+.blogo[data-brand="accenture"] { height: 23px; }
 .blogo[data-brand="van-heusen"] { height: 20px; }
-@media (hover: hover) { .train-track span:hover .blogo { filter: none; opacity: 1; } }
-.dial-face .lab .blogo { height: 12px; opacity: .5; transition: filter .3s, opacity .3s, scale .4s var(--ease); }
+.blogo[data-brand="mothercare"] { height: 17px; }
+.blogo[data-brand="l-or-al"], .blogo[data-brand="samsung"] { height: 16px; }
+.blogo[data-brand="shein"] { height: 15px; }
+.blogo[data-brand="porsche"] { height: 12px; }
+.dial-face .lab .blogo { height: 13px; opacity: .55; }
 .dial-face .lab .blogo[data-brand="shein"] { height: 10px; }
-.dial-face .lab .blogo[data-brand="van-heusen"] { height: 17px; }
+.dial-face .lab .blogo[data-brand="van-heusen"] { height: 15px; }
+.dial-face .lab .blogo[data-brand="l-or-al"], .dial-face .lab .blogo[data-brand="samsung"] { height: 11px; }
 .dial-face .lab .blogo[data-brand="bmw"], .dial-face .lab .blogo[data-brand="lego"] { height: 24px; }
-.dial-face .lab .blogo[data-brand="prime-video"] { height: 21px; }
-.dial-face .lab.on .blogo { scale: 1.12; }
-.dial-face .lab.on .blogo { filter: none; opacity: 1; }
+.dial-face .lab .blogo[data-brand="prime-video"] { height: 19px; }
+.dial-face .lab.on .blogo { scale: 1.12; opacity: 1; }
 .dial-card .wordcard .blogo.big { height: auto; width: 38%; max-height: 40%; filter: none; opacity: 1; object-fit: contain; }
 .dial-card .wordcard .blogo.big[data-brand="lego"], .dial-card .wordcard .blogo.big[data-brand="bmw"] { width: 22%; }
 @keyframes train { to { transform: translateX(-50%); } }
@@ -756,7 +760,7 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
   .dial-sec { height: 420vh; }
   .dial { top: 20vh; width: 150vw; }
   .dial-face .tick { transform-origin: 50% 75vw; }
-  .dial-face .lab { transform-origin: 50% calc(75vw - 46px); font-size: 12px; }
+  .dial-face .lab { transform-origin: 0 calc(75vw - 46px); font-size: 12px; }
   .dial-knob { top: calc(20vh - 26px); }
   .dial-stage { top: 38vh; width: 84vw; }
   .dial-sec .seat { top: 84px; bottom: auto; left: 18px; right: 18px; transform: none; width: auto; max-width: none; }
@@ -799,6 +803,6 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
 .lab-thumb div { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
 .menu li a span, .edu .stats li > b, .helix-count, .story-step, .chap-ctrl { font-variant-numeric: tabular-nums; }
 /* One size for every section's title line: the reading size of the introduction, in the regular weight */
-.explore .head strong, .reel-head strong, .chap-title, .edu-title, .closing h2, .dial-brand { font-size: 22px; line-height: 1.35; font-weight: 400; letter-spacing: -.02em; }
+.explore .head strong, .reel-head strong, .chap-title, .edu-title, .closing h2 { font-size: 22px; line-height: 1.35; font-weight: 400; letter-spacing: -.02em; }
 .explore .head { max-width: 560px; }
 .explore .head p { margin-top: 8px; }

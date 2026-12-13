@@ -110,7 +110,6 @@ window.CONTENT = {
       { id: "amazon-basics", name: "Amazon Basics", status: "In progress",
         blurb: "One operating system. Ten thousand products.", meta: "BrandOS", href: "case-studies/amazon-basics.html" }
     ],
-    footStrong: "Currently, at ShopOS.",
     footSoft: "A $20M-funded AI-native creative and commerce technology startup, backed by Binny Bansal's 3STATE Ventures.",
     paragraphs: [
       "I work with enterprise brands to figure out what AI can actually do for their business.",
@@ -120,7 +119,7 @@ window.CONTENT = {
     ],
     aside: "AI has made production faster. Getting everyone to agree on the brief remains a human problem.",
     footCta: "Explore selected engagements →",
-    pill: "Senior Creative Lead"
+    pill: "Senior Creative Lead · 2026 to present"
   },
 
   // 03 Brands: the dial, then the train of names

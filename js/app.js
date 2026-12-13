@@ -859,22 +859,34 @@
       var src = LOGOS[name];
       return src ? '<img class="blogo ' + (cls || '') + '" src="' + ROOT + src + '" alt="' + esc(name) + '" data-brand="' + esc(name.toLowerCase().replace(/[^a-z]+/g, '-')) + '" loading="lazy">' : esc(name);
     }
-    dItems.forEach(function (b, i) { fh += '<div class="lab" data-lab="' + i + '" style="transform:rotate(' + (i * step) + 'deg)"><span>' + brandMark(b.brand) + '</span></div>'; });
+    dItems.forEach(function (b, i) { fh += '<div class="lab" data-lab="' + i + '" style="--a:' + (i * step) + 'deg;transform:rotate(' + (i * step) + 'deg)"><span>' + brandMark(b.brand) + '</span></div>'; });
     face.innerHTML = fh;
     var card = $('[data-dial-card]');
     card.innerHTML = dItems.map(function (b) { var m = M.dial[b.brand]; return m && m.poster ? '<img src="' + m.poster + '" alt="" loading="lazy">' : '<div class="wordcard">' + brandMark(b.brand, 'big') + '</div>'; }).join('');
-    var cards = [].slice.call(card.children), labs = $$('[data-lab]', face), dialSec = $('[data-dial-sec]'), brandEl = $('[data-dial-brand]'), lineEl = $('[data-dial-line]'), curD = -1, rot = 0;
+    var cards = [].slice.call(card.children), labs = $$('[data-lab]', face), dialSec = $('[data-dial-sec]'), lineEl = $('[data-dial-line]'), curD = -1, rot = 0;
     function setDial(i) {
       if (i === curD) return;
       var firstD = curD < 0; curD = i;
       cards.forEach(function (c, j) { c.classList.toggle('on', j === i); });
       labs.forEach(function (l, j) { l.classList.toggle('on', j === i); l.style.opacity = Math.abs(j - i) > 3 ? '0' : ''; });
-      brandEl.textContent = dItems[i].brand; lineEl.textContent = dItems[i].line;
+      lineEl.textContent = dItems[i].line;
       if (!firstD) landed(null);
     }
     setDial(0);
     stepThrough(dialSec, nD, function () { return curD; }, function () { return !reduce && getComputedStyle($('.dial-sticky')).position === 'sticky'; },
       function (n, top, span) { glideTo(top + n / (nD - 1) * span); }, true);   // keep scrolling and the dial keeps turning
+    // however the page was scrolled (keys, the scrollbar, a finger), the dial never rests between two brands
+    var dialIdle;
+    addEventListener('scroll', function () {
+      clearTimeout(dialIdle);
+      dialIdle = setTimeout(function () {
+        if (reduce || getComputedStyle($('.dial-sticky')).position !== 'sticky') return;
+        var top = dialSec.getBoundingClientRect().top + scrollY, span = dialSec.offsetHeight - innerHeight, y = scrollY - top;
+        if (y < 2 || y > span - 2) return;
+        var to = Math.round(y / span * (nD - 1)) / (nD - 1) * span;
+        if (Math.abs(to - y) > 2) glideTo(top + to);
+      }, 170);
+    }, { passive: true });
 
 
     /* Train: two rows of names, drifting opposite ways */
@@ -1002,7 +1014,7 @@
       // dial
       var dp = reduce ? 0 : progress(dialSec), f = dp * (nD - 1);
       rot += (-f * step - rot) * .22;
-      face.style.transform = 'rotate(' + rot.toFixed(2) + 'deg)';
+      face.style.transform = 'rotate(' + rot.toFixed(2) + 'deg)'; face.style.setProperty('--rot', rot.toFixed(2) + 'deg');   // the names turn back by the same amount, so they stay level
       setDial(clamp(Math.round(f), 0, nD - 1));
       requestAnimationFrame(onFrame);
     }
