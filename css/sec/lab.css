@@ -144,11 +144,13 @@
 
 /* ---------- reduced motion: nothing leans or slides; the top sheet fades in over the front ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .lb-front, .lb-sheet, .lb-stk, .lb-o-stack, .lb-go i, .lb-o-top i { transition: none; }
+  .lb-front, .lb-sheet, .lb-o-stack, .lb-go i, .lb-o-top i { transition: none; }
   .lb-on .lb-front, .lb-on .lb-top, .lb-on .lb-s1, .lb-on .lb-s2 { transform: none; }
   .lb-on .lb-stk { scale: none; }
-  .lb-top { z-index: 2; top: 30%; bottom: 9%; opacity: 0; transition: opacity .35s; }
+  .lb-top { z-index: 2; top: 27%; bottom: 8%; left: 5%; right: 5%; opacity: 0; transition: opacity .3s; }
   .lb-on .lb-top { opacity: 1; }
+  .lb-stk { transition: opacity .3s; }
+  .lb-on .lb-stk { opacity: 0; }
   .lb-note, .lb-go { opacity: 1; transition: none; }
   .lb-on .lb-go i { translate: none; }
   .lb-stk:hover { rotate: calc(var(--lb-r) * 1deg); translate: -50% -50%; }
