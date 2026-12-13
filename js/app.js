@@ -336,10 +336,13 @@
       var i = Math.max(0, Math.min(list.length - 1, Math.floor(x))), j = Math.min(list.length - 1, i + 1);
       return list[i] + (list[j] - list[i]) * (x - i);
     }
-    function fade(els, store, x, behind, ahead) {
+    function fade(els, store, x, behind, ahead, grey) {
       els.forEach(function (el, i) {
         var d = i - x, o = d < 0 ? Math.max(behind, 1 + d * 1.7) : Math.max(ahead, 1 - d * 1.1);
-        if (store[i] == null || Math.abs(store[i] - o) > .005) { store[i] = o; el.style.opacity = o.toFixed(3); }
+        if (store[i] == null || Math.abs(store[i] - o) > .005) {
+          store[i] = o; el.style.opacity = o.toFixed(3);
+          if (grey) el.style.filter = 'grayscale(' + Math.min(1, Math.abs(d) * 1.6).toFixed(2) + ')';   // only the photo being read is in colour
+        }
       });
     }
     function dress() {
@@ -383,15 +386,16 @@
       track.style.transform = 'translate3d(0,' + tY.toFixed(2) + 'px,0)';
       fade(ps, opP, g, .1, .26);
       if (!figs.length) return;
-      // the photos follow: each one moves up as its own paragraph comes in
+      // the photos move in step with the text, and the photo being read lines up with the paragraph being read
       var k = 0; while (k < figs.length - 1 && figB[k + 1] <= g) k++;
       var q = figB[0] > g ? 0 : k + (k < figs.length - 1 ? clamp(g - (figB[k + 1] - 1), 0, 1) : 0);
       var fo = figs.map(function (f) { return f.offsetTop; });
-      var ft = -at(fo, q);
+      var lineY = view.getBoundingClientRect().top + view.clientHeight * .24 - stripEl.parentNode.getBoundingClientRect().top;
+      var ft = Math.max(0, lineY) - at(fo, q);
       sY = sY == null ? ft : sY + (ft - sY) * .16;
       if (Math.abs(ft - sY) < .2) sY = ft;
       stripEl.style.transform = 'translate3d(0,' + sY.toFixed(2) + 'px,0)';
-      fade(figs, opF, q, .3, .5);
+      fade(figs, opF, q, .1, .72, true);
     }
     function heroMode() {
       // the screen holds still on anything wider than a phone and tall enough to fit both columns

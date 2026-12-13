@@ -40,8 +40,8 @@
     // glide up as the paragraphs are read, each with a short line under it. `at` says which part of the photo the frame keeps.
     story: [
       { src: photos.camera, cap: 'On set, behind the camera.' },
-      null,
-      null,
+      { src: photos.summit, at: '75% 40%', cap: 'At the Tech & Innovation Summit, 2023.' },
+      { src: photos.techsparks, at: '80% 30%', cap: 'At YourStory TechSparks.' },
       { src: photos.monitor, cap: 'Particular about the edit. Still.' },
       { src: photos.vr, cap: 'Building for headsets, too.' },
       { src: photos.team, cap: 'The people who make the work.' },
