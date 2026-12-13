@@ -57,6 +57,19 @@ window.CONTENT = {
       outro: "You know enough about him now to introduce him at a dinner party."
     },
     callback: "He'll probably redesign this next week.",
+    // click Cue and it says one of these (as well as changing its outfit)
+    quips: [
+      "Yes, I'm clickable. He's very proud of that.",
+      "Poke me again and I'm telling Akshaan.",
+      "He says he's a minimalist. Look around.",
+      "I'd share his secrets, but he wrote my lines.",
+      "He rehearses being spontaneous. It's going well.",
+      "You click, I talk. He calls that interaction design.",
+      "He's somewhere nearby, adjusting a single pixel.",
+      "Careful. He might put you in a film.",
+      "He has strong opinions about fonts. Please don't ask.",
+      "Still clicking? He'd call that audience engagement."
+    ],
     // click Cue and it turns round in 3D into the next outfit. Each one is a part of Akshaan's work. It says nothing new.
     outfits: [
       { id: "phones", look: "happy" }, { id: "beret", look: "wink" }, { id: "headset", look: "surprised" },

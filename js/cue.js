@@ -447,10 +447,10 @@
   };
   var FACES = {
     aura: {
-      neutral: { l: E(.06, .155), r: E(.06, .155) },
+      neutral: { l: E(.064, .165), r: E(.064, .165) },
       welcome: { l: E(.135, .04, .085, .06), r: E(.135, .04, .085, -.06) },
       amused: { l: E(.125, .095, 0, -.1, .5, 0, .05), r: E(.125, .095, 0, .16, .5, 0, .065), m: M(.07, .026, -.04, .3, 0, .04, -.22) },
-      skeptical: { l: E(.12, .085, 0, 0, .5, 0, .04), r: E(.105, .09, 0, .05, .4, 0, .045), br: [.1, .16, .05, .14] },
+      skeptical: { l: E(.125, .09, 0, -.04, .5, 0, .04), r: E(.105, .105, 0, .06, .5, 0, .06), br: [.11, .22, .055, .16] },
       contemplative: { l: E(.07, .1, 0, 0, 0, .05, .08, .05), r: E(.07, .1, 0, 0, 0, .05, .09, .05), m: M(.026, .026, 0, 0, 0, .1, -.16), acc: 'dots' },
       delighted: { l: E(.13, .042, .085, .05), r: E(.13, .042, .085, .14), m: M(.105, .105, -.015, .04, .5, 0, -.15), acc: 'spark' },
       deadpan: { l: E(.105, .03), r: E(.105, .03) },
@@ -458,20 +458,20 @@
       proud: { l: E(.13, .038, -.075), r: E(.13, .038, -.075) },
       affectionate: { l: E(.125, .042, .085), r: E(.125, .042, .085), acc: 'heart' },
       confused: { l: E(.058, .125, 0, .36, 0, 0, -.035), r: E(.058, .125, 0, .36, 0, 0, .035), acc: 'question' },
-      playful: { l: E(.06, .155), r: E(.125, .04, .08, .12, 0, 0, .02), acc: 'spark' }
+      playful: { l: E(.064, .165), r: E(.125, .04, .08, .12, 0, 0, .02), acc: 'spark' }
     },
     bubble: {
       neutral: { l: E(.054, .135), r: E(.054, .135), m: M(.045, .02) },
       welcome: { l: E(.14, .036, .1), r: E(.14, .036, .1), m: M(.06, .024, -.05), acc: 'spark' },
       amused: { l: E(.14, .09, 0, -.05, .5, 0, .05), r: E(.14, .09, 0, .14, .5, 0, .065), m: M(.062, .024, -.045, .32, 0, .02, -.22) },
-      skeptical: { l: E(.13, .07, 0, 0, .5, 0, .04), r: E(.058, .135), br: [.1, .25, .055, .28] },
+      skeptical: { l: E(.14, .095, 0, -.03, .5, 0, .05), r: E(.058, .135), br: [.115, .28, .06, .26] },
       contemplative: { l: E(.12, .036, -.075, -.1, 0, -.02, -.02), r: E(.1, .036, -.065, .2, 0, -.02, 0), m: M(.05, .02, 0, .4, 0, .11, -.2), acc: 'dots' },
       delighted: { l: E(.145, .038, .11), r: E(.145, .038, .11), m: M(.095, .095, -.01, 0, .5, 0, -.15), acc: 'spark' },
       deadpan: { l: E(.13, .025), r: E(.13, .025), m: M(.04, .019) },
-      surprised: { l: E(.06, .15), r: E(.06, .15), bl: [.07, .26, .04, .22], br: [.07, .26, .04, -.22], m: M(.038, .058, 0, 0, 0, 0, -.26), acc: 'spark' },
+      surprised: { l: E(.06, .15), r: E(.06, .15), bl: [.085, .27, .045, .2], br: [.085, .27, .045, -.2], m: M(.038, .058, 0, 0, 0, 0, -.26), acc: 'spark' },
       proud: { l: E(.135, .036, -.08), r: E(.135, .036, -.08), m: M(.05, .023, -.04), acc: 'sparkle' },
       affectionate: { l: E(.135, .036, .1), r: E(.135, .036, .1), m: M(.054, .024, -.045), blush: 1, acc: 'heart' },
-      confused: { l: E(.054, .125, 0, 0, 0, 0, -.01), r: E(.054, .135, 0, 0, 0, 0, .02), bl: [.08, .23, .035, .3], br: [.08, .25, .05, .2], m: M(.046, .02, 0, .35, 0, .06, -.22), acc: 'question' },
+      confused: { l: E(.054, .115, 0, 0, 0, 0, -.03), r: E(.054, .125, 0, 0, 0, 0, 0), bl: [.095, .26, .03, .34], br: [.1, .29, .06, .16], m: M(.046, .02, 0, .35, 0, .06, -.22), acc: 'question' },
       playful: { l: E(.054, .135), r: E(.085, .032, .115, 1.5708, 0, 0, 0, 0, 1), m: M(.054, .024, -.045, 0, 0, .02, -.22), acc: 'spark' }
     }
   };
@@ -957,6 +957,7 @@
   }
   // say the line Cue is sitting next to again (used when the voice is switched on or changed)
   function replay() {
+    if (quipNow && performance.now() - quipAt < 700) return;   // the tap that unlocked the voice was a click on Cue: its quip keeps the floor
     endQuip();
     if (!active) return;
     var say = active.querySelector('.seat-say');
@@ -1017,7 +1018,7 @@
     set: function (o) { Object.assign(st, o); Object.assign(tg, o); },
     fx: function (o) { Object.assign(fx, o); },
     gaze: function (x, y, ms, hold) { gaze = { x: x, y: y, ms: ms || 380, until: performance.now() + (hold || 4000) }; },
-    hop: function () { if (!reduce) hopAt = performance.now(); },
+    hop: function () { if (!reduce) { hopAt = performance.now(); popAt = hopAt + 60; } },
     wear: function (id) { outfit = WEAR_ID[id] != null ? id : 'none'; },
     poke: poke, don: don, tell: tell, at: function () { return active; }, replay: replay, style: style, styles: LOOKSETS, currentStyle: function () { return styleId; },
     look: look, expression: function () { return expr; }, expressions: EXPRESSIONS,

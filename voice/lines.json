@@ -1,14 +1,14 @@
 {
  "voices": [
   {
-   "id": "alice",
-   "label": "Alice (ElevenLabs)",
-   "note": "ElevenLabs v4, voice Alice, with an Indian English accent tag"
-  },
-  {
    "id": "ananya",
    "label": "Ananya (Fish)",
    "note": "Fish Audio S3 Pro, voice Ananya"
+  },
+  {
+   "id": "alice",
+   "label": "Alice (ElevenLabs)",
+   "note": "ElevenLabs v4, voice Alice, with an Indian English accent tag"
   },
   {
    "id": "gemini",
@@ -167,6 +167,66 @@
     "ananya": "voice/ananya/615e6a6e797a.mp3",
     "gemini": "voice/gemini/615e6a6e797a.mp3"
    }
+  },
+  {
+   "id": "quip_01",
+   "caption": "Yes, I'm clickable. He's very proud of that.",
+   "spoken": "Yes, I'm clickable. He's very proud of that.",
+   "takes": {}
+  },
+  {
+   "id": "quip_02",
+   "caption": "Poke me again and I'm telling Akshaan.",
+   "spoken": "Poke me again and I'm telling Akshaan.",
+   "takes": {}
+  },
+  {
+   "id": "quip_03",
+   "caption": "He says he's a minimalist. Look around.",
+   "spoken": "He says he's a minimalist. Look around.",
+   "takes": {}
+  },
+  {
+   "id": "quip_04",
+   "caption": "I'd share his secrets, but he wrote my lines.",
+   "spoken": "I'd share his secrets, but he wrote my lines.",
+   "takes": {}
+  },
+  {
+   "id": "quip_05",
+   "caption": "He rehearses being spontaneous. It's going well.",
+   "spoken": "He rehearses being spontaneous. It's going well.",
+   "takes": {}
+  },
+  {
+   "id": "quip_06",
+   "caption": "You click, I talk. He calls that interaction design.",
+   "spoken": "You click, I talk. He calls that interaction design.",
+   "takes": {}
+  },
+  {
+   "id": "quip_07",
+   "caption": "He's somewhere nearby, adjusting a single pixel.",
+   "spoken": "He's somewhere nearby, adjusting a single pixel.",
+   "takes": {}
+  },
+  {
+   "id": "quip_08",
+   "caption": "Careful. He might put you in a film.",
+   "spoken": "Careful. He might put you in a film.",
+   "takes": {}
+  },
+  {
+   "id": "quip_09",
+   "caption": "He has strong opinions about fonts. Please don't ask.",
+   "spoken": "He has strong opinions about fonts. Please don't ask.",
+   "takes": {}
+  },
+  {
+   "id": "quip_10",
+   "caption": "Still clicking? He'd call that audience engagement.",
+   "spoken": "Still clicking? He'd call that audience engagement.",
+   "takes": {}
   }
  ]
 }
