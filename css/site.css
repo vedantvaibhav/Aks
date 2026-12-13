@@ -900,7 +900,7 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
 .show-dots { display: flex; gap: 6px; }
 .show-dots button { width: 7px; height: 7px; padding: 0; border-radius: 999px; background: rgba(0,0,0,.16); transition: width .4s var(--ease), background .3s; }
 .show-dots button.on { width: 22px; background: var(--ink); }
-@media (max-width: 900px) { .show { position: relative; top: 0; margin: 40px 0 0; } }
+@media (max-width: 900px) { .show { position: relative; top: 0; margin: 40px 0 0; } .slide.next { transform: translateX(3%) scale(.94); } }   /* on a phone the next one waits inside the screen, so the page never grows sideways */
 
 /* ---------- The aside, on a page torn from a squared pad: taped up, pinned, handwritten ---------- */
 .grid-note { position: relative; width: 470px; max-width: calc(100% - 14px); margin: 48px 0 0 14px; rotate: -2.4deg; transition: rotate .45s var(--ease), translate .45s var(--ease); }

@@ -26,7 +26,7 @@
   transform: translate(-50%, -50%) rotate(calc(var(--r, 180deg) * -1));
 }
 .rl-pic img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.rl-pic img.rl-tall { object-position: 50% 12%; }      /* an upright frame: keep the faces, which sit high in it */
+.rl-pic img.rl-tall { object-position: 50% 15%; }      /* an upright frame: keep the faces, which sit high in it */
 .rl-live .rl-spin, .rl-live .rl-pic, .rl-live .rl-num { will-change: transform; }   /* only while it turns */
 .rl-card { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .rl-paper { fill: var(--rl-card); }
