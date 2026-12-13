@@ -36,18 +36,14 @@
     films: films,
     photos: photos,
     portrait: 'assets/akshaan.webp',                     // the small round photo beside the hello: black and white, cropped from `museum`
-    // A photo for some paragraphs of the hero's story (null for none): three is plenty. One at a time, small, at the top of
-    // its column; the next glides up into place as its paragraph comes in. `at` says which part of the photo the frame keeps.
-    story: [
-      { src: photos.camera, cap: 'On set, behind the camera.' },
-      null,
-      null,
-      { src: photos.monitor, cap: 'Particular about the edit. Still.' },
-      null,
-      { src: photos.team, cap: 'The people who make the work.' },
-      null,
-      null
-    ],
+    // Little groups of photos that drop in beside some paragraphs of the hero's story, and clear away when the reading
+    // moves on. Keyed by paragraph (0 is the first). Each: [photo, shape (tall, wide or square), which part to keep].
+    shots: {
+      0: [[photos.camera, 'tall'], [films.music.final.poster, 'wide'], [photos.vr, 'square']],
+      3: [[photos.team, 'tall', '50% 60%'], [photos.stage, 'wide'], [photos.summit, 'square', '80% 40%']],
+      4: [[films.empire.eps[0].poster, 'tall'], [films.footwear.final.poster, 'wide'], [films.menswear.final.poster, 'square']],
+      7: [[photos.aurora, 'wide', '60% 60%'], [photos.mountains, 'square', '82% 40%'], [photos.museum, 'tall', '62% 60%']]
+    },
     showreelVimeo: '1149425273',
     showreel: films.music.final,
     // Ring icon art: a poster, or a glyph class (see .g-* in site.css)

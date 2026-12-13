@@ -494,12 +494,11 @@ html.intro-on .intro-stage, .intro-stage.leave { display: flex; }
 .intro-stage.leave .seat-slot { width: 0; }
 .intro-stage.leave .seat-say { opacity: 0; }
 
-/* The first screen: the introduction on the left, read a paragraph at a time; beside it photos one below the other, each with a
-   line under it, above the record. `.pinned` is set while the screen is big enough to hold still. */
-/* three columns ending on one line: the text, its photos (level with it), and the record */
-.hero-main { display: grid; grid-template-columns: minmax(0, 560px) 190px 280px; justify-content: space-between; gap: 40px; align-items: end; min-height: 0; }
+/* The first screen: the introduction on the left, read a paragraph at a time; the record on the right; small groups of
+   photos drop in between them on some paragraphs. `.pinned` is set while the screen is big enough to hold still. */
+.hero-main { display: grid; grid-template-columns: minmax(0, 560px) 280px; justify-content: space-between; gap: 40px; align-items: end; min-height: 0; }
 .story { min-width: 0; }
-.story-track p { margin: 0 0 .7em; font-size: 22px; line-height: 1.42; letter-spacing: -.02em; color: var(--faint); transition: opacity .6s var(--ease); }
+.story-track p { margin: 0 0 1.25em; font-size: 22px; line-height: 1.55; letter-spacing: -.02em; color: var(--faint); transition: opacity .6s var(--ease); }
 .story-track span { transition: color .3s; }
 .story-track span.lit { color: var(--ink); }
 /* what matters gets a pen line under it, drawn left to right as it is read: a paper-coloured band over the line
@@ -538,14 +537,18 @@ html:not(.motion) .story-track em { background-size: 100% 100%; }
 .hero.pinned .story-track { will-change: transform; }
 .story-step { margin: 0 0 10px; font-size: 15px; color: var(--faint); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .story-step b { font-weight: 400; color: var(--ink); }
-.photos { align-self: start; }
-.strip { height: 290px; margin-top: 32px; overflow: hidden; }
-.strip-track { will-change: transform; }
-.strip figure { margin: 0 0 60px; }
-.strip .ph { border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 5; background: var(--well); box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
-.strip img { width: 100%; height: 100%; object-fit: cover; }
-.strip figcaption { margin-top: 10px; font-size: 13px; color: var(--muted); }
-.strip-track:empty, .strip:has(.strip-track:empty) { display: none; }
+/* photo groups: small tilted blocks in the open space between the text and the record; a group drops in when its
+   paragraph is read and clears away when the reading moves on */
+.hero-pin { position: relative; }
+.shots { position: absolute; left: 52%; top: 31%; width: 22%; height: 36%; pointer-events: none; z-index: 1; }
+.shots figure {
+  position: absolute; margin: 0; border-radius: 12px; overflow: hidden; background: var(--well);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 14px 34px rgba(0,0,0,.14);
+  opacity: 0; transform: translateY(24px) rotate(calc(var(--r) * 2.5)) scale(.82);
+  transition: opacity .35s var(--ease), transform .45s var(--ease);
+}
+.shots figure.on { opacity: 1; transform: rotate(var(--r)); transition: opacity .45s var(--ease) var(--d), transform .8s cubic-bezier(.34, 1.45, .64, 1) var(--d); }
+.shots img { width: 100%; height: 100%; object-fit: cover; }
 .stats.record { width: 100%; }
 .record li { max-height: 0; padding: 0; overflow: hidden; opacity: 0; filter: blur(4px); transform: translateY(8px); transition: max-height .6s var(--ease), padding .6s var(--ease), opacity .6s var(--ease), filter .6s var(--ease), transform .6s var(--ease); }
 .record li.on { max-height: 70px; padding: 7px 0; opacity: 1; filter: none; transform: none; }
@@ -554,7 +557,7 @@ html:not(.motion) .story-track em { background-size: 100% 100%; }
 .record li.now span { color: var(--ink); }
 @media (max-width: 1000px) {
   .hero-main { grid-template-columns: minmax(0, 1fr) 260px; gap: 36px; }
-  .photos { display: none; }
+  .shots { display: none; }
   .story-track p { font-size: 20px; }
 }
 
@@ -657,7 +660,7 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
   .story-track p { font-size: 19px; }
   .story-step { display: none; }
   .stats.record { margin-top: 34px; }
-  .photos { display: none; }
+  .shots { display: none; }
   .nav-cv { right: 18px; padding: 0 13px 0 15px; }
   .nav-cv .long { display: none; }
   .launched { padding: 10vh 0 8vh; }

@@ -315,17 +315,23 @@
     story.forEach(function (s, i) { (s.record || []).forEach(function (r) { rowsHTML += '<li data-b="' + i + '"><span>' + esc(r.label) + '</span><b data-count="' + esc(r.value) + '">' + esc(r.value) + '</b></li>'; }); });
     statsEl.innerHTML = rowsHTML;
     var rowEls = $$('li', statsEl);
-    var photos = M.story || [], stripEl = $('[data-strip]');
-    stripEl.innerHTML = photos.map(function (ph, i) {
-      return ph ? '<figure data-b="' + i + '"><div class="ph"><img src="' + ph.src + '" alt="" decoding="async"' + (ph.at ? ' style="object-position:' + ph.at + '"' : '') + '></div><figcaption>' + esc(ph.cap || '') + '</figcaption></figure>' : '';
+    // the photo groups: three small blocks each, tilted, dropped into the open space beside the text
+    var SHOTS = M.shots || {}, shotsEl = $('[data-shots]'), SLOTS = [
+      { l: 2, t: 6, w: 34, r: -6 }, { l: 40, t: 0, w: 44, r: 4 }, { l: 58, t: 46, w: 32, r: -3 }
+    ], SHAPE = { tall: '4 / 5', wide: '4 / 3', square: '1 / 1' };
+    shotsEl.innerHTML = Object.keys(SHOTS).map(function (k) {
+      return SHOTS[k].map(function (sh, j) {
+        var sl = SLOTS[j % SLOTS.length];
+        return '<figure data-b="' + k + '" style="left:' + sl.l + '%;top:' + sl.t + '%;width:' + sl.w + '%;--r:' + sl.r + 'deg;--d:' + (j * 90) + 'ms;aspect-ratio:' + (SHAPE[sh[1]] || '1 / 1') + '"><img src="' + sh[0] + '" alt="" decoding="async" loading="lazy"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></figure>';
+      }).join('');
     }).join('');
-    var figs = $$('figure', stripEl), figB = figs.map(function (f) { return +f.dataset.b; });
+    var shotEls = $$('figure', shotsEl);
     var stepEl = $('[data-story-step]'), heroSeat = $('[data-hero-seat]'), beat = -1, pinned = false, heroLive = false;
     // the opening paragraph is already read when the page arrives, so it takes only a short stretch of scroll
     var W = story.map(function (s, i) { return i ? 1 : .4; }), CUM = [0], TOTAL = 0;
     W.forEach(function (w) { TOTAL += w; CUM.push(TOTAL); });
     var READ = .6;                                       // share of a paragraph's stretch spent reading it; the rest glides on
-    var tY = null, sY = null, opP = [], opF = [];
+    var tY = null, opP = [];
     function two(n) { return (n < 10 ? '0' : '') + n; }
     function smooth(t) { return t * t * (3 - 2 * t); }
     function light(i, k) {
@@ -361,6 +367,7 @@
         li.classList.toggle('on', on); li.classList.toggle('now', rb === b);
       });
       stepEl.innerHTML = '<b>' + two(b + 1) + '</b> / ' + two(SN);
+      shotEls.forEach(function (f) { f.classList.toggle('on', +f.dataset.b === b); });
       if (!first && heroLive) { Sound.tick(); dress(); }
     }
     function heroFrame(vh) {
@@ -387,23 +394,13 @@
       if (Math.abs(target - tY) < .2) tY = target;
       track.style.transform = 'translate3d(0,' + tY.toFixed(2) + 'px,0)';
       fade(ps, opP, g, .1, .26);
-      if (!figs.length) return;
-      // the photos move in step with the text, and the photo being read lines up with the paragraph being read
-      var k = 0; while (k < figs.length - 1 && figB[k + 1] <= g) k++;
-      var q = figB[0] > g ? 0 : k + (k < figs.length - 1 ? clamp(g - (figB[k + 1] - 1), 0, 1) : 0);
-      var fo = figs.map(function (f) { return f.offsetTop; });
-      var ft = -at(fo, q);
-      sY = sY == null ? ft : sY + (ft - sY) * .16;
-      if (Math.abs(ft - sY) < .2) sY = ft;
-      stripEl.style.transform = 'translate3d(0,' + sY.toFixed(2) + 'px,0)';
-      fade(figs, opF, q, 0, 0, true);
     }
     function heroMode() {
       // the screen holds still on anything wider than a phone and tall enough to fit both columns
       pinned = !reduce && innerWidth > 640 && innerHeight >= 600;
       heroEl.classList.toggle('pinned', pinned);
       heroEl.style.height = pinned ? 'calc(100svh + ' + Math.round(TOTAL * 52) + 'vh)' : '';
-      if (!pinned) { track.style.transform = stripEl.style.transform = ''; ps.concat(figs).forEach(function (el) { el.style.opacity = ''; }); opP = []; opF = []; tY = sY = null; }
+      if (!pinned) { track.style.transform = ''; ps.forEach(function (el) { el.style.opacity = ''; }); opP = []; tY = null; }
     }
     heroMode(); addEventListener('resize', heroMode);
     // When the scroll stops inside the first screen it settles on a paragraph, fully read: the next one if the scroll went
