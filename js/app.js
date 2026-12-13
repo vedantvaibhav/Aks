@@ -142,7 +142,7 @@
     glideTo = function (y) { if (!running) cur = scrollY; target = clamp(y, 0, maxY()); kick(); };
     function step(now) {
       var dt = Math.min(.05, (now - last) / 1000); last = now;
-      cur += (target - cur) * (1 - Math.exp(-.085 * 60 * dt));
+      cur += (target - cur) * (1 - Math.exp(-.13 * 60 * dt));
       if (Math.abs(target - cur) < .4) { cur = target; running = false; }
       scrollTo(0, cur);
       if (running) requestAnimationFrame(step);
@@ -262,7 +262,7 @@
   if (page === 'films') films();
   if (page === 'sub') started.then(revealAll);
   groupReveal(page === 'home'
-    ? '.launched-copy > *:not(.seat), .helix, .clients h4, .clients-note, .chapters .kicker, .chap-title, .chap-text, .chap-ctrl, .edu-title, .edu .stats, .edu-close, .reel-head, .reel-cap, .explore .kicker, .explore .head, .cards > .card, .explore > .article-card, .explore .more, .life > *, .mentors, .closing .kicker-row, .closing > h2, .closing > p, .closing > .ctas, .outro, .foot'
+    ? '.helix, .clients h4, .clients-note, .chapters .kicker, .chap-title, .chap-text, .chap-ctrl, .edu-title, .edu .stats, .edu-close, .reel-head, .reel-cap, .explore .kicker, .explore .head, .cards > .card, .explore > .article-card, .explore .more, .life > *, .mentors, .closing .kicker-row, .closing > h2, .closing > p, .closing > .ctas, .outro, .foot'
     : page === 'films' ? '.fsec-head, .fgrid > .film, .series > h3, .series > p, .closing > h2, .closing > p, .foot'
       : '.cs-hero > *:not(.seat), .cs-section > *:not(.seat), .cs-foot > *, .foot');
 
@@ -459,7 +459,7 @@
       var frac = clamp((pos - CUM[b]) / W[b], 0, 1);
       setBeat(b);
       var lnow = performance.now(); LDT = Math.min(.1, (lnow - lastLT) / 1000); lastLT = lnow;
-      for (i = 0; i < SN; i++) light(i, i < b || !i ? 1 : i > b ? 0 : clamp(frac / READ, .08, 1));
+      for (i = 0; i < SN; i++) light(i, i <= b ? 1 : 0, true);   // the paragraph being read is at full strength the moment it arrives
       // where the reading is: on paragraph b, gliding towards the next one in the last part of its stretch
       var g = b + (b < SN - 1 ? smooth(clamp((frac - READ) / (1 - READ), 0, 1)) : 0);
       var offs = ps.map(function (p) { return p.offsetTop; });
@@ -467,7 +467,7 @@
       tY = tY == null ? target : tY + (target - tY) * .16;
       if (Math.abs(target - tY) < .2) tY = target;
       track.style.transform = 'translate3d(0,' + tY.toFixed(2) + 'px,0)';
-      fade(ps, opP, g, .34, .3);
+      fade(ps, opP, g, 0, .28);   // read ones are gone, upcoming ones stay faint
     }
     function heroMode() {
       // the screen holds still on anything wider than a phone and tall enough to fit both columns
@@ -496,7 +496,7 @@
     }
     addEventListener('scroll', function () {
       if (snapFrom == null) snapFrom = lastRestY;
-      clearTimeout(snapT); snapT = setTimeout(function () { snapHero(); lastRestY = scrollY; }, 220);
+      clearTimeout(snapT); snapT = setTimeout(function () { snapHero(); lastRestY = scrollY; }, 140);
     }, { passive: true });
     var lastRestY = scrollY;
     if (reduce) { ps.forEach(function (p, i) { light(i, 1, true); }); rowEls.forEach(function (li) { li.classList.add('on'); }); stepEl.hidden = true; }

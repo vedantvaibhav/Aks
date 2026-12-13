@@ -499,20 +499,20 @@ html.intro-on .intro-stage, .intro-stage.leave { display: flex; }
 .hero-main { display: grid; grid-template-columns: minmax(0, 560px) 280px; justify-content: space-between; gap: 40px; align-items: end; min-height: 0; }
 .story { min-width: 0; }
 .story-track p { margin: 0 0 1.25em; font-size: 22px; line-height: 1.55; letter-spacing: -.02em; color: var(--faint); transition: opacity .6s var(--ease); }
-.story-track span { transition: color .45s var(--ease); }
+.story-track span { transition: color .25s var(--ease); }
 .story-track span.lit { color: var(--ink); }
 /* what matters gets a hand-drawn mark as it is read (drawn by app.js into .marks): a loop round a short phrase, a pen
    line under a longer one, and a couple of glints where a loop closes */
 .story-track { position: relative; }
 .story-track em { font-style: normal; }
-:root { --mark: #f2b705; }
+:root { --mark: rgba(240, 186, 20, .72); }
 html[data-mark="ink"] { --mark: #161615; }
 html[data-mark="violet"] { --mark: #8a3ffc; }
 .marks { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .marks path { fill: none; stroke: var(--mark); stroke-linecap: round; stroke-linejoin: round; }
-.marks .pen { stroke-width: 2.2; stroke-dashoffset: var(--len, 400); transition: stroke-dashoffset .25s ease-in; }
+.marks .pen { stroke-width: 1.7; stroke-dashoffset: var(--len, 400); transition: stroke-dashoffset .25s ease-in; }
 .marks g.on .pen { stroke-dashoffset: 0; transition: stroke-dashoffset .75s cubic-bezier(.6, .05, .3, 1) var(--pd, 0s); }
-.marks .glint { stroke-width: 1.8; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.2) rotate(-30deg); transition: opacity .2s, transform .2s; }
+.marks .glint { stroke-width: 1.4; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.2) rotate(-30deg); transition: opacity .2s, transform .2s; }
 .marks g.on .glint { opacity: 1; transform: none; transition: opacity .3s var(--gd), transform .5s cubic-bezier(.34, 1.8, .64, 1) var(--gd); animation: twinkle 2.6s ease-in-out calc(var(--gd) + .6s) infinite; }
 @keyframes twinkle { 0%, 100% { opacity: 1; transform: none; } 50% { opacity: .35; transform: scale(.7) rotate(20deg); } }
 html:not(.motion) .marks .pen { stroke-dashoffset: 0; }
@@ -531,15 +531,10 @@ html:not(.motion) .marks .pen { stroke-dashoffset: 0; }
   transition: opacity .35s var(--ease), transform .45s var(--ease);
 }
 .shots figure.on { opacity: 1; transform: rotate(var(--r)); transition: opacity .45s var(--ease) var(--d), transform .8s cubic-bezier(.34, 1.45, .64, 1) var(--d); }
-/* each one a printed photograph: a white border, rounded corners, a soft shadow, and a second print tucked behind */
+/* each one a printed photograph: a white border, rounded corners and a soft shadow */
 .shots .print {
   position: relative; height: 100%; padding: 6px; border-radius: 16px; background: #fff;
   box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 1px 2px rgba(0,0,0,.06), 0 12px 28px rgba(0,0,0,.16);
-}
-.shots figure::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 16px; background: #fbfbf9;
-  box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 8px 20px rgba(0,0,0,.10);
-  transform: translate(7px, 5px) rotate(7deg);
 }
 .shots img { width: 100%; height: 100%; object-fit: cover; border-radius: 11px; display: block; }
 .stats.record { width: 100%; }
