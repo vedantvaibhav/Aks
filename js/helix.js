@@ -11,7 +11,8 @@
      the front (and opens it if it is already there), arrow keys step, and it turns on by itself while in view
    - it only draws while on screen, and plays its arrival the first time it scrolls into view
 
-   Helix(host, { items, ratio, fov, onChange(i), onOpen(i) }) -> { step(by), go(i), destroy() }
+   Helix(host, { items, ratio, fov, grain, badges, onChange(i), onOpen(i), onFront(rect) }) -> { step(by), go(i), active(), destroy() }
+   grain: false drops the print grain (the spiral, smear and fade stay); badges: false keeps logos off the pictures
    items[i] = { poster, video, logo, mark, label }  (poster/video: URLs that send CORS headers; logo/mark: same-origin) */
 (function () {
   'use strict';
@@ -95,7 +96,7 @@
   var COMPOSITE_FRAG = '#version 300 es\nprecision highp float;\n' +
     'in vec2 vUv;\n' +
     'uniform sampler2D uScene; uniform sampler2D uMeta; uniform sampler2D uBlur1; uniform sampler2D uBlur2; uniform sampler2D uBlur3; uniform sampler2D uBlur4;\n' +
-    'uniform vec2 uResolution; uniform vec3 uBackground; uniform vec3 uAccent; uniform float uFocusSize; uniform float uDitherScale; uniform float uEntryScale;\n' +
+    'uniform vec2 uResolution; uniform vec3 uBackground; uniform vec3 uAccent; uniform float uFocusSize; uniform float uGrain; uniform float uDitherScale; uniform float uEntryScale;\n' +
     'out vec4 fragColor;\n' +
     'const float EDGE_POWER = 1.65; const float BLUR_STRENGTH = 0.47; const float FADE_STRENGTH = 0.4; const float DITHER_AMOUNT = 0.77;\n' +
     'const float DITHER_START = 0.64; const float DITHER_POWER = 1.25; const float LEVELS = 8.0; const float GAMMA = 1.8; const float MONO = 0.22;\n' +
@@ -138,14 +139,14 @@
     '  vec3 c = towardPage(blurStack(vUv, lvl), fade);\n' +
     '  float threshold = bayer8(gl_FragCoord.xy / uDitherScale);\n' +
     '  vec3 source = uDitherScale > 1.0 ? towardPage(blurStack(latticeUv(uDitherScale), lvl), fade) : c;\n' +
-    '  vec3 result = mix(c, quantise(source, threshold, LEVELS, GAMMA), DITHER_AMOUNT * ditherDrive * keep);\n' +
-    '  float hoverRamp = smoothstep(HOVER_CUTOFF, 1.0, pow(dim, HOVER_CURVE)) * HOVER_DITHER;\n' +
+    '  vec3 result = mix(c, quantise(source, threshold, LEVELS, GAMMA), DITHER_AMOUNT * ditherDrive * keep * uGrain);\n' +
+    '  float hoverRamp = smoothstep(HOVER_CUTOFF, 1.0, pow(dim, HOVER_CURVE)) * HOVER_DITHER * uGrain;\n' +
     '  float hoverThreshold = bayer8(gl_FragCoord.xy / (uDitherScale * 1.35));\n' +
     '  vec3 hoverSource = towardPage(blurStack(latticeUv(uDitherScale * 1.35), lvl), fade);\n' +
     '  result = mix(result, quantise(hoverSource, hoverThreshold, HOVER_LEVELS, HOVER_GAMMA), hoverRamp);\n' +
     '  float entryThreshold = bayer8(gl_FragCoord.xy / uEntryScale);\n' +
     '  vec3 entrySource = towardPage(blurStack(latticeUv(uEntryScale), lvl), fade);\n' +
-    '  result = mix(result, quantise(entrySource, entryThreshold, ENTRY_LEVELS, ENTRY_GAMMA), entry * ENTRY_DITHER);\n' +
+    '  result = mix(result, quantise(entrySource, entryThreshold, ENTRY_LEVELS, ENTRY_GAMMA), entry * ENTRY_DITHER * uGrain);\n' +
     '  fragColor = vec4(clamp(result, 0.0, 1.0), 1.0);\n' +
     '}';
 
@@ -270,9 +271,11 @@
       if (src) {
         var sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight, k = Math.max(ART_W / sw, ART_H / sh) * 1.15;   // the films carry letterbox bars
         ctx.drawImage(src, (ART_W - sw * k) / 2, (ART_H - sh * k) / 2, sw * k, sh * k);
-        var g = ctx.createLinearGradient(0, 0, 0, ART_H * .3);
-        g.addColorStop(0, 'rgba(0,0,0,.32)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, ART_W, ART_H * .3);
+        if (badges) {
+          var g = ctx.createLinearGradient(0, 0, 0, ART_H * .3);
+          g.addColorStop(0, 'rgba(0,0,0,.32)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, ART_W, ART_H * .3);
+        }
       } else {
         var bg = ctx.createRadialGradient(ART_W * .3, ART_H * .2, 10, ART_W * .4, ART_H * .4, ART_W * .9);
         bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, '#ecece8');
@@ -280,7 +283,7 @@
         if (c.logo) { var lh = ART_H * .34, lw = lh * c.logo.naturalWidth / c.logo.naturalHeight; ctx.drawImage(c.logo, (ART_W - lw) / 2, (ART_H - lh) / 2, lw, lh); }
       }
       // the badge, top left: the brand's logo on white, or the ShopOS mark on dark, or the name set in type
-      if (!src && c.logo) return upload(i);
+      if (!badges || (!src && c.logo)) return upload(i);
       var H = 92, pad = 30, X = 40, Y = 40;
       ctx.font = '500 36px Inter, -apple-system, system-ui, sans-serif';
       if (it.mark && c.mark) {
@@ -344,6 +347,7 @@
     var entryOf = new Float32Array(count).fill(reduced ? 0 : 1);
     var order = items.map(function (_, i) { return i; }).sort(function () { return Math.random() - 0.5; });
     var focal = 1 / Math.tan(((opts.fov || FOV) * Math.PI) / 360), FRONT = Math.floor(count / 2);
+    var grain = opts.grain !== false, badges = opts.badges !== false;
     var twist = opts.twist || 0.8, rise = opts.rise || 0.79, cellPx = opts.cell || 7.5, band = opts.focusBand || 0.25;
 
     function resize() {
@@ -455,7 +459,8 @@
       if (allReady && !entryStart) entryStart = now;
       var elapsed = entryStart ? now - entryStart : 0;
       if (allReady && !reduced) {
-        for (var rank = 0; rank < count; rank++) entryOf[order[rank]] = 1 - clamp((elapsed - rank * ENTRY_STAGGER_MS) / ENTRY_MS, 0, 1);
+        if (!grain) entryOf.fill(0);                     // without the grain, cards simply spin in
+        else for (var rank = 0; rank < count; rank++) entryOf[order[rank]] = 1 - clamp((elapsed - rank * ENTRY_STAGGER_MS) / ENTRY_MS, 0, 1);
         if (elapsed < ENTRY_SPIN_MS) progress = goal - ENTRY_SPIN * (1 - inOutCubic(clamp(elapsed / ENTRY_SPIN_MS, 0, 1)));
       } else if (allReady) entryOf.fill(0);
       var arriving = allReady && !reduced && elapsed < ENTRY_SPIN_MS;
@@ -490,6 +495,7 @@
         dim[i] += (wantDim - dim[i]) * (wantDim > dim[i] ? HOVER_IN : HOVER_OUT);
       }
       canvas.style.cursor = hovered >= 0 ? (hovered === active ? 'pointer' : 'grab') : '';
+      if (opts.onFront) opts.onFront(hovered >= 0 && hovered === active && !tween ? project(active) : null);   // where the front card is, while the pointer is on it
 
       // pass one: the cards
       gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFbo);
@@ -551,6 +557,7 @@
       gl.uniform3fv(compositeU('uAccent'), accentRgb);
       gl.uniform1f(compositeU('uFocusSize'), band);
       gl.uniform1f(compositeU('uDitherScale'), cellPx);
+      gl.uniform1f(compositeU('uGrain'), grain ? 1 : 0);
       gl.uniform1f(compositeU('uEntryScale'), 9.5);
       drawQuad();
       gl.activeTexture(gl.TEXTURE0);
@@ -560,6 +567,7 @@
     return {
       step: function (by) { step(by); lastInput = performance.now(); },
       go: function (i) { toFront(i); lastInput = performance.now(); },
+      active: function () { return active % (opts.unique || count); },
       destroy: function () { cancelAnimationFrame(frame); ro.disconnect(); io.disconnect(); }
     };
   };

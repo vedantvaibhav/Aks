@@ -134,7 +134,33 @@
 
   /* ---------- Smooth scroll: wheel input eases toward its target (lerp .085, like the reference) ---------- */
   var glideTo = function (y) { scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); };
-  var wheelGuard = null;                               // set by the first screen: returns true when it has used the wheel event
+  var wheelGuards = [];                                // sections that take the wheel while they are being read: each returns true when it used the event
+  // A detent: one step per scroll gesture. It swallows the rest of that gesture (its momentum decays); a fresh, stronger
+  // swipe starts a new step. Returns 0 while swallowing, or +1 / -1 for a step.
+  function Detent() {
+    var acc = 0, lockUntil = 0, stepAt = 0, lastAbs = 0;
+    function step(dy) {
+      var now = performance.now();
+      if (now < lockUntil) {
+        var surge = Math.abs(dy) > lastAbs * 1.6 + 4 && now - stepAt > 380;
+        lastAbs = Math.abs(dy);
+        if (!surge) { lockUntil = Math.max(lockUntil, now + 140); return 0; }
+        acc = 0;
+      }
+      lastAbs = Math.abs(dy); acc += dy;
+      if (Math.abs(acc) < 18) return 0;
+      var sgn = acc > 0 ? 1 : -1; acc = 0; stepAt = now; lockUntil = now + 620;
+      return sgn;
+    }
+    step.busy = function () { return performance.now() < lockUntil; };   // still settling the last step
+    return step;
+  }
+  // the feel of landing somewhere: a tick (with sound on), a short buzz where the device allows it, a small give
+  function landed(el) {
+    Sound.tick();
+    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
+    if (el) { el.classList.remove('settle'); void el.offsetWidth; el.classList.add('settle'); }
+  }
   function smoothScroll() {
     if (reduce || matchMedia('(pointer: coarse)').matches) return;
     var target = scrollY, cur = scrollY, running = false, last = 0;
@@ -154,7 +180,7 @@
       var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
       if (Math.abs(e.deltaX) > Math.abs(dy)) return;
       e.preventDefault();
-      if (wheelGuard && wheelGuard(dy)) return;
+      for (var gi = 0; gi < wheelGuards.length; gi++) if (wheelGuards[gi](dy, e)) return;
       if (!running) cur = target = scrollY;
       target = clamp(target + dy * .9, 0, maxY());
       kick();
@@ -261,6 +287,14 @@
   });
 
   if (page === 'home') home();
+  // Back (or Forward) returns to where the page was left, without the hello: remember the place on the way out
+  addEventListener('pagehide', function () { try { sessionStorage.setItem('aks-y:' + location.pathname, String(Math.round(scrollY))); } catch (e) {} });
+  (function () {
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (!nav || nav.type !== 'back_forward') return;
+    var y = 0; try { y = +sessionStorage.getItem('aks-y:' + location.pathname) || 0; } catch (e) {}
+    if (y) requestAnimationFrame(function () { requestAnimationFrame(function () { scrollTo(0, y); }); });
+  })();
   if (page === 'films') films();
   if (page === 'sub') started.then(revealAll);
   groupReveal(page === 'home'
@@ -446,9 +480,7 @@
       stepEl.innerHTML = '<b>' + two(b + 1) + '</b> / ' + two(SN);
       shotEls.forEach(function (f) { f.classList.toggle('on', heroLive && +f.dataset.b === b); });
       if (!first && heroLive) {
-        Sound.tick(); dress();
-        if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
-        var cp = ps[b]; cp.classList.remove('settle'); void cp.offsetWidth; cp.classList.add('settle');
+        dress(); landed(ps[b]);
       }
     }
     function heroFrame(vh) {
@@ -493,7 +525,7 @@
     // momentum has died away, so each paragraph locks into place. Past the last paragraph (or above the first) the
     // page scrolls on as normal. Keys and the scrollbar still settle through snapHero below.
     var acc = 0, lockUntil = 0, stepAt = 0, lastWheel = 0, lastAbs = 0;
-    wheelGuard = function (dy) {
+    wheelGuards.push(function (dy) {
       if (!pinned || reduce || html.classList.contains('intro-on')) return false;
       var top = heroEl.getBoundingClientRect().top + scrollY, span = heroEl.offsetHeight - innerHeight, y = scrollY - top;
       var rests = story.map(function (s, b) { return (CUM[b] + (b ? READ * W[b] : 0)) / TOTAL * span; });
@@ -516,7 +548,7 @@
       acc = 0; stepAt = now; lockUntil = now + 620;
       glideTo(top + rests[to]);
       return true;
-    };
+    });
     var snapT = 0, snapFrom = null;
     function snapHero() {
       var from = snapFrom; snapFrom = null;
@@ -546,20 +578,25 @@
       setTimeout(function () { countUp(rowEls.filter(function (li) { return li.classList.contains('on'); }).map(function (li) { return li.lastElementChild; })); }, 300);
     });
 
-    /* 02 ShopOS: the work as a helix (js/helix.js). Each card carries its brand's logo; the one at the front plays its
-       film, and its name and line show in the corner of the frame. It turns on by itself while in view; drag, click,
-       the arrows or the keyboard take over. No WebGL: the same work as a plain list of cards. */
+    /* 02 ShopOS: the work as a helix (js/helix.js), without grain or tags on the films. The front card plays its film; its
+       logo and name sit in the corner. Scrolling over it turns it one card per swipe (past the last card, or above the
+       first, the page carries on); it also turns by itself while in view, and drag, click, the arrows or the keyboard
+       take over. Pointing at the front card lays an "Open case study" block over it, with its numbers beside it.
+       No WebGL: the same work as a plain list of cards. */
     var hxItems = C.carousel.items, HXN = hxItems.length, HW = M.work || {}, hxHost = $('[data-helix]');
-    var hxName = $('[data-hx-name]'), hxBlurb = $('[data-hx-blurb]'), hxStatus = $('[data-hx-status]'), hxCount = $('[data-hx-count]'), hxOpen = $('[data-hx-open]'), hxInfo = $('.helix-info');
+    var hxName = $('[data-hx-name]'), hxLogo = $('[data-hx-logo]'), hxCount = $('[data-hx-count]'), hxOpen = $('[data-hx-open]'), hxInfo = $('.helix-info');
+    var hxHover = $('[data-hx-hover]'), hxStat = $('[data-hx-stat]'), hxFront = false;
     function hxShow(i) {
-      var it = hxItems[i];
+      var it = hxItems[i], w = HW[it.id] || {};
       hxInfo.classList.add('swap');
       setTimeout(function () {
-        hxName.textContent = it.name; hxBlurb.textContent = it.blurb; hxStatus.textContent = it.status + ' · ' + it.meta;
+        hxLogo.innerHTML = w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : w.mark ? '<img class="mark" src="' + ROOT + 'assets/brands/shopos-dark.svg" alt="">' : '';
+        hxName.textContent = it.name;
         hxCount.innerHTML = '<b>' + (i < 9 ? '0' : '') + (i + 1) + '</b> / ' + (HXN < 10 ? '0' : '') + HXN;
-        hxOpen.href = ROOT + it.href;
+        hxOpen.href = hxHover.href = ROOT + it.href;
+        hxStat.innerHTML = '<b>' + esc(it.meta) + '</b><span>' + esc(it.status) + '</span>';
         hxInfo.classList.remove('swap');
-      }, 220);
+      }, 180);
     }
     // twelve cards (the six engagements twice round) so the column is full and its seam falls out of sight
     var hxCards = hxItems.concat(hxItems).map(function (it) {
@@ -567,9 +604,22 @@
       return { poster: w.clip && w.clip.poster, video: w.clip && w.clip.video, logo: w.logo ? ROOT + w.logo : null, mark: w.mark ? ROOT + 'assets/brands/shopos-light.svg' : null, label: it.name };
     });
     var helix = window.Helix && window.Helix(hxHost, {
-      items: hxCards, unique: HXN, ratio: 16 / 9, fov: 38, label: 'ShopOS work',
-      onChange: function (i) { hxShow(i); Sound.note(i); },
-      onOpen: function (i) { location.href = ROOT + hxItems[i].href; }
+      items: hxCards, unique: HXN, ratio: 16 / 9, fov: 38, label: 'ShopOS work', grain: false, badges: false,
+      onChange: function (i) { hxShow(i); landed(null); },
+      onOpen: function (i) { location.href = ROOT + hxItems[i].href; },
+      onFront: function (f) {
+        var on = !!f;
+        if (on) {
+          var hb = hxHost.getBoundingClientRect(), cb = hxHost.querySelector('canvas').getBoundingClientRect(), x = cb.left - hb.left, y = cb.top - hb.top;
+          hxHover.style.left = (x + f.x - f.halfW) + 'px'; hxHover.style.top = (y + f.y - f.halfH) + 'px';
+          hxHover.style.width = f.halfW * 2 + 'px'; hxHover.style.height = f.halfH * 2 + 'px';
+          // the numbers sit beside the card: to its right, or to its left when the screen runs out
+          var right = x + f.x + f.halfW + 18, fits = hb.left + right + 210 < document.documentElement.clientWidth;
+          hxStat.classList.toggle('left', !fits);
+          hxStat.style.left = (fits ? right : x + f.x - f.halfW - 18 - 200) + 'px'; hxStat.style.top = (y + f.y - f.halfH) + 'px';
+        }
+        if (on !== hxFront) { hxFront = on; hxHost.classList.toggle('front-hover', on); }
+      }
     });
     if (!helix) {
       hxHost.classList.add('helix-off');
@@ -577,6 +627,17 @@
         var w = HW[it.id] || {};
         return '<li><a href="' + ROOT + it.href + '">' + (w.clip ? '<img src="' + w.clip.poster + '" alt="" loading="lazy">' : '') + '<b>' + esc(it.name) + '</b><span>' + esc(it.blurb) + '</span></a></li>';
       }).join('') + '</ul>');
+    } else {
+      var hxStep = Detent();
+      wheelGuards.push(function (dy, e) {
+        if (!e.target.closest || !e.target.closest('[data-helix]')) return false;
+        var at = helix.active();
+        if (dy > 0 && at === HXN - 1 && !hxStep.busy()) return false;   // through all the work: the page carries on
+        if (dy < 0 && at === 0 && !hxStep.busy()) return false;
+        var s = hxStep(dy);
+        if (s) helix.step(s);
+        return true;
+      });
     }
     hxShow(0);
     $('[data-hx-prev]').addEventListener('click', function () { if (helix) helix.step(-1); });
@@ -637,25 +698,58 @@
     }
     chEls.forEach(function (el) { var img = el.firstChild; fitChap(el); if (!img.complete) img.addEventListener('load', function () { fitChap(el); }); });
     addEventListener('resize', function () { chEls.forEach(fitChap); setChap(cur); });
-    function setChap(n) {
+    function setChap(n, quiet) {
+      var was = cur;
       cur = (n + ch.length) % ch.length;
-      var w = innerWidth < 640 ? 260 : Math.min(500, innerWidth * .34);
+      var w = innerWidth < 640 ? 280 : Math.min(640, innerWidth * .44);   // the jobs sit well apart
       chEls.forEach(function (el, i) {
         var o = ((i - cur) % ch.length + ch.length + ch.length / 2) % ch.length - ch.length / 2;
         el.className = 'chap-card' + (o === 0 ? '' : Math.abs(o) === 1 ? ' side' : ' gone');
-        el.style.transform = 'translateX(' + (o * w) + 'px) scale(' + (o === 0 ? 1 : .82) + ')';
+        el.style.transform = 'translateX(' + (o * w) + 'px) scale(' + (o === 0 ? 1 : .78) + ')';
         el.style.zIndex = 10 - Math.abs(o);
       });
       var c = ch[cur];
       $('[data-chap-text]').innerHTML = '<blockquote>&ldquo;' + esc(c.quote) + '&rdquo;</blockquote><cite>' + esc(c.n + ' · ' + c.poster + ' · ' + c.place + ', ' + c.role + ', ' + c.years) + '</cite><cite style="margin-top:4px">' + esc(c.caption) + '</cite>';
       $('[data-chap-count]').textContent = (cur + 1) + ' / ' + ch.length;
+      if (!quiet && was !== cur) landed(chEls[cur]);
     }
-    setChap(0);
-    $('[data-chap-prev]').addEventListener('click', function () { setChap(cur - 1); Sound.note(cur); });
-    $('[data-chap-next]').addEventListener('click', function () { setChap(cur + 1); Sound.note(cur); });
+    setChap(0, true);
+    /* The timeline holds the screen while it is read: each scroll gesture moves one job along (the arrows and a swipe on
+       the pictures too, moving the page to match). Past the last job, or above the first, the page carries on. Phones and
+       short screens get the plain carousel. */
+    var chRun = $('[data-chap-run]'), chPinned = false, chStep = Detent();
+    function chMode() {
+      chPinned = !reduce && innerWidth > 640 && innerHeight >= 600;
+      chRun.classList.toggle('pinned', chPinned);
+      chRun.style.height = chPinned ? 'calc(100svh + ' + (ch.length - 1) * 60 + 'vh)' : '';
+    }
+    chMode(); addEventListener('resize', chMode);
+    function chSpan() { return chRun.offsetHeight - innerHeight; }
+    function chTop() { return chRun.getBoundingClientRect().top + scrollY; }
+    function chGo(n) {
+      n = Math.max(0, Math.min(ch.length - 1, n));
+      if (chPinned) glideTo(chTop() + n / (ch.length - 1) * chSpan()); else setChap(n);
+    }
+    function chFrame() {
+      if (chPinned) { var p = clamp((scrollY - chTop()) / Math.max(1, chSpan()), 0, 1), n = Math.round(p * (ch.length - 1)); if (n !== cur) setChap(n); }
+      requestAnimationFrame(chFrame);
+    }
+    requestAnimationFrame(chFrame);
+    wheelGuards.push(function (dy) {
+      if (!chPinned) return false;
+      var y = scrollY - chTop(), span = chSpan();
+      if (y < -2 || y > span + 2) return false;
+      if (dy > 0 && cur === ch.length - 1 && y >= span - 2) return false;
+      if (dy < 0 && cur === 0 && y <= 2) return false;
+      var st = chStep(dy);
+      if (st) chGo(cur + st);
+      return true;
+    });
+    $('[data-chap-prev]').addEventListener('click', function () { chGo(cur - 1); });
+    $('[data-chap-next]').addEventListener('click', function () { chGo(cur + 1); });
     var sx = null;
     stage.addEventListener('pointerdown', function (e) { sx = e.clientX; });
-    stage.addEventListener('pointerup', function (e) { if (sx == null) return; var dx = e.clientX - sx; if (Math.abs(dx) > 40) setChap(cur + (dx < 0 ? 1 : -1)); sx = null; });
+    stage.addEventListener('pointerup', function (e) { if (sx == null) return; var dx = e.clientX - sx; if (Math.abs(dx) > 40) chGo(cur + (dx < 0 ? 1 : -1)); sx = null; });
     addEventListener('resize', function () { setChap(cur); });
 
     $('[data-edu]').innerHTML = C.education.items.map(function (e) { return '<li><span><b>' + esc(e.place) + '</b> ' + esc(e.detail) + '</span><b>' + esc(e.years) + '</b></li>'; }).join('');

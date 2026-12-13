@@ -225,14 +225,14 @@ img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; backg
 /* ---------- 01 Carousel ---------- */
 /* ---------- 02 ShopOS: words on the left, the work as a helix on the right, all left-aligned ---------- */
 .launched { padding: 16vh 0 12vh; overflow-x: clip; }
-.launched-grid { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 40px; align-items: start; }
+.launched-grid { display: grid; grid-template-columns: minmax(0, 500px) minmax(0, 1fr); gap: 40px; align-items: start; }
 .launched-grid > .seat { grid-column: 1 / -1; margin-bottom: 8px; }
 .kicker-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 18px; }
-.kicker-logo { width: 15px; height: 16px; display: block; }
+.kicker-logo { width: 24px; height: 26px; display: block; }
+.kicker-line .kicker { font-size: 17px; gap: 9px; }
 .kicker-line .pill { margin: 0; }
 .launched-lead { margin: 0 0 8px; font-size: 22px; line-height: 1.35; font-weight: 400; letter-spacing: -.02em; }
-.launched-soft { margin: 0 0 26px; font-size: 17px; line-height: 1.5; color: var(--muted); }
-.launched-more p { margin: 0 0 14px; color: var(--muted); }
+.launched-soft, .launched-more p { margin: 0 0 1.25em; font-size: 22px; line-height: 1.55; letter-spacing: -.02em; color: var(--ink); }   /* set like the introduction above */
 .launched-copy .aside { margin: 22px 0 0; font-size: 13px; color: var(--faint); }
 .launched-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 26px; }
 .launched-cta .link-arrow { color: var(--ink); border-bottom: 1px solid currentColor; }
@@ -242,10 +242,25 @@ img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; backg
 .helix-canvas:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .helix-info { position: absolute; left: 3%; top: 3%; max-width: 40%; pointer-events: none; text-shadow: 0 0 14px #fff, 0 0 4px #fff, 0 0 1px #fff;   /* the spiral runs lower-left to upper-right, so this corner stays clear */ transition: opacity .22s var(--ease), transform .22s var(--ease); }
 .helix-info.swap { opacity: 0; transform: translateY(4px); }
-.helix-info h3 { margin: 0 0 4px; font-size: 26px; line-height: 1.1; font-weight: 400; letter-spacing: -.025em; }
-.helix-blurb { margin: 0 0 10px; color: var(--muted); }
-.helix-status { margin: 0 0 8px; font-size: 13px; color: var(--faint); }
-.helix-open { pointer-events: auto; font-size: 14px; border-bottom: 1px solid currentColor; }
+.helix-info h3 { margin: 0 0 10px; font-size: 26px; line-height: 1.1; font-weight: 400; letter-spacing: -.025em; }
+.helix-logo { height: 26px; margin-bottom: 12px; display: flex; align-items: center; }
+.helix-logo img { height: 20px; width: auto; display: block; }
+.helix-logo img[src*="amazon"] { height: 30px; }
+.helix-logo img.mark { height: 24px; }
+.helix-open { pointer-events: auto; font-size: 15px; border-bottom: 1px solid currentColor; }
+/* pointing at the front card: a block over it that says where a click goes, and its numbers beside it */
+.helix-hover {
+  position: absolute; z-index: 3; display: grid; place-items: center; border-radius: 10px; pointer-events: none;
+  background: rgba(16, 16, 15, .38); opacity: 0; transition: opacity .25s var(--ease);
+}
+.helix-hover span { padding: 11px 18px; border-radius: 999px; background: #fff; color: var(--ink); font-size: 15px; box-shadow: 0 10px 30px rgba(0,0,0,.2); transform: translateY(6px); transition: transform .35s var(--ease); }
+.helix-stat { position: absolute; z-index: 3; margin: 0; width: 200px; pointer-events: none; opacity: 0; transform: translateX(-6px); transition: opacity .25s var(--ease), transform .35s var(--ease); text-shadow: 0 0 12px #fff, 0 0 3px #fff; }
+.helix-stat b { display: block; font-size: 22px; font-weight: 400; letter-spacing: -.02em; line-height: 1.2; }
+.helix-stat span { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+.helix.front-hover .helix-hover { opacity: 1; }
+.helix.front-hover .helix-hover span { transform: none; }
+.helix-stat.left { text-align: right; }
+.helix.front-hover .helix-stat { opacity: 1; transform: none; }
 .helix-nav { position: absolute; right: max(28px, (100vw - 1200px) / 2); bottom: 5%; display: flex; align-items: center; gap: 8px; }
 .helix-count { margin-right: 6px; font-size: 14px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .helix-count b { font-weight: 400; color: var(--ink); }
@@ -342,6 +357,9 @@ img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; backg
 
 /* ---------- 02 Chapters (testimonial carousel shape) ---------- */
 .chapters { padding: 8vh 0 14vh; overflow-x: clip; }
+.chap-run { position: relative; }
+.chap-run.pinned .chap-pin { position: sticky; top: 0; height: 100svh; padding: 76px 0 24px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
+.chap-pin .seat { margin: 22px auto 0; }
 .chapters .seat { width: min(1200px, 100% - 56px); margin: 0 auto 30px; }
 .chap-stage { position: relative; height: 340px; margin-top: 46px; }
 .chap-card {
@@ -501,8 +519,9 @@ html.intro-on .intro-stage, .intro-stage.leave { display: flex; }
 .story-track p { margin: 0 0 1.25em; font-size: 22px; line-height: 1.55; letter-spacing: -.02em; color: var(--faint); transition: opacity .6s var(--ease); }
 .story-track span { transition: color .25s var(--ease); }
 /* landing on a paragraph: it settles into place with a small give, like a detent */
-.story-track p.settle { animation: settle .5s cubic-bezier(.3, 1.6, .5, 1); }
-@keyframes settle { 0% { transform: translateY(7px); } 100% { transform: none; } }
+/* (the give is on `translate`, so it adds to whatever transform the element already has) */
+.settle { animation: settle .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes settle { 0% { translate: 0 7px; } 100% { translate: 0 0; } }
 .story-track span.lit { color: var(--ink); }
 /* what matters gets a hand-drawn mark as it is read (drawn by app.js into .marks): a loop round a short phrase, a pen
    line under a longer one, and a couple of glints where a loop closes */
@@ -662,7 +681,6 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
   .helix-canvas { bottom: 120px; height: auto; }
   .helix-info { top: auto; left: 18px; bottom: 12px; max-width: 72%; text-shadow: none; }
   .helix-info h3 { font-size: 20px; }
-  .helix-blurb { margin-bottom: 6px; font-size: 14px; }
   .helix-nav { right: 18px; bottom: 16px; }
   .helix-nav button { display: none; }
   .launched-soft { font-size: 16px; }

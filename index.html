@@ -8,8 +8,10 @@
     var d = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     d.classList.add('js');
     if (!reduce) d.classList.add('motion');
-    // Cue says hello from the middle of the page on every load, from the top; never when a link points straight at a section
-    if (!reduce && !location.hash && !/[?&]nointro/.test(location.search)) {
+    // Cue says hello from the middle of the page on every load, from the top; never when a link points straight at a section,
+    // and never on Back (the page comes back where it was left)
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0], back = nav && nav.type === 'back_forward';
+    if (!reduce && !back && !location.hash && !/[?&]nointro/.test(location.search)) {
       d.classList.add('intro-on');
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     }
@@ -23,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap">
-<link rel="stylesheet" href="css/site.css?v=1213t">
+<link rel="stylesheet" href="css/site.css?v=1213v">
 </head>
 <body data-page="home">
 
@@ -77,11 +79,12 @@
       </div>
       <div class="helix" data-helix>
         <div class="helix-info" aria-live="polite">
-          <p class="helix-status" data-hx-status></p>
+          <div class="helix-logo" data-hx-logo></div>
           <h3 data-hx-name></h3>
-          <p class="helix-blurb" data-hx-blurb></p>
-          <a class="helix-open" data-hx-open>Open the case &rarr;</a>
+          <a class="helix-open" data-hx-open>Open case study &rarr;</a>
         </div>
+        <a class="helix-hover" data-hx-hover aria-hidden="true" tabindex="-1"><span>Open case study &#8599;</span></a>
+        <p class="helix-stat" data-hx-stat aria-hidden="true"></p>
         <div class="helix-nav"><span class="helix-count" data-hx-count></span><button type="button" data-hx-prev aria-label="Previous">&uarr;</button><button type="button" data-hx-next aria-label="Next">&darr;</button></div>
       </div>
     </div>
@@ -132,12 +135,16 @@
 
   <!-- 06 Career, then education -->
   <section class="chapters" id="career">
-    <div class="seat center" data-look="dizzy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.career"></p></div>
-    <div class="center"><span class="kicker"><span data-c="chapters.kicker"></span></span></div>
-    <p class="center chap-title" data-c="chapters.title"></p>
-    <div class="chap-stage" data-chap-stage></div>
-    <div class="chap-text" data-chap-text></div>
-    <div class="chap-ctrl"><button data-chap-prev aria-label="Previous job">&larr;</button><span data-chap-count></span><button data-chap-next aria-label="Next job">&rarr;</button></div>
+    <div class="chap-run" data-chap-run>
+      <div class="chap-pin">
+        <div class="center"><span class="kicker"><span data-c="chapters.kicker"></span></span></div>
+        <p class="center chap-title" data-c="chapters.title"></p>
+        <div class="chap-stage" data-chap-stage></div>
+        <div class="chap-text" data-chap-text></div>
+        <div class="chap-ctrl"><button data-chap-prev aria-label="Previous job">&larr;</button><span data-chap-count></span><button data-chap-next aria-label="Next job">&rarr;</button></div>
+        <div class="seat" data-look="dizzy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.career"></p></div>
+      </div>
+    </div>
     <div class="edu wrap" id="education">
       <div class="seat center" data-look="shy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.education"></p></div>
       <p class="center edu-title" data-c="education.title"></p>
@@ -186,11 +193,11 @@
 
 <div class="player" data-player role="dialog" aria-label="Film player"><button>Close &times;</button><video controls playsinline></video></div>
 
-<script src="content.js?v=1213t"></script>
-<script src="media.js?v=1213t"></script>
-<script src="voice/manifest.js?v=1213t"></script>
-<script src="js/cue.js?v=1213t"></script>
-<script src="js/helix.js?v=1213t"></script>
-<script src="js/app.js?v=1213t"></script>
+<script src="content.js?v=1213v"></script>
+<script src="media.js?v=1213v"></script>
+<script src="voice/manifest.js?v=1213v"></script>
+<script src="js/cue.js?v=1213v"></script>
+<script src="js/helix.js?v=1213v"></script>
+<script src="js/app.js?v=1213v"></script>
 </body>
 </html>
