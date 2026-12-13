@@ -205,7 +205,14 @@ section { position: relative; }
 .avatar span:last-child { align-self: start; padding-top: 3px; }
 img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; background: var(--well); box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
 .who h1 { font-size: 15px; font-weight: 400; margin: 0; }
-.who p { margin: 0; color: var(--muted); }
+.who p { margin: 0; color: var(--muted); transition: opacity .5s var(--ease) .35s, translate .6s cubic-bezier(.34,1.56,.64,1) .35s; }
+html.intro-on .who p { opacity: 0; translate: 0 6px; transition: none; }
+.who { position: relative; }
+.who-arrow { position: absolute; left: 8px; top: calc(100% + 2px); width: 104px; height: 61px; overflow: visible; pointer-events: none; color: var(--ink); opacity: 0; transition: opacity .35s var(--ease); }
+.who-arrow path { stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+html.intro-on .who.in .who-arrow { opacity: 1; }
+html.intro-on .who.in .who-arrow path { stroke-dashoffset: 0; transition: stroke-dashoffset .55s var(--ease) .35s; }
+html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transition-delay: .88s; }
 .ctas { display: flex; align-items: center; gap: 20px; }
 .btn-chrome {
   position: relative; display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 10px;
@@ -225,42 +232,42 @@ img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; backg
 /* ---------- 01 Carousel ---------- */
 /* ---------- 02 ShopOS: words on the left, the work as a helix on the right, all left-aligned ---------- */
 .launched { padding: 16vh 0 12vh; overflow-x: clip; }
-.launched-grid { display: grid; grid-template-columns: minmax(0, 500px) minmax(0, 1fr); gap: 40px; align-items: start; }
+.launched-grid { display: grid; grid-template-columns: minmax(0, 540px) minmax(0, 1fr); gap: 64px; align-items: start; }
 .launched-grid > .seat { grid-column: 1 / -1; margin-bottom: 8px; }
 .kicker-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 18px; }
 .kicker-logo { width: 24px; height: 26px; display: block; }
 .kicker-line .kicker { font-size: 17px; gap: 9px; }
-.kicker-line .pill { margin: 0; }
+.kicker-line .pill { margin: 0; padding: 5px 12px; font-size: 11.5px; line-height: 1.3; }
 .launched-lead { margin: 0 0 8px; font-size: 22px; line-height: 1.35; font-weight: 400; letter-spacing: -.02em; }
 .launched-soft, .launched-more p { margin: 0 0 1.25em; font-size: 22px; line-height: 1.55; letter-spacing: -.02em; color: var(--ink); }   /* set like the introduction above */
 .launched-copy .aside { margin: 22px 0 0; font-size: 13px; color: var(--faint); }
+/* the aside, on a sticky note */
+.note {
+  position: relative; width: 232px; margin: 34px 0 0 6px; padding: 26px 20px 22px; rotate: -2.2deg;
+  background: linear-gradient(176deg, #fff3a6, #ffe980 70%, #fbe06a); color: #2c2710; font-size: 15px; line-height: 1.45; letter-spacing: -.01em;
+  border-radius: 2px 2px 2px 14px / 2px 2px 2px 8px;
+  box-shadow: 0 1px 1px rgba(60,50,0,.12), 0 10px 18px -8px rgba(60,50,0,.28), 0 22px 30px -18px rgba(60,50,0,.3);
+  transition: rotate .4s var(--ease), translate .4s var(--ease);
+}
+.note::before { content: ""; position: absolute; left: 50%; top: -9px; width: 74px; height: 20px; margin-left: -37px; rotate: 1.5deg; background: rgba(255,255,255,.55); box-shadow: 0 1px 2px rgba(0,0,0,.08); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+@media (hover: hover) { .note:hover { rotate: -.6deg; translate: 0 -3px; } }
 .launched-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 26px; }
 .launched-cta .link-arrow { color: var(--ink); border-bottom: 1px solid currentColor; }
 
-.helix { position: sticky; top: 72px; height: min(calc(100svh - 96px), 780px); min-height: 460px; margin-right: calc(-1 * max(28px, (100vw - 1200px) / 2)); }   /* runs out to the edge of the screen */
+.helix { position: sticky; top: 96px; height: min(calc(100svh - 180px), 640px); min-height: 420px; margin-right: calc(-1 * max(28px, (100vw - 1200px) / 2)); }   /* runs out to the edge of the screen */
 .helix-canvas { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--paper); color: var(--ink); outline: none; touch-action: pan-y; cursor: grab; }
 .helix-canvas:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .helix-info { position: absolute; left: 3%; top: 3%; max-width: 40%; pointer-events: none; text-shadow: 0 0 14px #fff, 0 0 4px #fff, 0 0 1px #fff;   /* the spiral runs lower-left to upper-right, so this corner stays clear */ transition: opacity .22s var(--ease), transform .22s var(--ease); }
 .helix-info.swap { opacity: 0; transform: translateY(4px); }
-.helix-info h3 { margin: 0 0 10px; font-size: 26px; line-height: 1.1; font-weight: 400; letter-spacing: -.025em; }
+.helix-info h3 { margin: 0 0 6px; font-size: 24px; line-height: 1.1; font-weight: 400; letter-spacing: -.025em; }
 .helix-logo { height: 26px; margin-bottom: 12px; display: flex; align-items: center; }
 .helix-logo img { height: 20px; width: auto; display: block; }
 .helix-logo img[src*="amazon"] { height: 30px; }
 .helix-logo img.mark { height: 24px; }
+.helix-blurb { margin: 0 0 14px; max-width: 250px; font-size: 17px; line-height: 1.4; letter-spacing: -.015em; }
+.helix-info h3 + .helix-blurb { color: var(--muted); font-size: 15px; }
+.helix-info h3[hidden] + .helix-blurb { color: var(--ink); }
 .helix-open { pointer-events: auto; font-size: 15px; border-bottom: 1px solid currentColor; }
-/* pointing at the front card: a block over it that says where a click goes, and its numbers beside it */
-.helix-hover {
-  position: absolute; z-index: 3; display: grid; place-items: center; border-radius: 10px; pointer-events: none;
-  background: rgba(16, 16, 15, .38); opacity: 0; transition: opacity .25s var(--ease);
-}
-.helix-hover span { padding: 11px 18px; border-radius: 999px; background: #fff; color: var(--ink); font-size: 15px; box-shadow: 0 10px 30px rgba(0,0,0,.2); transform: translateY(6px); transition: transform .35s var(--ease); }
-.helix-stat { position: absolute; z-index: 3; margin: 0; width: 200px; pointer-events: none; opacity: 0; transform: translateX(-6px); transition: opacity .25s var(--ease), transform .35s var(--ease); text-shadow: 0 0 12px #fff, 0 0 3px #fff; }
-.helix-stat b { display: block; font-size: 22px; font-weight: 400; letter-spacing: -.02em; line-height: 1.2; }
-.helix-stat span { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
-.helix.front-hover .helix-hover { opacity: 1; }
-.helix.front-hover .helix-hover span { transform: none; }
-.helix-stat.left { text-align: right; }
-.helix.front-hover .helix-stat { opacity: 1; transform: none; }
 .helix-nav { position: absolute; right: max(28px, (100vw - 1200px) / 2); bottom: 5%; display: flex; align-items: center; gap: 8px; }
 .helix-count { margin-right: 6px; font-size: 14px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .helix-count b { font-weight: 400; color: var(--ink); }
@@ -309,16 +316,26 @@ img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; backg
 /* ---------- Reel bento ---------- */
 .reel { height: 340vh; }
 .reel-sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; place-items: center; }
-/* the films floor: a ground plane tilted away to a horizon, the work lying on it in small groups */
-.floor { position: absolute; inset: 0; overflow: hidden; perspective: 1000px; perspective-origin: 50% 18%; -webkit-mask-image: linear-gradient(transparent 2%, #000 34%); mask-image: linear-gradient(transparent 2%, #000 34%); }
-.floor-plane {
-  position: absolute; left: 50%; bottom: 0; width: 5200px; margin-left: -2600px; transform-origin: 50% 100%; will-change: transform;
-  background-image: linear-gradient(to right, rgba(0,0,0,.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,.1) 1px, transparent 1px);
-  background-size: 200px 200px; background-position: 50% 100%;
+/* the films globe: plots of work on a very large sphere, seen from just above it; app.js places every plot */
+.floor { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.floor.dragging { cursor: grabbing; }
+.globe-limb { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.globe-limb .limb-line { stroke: rgba(0,0,0,.14); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.globe { position: absolute; left: 50%; top: 0; width: 0; height: 0; transform-style: preserve-3d; }
+.gcell {
+  position: absolute; left: -320px; top: -215px; width: 640px; height: 430px; display: grid; place-items: center; box-sizing: border-box;
+  border-left: 1px solid rgba(0,0,0,.1); border-top: 1px solid rgba(0,0,0,.1); backface-visibility: hidden; will-change: transform;
 }
-.floor-groups { position: absolute; left: 50%; bottom: 0; }
-.fgroup { position: absolute; width: 560px; height: 330px; display: grid; grid-template-columns: 1.55fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; }
-.fgroup .ftile:nth-child(3) { grid-column: 1; }
+.fgroup { position: relative; width: 520px; height: 306px; display: grid; grid-template-columns: 1.55fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; }
+.fgroup.k0 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.fgroup.k1 .ftile:first-child { grid-row: span 2; }
+.fgroup.k2 { grid-template-columns: 1fr 1.55fr; grid-template-rows: 1fr; }
+.fgroup.k3 { grid-template-columns: 1fr 1.55fr; }
+.fgroup.k3 .ftile:nth-child(2) { grid-column: 2; grid-row: 1 / span 2; }
+.floor.dragging .ftile { pointer-events: none; }
+.globe-hint { position: absolute; left: max(28px, (100vw - 1200px) / 2); bottom: 5vh; z-index: 2; margin: 0; display: flex; align-items: center; gap: 10px; padding: 9px 14px 9px 12px; border-radius: 999px; background: rgba(255,255,255,.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 8px 20px rgba(0,0,0,.06); font-size: 13px; color: var(--muted); pointer-events: none; transition: opacity .5s var(--ease), translate .5s var(--ease); }
+.globe-hint svg { width: 20px; height: 12px; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.globe-hint.gone { opacity: 0; translate: 0 6px; }
 .ftile { position: relative; display: block; border-radius: 6px; overflow: hidden; background: var(--well); box-shadow: 0 0 0 1px rgba(0,0,0,.05); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
 .ftile img, .ftile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ftile video { opacity: 0; transition: opacity .3s var(--ease); }
@@ -326,7 +343,7 @@ img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; backg
 .ftile.stat { display: grid; place-content: center; text-align: center; background: #fff; }
 .ftile.stat b { font-size: 34px; font-weight: 500; letter-spacing: -.04em; line-height: 1.1; }
 .ftile.stat span { font-size: 13px; color: var(--muted); }
-@media (hover: hover) { a.ftile:hover { transform: translateZ(26px); box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 30px 40px rgba(0,0,0,.18); z-index: 2; } }
+@media (hover: hover) { a.ftile:hover { transform: scale(1.035); box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 18px 30px rgba(0,0,0,.2); z-index: 2; } }
 .tile { position: relative; border-radius: 22px; overflow: hidden; background: var(--well); box-shadow: inset 0 0 0 1px rgba(0,0,0,.04); }
 .tile img, .tile video { width: 100%; height: 100%; object-fit: cover; }
 .tile.t2 { grid-row: span 2; }
@@ -344,12 +361,12 @@ img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; backg
 .dial-face { position: absolute; inset: 0; border-radius: 50%; will-change: transform; }
 .dial-face .tick { position: absolute; left: 50%; top: 0; width: 1px; height: 10px; background: #c8c7c0; transform-origin: 50% calc(min(1500px, 122vw) / 2); }
 .dial-face .tick.major { height: 22px; width: 1.5px; background: #9d9c95; }
-.dial-face .lab { transition: opacity .4s var(--ease); position: absolute; left: 50%; top: 40px; transform-origin: 50% calc(min(1500px, 122vw) / 2 - 40px); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.dial-face .lab { transition: opacity .4s var(--ease); position: absolute; left: 50%; top: 46px; height: 30px; display: flex; align-items: center; transform-origin: 50% calc(min(1500px, 122vw) / 2 - 46px); font-size: 13px; color: var(--muted); white-space: nowrap; }
 .dial-face .lab span { display: inline-block; transform: translateX(-50%); transition: color .3s, font-weight .3s; }
 .dial-face .lab.on span { color: var(--ink); font-weight: 400; }
 .dial-knob { position: absolute; left: 50%; top: calc(14vh - 26px); transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; }
 .dial-knob i { width: 12px; height: 12px; border-radius: 50%; background: #111; box-shadow: 0 0 0 3px #fff, 0 2px 6px rgba(0,0,0,.2); }
-.dial-knob b { width: 1.5px; height: 30px; background: #111; }
+.dial-knob b { width: 1.5px; height: 26px; background: #111; }
 .dial-stage { position: absolute; left: 50%; top: 36vh; transform: translateX(-50%); width: min(520px, 82vw); text-align: center; }
 .dial-card { position: relative; aspect-ratio: 16/9; border-radius: 26px; overflow: hidden; background: #fff; box-shadow: 0 30px 60px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.04); }
 .dial-card > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s var(--ease), transform .7s var(--ease); transform: scale(1.04); }
@@ -358,7 +375,7 @@ img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; backg
 .dial-stage small { display: block; margin-top: 26px; font-size: 15px; color: var(--muted); }
 .dial-brand { margin-top: 10px; font-size: 15px; font-weight: 400; min-height: 36px; }
 .dial-line { font-size: 13px; color: var(--muted); min-height: 16px; margin-top: 6px; }
-.dial-sec .seat { position: absolute; left: auto; right: max(28px, (100vw - 1200px) / 2); top: calc(14vh + 54px); z-index: 3; width: auto; max-width: 460px; }
+.dial-sec .seat { position: absolute; left: auto; right: max(28px, (100vw - 1200px) / 2); top: auto; bottom: 6vh; z-index: 3; width: auto; max-width: 300px; }   /* low on the right, clear of the names on the rim */
 
 /* ---------- Clients train ---------- */
 .clients { padding: 14vh 0 12vh; }
@@ -376,9 +393,12 @@ img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; backg
 .blogo[data-brand="shein"], .blogo[data-brand="samsung"], .blogo[data-brand="porsche"], .blogo[data-brand="l-or-al"] { height: 17px; }
 .blogo[data-brand="van-heusen"] { height: 20px; }
 @media (hover: hover) { .train-track span:hover .blogo { filter: none; opacity: 1; } }
-.dial-face .lab .blogo { height: 13px; }
-.dial-face .lab .blogo[data-brand="bmw"], .dial-face .lab .blogo[data-brand="lego"] { height: 22px; }
-.dial-face .lab .blogo[data-brand="prime-video"] { height: 19px; }
+.dial-face .lab .blogo { height: 12px; opacity: .5; transition: filter .3s, opacity .3s, scale .4s var(--ease); }
+.dial-face .lab .blogo[data-brand="shein"] { height: 10px; }
+.dial-face .lab .blogo[data-brand="van-heusen"] { height: 17px; }
+.dial-face .lab .blogo[data-brand="bmw"], .dial-face .lab .blogo[data-brand="lego"] { height: 24px; }
+.dial-face .lab .blogo[data-brand="prime-video"] { height: 21px; }
+.dial-face .lab.on .blogo { scale: 1.12; }
 .dial-face .lab.on .blogo { filter: none; opacity: 1; }
 .dial-card .wordcard .blogo.big { height: auto; width: 38%; max-height: 40%; filter: none; opacity: 1; object-fit: contain; }
 .dial-card .wordcard .blogo.big[data-brand="lego"], .dial-card .wordcard .blogo.big[data-brand="bmw"] { width: 22%; }
@@ -713,7 +733,7 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
   .dial-sec { height: 420vh; }
   .dial { top: 20vh; width: 150vw; }
   .dial-face .tick { transform-origin: 50% 75vw; }
-  .dial-face .lab { transform-origin: 50% calc(75vw - 40px); font-size: 12px; }
+  .dial-face .lab { transform-origin: 50% calc(75vw - 46px); font-size: 12px; }
   .dial-knob { top: calc(20vh - 26px); }
   .dial-stage { top: 38vh; width: 84vw; }
   .dial-sec .seat { top: 84px; bottom: auto; left: 18px; right: 18px; transform: none; width: auto; max-width: none; }
@@ -725,6 +745,8 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
   .card .thumb { border-radius: 16px; }
   .reel { height: 260vh; }
   .reel .seat.bubble { left: auto; right: 14px; bottom: 4vh; max-width: calc(100% - 28px); }
+  .globe-hint { left: 50%; bottom: auto; top: 76px; translate: -50% 0; white-space: nowrap; }
+  .globe-hint.gone { translate: -50% -6px; }
   .reel-frame { aspect-ratio: 16 / 10; }
   .reel-cap { flex-direction: column; gap: 6px; padding: 12px 18px; }
   .chapters { padding: 8vh 0 10vh; }

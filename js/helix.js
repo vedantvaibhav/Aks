@@ -11,7 +11,7 @@
      the front (and opens it if it is already there), arrow keys step, and it turns on by itself while in view
    - it only draws while on screen, and plays its arrival the first time it scrolls into view
 
-   Helix(host, { items, ratio, fov, grain, badges, onChange(i), onOpen(i), onFront(rect) }) -> { step(by), go(i), active(), destroy() }
+   Helix(host, { items, ratio, fov, grain, badges, hover, onChange(i), onOpen(i), onFront(rect) }) -> { step(by), go(i), active(), destroy() }
    grain: false drops the print grain (the spiral, smear and fade stay); badges: false keeps logos off the pictures
    items[i] = { poster, video, logo, mark, label }  (poster/video: URLs that send CORS headers; logo/mark: same-origin) */
 (function () {
@@ -347,7 +347,7 @@
     var entryOf = new Float32Array(count).fill(reduced ? 0 : 1);
     var order = items.map(function (_, i) { return i; }).sort(function () { return Math.random() - 0.5; });
     var focal = 1 / Math.tan(((opts.fov || FOV) * Math.PI) / 360), FRONT = Math.floor(count / 2);
-    var grain = opts.grain !== false, badges = opts.badges !== false;
+    var grain = opts.grain !== false, badges = opts.badges !== false, hoverFx = opts.hover !== false;
     var twist = opts.twist || 0.8, rise = opts.rise || 0.79, cellPx = opts.cell || 7.5, band = opts.focusBand || 0.25;
 
     function resize() {
@@ -488,10 +488,10 @@
       if (pointerX >= 0 && pointerSpeed < HOVER_SETTLE) hovered = pick(pointerX, pointerY);
       pointerSpeed *= 0.8;
       for (var i = 0; i < count; i++) {
-        var wantHover = i === hovered ? 1 : 0;
+        var wantHover = hoverFx && i === hovered ? 1 : 0;
         hover[i] += (wantHover - hover[i]) * (wantHover > hover[i] ? HOVER_IN : HOVER_OUT);
         var wantDim = 0;
-        if (hovered >= 0) { var gap = Math.abs(i - hovered); gap = Math.min(gap, count - gap); wantDim = clamp(gap / FOCUS_FALLOFF, 0, 1); }
+        if (hoverFx && hovered >= 0) { var gap = Math.abs(i - hovered); gap = Math.min(gap, count - gap); wantDim = clamp(gap / FOCUS_FALLOFF, 0, 1); }
         dim[i] += (wantDim - dim[i]) * (wantDim > dim[i] ? HOVER_IN : HOVER_OUT);
       }
       canvas.style.cursor = hovered >= 0 ? (hovered === active ? 'pointer' : 'grab') : '';

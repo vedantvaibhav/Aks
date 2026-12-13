@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap">
-<link rel="stylesheet" href="css/site.css?v=1213x">
+<link rel="stylesheet" href="css/site.css?v=1213y">
 </head>
 <body data-page="home">
 
@@ -48,6 +48,7 @@
       <div class="hero-top">
         <div class="who reveal">
           <img class="avatar" data-portrait alt="Akshaan Kumar" width="56" height="56">
+          <svg class="who-arrow" viewBox="0 0 120 70" fill="none" aria-hidden="true"><path pathLength="1" d="M112 40c-10 12-26 20-43 21-19 1-33-7-38-23-2-6-2-11-1-17"/><path pathLength="1" d="M17 35c5-5 9-10 12-17 4 6 9 10 16 13"/></svg>
           <div><h1 data-c="hero.hello"></h1><p><span data-c="hero.rolePrefix"></span> <span class="role" data-role aria-live="polite"></span></p></div>
         </div>
         <div class="seat" data-hero-seat data-look="wink"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.hero"></p></div>
@@ -75,16 +76,15 @@
         <h2 class="launched-lead" data-c="carousel.footStrong"></h2>
         <p class="launched-soft" data-c="carousel.footSoft"></p>
         <div class="launched-more" data-shop-paras></div>
-        <p class="aside" data-c="carousel.aside"></p>
+        <p class="note" data-c="carousel.aside"></p>
       </div>
       <div class="helix" data-helix>
         <div class="helix-info" aria-live="polite">
           <div class="helix-logo" data-hx-logo></div>
           <h3 data-hx-name></h3>
+          <p class="helix-blurb" data-hx-blurb></p>
           <a class="helix-open" data-hx-open>Open case study &rarr;</a>
         </div>
-        <a class="helix-hover" data-hx-hover aria-hidden="true" tabindex="-1"><span>Open case study &#8599;</span></a>
-        <p class="helix-stat" data-hx-stat aria-hidden="true"></p>
         <div class="helix-nav"><span class="helix-count" data-hx-count></span><button type="button" data-hx-prev aria-label="Previous">&uarr;</button><button type="button" data-hx-next aria-label="Next">&darr;</button></div>
       </div>
     </div>
@@ -111,10 +111,14 @@
     <p class="clients-note" data-c="clients.caption"></p>
   </section>
 
-  <!-- 04 Films: the reel wall, then the showreel -->
+  <!-- 04 Films: a globe of work you can turn, then the showreel -->
   <section class="reel" id="films" data-reel>
     <div class="reel-sticky">
-      <div class="floor" data-floor><div class="floor-plane" data-floor-plane></div></div>
+      <div class="floor" data-floor>
+        <svg class="globe-limb" data-globe-limb preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="limb-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e8e2"/><stop offset=".5" stop-color="#f4f3ef"/><stop offset="1" stop-color="#f7f6f3"/></linearGradient></defs><path class="limb-body" fill="url(#limb-fill)"/><path class="limb-line" fill="none"/></svg>
+        <div class="globe" data-globe></div>
+      </div>
+      <p class="globe-hint" data-globe-hint><svg viewBox="0 0 20 12" fill="none" aria-hidden="true"><path d="M5 2 1.5 6 5 10M15 2l3.5 4L15 10M2 6h16"/></svg><span>Drag to look around</span></p>
       <div class="seat bubble" data-look="starry"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.films"></p></div>
     </div>
   </section>
@@ -193,11 +197,11 @@
 
 <div class="player" data-player role="dialog" aria-label="Film player"><button>Close &times;</button><video controls playsinline></video></div>
 
-<script src="content.js?v=1213x"></script>
-<script src="media.js?v=1213x"></script>
-<script src="voice/manifest.js?v=1213x"></script>
-<script src="js/cue.js?v=1213x"></script>
-<script src="js/helix.js?v=1213x"></script>
-<script src="js/app.js?v=1213x"></script>
+<script src="content.js?v=1213y"></script>
+<script src="media.js?v=1213y"></script>
+<script src="voice/manifest.js?v=1213y"></script>
+<script src="js/cue.js?v=1213y"></script>
+<script src="js/helix.js?v=1213y"></script>
+<script src="js/app.js?v=1213y"></script>
 </body>
 </html>

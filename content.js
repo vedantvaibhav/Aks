@@ -116,11 +116,11 @@ window.CONTENT = {
       "I work with enterprise brands to figure out what AI can actually do for their business.",
       "I direct generative and hybrid films, build multimodal and agentic workflows, and explore how to codify taste without losing the human touch.",
       "I help teams move from one-off campaigns to scalable creative systems, hyper-personalisation and BrandOS.",
-      "I also own the commercial conversation — from understanding a client's problem to shaping the proposal and leading execution."
+      "I also own the commercial conversation, from understanding a client's problem to shaping the proposal and leading execution."
     ],
     aside: "AI has made production faster. Getting everyone to agree on the brief remains a human problem.",
     footCta: "Explore selected engagements →",
-    pill: "Senior Creative Lead · 2026–Present"
+    pill: "Senior Creative Lead"
   },
 
   // 03 Brands: the dial, then the train of names

@@ -137,10 +137,26 @@
   var wheelGuards = [];                                // sections that take the wheel while they are being read: each returns true when it used the event
   // A detent: one step per scroll gesture. It swallows the rest of that gesture (its momentum decays); a fresh, stronger
   // swipe starts a new step. Returns 0 while swallowing, or +1 / -1 for a step.
-  function Detent() {
-    var acc = 0, lockUntil = 0, stepAt = 0, lastAbs = 0;
-    function step(dy) {
-      var now = performance.now();
+  function Detent(flow) {
+    var acc = 0, lockUntil = 0, stepAt = 0, lastAbs = 0, lastAt = 0, liveUntil = 0;
+    function step(dy, e) {
+      // timed by when the wheel moved, not when the page got round to hearing about it, so a slow frame cannot split one
+      // swipe into two
+      var real = performance.now(), now = e && e.timeStamp > 0 && Math.abs(e.timeStamp - real) < 4000 ? e.timeStamp : real, a = Math.abs(dy);
+      if (flow) {
+        // `flow`: keep scrolling and it keeps stepping, about four stops a second. A hand that is still on the wheel
+        // or the trackpad shows as movement that starts, grows or arrives in notches; a flick dying away only shrinks,
+        // so its tail never turns the thing a second time.
+        var gap = now - lastAt, fresh = gap > 180;
+        if (fresh || (a > lastAbs && a >= 4) || (gap > 70 && a >= 30 && a >= lastAbs)) liveUntil = now + 160;
+        if (fresh) acc = 0;
+        lastAt = now; lastAbs = a;
+        if (now < lockUntil || now > liveUntil) return 0;
+        acc += dy;
+        if (Math.abs(acc) < (now - stepAt < 700 ? 44 : 18)) return 0;
+        var sg = acc > 0 ? 1 : -1; acc = 0; stepAt = now; lockUntil = now + 230;
+        return sg;
+      }
       if (now < lockUntil) {
         var surge = Math.abs(dy) > lastAbs * 1.6 + 4 && now - stepAt > 380;
         lastAbs = Math.abs(dy);
@@ -152,16 +168,17 @@
       var sgn = acc > 0 ? 1 : -1; acc = 0; stepAt = now; lockUntil = now + 620;
       return sgn;
     }
-    step.busy = function () { return performance.now() < lockUntil; };   // still settling the last step
+    // still settling the last step (or, with `flow`, still inside the tail of the flick that made it)
+    step.busy = function () { var now = performance.now(); return now < lockUntil || (!!flow && now > liveUntil && now - lastAt < 140); };
     step.hold = function () { acc = 0; stepAt = performance.now(); lockUntil = stepAt + 620; };   // swallow the rest of the gesture that brought us here
     return step;
   }
   // One stop per swipe through a section that holds the screen: `count` stops, `cur()` the one showing, `go(n)` moves to
   // stop n. Arriving in the section ends the swipe that brought you there; past the last stop, or above the first, the
   // page carries on.
-  function stepThrough(sec, count, cur, enabled, go) {
-    var det = Detent(), inside = false;
-    wheelGuards.push(function (dy) {
+  function stepThrough(sec, count, cur, enabled, go, flow) {
+    var det = Detent(flow), inside = false;
+    wheelGuards.push(function (dy, e) {
       if (!enabled()) return false;
       var top = sec.getBoundingClientRect().top + scrollY, span = sec.offsetHeight - innerHeight, y = scrollY - top;
       if (y < -2 || y > span + 2) { inside = false; return false; }
@@ -169,7 +186,7 @@
       var i = cur();
       if (dy > 0 && i === count - 1 && y >= span - 2 && !det.busy()) return false;
       if (dy < 0 && i === 0 && y <= 2 && !det.busy()) return false;
-      var st = det(dy);
+      var st = det(dy, e);
       if (st) go(Math.max(0, Math.min(count - 1, i + st)), top, span);
       return true;
     });
@@ -604,16 +621,19 @@
        No WebGL: the same work as a plain list of cards. */
     var hxItems = C.carousel.items, HXN = hxItems.length, HW = M.work || {}, hxHost = $('[data-helix]');
     var hxName = $('[data-hx-name]'), hxLogo = $('[data-hx-logo]'), hxCount = $('[data-hx-count]'), hxOpen = $('[data-hx-open]'), hxInfo = $('.helix-info');
-    var hxHover = $('[data-hx-hover]'), hxStat = $('[data-hx-stat]'), hxFront = false;
+    var hxBlurb = $('[data-hx-blurb]');
+    // the caption: a brand's own wordmark says its name, so the line under it says what the work was; where there is no
+    // wordmark the name is set in type
     function hxShow(i) {
       var it = hxItems[i], w = HW[it.id] || {};
       hxInfo.classList.add('swap');
       setTimeout(function () {
-        hxLogo.innerHTML = w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : w.mark ? '<img class="mark" src="' + ROOT + 'assets/brands/shopos-dark.svg" alt="">' : '';
-        hxName.textContent = it.name;
+        hxLogo.innerHTML = w.logo ? '<img src="' + ROOT + w.logo + '" alt="' + esc(it.name) + '">' : w.mark ? '<img class="mark" src="' + ROOT + 'assets/brands/shopos-dark.svg" alt="">' : '';
+        hxLogo.hidden = !w.logo && !w.mark;
+        hxName.textContent = it.name; hxName.hidden = !!w.logo;
+        hxBlurb.textContent = it.blurb;
         hxCount.innerHTML = '<b>' + (i < 9 ? '0' : '') + (i + 1) + '</b> / ' + (HXN < 10 ? '0' : '') + HXN;
-        hxOpen.href = hxHover.href = ROOT + it.href;
-        hxStat.innerHTML = '<b>' + esc(it.meta) + '</b><span>' + esc(it.status) + '</span>';
+        hxOpen.href = ROOT + it.href;
         hxInfo.classList.remove('swap');
       }, 180);
     }
@@ -623,22 +643,9 @@
       return { poster: w.clip && w.clip.poster, video: w.clip && w.clip.video, logo: w.logo ? ROOT + w.logo : null, mark: w.mark ? ROOT + 'assets/brands/shopos-light.svg' : null, label: it.name };
     });
     var helix = window.Helix && window.Helix(hxHost, {
-      items: hxCards, unique: HXN, ratio: 16 / 9, fov: 38, label: 'ShopOS work', grain: false, badges: false,
+      items: hxCards, unique: HXN, ratio: 16 / 9, fov: 38, label: 'ShopOS work', grain: false, badges: false, hover: false,
       onChange: function (i) { hxShow(i); landed(null); },
-      onOpen: function (i) { location.href = ROOT + hxItems[i].href; },
-      onFront: function (f) {
-        var on = !!f;
-        if (on) {
-          var hb = hxHost.getBoundingClientRect(), cb = hxHost.querySelector('canvas').getBoundingClientRect(), x = cb.left - hb.left, y = cb.top - hb.top;
-          hxHover.style.left = (x + f.x - f.halfW) + 'px'; hxHover.style.top = (y + f.y - f.halfH) + 'px';
-          hxHover.style.width = f.halfW * 2 + 'px'; hxHover.style.height = f.halfH * 2 + 'px';
-          // the numbers sit beside the card: to its right, or to its left when the screen runs out
-          var right = x + f.x + f.halfW + 18, fits = hb.left + right + 210 < document.documentElement.clientWidth;
-          hxStat.classList.toggle('left', !fits);
-          hxStat.style.left = (fits ? right : x + f.x - f.halfW - 18 - 200) + 'px'; hxStat.style.top = (y + f.y - f.halfH) + 'px';
-        }
-        if (on !== hxFront) { hxFront = on; hxHost.classList.toggle('front-hover', on); }
-      }
+      onOpen: function (i) { location.href = ROOT + hxItems[i].href; }
     });
     if (!helix) {
       hxHost.classList.add('helix-off');
@@ -651,9 +658,9 @@
       wheelGuards.push(function (dy, e) {
         if (!e.target.closest || !e.target.closest('[data-helix]')) return false;
         var at = helix.active();
-        if (dy > 0 && at === HXN - 1 && !hxStep.busy()) return false;   // through all the work: the page carries on
-        if (dy < 0 && at === 0 && !hxStep.busy()) return false;
-        var s = hxStep(dy);
+        if (dy < 0) return false;                                       // scrolling up always moves the page, never the cards
+        if (at === HXN - 1 && !hxStep.busy()) return false;             // through all the work: the page carries on
+        var s = hxStep(dy, e);
         if (s) helix.step(s);
         return true;
       });
@@ -664,62 +671,158 @@
 
     $('[data-shop-paras]').innerHTML = C.carousel.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
 
-    /* 04 Films: a bird's-eye floor, after labs.griflan.com (our own build, in CSS 3D). The work lies in small groups on a
-       ground grid that tilts away to a horizon; scrolling runs the ground toward you, the pointer (or a sideways swipe)
-       slides it left and right, and a tile plays its film while the pointer is on it. */
-    var floorEl = $('[data-floor]'), planeEl = $('[data-floor-plane]'), reelSec = $('[data-reel]');
+    /* 04 Films: a globe of work, after labs.griflan.com (our own build, in CSS 3D). The films lie in small groups on the
+       surface of a very large sphere seen from just above it, so the ground curves away to a horizon. Scrolling rolls
+       it toward you; dragging turns it any way you like, and it carries on a little when you let go; left alone it
+       drifts. The ground is one endless sheet of plots that wraps round, bent over the sphere plot by plot. A tile
+       plays its film while the pointer rests on it. */
+    var floorEl = $('[data-floor]'), globeEl = $('[data-globe]'), limbEl = $('[data-globe-limb]'), hintEl = $('[data-globe-hint]'), reelSec = $('[data-reel]');
     var pool = [];
     (M.reel || []).forEach(function (it) { if (it) pool.push(it[0]); });
     Object.keys(M.films).forEach(function (k) {
       var f = M.films[k];
       [f.final, f.bts].concat(f.eps || []).forEach(function (c) { if (c && pool.indexOf(c) < 0) pool.push(c); });
     });
-    var F_COLS = 3, F_ROWS = 6, CW = 560, CH = 330, GAP_X = 210, PITCH = 590, F_W = F_COLS * CW + (F_COLS - 1) * GAP_X;
+    var GX = 6, GY = 6, PX = 640, PY = 430, WX = GX * PX, WY = GY * PY, FAR = WY * .7;     // the sheet: 6 x 6 plots, then it repeats
+    var R0 = 3000, P0 = 1200, TILT = 55 * Math.PI / 180, ROLL = 2100;                     // sphere, camera, how far a scroll through the section rolls it
     var floorStats = [['15,000', 'individualised ads'], ['2,000', 'assets a day, at peak'], ['40', 'episodes a series'], ['75%', 'shorter timelines']];
-    var fh2 = '', pi = 0, si = 0;
-    for (var fr = 0; fr < F_ROWS; fr++) for (var fc = 0; fc < F_COLS; fc++) {
-      var cells = '', flip = (fr + fc) % 2;
-      for (var ft = 0; ft < 4; ft++) {
-        var big = flip ? (ft === 1 || ft === 2) : (ft === 0 || ft === 3);
-        if (ft === 3 && (fr * F_COLS + fc) % 4 === 1) { var stt = floorStats[si++ % floorStats.length]; cells += '<div class="ftile stat' + (big ? ' big' : '') + '"><b>' + stt[0] + '</b><span>' + stt[1] + '</span></div>'; continue; }
-        var c = pool[pi++ % pool.length];
-        cells += '<a class="ftile' + (big ? ' big' : '') + '" href="films.html" data-video="' + c.video + '" tabindex="-1"><img src="' + c.poster + '" alt="" loading="lazy" decoding="async"></a>';
+    // each plot holds one, two or three films, in four arrangements; which films is worked out from where the plot is,
+    // so that the same film never turns up in two plots next to each other
+    var gh = '', si = 0, NP = pool.length, SA = 3, SB = 7;
+    (function () {                                       // two strides that keep every pair of neighbours apart, across the seams of the sheet too
+      function apart(v) { v = ((v % NP) + NP) % NP; return Math.min(v, NP - v) >= 3; }
+      for (var a = 3; a < NP - 2; a++) for (var b = 3; b < NP - 2; b++) {
+        var ok = true;
+        [0, 1, 1 - GX].forEach(function (dx) { [0, 1, -1, 1 - GY, GY - 1].forEach(function (dy) { if ((dx || dy) && !apart(a * dx + b * dy)) ok = false; }); });
+        if (ok) { SA = a; SB = b; return; }
       }
-      // rows run from the far end (top of the plane) to the near end, so the first row to arrive is the last one drawn
-      fh2 += '<div class="fgroup" style="left:' + (fc * (CW + GAP_X)) + 'px;top:' + ((F_ROWS - 1 - fr) * PITCH) + 'px">' + cells + '</div>';
+    })();
+    for (var gj = 0; gj < GY; gj++) for (var gi = 0; gi < GX; gi++) {
+      var kind = (gi + 2 * gj) % 4, count = kind === 0 ? 1 : kind === 2 ? 2 : 3, base = gi * SA + gj * SB, cells = '';
+      for (var ft = 0; ft < count; ft++) {
+        if (count === 3 && ft === (kind === 1 ? 2 : 1) && (gj * GX + gi) % 3 === 1) { var stt = floorStats[si++ % floorStats.length]; cells += '<div class="ftile stat"><b>' + stt[0] + '</b><span>' + stt[1] + '</span></div>'; continue; }
+        var c = pool[(base + ft) % NP];
+        cells += '<a class="ftile" href="films.html" data-video="' + c.video + '" tabindex="-1" draggable="false"><img src="' + c.poster + '" alt="" loading="lazy" decoding="async" draggable="false"></a>';
+      }
+      gh += '<div class="gcell"><div class="fgroup k' + kind + '">' + cells + '</div></div>';
     }
-    planeEl.innerHTML = '<div class="floor-groups" style="width:' + F_W + 'px;height:' + (F_ROWS * PITCH) + 'px;margin-left:' + (-F_W / 2) + 'px">' + fh2 + '</div>';
-    planeEl.style.height = (F_ROWS * PITCH) + 'px';
-    var fy = null, fx = 0, fxT = 0, fPan = 0, FLOOR_START = -150, FLOOR_TRAVEL = (F_ROWS - 2.2) * PITCH;
+    globeEl.innerHTML = gh;
+    var gcells = [].map.call(globeEl.children, function (el, n) { return { el: el, bx: (n % GX) * PX, by: Math.floor(n / GX) * PY, on: true, op: '' }; });
+    var G = { dirty: true };
+    function globeFit() {
+      var W = floorEl.clientWidth, H = floorEl.clientHeight, k = clamp(W / 1440, .5, 1.15);
+      G.W = W; G.H = H; G.k = k; G.R = R0 * k; G.P = P0 * k; G.oy = H * .33;
+      // the middle of the sheet sits a little below the middle of the screen, the sphere's centre far below and behind
+      G.cy = H * .64 + G.R * Math.sin(TILT); G.cz = -200 * k - G.R * Math.cos(TILT);
+      // the horizon: the outline of the sphere as the camera sees it. The whole view is slid up or down so that the top
+      // of it sits at the same height on every screen, a little under the navigation
+      var ey = G.cy - G.oy, ez = G.P - G.cz, K = ey * ey + ez * ez - G.R * G.R, A2 = K - ey * ey, pts = [];
+      var d0 = Math.pow(ey * ez * G.P, 2) - A2 * G.P * G.P * (K - ez * ez), lift = A2 > 0 && d0 >= 0 ? Math.max(112, H * .175) - (G.oy + (ey * ez * G.P - Math.sqrt(d0)) / A2) : 0;
+      G.oy += lift; G.cy += lift;
+      floorEl.style.perspective = G.P.toFixed(1) + 'px'; floorEl.style.perspectiveOrigin = '50% ' + G.oy.toFixed(1) + 'px';
+      globeEl.style.transform = 'translate3d(0,' + G.cy.toFixed(1) + 'px,' + G.cz.toFixed(1) + 'px) rotateX(' + TILT.toFixed(4) + 'rad)';
+      for (var n = 0; n <= 48; n++) {
+        var X = (n / 48 - .5) * (W + 40), disc = Math.pow(ey * ez * G.P, 2) - A2 * (G.P * G.P * (K - ez * ez) + K * X * X);
+        var Y = A2 > 0 && disc >= 0 ? (ey * ez * G.P - Math.sqrt(disc)) / A2 : H * 2;
+        pts.push((W / 2 + X).toFixed(1) + ' ' + Math.min(H + 2, G.oy + Y).toFixed(1));
+      }
+      limbEl.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      limbEl.querySelector('.limb-body').setAttribute('d', 'M-20 ' + (H + 2) + ' L' + pts.join(' L') + ' L' + (W + 20) + ' ' + (H + 2) + 'Z');
+      limbEl.querySelector('.limb-line').setAttribute('d', 'M' + pts.join(' L'));
+      G.dirty = true;
+    }
+    globeFit();
+    addEventListener('resize', globeFit);
+    if (hintEl && matchMedia('(pointer: coarse)').matches) hintEl.lastChild.textContent = 'Swipe sideways to look around';
+    function mod(a, n) { return ((a % n) + n) % n; }
+    var gPanX = 0, gPanY = null, gUserX = 0, gUserY = 0, gVX = 0, gVY = 0, gDrag = null, gHover = false, gT = 0, gLastX = 1e9, gLastY = 1e9, gBlock = 0;
     function floorFrame() {
-      var p = reduce ? 0 : progress(reelSec), ty = FLOOR_START + FLOOR_TRAVEL * p;
-      fy = fy == null ? ty : fy + (ty - fy) * .14;
-      fx += (fxT + fPan - fx) * .08;
-      var k = Math.max(.5, Math.min(1.15, innerWidth / 1440));      // the whole floor shrinks on a small screen
-      planeEl.style.transform = 'scale(' + k.toFixed(3) + ') rotateX(62deg) translate3d(' + fx.toFixed(1) + 'px,' + fy.toFixed(1) + 'px,0)';
+      var rc = reelSec.getBoundingClientRect();
+      if (rc.bottom < -60 || rc.top > innerHeight + 60) { gT = 0; return; }
+      var now = performance.now(), dt = gT ? Math.min(50, now - gT) : 16; gT = now;
+      if (!gDrag) {
+        gUserX += gVX * dt; gUserY += gVY * dt;
+        var fr = Math.pow(.95, dt / 16.7); gVX *= fr; gVY *= fr;
+        if (!gHover && !reduce) gUserX -= dt * .012;                                       // left alone, it turns slowly
+      }
+      var ty = (reduce ? 0 : progress(reelSec) * ROLL) + gUserY;
+      gPanX += (gUserX - gPanX) * .18; gPanY = gPanY == null ? ty : gPanY + (ty - gPanY) * .18;
+      if (Math.abs(gPanX - gLastX) < .04 && Math.abs(gPanY - gLastY) < .04 && !G.dirty) return;
+      gLastX = gPanX; gLastY = gPanY; G.dirty = false;
+      var Rk = G.R, k = G.k, sT = Math.sin(TILT), cT = Math.cos(TILT), hw = G.W / 2;
+      for (var n = 0; n < gcells.length; n++) {
+        var c = gcells[n];
+        var x = (mod(c.bx + gPanX, WX) - WX / 2) * k, y = (mod(c.by + gPanY + FAR, WY) - FAR) * k;
+        var r = Math.sqrt(x * x + y * y), ph = r / Rk, show = ph < 1.4, op = 0, ux = 0, uy = 0, sp = 0;
+        if (show) {
+          if (r > .01) { ux = x / r; uy = y / r; }
+          sp = Math.sin(ph);
+          var cp = Math.cos(ph), nx = sp * ux, ny = sp * uy * cT - cp * sT, nz = sp * uy * sT + cp * cT;      // which way this plot faces
+          var wx = Rk * nx, wy = G.cy + Rk * ny, wz = G.cz + Rk * nz, vx = -wx, vy = G.oy - wy, vz = G.P - wz;
+          var facing = (nx * vx + ny * vy + nz * vz) / Math.sqrt(vx * vx + vy * vy + vz * vz);
+          if (facing < .025 || vz < G.P * .22) show = false;                               // over the horizon, or under the camera
+          else {
+            var s = G.P / vz, m = 430 * k * s;
+            if (Math.abs(wx * s) > hw + m || G.oy + (wy - G.oy) * s > G.H + m) show = false;   // off the screen
+            else op = Math.min(1, (facing - .025) / .16);
+          }
+        }
+        if (show !== c.on) { c.on = show; c.el.style.display = show ? '' : 'none'; }
+        if (!show) continue;
+        // bent over the sphere from the middle of the sheet: turned about the axis square to its direction, by its
+        // distance over the radius; squeezed sideways by the amount the sphere's surface is narrower out there
+        var e = (ph > .001 ? sp / ph : 1) - 1, tx = -uy, tyy = ux, off = k * e * tx * tyy;
+        c.el.style.transform = 'rotate3d(' + tx.toFixed(4) + ',' + tyy.toFixed(4) + ',0,' + ph.toFixed(5) + 'rad) translateZ(' + Rk.toFixed(1) + 'px) matrix(' +
+          (k * (1 + e * tx * tx)).toFixed(4) + ',' + off.toFixed(4) + ',' + off.toFixed(4) + ',' + (k * (1 + e * tyy * tyy)).toFixed(4) + ',0,0)';
+        var o = op.toFixed(2); if (o !== c.op) { c.op = o; c.el.style.opacity = o; }
+      }
     }
-    floorEl.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') fxT = -(e.clientX / innerWidth - .5) * 260; });
-    floorEl.addEventListener('pointerleave', function () { fxT = 0; });
-    // a sideways swipe slides the ground; it eases back when left alone
-    floorEl.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { fPan = clamp(fPan - e.deltaX * .8, -520, 520); clearTimeout(floorEl._t); floorEl._t = setTimeout(function () { fPan = 0; }, 1600); } }, { passive: true });
+    // dragging turns it: with a mouse any way you like, with a finger sideways (up and down still scrolls the page)
+    floorEl.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
+      gDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: 0, touch: e.pointerType === 'touch' };
+      gVX = gVY = 0;
+    });
+    addEventListener('pointermove', function (e) {
+      if (!gDrag || e.pointerId !== gDrag.id) return;
+      var dx = e.clientX - gDrag.x, dy = e.clientY - gDrag.y, now = performance.now(), dt = Math.max(4, now - gDrag.t);
+      gDrag.x = e.clientX; gDrag.y = e.clientY; gDrag.t = now; gDrag.moved += Math.abs(dx) + Math.abs(dy);
+      if (gDrag.moved > 5 && !gDrag.live) { gDrag.live = true; floorEl.classList.add('dragging'); if (hintEl) hintEl.classList.add('gone'); }
+      var mx = dx * 1.25 / G.k, my = gDrag.touch ? 0 : dy * 2 / G.k;
+      gUserX += mx; gUserY += my;
+      gVX = gVX * .6 + mx / dt * .4; gVY = gVY * .6 + my / dt * .4;
+    }, { passive: true });
+    function gRelease(e) {
+      if (!gDrag || e.pointerId !== gDrag.id) return;
+      if (performance.now() - gDrag.t > 90) gVX = gVY = 0;                                 // held still before letting go: no throw
+      if (gDrag.moved > 6) gBlock = performance.now() + 350;
+      floorEl.classList.remove('dragging'); gDrag = null;
+    }
+    addEventListener('pointerup', gRelease); addEventListener('pointercancel', gRelease);
+    floorEl.addEventListener('click', function (e) { if (performance.now() < gBlock) { e.preventDefault(); e.stopPropagation(); } }, true);   // a drag is not a click
+    floorEl.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    floorEl.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') gHover = true; });
+    floorEl.addEventListener('pointerleave', function () { gHover = false; });
+    // a sideways swipe on a trackpad turns it too
+    floorEl.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { gUserX -= e.deltaX * 1.2 / G.k; if (hintEl) hintEl.classList.add('gone'); } }, { passive: true });
     // a tile plays its film while the pointer rests on it
-    planeEl.addEventListener('pointerover', function (e) {
+    globeEl.addEventListener('pointerover', function (e) {
       var t = e.target.closest && e.target.closest('.ftile[data-video]');
-      if (!t || e.pointerType !== 'mouse' || reduce || t.querySelector('video')) return;
+      if (!t || e.pointerType !== 'mouse' || reduce || gDrag || t.querySelector('video')) return;
       var v = d.createElement('video');
       v.muted = true; v.loop = true; v.playsInline = true; v.src = t.dataset.video;
       t.appendChild(v);
       v.play().then(function () { v.classList.add('on'); }).catch(function () {});
     });
-    planeEl.addEventListener('pointerout', function (e) {
+    globeEl.addEventListener('pointerout', function (e) {
       var t = e.target.closest && e.target.closest('.ftile[data-video]');
       if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return;
       var v = t.querySelector('video'); if (v) { v.pause(); t.removeChild(v); }
     });
 
     /* Brand dial */
-    var dItems = C.dial.items, nD = dItems.length, step = 9, face = $('[data-dial-face]'), fh = '';
-    for (var t = -120; t < 120; t++) fh += '<i class="tick' + (t % 6 === 0 ? ' major' : '') + '" style="transform:rotate(' + (t * 1.5) + 'deg)"></i>';
+    var dItems = C.dial.items, nD = dItems.length, step = 12, face = $('[data-dial-face]'), fh = '';
+    for (var t = -120; t < 120; t++) fh += '<i class="tick' + (t % 8 === 0 ? ' major' : '') + '" style="transform:rotate(' + (t * 1.5) + 'deg)"></i>';
     var LOGOS = M.logos || {};
     function brandMark(name, cls) {                      // the brand's logo where we have it, its name in type where we do not
       var src = LOGOS[name];
@@ -734,13 +837,13 @@
       if (i === curD) return;
       var firstD = curD < 0; curD = i;
       cards.forEach(function (c, j) { c.classList.toggle('on', j === i); });
-      labs.forEach(function (l, j) { l.classList.toggle('on', j === i); l.style.opacity = Math.abs(j - i) > 4 ? '0' : ''; });
+      labs.forEach(function (l, j) { l.classList.toggle('on', j === i); l.style.opacity = Math.abs(j - i) > 3 ? '0' : ''; });
       brandEl.textContent = dItems[i].brand; lineEl.textContent = dItems[i].line;
       if (!firstD) landed(null);
     }
     setDial(0);
     stepThrough(dialSec, nD, function () { return curD; }, function () { return !reduce && getComputedStyle($('.dial-sticky')).position === 'sticky'; },
-      function (n, top, span) { glideTo(top + n / (nD - 1) * span); });
+      function (n, top, span) { glideTo(top + n / (nD - 1) * span); }, true);   // keep scrolling and the dial keeps turning
 
 
     /* Train: two rows of names, drifting opposite ways */
@@ -867,7 +970,7 @@
       floorFrame();
       // dial
       var dp = reduce ? 0 : progress(dialSec), f = dp * (nD - 1);
-      rot += (-f * step - rot) * .18;
+      rot += (-f * step - rot) * .22;
       face.style.transform = 'rotate(' + rot.toFixed(2) + 'deg)';
       setDial(clamp(Math.round(f), 0, nD - 1));
       requestAnimationFrame(onFrame);
