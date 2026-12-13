@@ -22,11 +22,10 @@
 
 .ab-it { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); }
 
-/* along the top, as on a diary page: the section, the site, the place */
+/* along the top, as on a diary page: the name of the section over a ruled line */
 .ab-top {
   position: absolute; left: calc(66 * var(--u)); right: calc(40 * var(--u)); top: calc(30 * var(--u)); margin: 0; padding-bottom: calc(11 * var(--u));
-  display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid rgba(32, 35, 44, .34);
-  font-size: max(9.5px, calc(11 * var(--u))); line-height: 1.2; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: var(--pen);
+  border-bottom: 1px solid rgba(32, 35, 44, .22); font-size: 13px; line-height: 1.3; color: var(--faint);
 }
 
 /* ---------- the photographs ---------- */
@@ -71,7 +70,7 @@
 .ab-cap span { display: block; rotate: -2.5deg; }
 .ab-arrow { flex: none; width: calc(50 * var(--u)); height: auto; overflow: visible; }
 .ab-arrow path { fill: none; stroke: var(--pen); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
-.ab-c1 { --x: 300; --y: 356; flex-direction: row-reverse; }
+.ab-c1 { --x: 318; --y: 356; flex-direction: row-reverse; }
 .ab-c1 .ab-arrow { margin-bottom: calc(4 * var(--u)); }
 .ab-c3 { --x: 292; --y: 612; }
 .ab-c3 span { rotate: 2deg; padding-bottom: calc(2 * var(--u)); }
@@ -88,7 +87,6 @@
 
 /* stickers */
 .ab-stk { z-index: 5; height: auto; pointer-events: none; filter: drop-shadow(0 1px 1.2px rgba(0,0,0,.28)); -webkit-user-drag: none; }
-.ab-star { --x: 530; --y: 350; --w: 38; rotate: 12deg; }
 .ab-s0 { position: absolute; left: calc(-26 * var(--u)); bottom: calc(-20 * var(--u)); width: calc(58 * var(--u)); rotate: -10deg; }
 .ab-s2 { position: absolute; right: calc(-13 * var(--u)); bottom: calc(26 * var(--u)); width: calc(38 * var(--u)); rotate: 12deg; }
 
@@ -136,7 +134,7 @@ html.motion .ab-tag.rv:not(.in) .ab-mono path { stroke-dashoffset: 1; }
 html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubic-bezier(.6, .05, .3, 1) .35s; }
 @media (hover: hover) { .ab-tag:hover { rotate: 0deg; translate: 0 -3px; } }
 
-@media (max-width: 1040px) {
+@media (max-width: 980px) {
   .ab-tags { grid-template-columns: repeat(3, minmax(0, 156px)); gap: 36px 28px; }
 }
 
@@ -149,16 +147,14 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
     mask: radial-gradient(circle calc(4.6 * var(--u)) at calc(15 * var(--u)) 50%, transparent 94%, #000) 0 0 / 100% calc(34 * var(--u)) no-repeat round;
     background-size: 100% calc(19 * var(--u)), calc(19 * var(--u)) 100%, auto; background-position: 0 calc(9 * var(--u)), calc(9 * var(--u)) 0, 0 0;
   }
-  .ab-top { left: calc(34 * var(--u)); right: calc(18 * var(--u)); top: calc(22 * var(--u)); padding-bottom: calc(9 * var(--u)); letter-spacing: .1em; }
-  .ab-top span:nth-child(2) { display: none; }
+  .ab-top { left: calc(34 * var(--u)); right: calc(18 * var(--u)); top: calc(22 * var(--u)); padding-bottom: calc(9 * var(--u)); }
   .ab-ph { padding: calc(8 * var(--u)); }
   .ab-pol { padding: calc(8 * var(--u)) calc(8 * var(--u)) 0; }
   .ab-tape { width: calc(70 * var(--u)); height: calc(23 * var(--u)); margin-left: calc(-35 * var(--u)); top: calc(-11 * var(--u)); }
   .ab-tape.a, .ab-tape.b { width: calc(64 * var(--u)); margin-left: calc(-25 * var(--u)); margin-right: calc(-25 * var(--u)); }
   .ab-p1 { --x: 42; --y: 64; --w: 292; }
   .ab-cap { font-size: max(18px, calc(23 * var(--u))); }
-  .ab-c1 { --x: 66; --y: 276; }
-  .ab-star { --x: 268; --y: 272; --w: 30; }
+  .ab-c1 { --x: 80; --y: 276; }
   .ab-p0 { --x: 34; --y: 330; --w: 158; }
   .ab-p2 { --x: 184; --y: 362; --w: 156; }
   .ab-sticky { --x: 38; --y: 584; --w: 140; font-size: max(16px, calc(20 * var(--u))); }

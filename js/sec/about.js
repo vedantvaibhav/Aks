@@ -52,11 +52,9 @@
       var t = String(s.text || '').replace(/[*~]/g, ''), k = t.indexOf('I take the work seriously');
       if (k >= 0) note = t.slice(k);
     });
-    // the line along the top of the page: the section, the site, where he is
-    var top = [A.kicker, String((C.meta && C.meta.title) || '').split('|')[0].trim(), C.person && C.person.location];
 
     var h = '<div class="ab-sheet"><div class="ab-paper"></div>';
-    h += '<p class="ab-top" aria-hidden="true">' + top.map(function (t) { return '<span>' + esc(t || '') + '</span>'; }).join('') + '</p>';
+    if (A.kicker) h += '<p class="ab-top" aria-hidden="true">' + esc(A.kicker) + '</p>';      // the line along the top of the page
     var sides = 0;
     life.forEach(function (t, i) {
       var s = SLOTS[i];
@@ -68,7 +66,7 @@
       if (s.side) h += '<p class="ab-cap ab-it ab-c' + i + '" style="--i:' + i + '" aria-hidden="true"><span>' + esc(t[1]) + '</span>' + ARROWS[sides++ % 2] + '</p>';
     });
     if (note) h += '<p class="ab-sticky ab-it">' + (note.match(/[^.]+\.?/g) || [note]).map(function (t) { return '<span>' + esc(t.trim()) + '</span> '; }).join('') + '</p>';
-    h += '<img class="ab-stk ab-it ab-star" src="' + R + 'assets/stickers/star.webp" alt="" draggable="false"></div>';
+    h += '</div>';
 
     h += '<div class="ab-people"><h3 class="ab-ptitle">' + esc(A.mentorsTitle || '') + '</h3><ul class="ab-tags">' +
       (A.mentors || []).map(function (m, i) {

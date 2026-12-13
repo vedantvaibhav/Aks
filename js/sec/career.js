@@ -226,7 +226,7 @@
       pinned = !reduce && N > 1 && innerWidth > 900 && innerHeight >= 620 && fine.matches;
       root.classList.toggle('cx-pinned', pinned); root.classList.toggle('cx-swipe', !pinned);
       root.style.height = pinned ? 'calc(100svh + ' + (N - 1) * STEP_VH + 'vh)' : '';
-      if (was !== pinned || fresh) {
+      if (was !== pinned) {
         track.style.transform = ''; fresh = true; landDue = false; want = null;
         panels.forEach(function (p) { p.style.opacity = ''; p.style.visibility = ''; p.style.removeProperty('--cx-d'); });
         if (!pinned) { root.style.removeProperty('--cx-w'); root.style.removeProperty('--cx-gap'); root.style.removeProperty('--cx-vh'); }
@@ -251,6 +251,8 @@
     api.onFrame(function (now) {
       var dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
       if (!pinned) return;
+      var rr = root.getBoundingClientRect();
+      if (rr.bottom < -innerHeight * .5 || rr.top > innerHeight * 1.5) { fresh = true; return; }      // nowhere near: nothing to move
       var f = api.progress(root) * (N - 1), idx = Math.round(f), lo = Math.floor(f), t = f - lo;
       // between two jobs the row leans toward the nearer one, so it is slow to leave a job and quick to settle on the next
       var target = (lo + (t < .5 ? .5 * Math.pow(2 * t, 2.2) : 1 - .5 * Math.pow(2 * (1 - t), 2.2))) * step;

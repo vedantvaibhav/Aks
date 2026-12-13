@@ -43,7 +43,7 @@
 
   function sticker(s, root) {
     var b = !Array.isArray(s), x = b ? s.x : s[1], y = b ? s.y : s[2], w = b ? s.w : s[3], r = b ? s.r : s[4];
-    var pos = ' style="--x:' + x + ';--y:' + y + ';--w:' + w + ';--r:' + r + (b && s.ratio ? ';--ratio:' + s.ratio : '') + '"';
+    var pos = ' style="--lb-x:' + x + ';--lb-y:' + y + ';--lb-w:' + w + ';--lb-r:' + r + (b && s.ratio ? ';--lb-ratio:' + s.ratio : '') + '"';
     if (!b) return '<span class="lb-stk"' + pos + '><img src="' + root + ART + s[0] + '.webp" alt="" loading="lazy" decoding="async"></span>';
     return '<span class="lb-stk lb-brand lb-' + s.shape + (s.dark ? ' lb-dark' : '') + (s.bare ? ' lb-bare' : '') + '"' + pos + '><img src="' + root + LOGO + s.logo + '" alt="" loading="lazy" decoding="async"></span>';
   }
@@ -87,7 +87,7 @@
       var ft = front.offsetTop, fh = front.offsetHeight, end = top.offsetTop + go.offsetTop + go.offsetHeight + 9, lean = 32, rise = 14;
       function shows() { var t = lean * Math.PI / 180; return oy + (ft + fh * (1 - Math.cos(t)) - oy) * P / (P - fh * Math.sin(t)) >= end - rise; }
       while (!shows()) { if (lean < 42) lean += 2; else if (rise < 20) rise += 2; else if (lean < 50) lean += 2; else break; }
-      f.style.setProperty('--lean', -lean + 'deg'); f.style.setProperty('--rise', rise);
+      f.style.setProperty('--lb-lean', -lean + 'deg'); f.style.setProperty('--lb-rise', rise);
     }
     function open1(f, feel) {
       if (f.classList.contains('lb-on')) return;
@@ -118,7 +118,7 @@
       if (e.pointerType === 'mouse' || (e.target.closest && e.target.closest('.lb-file'))) return;
       files.forEach(shut);
     });
-    if (matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
+    if (!api.reduce && matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) { var f = en.target.closest('.lb-file'); if (en.isIntersecting) open1(f, false); else shut(f); });
       }, { rootMargin: '-34% 0px -34% 0px' });

@@ -8,30 +8,30 @@
 
 /* ---------- the row of folders ---------- */
 .lb-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 44px 28px; align-items: start; }
-.lb-file { display: flex; flex-direction: column; min-width: 0; outline: none; -webkit-tap-highlight-color: transparent; --kraft: #dcb47f; --kraft-back: #cba169; --turn: -.9deg; --tab: 0; }
-.lb-f1 { --kraft: #e0bb85; --kraft-back: #d0a870; --turn: .7deg; --tab: 33; }
-.lb-f2 { --kraft: #d9af7b; --kraft-back: #c89d66; --turn: -.5deg; --tab: 67; }
-.lb-f3 { --kraft: #deb882; --kraft-back: #cda56c; --turn: 1deg; --tab: 100; }
+.lb-file { display: flex; flex-direction: column; min-width: 0; outline: none; -webkit-tap-highlight-color: transparent; --lb-kraft: #dcb47f; --lb-kraft-back: #cba169; --lb-turn: -.9deg; --lb-tab: 0; }
+.lb-f1 { --lb-kraft: #e0bb85; --lb-kraft-back: #d0a870; --lb-turn: .7deg; --lb-tab: 33; }
+.lb-f2 { --lb-kraft: #d9af7b; --lb-kraft-back: #c89d66; --lb-turn: -.5deg; --lb-tab: 67; }
+.lb-f3 { --lb-kraft: #deb882; --lb-kraft-back: #cda56c; --lb-turn: 1deg; --lb-tab: 100; }
 
 /* the folder: a back with a tab, papers, and a front with the stickers on it */
-.lb-folder { order: -1; display: block; padding-top: 30px; rotate: var(--turn); }
+.lb-folder { order: -1; display: block; padding-top: 30px; rotate: var(--lb-turn); }
 .lb-body { position: relative; display: block; aspect-ratio: 279 / 236; perspective: 900px; perspective-origin: 50% 22%; }
 .lb-back, .lb-front, .lb-sheet { position: absolute; display: block; }
 .lb-back {
-  inset: 0; border-radius: 12px 12px 14px 14px; background: var(--kraft-back) var(--lb-grain);
+  inset: 0; border-radius: 12px 12px 14px 14px; background: var(--lb-kraft-back) var(--lb-grain);
   box-shadow: inset 0 0 0 1px rgba(98, 62, 20, .09), 0 2px 3px rgba(84, 54, 18, .1), 0 22px 30px -20px rgba(84, 54, 18, .42);
   transition: box-shadow .6s var(--lb-ease);
 }
 .lb-rail { position: absolute; left: 24px; right: 24px; bottom: 100%; height: 30px; display: block; }
 .lb-tab {
-  position: absolute; bottom: -1px; left: calc(var(--tab) * 1%); transform: translateX(calc(var(--tab) * -1%));
+  position: absolute; bottom: -1px; left: calc(var(--lb-tab) * 1%); transform: translateX(calc(var(--lb-tab) * -1%));
   height: 30px; padding: 0 16px; display: flex; align-items: center; white-space: nowrap;
-  border-radius: 10px 10px 0 0; background: var(--kraft-back) var(--lb-grain);
+  border-radius: 10px 10px 0 0; background: var(--lb-kraft-back) var(--lb-grain);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 1px 0 0 rgba(98, 62, 20, .06), inset -1px 0 0 rgba(98, 62, 20, .06);
 }
 .lb-tab::before, .lb-tab::after { content: ''; position: absolute; bottom: 1px; width: 9px; height: 9px; }
-.lb-tab::before { right: 100%; background: radial-gradient(circle at 0 0, transparent 8.5px, var(--kraft-back) 9px); }
-.lb-tab::after { left: 100%; background: radial-gradient(circle at 100% 0, transparent 8.5px, var(--kraft-back) 9px); }
+.lb-tab::before { right: 100%; background: radial-gradient(circle at 0 0, transparent 8.5px, var(--lb-kraft-back) 9px); }
+.lb-tab::after { left: 100%; background: radial-gradient(circle at 100% 0, transparent 8.5px, var(--lb-kraft-back) 9px); }
 .lb-tab b { font-family: var(--lb-hand); font-weight: 500; font-size: 21px; line-height: 1; letter-spacing: 0; color: #3a2a18; rotate: -1.5deg; translate: 0 1px; }
 
 /* the papers inside */
@@ -47,7 +47,7 @@
 /* the front */
 .lb-front {
   left: 0; right: 0; bottom: 0; top: 21%; border-radius: 12px 12px 14px 14px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 34%), var(--kraft) var(--lb-grain);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 34%), var(--lb-kraft) var(--lb-grain);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 0 0 1px rgba(98, 62, 20, .08), 0 -7px 12px -8px rgba(70, 44, 12, .38);
   transform-origin: 50% 100%; transition: transform .7s var(--lb-ease), box-shadow .7s var(--lb-ease);
 }
@@ -55,14 +55,14 @@
 
 /* stickers */
 .lb-stk {
-  position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%);
-  translate: -50% -50%; rotate: calc(var(--r) * 1deg);
+  position: absolute; left: calc(var(--lb-x) * 1%); top: calc(var(--lb-y) * 1%); width: calc(var(--lb-w) * 1%);
+  translate: -50% -50%; rotate: calc(var(--lb-r) * 1deg);
   filter: drop-shadow(0 1px 1px rgba(64, 40, 10, .28)) drop-shadow(0 3px 4px rgba(64, 40, 10, .12));
   transition: rotate .45s var(--lb-ease), translate .45s var(--lb-ease), scale .6s var(--lb-ease), filter .45s var(--lb-ease);
 }
 .lb-stk img { display: block; width: 100%; height: auto; -webkit-user-drag: none; user-select: none; }
 .lb-brand { display: grid; place-items: center; background: #fff; box-shadow: inset 0 0 0 1px rgba(22, 22, 21, .1); }
-.lb-brand.lb-label { aspect-ratio: var(--ratio, 3); border-radius: 9px; }
+.lb-brand.lb-label { aspect-ratio: var(--lb-ratio, 3); border-radius: 9px; }
 .lb-brand.lb-label img { width: 78%; }
 .lb-brand.lb-round { aspect-ratio: 1; border-radius: 50%; }
 .lb-brand.lb-round img { width: 54%; }
@@ -74,13 +74,13 @@
 /* the words under a folder */
 .lb-cap { display: block; margin: 20px 4px 0; }
 .lb-cap h3 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 400; letter-spacing: -.02em; }
-.lb-meta { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+.lb-meta { display: block; margin-top: 4px; font-size: 13px; color: var(--faint); }
 .lb-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .lb-chips span { padding: 4px 10px; border-radius: 999px; background: var(--well); font-size: 12px; color: var(--muted); }
 
 /* open: the front leans forward, the top sheet comes up, the stickers lift a touch */
-.lb-on .lb-front { transform: rotateX(var(--lean, -32deg)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 0 0 1px rgba(98, 62, 20, .08), 0 -12px 16px -10px rgba(70, 44, 12, .34); }
-.lb-on .lb-top { transform: translateY(calc(var(--rise, 14) * -1px)) rotate(-.8deg); }
+.lb-on .lb-front { transform: rotateX(var(--lb-lean, -32deg)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 0 0 1px rgba(98, 62, 20, .08), 0 -12px 16px -10px rgba(70, 44, 12, .34); }
+.lb-on .lb-top { transform: translateY(calc(var(--lb-rise, 14) * -1px)) rotate(-.8deg); }
 .lb-on .lb-s1 { transform: translateY(-4px) rotate(1.2deg); }
 .lb-on .lb-s2 { transform: translateY(-7px) rotate(-1.4deg); }
 .lb-on .lb-note, .lb-on .lb-go { opacity: 1; transition-delay: .12s; }
@@ -89,7 +89,7 @@
 .lb-on .lb-stk { scale: 1.035; filter: drop-shadow(0 1px 1px rgba(64, 40, 10, .26)) drop-shadow(0 6px 7px rgba(64, 40, 10, .16)); }
 .lb-file:focus-visible .lb-back { outline: 2px solid var(--ink); outline-offset: 5px; }
 @media (hover: hover) {
-  .lb-stk:hover { rotate: calc((var(--r) + 4) * 1deg); translate: -50% calc(-50% - 3px); }   /* a sticker peels a little under the pointer */
+  .lb-stk:hover { rotate: calc((var(--lb-r) + 4) * 1deg); translate: -50% calc(-50% - 3px); }   /* a sticker peels a little under the pointer */
 }
 
 /* ---------- the open problems: notes clipped to the corner of a bright folder ---------- */
@@ -106,7 +106,7 @@
   box-shadow: 0 0 0 1px rgba(40, 40, 20, .06), 0 1px 3px rgba(40, 40, 20, .18);
 }
 .lb-o-top b { display: block; font-size: 20px; line-height: 1.25; font-weight: 400; letter-spacing: -.02em; text-wrap: balance; }
-.lb-o-top small { display: block; margin-top: 7px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.lb-o-top small { display: block; margin-top: 7px; font-size: 15px; line-height: 1.5; color: var(--muted); }
 .lb-o-top mark { padding: 1px 5px; margin-left: -5px; border-radius: 3px; background: #e9f36b; color: var(--ink); }
 .lb-o-top i { position: absolute; right: 24px; bottom: 22px; font-style: normal; font-size: 18px; color: var(--ink); transition: translate .35s var(--lb-ease); }
 .lb-clip { position: absolute; left: 20px; top: -17px; width: 20px; height: auto; overflow: visible; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .22)); }
@@ -151,6 +151,6 @@
   .lb-on .lb-top { opacity: 1; }
   .lb-note, .lb-go { opacity: 1; transition: none; }
   .lb-on .lb-go i { translate: none; }
-  .lb-stk:hover { rotate: calc(var(--r) * 1deg); translate: -50% -50%; }
+  .lb-stk:hover { rotate: calc(var(--lb-r) * 1deg); translate: -50% -50%; }
   .lb-open:hover .lb-o-stack { rotate: -1.2deg; translate: none; }
 }

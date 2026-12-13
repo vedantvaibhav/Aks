@@ -1,6 +1,5 @@
 /* The education section (js/sec/education.js): three books laid out as a set. Every size inside a book is a share of
    its width (--w), so the same book is drawn at any size. */
-.edu-sec { padding: 14vh 0 12vh; }
 .ed { --w: clamp(190px, min(20.5vw, 30vh), 250px); --u: calc(var(--w) / 250); --h: calc(var(--w) * 1.4); --ed-turn: -142deg; --ed-persp: 7; position: relative; }
 .ed-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: var(--w) minmax(0, 1fr) var(--w) minmax(0, 1fr) var(--w); align-items: start; }
 .ed-item { position: relative; z-index: 1; min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -21,7 +20,7 @@
 .ed-book > .ed-leaf { display: flex; }
 .ed-book:focus { outline: none; }
 .ed-book:focus-visible { outline: 2px solid var(--ink-2, #161615); outline-offset: calc(12 * var(--u)); }
-.ed-item.is-open .ed-book { transform: translate3d(var(--sx, 0px), calc(-8 * var(--u)), 0) rotate(0deg); }
+.ed-item.is-open .ed-book { transform: translate3d(var(--sx, 0px), calc(-6 * var(--u)), 0) rotate(0deg); }
 
 /* under the cover: the back board, the block of pages showing at the right and the foot, and a ribbon */
 .ed-back { inset: calc(7 * var(--u)) calc(-7 * var(--u)) calc(-7 * var(--u)) 0; z-index: 1; border-radius: inherit; background: var(--c2);
@@ -61,7 +60,7 @@
 .ed-front::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: #000; opacity: 0; transition: opacity .65s var(--ease); }
 .ed-item.is-open .ed-front::after { opacity: .3; }
 .ed-band { position: absolute; left: 0; right: 0; top: 0; height: 29%; display: block; padding: calc(17 * var(--u)) calc(18 * var(--u)) 0 calc(33 * var(--u)); }
-.ed-pub { display: flex; justify-content: space-between; gap: calc(8 * var(--u)); padding-bottom: calc(6 * var(--u)); border-bottom: 1px solid currentColor; font-size: calc(7.4 * var(--u)); line-height: 1.2; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+.ed-pub { display: flex; justify-content: space-between; gap: calc(8 * var(--u)); padding-bottom: calc(6 * var(--u)); border-bottom: 1px solid currentColor; font-size: calc(8.6 * var(--u)); line-height: 1.2; letter-spacing: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ed-title { display: block; margin-top: calc(9 * var(--u)); font-size: calc(19.5 * var(--u)); line-height: 1.1; letter-spacing: -.032em; font-weight: 400; text-wrap: balance; }
 .ed-art { position: absolute; left: 0; right: 0; bottom: 0; top: 29%; display: block; background: var(--c2); }
 .ed-art img { width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; user-select: none; }
@@ -80,10 +79,13 @@
 /* under each book */
 .ed-cap { margin-top: calc(40 * var(--u) + 8px); translate: var(--sx, 0px) 0; transition: translate .65s var(--ease), opacity .4s var(--ease); }
 .ed-item.is-open .ed-cap { translate: 0 0; }
-.ed-yr { margin: 0; font-size: 12px; letter-spacing: .06em; color: var(--faint); font-variant-numeric: tabular-nums; }
-.ed-place { margin: 7px 0 4px; font-size: 20px; line-height: 1.25; font-weight: 400; letter-spacing: -.02em; }
-.ed-course { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
-.ed-gave { margin: 8px 0 0; font-family: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; font-weight: 500; font-size: 24px; line-height: 1.1; letter-spacing: 0; color: #23221d; }
+.ed-yr { margin: 0; font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.ed-place { margin: 6px 0 4px; font-size: 20px; line-height: 1.25; font-weight: 400; letter-spacing: -.02em; }
+.ed-course { margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
+.ed-gave { position: relative; width: fit-content; margin: 9px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
+.ed-gave svg { position: absolute; left: -3px; right: -3px; bottom: -5px; width: calc(100% + 6px); height: 7px; overflow: visible; }
+.ed-eng .ed-gave .ed-pen { stroke: var(--mark-2, rgba(132, 76, 238, .62)); }
+.ed-in .ed-gave .ed-pen { stroke-dashoffset: 0; transition: stroke-dashoffset .7s cubic-bezier(.6, .05, .3, 1) calc(.9s + var(--i, 0) * .25s); }
 
 /* the pen lines from one book to the next */
 .ed-link { align-self: start; margin-top: calc(var(--h) * .3); padding: 0 9%; pointer-events: none; transition: opacity .35s var(--ease); }
@@ -107,7 +109,6 @@
 
 @media (max-width: 900px) {
   .ed-place { font-size: 18px; }
-  .ed-gave { font-size: 22px; }
 }
 /* narrow screens: the books keep their size and the row slides sideways inside the slot */
 @media (max-width: 760px) {
@@ -119,6 +120,5 @@
   .ed-row.has-open .ed-item:not(.is-open) .ed-cap { opacity: .25; }
 }
 @media (max-width: 640px) {
-  .edu-sec { padding: 9vh 0 8vh; }
   .ed-row { margin: -24px -18px 0; padding: 28px 18px 12px; scroll-padding-left: 18px; }
 }

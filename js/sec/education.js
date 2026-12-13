@@ -22,7 +22,7 @@
 
     root.innerHTML = '<ul class="ed-row">' + items.map(function (e, i) {
       var parts = String(e.detail || '').split(' · '), course = parts[0] || '', gave = parts[1] || '';
-      var years = String(e.years || '').replace(/\s*[–—-]\s*/, ' to ');
+      var years = String(e.years || '').replace(/\s*[\u2013\u2014-]\s*/, ' to ');
       var kind = KIND[e.place] || SPARE[i % SPARE.length], art = (M.sleeves || {})[e.place];
       return (i ? '<li class="ed-link ed-link-' + i + '" aria-hidden="true"><svg viewBox="0 0 212 110" fill="none">' + LINKS[(i - 1) % LINKS.length] + '</svg></li>' : '') +
         '<li class="ed-item ed-' + kind + '" style="--i:' + i + '">' +
@@ -41,7 +41,7 @@
             '</span>' +
           '</button></div>' +
           '<div class="ed-cap"><p class="ed-yr">' + esc(years) + '</p><h3 class="ed-place">' + esc(e.place) + '</h3><p class="ed-course">' + esc(course) + '</p>' +
-            (gave ? '<p class="ed-gave">' + esc(gave) + '</p>' : '') + '</div>' +
+            (gave ? '<p class="ed-gave">' + esc(gave) + '<svg viewBox="0 0 200 8" preserveAspectRatio="none" fill="none" aria-hidden="true"><path class="ed-pen" pathLength="1" d="M2 5c32-3 64-4 98-3 34 1 66 1 98-1"/></svg></p>' : '') + '</div>' +
         '</li>';
     }).join('') + '</ul>';
 
@@ -91,13 +91,23 @@
       }
       lis.forEach(function (li, i) { li.style.setProperty('--sx', shift[i].toFixed(1) + 'px'); });
     }
+    // Cue, if it is sitting by this section's title, glances at the book that opened
+    function glance(k) {
+      var Cue = api.Cue, sec = root.closest('section'), seat = sec && sec.querySelector('.seat');
+      try {
+        if (!Cue || !Cue.gaze || !seat || (Cue.at && Cue.at() !== seat)) return;
+        var a = (seat.querySelector('.seat-slot') || seat).getBoundingClientRect(), b = stages[k].getBoundingClientRect();
+        var dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), len = Math.sqrt(dx * dx + dy * dy) || 1;
+        Cue.gaze(dx / len * .9, dy / len * .7, 320, 1100);
+      } catch (err) {}
+    }
     function set(k) {
       if (k === open) return;
       open = k;
       arrange(k);
       lis.forEach(function (li, i) { li.classList.toggle('is-open', i === k); books[i].setAttribute('aria-expanded', i === k ? 'true' : 'false'); });
       row.classList.toggle('has-open', k >= 0);
-      if (k >= 0) api.landed(books[k]);
+      if (k >= 0) { api.landed(books[k]); glance(k); }
     }
 
     lis.forEach(function (li, i) {
