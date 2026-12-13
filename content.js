@@ -86,23 +86,25 @@ window.CONTENT = {
     //   text    *stars* mark the words that get the highlighter
     //   record  rows that join the list on the right while this paragraph is read
     //   wear    what Cue puts on for it: phones, beret, headset, hardhat, goggles, gradcap or none
+    //   look    Cue's face while it is read: neutral, welcome, amused, skeptical, contemplative, delighted, deadpan,
+    //           surprised, proud, affectionate, confused or playful
     story: [
       { text: "For over 8 years, I've turned complex ideas into stories, *directed films*, built *creative businesses* and led multidisciplinary teams across *AI, AR and VR*.",
-        wear: "none", record: [{ label: "Years telling stories", value: "8+" }, { label: "Fiction and branded films", value: "100+" }] },
+        look: "welcome", wear: "none", record: [{ label: "Years telling stories", value: "8+" }, { label: "Fiction and branded films", value: "100+" }] },
       { text: "A B.A. in Hindustani Classical Music, a B.E. in Mechanical Engineering from Thapar, and Management in Creative Businesses at *IIM Ahmedabad*. An unusual combination. Surprisingly useful.",
-        wear: "gradcap", record: [{ label: "Disciplines studied", value: "3" }] },
+        look: "contemplative", wear: "gradcap", record: [{ label: "Disciplines studied", value: "3" }] },
       { text: "Music taught me emotion. Engineering taught me systems. *Entrepreneurship* taught me that both need to make commercial sense.",
-        wear: "phones" },
+        look: "amused", wear: "phones" },
       { text: "I've built a creative business from scratch and worked with global brands. I still write scripts, direct films and build workflows. Leadership hasn't cured me of being particular about the edit.",
-        wear: "hardhat", record: [{ label: "Views on Creatiwe campaigns", value: "150M+" }, { label: "Programmes delivered at Creatiwe", value: "120+" }] },
+        look: "proud", wear: "hardhat", record: [{ label: "Views on Creatiwe campaigns", value: "150M+" }, { label: "Programmes delivered at Creatiwe", value: "120+" }] },
       { text: "We're entering a *creative renaissance*. AI has democratised execution, not imagination. Taste and judgment matter more than ever.",
-        wear: "headset", record: [{ label: "Creative assets a day, at peak", value: "2,000" }, { label: "Individualised ads at ShopOS", value: "15k" }] },
+        look: "delighted", wear: "headset", record: [{ label: "Creative assets a day, at peak", value: "2,000" }, { label: "Individualised ads at ShopOS", value: "15k" }] },
       { text: "*Culture is the moat.* Creative businesses are emotional businesses. In the age of AI, I try to create rooms where people enter flow and do the best work of their lives.",
-        wear: "none", record: [{ label: "People on the ShopOS creative team", value: "29" }] },
+        look: "affectionate", wear: "none", record: [{ label: "People on the ShopOS creative team", value: "29" }] },
       { text: "I lead with curiosity, high standards and the audacity to own business outcomes. I dislike borrowed opinions and mediocre ideas wearing expensive presentations.",
-        wear: "goggles" },
+        look: "skeptical", wear: "goggles" },
       { text: "I take the work seriously. Myself, considerably less so.",
-        wear: "none", look: "wink" }
+        wear: "none", look: "playful" }
     ]
   },
 

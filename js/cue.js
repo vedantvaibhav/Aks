@@ -967,17 +967,7 @@
   // turning ring of colour (Aura, and a quieter blue one), and a glass bubble (dark, and a pale pearl with ink eyes).
   var LOOKSETS = [
     { id: 'aura', label: 'Aura', form: 0, skin: 4, v: 0, face: 'aura' },
-    { id: 'bubble', label: 'Bubble', form: 0, skin: 5, v: 0, face: 'bubble', ink: [1, .985, .93] },
-    { id: 'aura-quiet', label: 'Quiet aura', form: 0, skin: 4, v: 1, face: 'aura' },
-    { id: 'pearl', label: 'Pearl bubble', form: 0, skin: 5, v: 1, face: 'bubble', ink: [.085, .085, .14], glow: 0 },
-    { id: 'chrome', label: 'Chrome orb', form: 0, skin: 0 },
-    { id: 'aurora', label: 'Aurora orb', form: 0, skin: 1 },
-    { id: 'holo', label: 'Iridescent orb', form: 0, skin: 3 },
-    { id: 'iris', label: 'Iris orb', form: 0, skin: 2 },
-    { id: 'ghost', label: 'Ghost, iridescent', form: 1, skin: 3 },
-    { id: 'ghost-chrome', label: 'Ghost, chrome', form: 1, skin: 0 },
-    { id: 'ghost-aurora', label: 'Ghost, aurora', form: 1, skin: 1 },
-    { id: 'ghost-iris', label: 'Ghost, iris', form: 1, skin: 2 }
+    { id: 'bubble', label: 'Bubble', form: 0, skin: 5, v: 0, face: 'bubble', ink: [1, .985, .93] }
   ], styleId = '';
   function style(id, keep) {
     var s = LOOKSETS.filter(function (x) { return x.id === id; })[0] || LOOKSETS[0];

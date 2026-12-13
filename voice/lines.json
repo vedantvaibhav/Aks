@@ -140,6 +140,9 @@
         "alice": "voice/alice/d1e52b90c90e.mp3",
         "ananya": "voice/ananya/d1e52b90c90e.mp3",
         "gemini": "voice/gemini/d1e52b90c90e.mp3"
+      },
+      "spokenBy": {
+        "ananya": "Radio, films, virtual worlds, entrepreneurship, and A.I. Apparently, career progression is not a linear concept."
       }
     },
     {
@@ -150,6 +153,9 @@
         "alice": "voice/alice/e20f3ac1b694.mp3",
         "ananya": "voice/ananya/e20f3ac1b694.mp3",
         "gemini": "voice/gemini/e20f3ac1b694.mp3"
+      },
+      "spokenBy": {
+        "ananya": "Da Vinci never had to choose between art and engineering."
       }
     },
     {
@@ -160,6 +166,9 @@
         "alice": "voice/alice/018c00234e59.mp3",
         "ananya": "voice/ananya/018c00234e59.mp3",
         "gemini": "voice/gemini/018c00234e59.mp3"
+      },
+      "spokenBy": {
+        "ananya": "The trouble with knowing a little about many things, is discovering how little you know about everything."
       }
     },
     {
@@ -170,6 +179,9 @@
         "alice": "voice/alice/d71da6329ade.mp3",
         "ananya": "voice/ananya/d71da6329ade.mp3",
         "gemini": "voice/gemini/d71da6329ade.mp3"
+      },
+      "spokenBy": {
+        "ananya": "Some lovely people he met along the way. Each left him a little more curious about the world."
       }
     },
     {
@@ -180,6 +192,9 @@
         "alice": "voice/alice/4b086fec7271.mp3",
         "ananya": "voice/ananya/4b086fec7271.mp3",
         "gemini": "voice/gemini/4b086fec7271.mp3"
+      },
+      "spokenBy": {
+        "ananya": "If you've made it this far, we should probably stop pretending this is a casual encounter."
       }
     },
     {
@@ -190,19 +205,32 @@
         "alice": "voice/alice/615e6a6e797a.mp3",
         "ananya": "voice/ananya/615e6a6e797a.mp3",
         "gemini": "voice/gemini/615e6a6e797a.mp3"
+      },
+      "spokenBy": {
+        "ananya": "You know enough about him now, to introduce him at a dinner party."
       }
     },
     {
       "id": "quip_01",
       "caption": "Yes, I'm clickable. He's very proud of that.",
       "spoken": "Yes, I'm clickable. He's very proud of that.",
-      "takes": {}
+      "takes": {
+        "ananya": "voice/ananya/63c2fd48f6d8.mp3"
+      },
+      "spokenBy": {
+        "ananya": "Yes, I'm clickable. He's very proud of that."
+      }
     },
     {
       "id": "quip_02",
       "caption": "Poke me again and I'm telling Akshaan.",
       "spoken": "Poke me again and I'm telling Akshaan.",
-      "takes": {}
+      "takes": {
+        "ananya": "voice/ananya/099a52d4f86b.mp3"
+      },
+      "spokenBy": {
+        "ananya": "Poke me again, and I'm telling Akshaan."
+      }
     },
     {
       "id": "quip_03",
