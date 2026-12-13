@@ -18,6 +18,7 @@ Run it once and leave it open (on a Mac you can double-click `Preview.command` i
 - `content.js`: the home page copy, including the only lines Cue says. Read its `notes` before publishing: they list every fact, credit and asset that still needs confirming.
 - `media.js`: links to film, image and showreel media.
 - `js/cue.js`: Cue, the narrator. The body, face and outfits are ray-traced in one WebGL shader, so they turn together in 3D. Also seat following, sound and voice.
+- `js/helix.js`: the ShopOS work as a spiral of cards that breaks into print grain at its edges (a plain-JavaScript port of the dither helix carousel reference; WebGL2, with a plain list as the fallback).
 - `js/app.js`: page behaviour (Cue's hello, the scroll-read first screen, navigation, each section, films page, player).
 - `css/site.css`: the original styles, plus a block at the end for what the new order needs (Cue's hello, the first screen, voice list, phone fixes). `css/pages.css`: case studies, Lab and 404.
 - `voice/`: Cue's recorded lines, one folder per voice. `lines.json` is the source; `manifest.js` is generated from it.

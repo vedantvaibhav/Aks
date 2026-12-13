@@ -178,7 +178,7 @@
   /* ---------- Hover ticks on things you can press (mouse only) ---------- */
   d.addEventListener('pointerover', function (e) {
     if (e.pointerType !== 'mouse') return;
-    var el = e.target.closest && e.target.closest('.nav-btn, .btn-chrome, .card, .film, .deck-arrows button, .deck-tabs button, .chap-ctrl button, .menu li a, .article-card, .link-arrow, .pill-link, a.cs-card');
+    var el = e.target.closest && e.target.closest('.nav-btn, .btn-chrome, .card, .film, .helix-nav button, .helix-open, .chap-ctrl button, .menu li a, .article-card, .link-arrow, .pill-link, a.cs-card');
     if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
     Sound.tick();
   });
@@ -241,7 +241,7 @@
   if (page === 'films') films();
   if (page === 'sub') started.then(revealAll);
   groupReveal(page === 'home'
-    ? '.launched-copy > *:not(.seat), .deck, .clients h4, .clients-note, .chapters .kicker, .chap-title, .chap-text, .chap-ctrl, .edu-title, .edu .stats, .edu-close, .reel-head, .reel-cap, .explore .kicker, .explore .head, .cards > .card, .explore > .article-card, .explore .more, .life > *, .mentors, .closing .kicker-row, .closing > h2, .closing > p, .closing > .ctas, .outro, .foot'
+    ? '.launched-copy > *:not(.seat), .helix, .clients h4, .clients-note, .chapters .kicker, .chap-title, .chap-text, .chap-ctrl, .edu-title, .edu .stats, .edu-close, .reel-head, .reel-cap, .explore .kicker, .explore .head, .cards > .card, .explore > .article-card, .explore .more, .life > *, .mentors, .closing .kicker-row, .closing > h2, .closing > p, .closing > .ctas, .outro, .foot'
     : page === 'films' ? '.fsec-head, .fgrid > .film, .series > h3, .series > p, .closing > h2, .closing > p, .foot'
       : '.cs-hero > *:not(.seat), .cs-section > *:not(.seat), .cs-foot > *, .foot');
 
@@ -375,7 +375,7 @@
       sY = sY == null ? ft : sY + (ft - sY) * .16;
       if (Math.abs(ft - sY) < .2) sY = ft;
       stripEl.style.transform = 'translate3d(0,' + sY.toFixed(2) + 'px,0)';
-      fade(figs, opF, q, .06, .22);
+      fade(figs, opF, q, .3, .5);
     }
     function heroMode() {
       // the screen holds still on anything wider than a phone and tall enough to fit both columns
@@ -394,81 +394,41 @@
       setTimeout(function () { countUp(rowEls.filter(function (li) { return li.classList.contains('on'); }).map(function (li) { return li.lastElementChild; })); }, 300);
     });
 
-    /* 02 ShopOS deck. The work as a stack of dCards: the front one plays its film, the next two wait behind it, faint.
-       Drag or swipe the front card, use the arrows or the brand dTabs; it moves on by itself every few seconds while in
-       view, and stops for good once the visitor takes over. */
-    var dItems = C.carousel.items, DN = dItems.length, dIdx = 0, dStage = $('[data-deck-stage]'), dTabs = $('[data-deck-tabs]'), deck = $('[data-deck]');
-    var DWORK = M.work || {}, MARK_L = ROOT + 'assets/brands/shopos-light.svg', MARK_D = ROOT + 'assets/brands/shopos-dark.svg';
-    function dBadge(it, wk) {
-      if (wk.mark) return '<span class="dbadge dark"><img src="' + MARK_L + '" alt="" width="14" height="15">ShopOS</span>';
-      if (wk.logo) return '<span class="dbadge"><img src="' + ROOT + wk.logo + '" alt="' + esc(it.name) + '"></span>';
-      return '<span class="dbadge type">' + esc(it.name) + '</span>';
+    /* 02 ShopOS: the work as a helix (js/helix.js). Each card carries its brand's logo; the one at the front plays its
+       film, and its name and line show in the corner of the frame. It turns on by itself while in view; drag, click,
+       the arrows or the keyboard take over. No WebGL: the same work as a plain list of cards. */
+    var hxItems = C.carousel.items, HXN = hxItems.length, HW = M.work || {}, hxHost = $('[data-helix]');
+    var hxName = $('[data-hx-name]'), hxBlurb = $('[data-hx-blurb]'), hxStatus = $('[data-hx-status]'), hxCount = $('[data-hx-count]'), hxOpen = $('[data-hx-open]'), hxInfo = $('.helix-info');
+    function hxShow(i) {
+      var it = hxItems[i];
+      hxInfo.classList.add('swap');
+      setTimeout(function () {
+        hxName.textContent = it.name; hxBlurb.textContent = it.blurb; hxStatus.textContent = it.status + ' · ' + it.meta;
+        hxCount.innerHTML = '<b>' + (i < 9 ? '0' : '') + (i + 1) + '</b> / ' + (HXN < 10 ? '0' : '') + HXN;
+        hxOpen.href = ROOT + it.href;
+        hxInfo.classList.remove('swap');
+      }, 220);
     }
-    dStage.innerHTML = dItems.map(function (it, i) {
-      var wk = DWORK[it.id] || {}, cl = wk.clip, media;
-      if (cl) media = '<img class="dposter" src="' + cl.poster + '" alt="" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="' + cl.video + '"></video>';
-      else media = '<div class="dplain">' + (wk.logo ? '<img src="' + ROOT + wk.logo + '" alt="">' : '') + '</div>';
-      return '<a class="dcard' + (cl ? '' : ' plain') + '" href="' + ROOT + it.href + '" data-i="' + i + '" aria-label="' + esc(it.name + ': ' + it.blurb) + '" draggable="false">' +
-        '<div class="dmedia">' + media + '</div>' + dBadge(it, wk) + '<span class="dstatus">' + esc(it.status) + '</span>' +
-        '<div class="dinfo"><h3>' + esc(it.name) + '</h3><p>' + esc(it.blurb) + '</p><small>' + esc(it.meta) + ' <span>Open &rarr;</span></small></div></a>';
-    }).join('');
-    dTabs.innerHTML = dItems.map(function (it, i) {
-      var wk = DWORK[it.id] || {}, face = wk.logo ? '<img src="' + ROOT + wk.logo + '" alt="' + esc(it.name) + '">' : (wk.mark ? '<img class="mark" src="' + MARK_D + '" alt="">' : '') + '<span>' + esc(it.name) + '</span>';
-      return '<button type="button" role="tab" data-i="' + i + '" aria-label="' + esc(it.name) + '">' + face + '<i></i></button>';
-    }).join('');
-    var dCards = $$('.dcard', dStage), dTabEls = $$('button', dTabs), deckIn = false, hovering = false, takenOver = false, beatAt = 0, DWELL = 6000;
-    var dDrag = { on: false, x: 0, dx: 0, moved: false };
-    function deckGo(n, user) {
-      dIdx = ((n % DN) + DN) % DN;
-      if (user) { takenOver = true; deck.classList.add('held'); }
-      dCards.forEach(function (c, i) {
-        var o = ((i - dIdx) % DN + DN) % DN;                 // 0 front, 1 and 2 behind, the last one has just left
-        c.dataset.o = o === DN - 1 ? 'gone' : o > 2 ? 'x' : String(o);
-        c.tabIndex = o === 0 ? 0 : -1;
-        var v = c.querySelector('video');
-        if (!v) return;
-        if (o === 0 && deckIn && !reduce) { if (!v.getAttribute('src')) v.src = v.dataset.src; v.play().catch(function () {}); } else v.pause();
-      });
-      dTabEls.forEach(function (t, i) { t.setAttribute('aria-selected', String(i === dIdx)); });
-      beatAt = performance.now();
-      if (user) Sound.note(dIdx);
+    // twelve cards (the six engagements twice round) so the column is full and its seam falls out of sight
+    var hxCards = hxItems.concat(hxItems).map(function (it) {
+      var w = HW[it.id] || {};
+      return { poster: w.clip && w.clip.poster, video: w.clip && w.clip.video, logo: w.logo ? ROOT + w.logo : null, mark: w.mark ? ROOT + 'assets/brands/shopos-light.svg' : null, label: it.name };
+    });
+    var helix = window.Helix && window.Helix(hxHost, {
+      items: hxCards, unique: HXN, ratio: 16 / 9, fov: 38, label: 'ShopOS work',
+      onChange: function (i) { hxShow(i); Sound.note(i); },
+      onOpen: function (i) { location.href = ROOT + hxItems[i].href; }
+    });
+    if (!helix) {
+      hxHost.classList.add('helix-off');
+      hxHost.insertAdjacentHTML('afterbegin', '<ul class="helix-list">' + hxItems.map(function (it) {
+        var w = HW[it.id] || {};
+        return '<li><a href="' + ROOT + it.href + '">' + (w.clip ? '<img src="' + w.clip.poster + '" alt="" loading="lazy">' : '') + '<b>' + esc(it.name) + '</b><span>' + esc(it.blurb) + '</span></a></li>';
+      }).join('') + '</ul>');
     }
-    function deckTick(now) {
-      requestAnimationFrame(deckTick);
-      var bar = dTabEls[dIdx].querySelector('i');
-      if (takenOver || reduce || !deckIn) { bar.style.transform = ''; return; }
-      if (hovering) { beatAt += 16.7; return; }
-      var k = Math.min(1, (now - beatAt) / DWELL);
-      bar.style.transform = 'scaleX(' + k.toFixed(3) + ')';
-      if (k >= 1) { bar.style.transform = ''; deckGo(dIdx + 1); }
-    }
-    $('[data-deck-prev]').addEventListener('click', function () { deckGo(dIdx - 1, true); });
-    $('[data-deck-next]').addEventListener('click', function () { deckGo(dIdx + 1, true); });
-    dTabEls.forEach(function (t, i) { t.addEventListener('click', function () { deckGo(i, true); }); });
-    dTabs.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); deckGo(dIdx + (e.key === 'ArrowRight' ? 1 : -1), true); dTabEls[dIdx].focus(); }
-    });
-    // a card behind the front one comes forward when clicked; only the front card opens its page
-    dCards.forEach(function (c, i) { c.addEventListener('click', function (e) { if (dDrag.moved || i !== dIdx) { e.preventDefault(); if (!dDrag.moved) deckGo(i, true); } }); });
-    dStage.addEventListener('pointerdown', function (e) { if (e.button) return; dDrag.on = true; dDrag.x = e.clientX; dDrag.dx = 0; dDrag.moved = false; });
-    addEventListener('pointermove', function (e) {
-      if (!dDrag.on) return;
-      dDrag.dx = e.clientX - dDrag.x;
-      if (Math.abs(dDrag.dx) > 6) { dDrag.moved = true; dStage.classList.add('dragging'); }
-      dCards[dIdx].style.setProperty('--dx', dDrag.dx + 'px');
-    });
-    addEventListener('pointerup', function () {
-      if (!dDrag.on) return;
-      dDrag.on = false; dStage.classList.toggle('dragging', false);
-      dCards[dIdx].style.setProperty('--dx', '0px');
-      if (Math.abs(dDrag.dx) > 60) deckGo(dIdx + (dDrag.dx < 0 ? 1 : -1), true);
-      setTimeout(function () { dDrag.moved = false; }, 0);
-    });
-    deck.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hovering = true; });
-    deck.addEventListener('pointerleave', function () { hovering = false; });
-    new IntersectionObserver(function (es) { deckIn = es[0].isIntersecting; beatAt = performance.now(); deckGo(dIdx); }, { threshold: .35 }).observe(deck);
-    deckGo(0);
-    requestAnimationFrame(deckTick);
+    hxShow(0);
+    $('[data-hx-prev]').addEventListener('click', function () { if (helix) helix.step(-1); });
+    $('[data-hx-next]').addEventListener('click', function () { if (helix) helix.step(1); });
 
     $('[data-shop-paras]').innerHTML = C.carousel.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
 

@@ -69,7 +69,6 @@ window.CONTENT = {
     hello: "Hello, I'm Akshaan.",
     rolePrefix: "I'm",
     roles: ["a creative scientist.", "a storyteller.", "a filmmaker.", "a creative technologist.", "an AI-native builder.", "a creative business leader."],
-    cta: "Download CV ↓",
     // The introduction, read a paragraph at a time as the page scrolls.
     //   text    *stars* mark the words that get the highlighter
     //   record  rows that join the list on the right while this paragraph is read
