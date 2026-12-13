@@ -102,12 +102,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 html:not(.js) .buddy { display: none; }
 
 /* Seats: where the guide sits, with its line */
-.seat { display: flex; align-items: center; gap: 14px; max-width: 540px; min-height: 76px; }
-.seat.center { margin: 0 auto; }
-.seat.stack { flex-direction: column; align-items: flex-start; gap: 10px; min-height: 0; }
-.seat.stack .seat-slot { flex: 0 0 auto; width: 56px; height: 56px; }
-.seat.stack .seat-say { text-wrap: pretty; max-width: 460px; }
-.seat-slot { flex: 0 0 72px; height: 72px; }
+/* Every line of Cue's sits on the right: Cue on top, the words under it, flush to the right edge of the column. */
+.seat { display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 10px; width: 100%; max-width: none; min-height: 0; margin-left: 0; margin-right: 0; }
+.seat .seat-slot { flex: 0 0 auto; width: 56px; height: 56px; }
+.seat .seat-say { max-width: 460px; text-wrap: pretty; }
 .seat-say { font-size: 15px; line-height: 1.5; color: var(--faint); text-wrap: balance; transition: opacity .28s var(--ease); }
 .seat-say.swap { opacity: 0; }
 .seat-say .w { color: var(--faint); transition: color .35s var(--ease); }
@@ -116,10 +114,10 @@ html.js .seat.said .seat-say { transition: opacity .5s var(--ease); }
 .seat-say .w.on { color: var(--ink); }
 html:not(.js) .seat-say .w { color: var(--ink); }
 .seat.bubble {
-  background: #fff; border-radius: 999px; padding: 10px 24px 10px 10px; max-width: 560px;
+  background: #fff; border-radius: 24px; padding: 14px 20px 16px; max-width: 460px; width: auto;
   box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 10px 30px rgba(0,0,0,.08);
 }
-.seat.bubble .seat-slot { flex-basis: 56px; height: 56px; }
+.seat.bubble .seat-slot { width: 48px; height: 48px; }
 
 /* ---------- Intro gate ---------- */
 :root { --p4: cubic-bezier(.23, 1, .32, 1); --p2in: cubic-bezier(.55, .085, .68, .53); }
@@ -195,6 +193,7 @@ section { position: relative; }
 .hero { position: relative; }
 .hero-pin { min-height: 100svh; padding: 100px 0 36px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 28px; }
 .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.hero-top .seat { width: auto; flex: 0 1 460px; }
 .who { display: flex; gap: 18px; align-items: center; }
 .avatar {
   width: 46px; height: 46px; border-radius: 50%; background: #0d0d0d; color: #fff; flex: none;
@@ -227,7 +226,7 @@ img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; backg
 /* ---------- 02 ShopOS: words on the left, the work as a helix on the right, all left-aligned ---------- */
 .launched { padding: 16vh 0 12vh; overflow-x: clip; }
 .launched-grid { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 40px; align-items: start; }
-.launched-copy .seat { margin-bottom: 34px; }
+.launched-grid > .seat { grid-column: 1 / -1; margin-bottom: 8px; }
 .kicker-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 18px; }
 .kicker-logo { width: 15px; height: 16px; display: block; }
 .kicker-line .pill { margin: 0; }
@@ -304,7 +303,7 @@ img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; backg
 .tile.t2 { grid-row: span 2; }
 .tile.hero-tile { grid-column: 3; grid-row: 2 / span 2; }
 .tile .tag { position: absolute; left: 10px; bottom: 10px; font-size: 12px; font-family: var(--font-mono); color: #fff; background: rgba(0,0,0,.62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); padding: 3px 7px; border-radius: 6px; }
-.reel .seat.bubble { position: absolute; left: 50%; bottom: 5vh; transform: translateX(-50%); z-index: 2; }
+.reel .seat.bubble { position: absolute; right: max(28px, (100vw - 1200px) / 2); bottom: 5vh; z-index: 2; }
 
 /* ---------- Logo dial ---------- */
 .dial-sec { height: 520vh; }
@@ -330,7 +329,7 @@ img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; backg
 .dial-stage small { display: block; margin-top: 26px; font-size: 15px; color: var(--muted); }
 .dial-brand { margin-top: 10px; font-size: 15px; font-weight: 400; min-height: 36px; }
 .dial-line { font-size: 13px; color: var(--muted); min-height: 16px; margin-top: 6px; }
-.dial-sec .seat { position: absolute; left: 50%; top: calc(14vh + 54px); transform: translateX(-50%); z-index: 3; width: max-content; max-width: 540px; }
+.dial-sec .seat { position: absolute; left: auto; right: max(28px, (100vw - 1200px) / 2); top: calc(14vh + 54px); z-index: 3; width: auto; max-width: 460px; }
 
 /* ---------- Clients train ---------- */
 .clients { padding: 14vh 0 12vh; }
@@ -343,7 +342,7 @@ img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; backg
 
 /* ---------- 02 Chapters (testimonial carousel shape) ---------- */
 .chapters { padding: 8vh 0 14vh; overflow-x: clip; }
-.chapters .seat { margin: 0 auto 30px; }
+.chapters .seat { width: min(1200px, 100% - 56px); margin: 0 auto 30px; }
 .chap-stage { position: relative; height: 340px; margin-top: 46px; }
 .chap-card {
   position: absolute; left: 50%; top: 0; width: 440px; height: 340px; margin-left: -220px; border-radius: 28px; overflow: hidden;
@@ -489,6 +488,7 @@ html.menu-open .buddy { display: none; }
 /* Cue's hello: a seat in the middle of the page, its line underneath. When it closes, Cue leaves for its seat in the hero. */
 .intro-stage { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 45; display: none; flex-direction: column; gap: 16px; width: min(480px, calc(100vw - 48px)); max-width: none; text-align: center; pointer-events: none; }
 html.intro-on .intro-stage, .intro-stage.leave { display: flex; }
+.intro-stage { align-items: center; text-align: center; }
 .intro-stage .seat-slot { flex: 0 0 auto; width: 150px; height: 150px; }
 .intro-stage .seat-say { min-height: 3em; }
 .intro-stage.leave .seat-slot { width: 0; }
@@ -503,18 +503,38 @@ html.intro-on .intro-stage, .intro-stage.leave { display: flex; }
 .story-track span.lit { color: var(--ink); }
 /* what matters gets a pen line under it, drawn left to right as it is read: a paper-coloured band over the line
    shrinks away to the right */
-.story-track em {
-  font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-style: italic; font-size: 1.16em; letter-spacing: 0; line-height: 1;
-  padding-bottom: 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
-  background: linear-gradient(var(--ink), var(--ink)) no-repeat left bottom / 0% 1.5px;
-  transition: background-size .8s cubic-bezier(.65, 0, .35, 1);
+.story-track em { font-style: normal; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* Silver: once read, the phrase takes the chrome of the CV button and of Cue, and a light runs across it once */
+html[data-mark="silver"] .story-track em.lit span {
+  font-weight: 560; color: transparent; -webkit-background-clip: text; background-clip: text; background-repeat: no-repeat;
+  background-image:
+    linear-gradient(105deg, transparent 0%, transparent 40%, rgba(255,255,255,.95) 50%, transparent 60%, transparent 100%),
+    linear-gradient(180deg, #9b9ba1 0%, #4a4a50 44%, #121214 50%, #2c2c30 70%, #8a8a90 100%);
+  background-size: 300% 100%, 100% 100%; background-position: 140% 0, 0 0;
+  animation: sheen 4.5s cubic-bezier(.4, 0, .2, 1) .2s infinite;
 }
-.story-track em.lit { background-size: 100% 1.5px; }
-html:not(.motion) .story-track em { background-size: 100% 1.5px; }
+@keyframes sheen { 0% { background-position: 140% 0, 0 0; } 40%, 100% { background-position: -40% 0, 0 0; } }
+/* Bold: the phrase is set heavier and darker than the rest of the line */
+html[data-mark="bold"] .story-track em span { font-weight: 600; letter-spacing: -.025em; }
+/* Soft pill: a pale rounded ground grows in behind the phrase */
+html[data-mark="pill"] .story-track em {
+  margin: 0 -.18em; padding: .02em .18em; border-radius: .32em;
+  background: linear-gradient(#efefea, #efefea) no-repeat left center / 0% 100%;
+  transition: background-size .7s cubic-bezier(.65, 0, .35, 1);
+}
+html[data-mark="pill"] .story-track em.lit { background-size: 100% 100%; }
+/* Inverted: an ink block wipes across and the phrase turns white on it */
+html[data-mark="invert"] .story-track em {
+  margin: 0 -.14em; padding: .04em .14em; border-radius: .18em;
+  background: linear-gradient(var(--ink), var(--ink)) no-repeat left center / 0% 100%;
+  transition: background-size .6s cubic-bezier(.65, 0, .35, 1);
+}
+html[data-mark="invert"] .story-track em.lit { background-size: 100% 100%; }
+html[data-mark="invert"] .story-track em.lit span { color: #fff; transition: color .3s .25s; }
+html:not(.motion) .story-track em { background-size: 100% 100%; }
 .hero.pinned .hero-pin { position: sticky; top: 0; height: 100svh; }
 .hero.pinned .story-view { height: min(42svh, 420px); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); }
 .hero.pinned .story-track { will-change: transform; }
-.story .seat { margin-bottom: 26px; }
 .story-step { margin: 0 0 10px; font-size: 15px; color: var(--faint); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .story-step b { font-weight: 400; color: var(--ink); }
 .side { display: flex; flex-direction: column; align-items: stretch; min-height: 0; }
@@ -629,6 +649,7 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
 @media (max-width: 640px) {
   .hero-pin { min-height: 0; padding: 88px 0 28px; display: block; }
   .hero-top { gap: 26px; }
+  .hero-top .seat { flex: none; width: 100%; }
   .hero-main { display: block; margin-top: 36px; }
   .story-track p { font-size: 19px; }
   .story-step { display: none; }
@@ -636,10 +657,8 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
   .strip { display: none; }
   .nav-cv { right: 18px; padding: 0 13px 0 15px; }
   .nav-cv .long { display: none; }
-  .seat { max-width: 100%; }
-  .seat-slot { flex-basis: 56px; height: 56px; }
   .launched { padding: 10vh 0 8vh; }
-  .clients .seat, .chapters .seat, .explore .seat { padding: 0 18px; }
+  .chapters .seat { width: calc(100% - 36px); }
   .launched-grid { display: block; }
   .helix { position: relative; top: 0; margin: 40px -18px 0; height: calc(96vw + 120px); min-height: 460px; }
   .helix-canvas { bottom: 120px; height: auto; }
@@ -663,7 +682,7 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
   .card h3 em { display: block; }
   .card .thumb { border-radius: 16px; }
   .reel { height: 200vh; }
-  .reel .seat.bubble { left: 14px; right: 14px; bottom: 4vh; transform: none; max-width: none; border-radius: 26px; }
+  .reel .seat.bubble { left: auto; right: 14px; bottom: 4vh; max-width: calc(100% - 28px); }
   .reel-frame { aspect-ratio: 16 / 10; }
   .reel-cap { flex-direction: column; gap: 6px; padding: 12px 18px; }
   .chapters { padding: 8vh 0 10vh; }

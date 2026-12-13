@@ -68,6 +68,19 @@
   sheet.addEventListener('click', function (e) { if (e.target.closest('a')) menu(false); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheet.classList.contains('open')) menu(false); });
 
+  /* ---------- How the phrases that matter are marked in the introduction, while it is being chosen ---------- */
+  var MARKS = [['silver', 'Silver'], ['bold', 'Bold'], ['pill', 'Soft pill'], ['invert', 'Inverted']];
+  function markSet(id) {
+    if (!MARKS.some(function (m) { return m[0] === id; })) id = MARKS[0][0];
+    html.dataset.mark = id;
+    try { localStorage.setItem('aks-mark', id); } catch (e) {}
+  }
+  (function () {
+    var q = /[?&]mark=(\w+)/.exec(location.search), saved = null;
+    try { saved = localStorage.getItem('aks-mark'); } catch (e) {}
+    markSet(q ? q[1] : saved || MARKS[0][0]);
+  })();
+
   /* ---------- Sound: off until the visitor turns it on; captions always show.
      While Cue's voice and look are still being chosen, the sound button opens a short list of the candidates. ---------- */
   var sndBtn = $('.nav [data-sound-toggle]'), pop = $('[data-voice-pop]');
@@ -77,18 +90,21 @@
     if (!pop) return;
     $$('[data-voice]', pop).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.voice ? Sound.on && b.dataset.voice === Voice.id : !Sound.on)); });
     $$('[data-style]', pop).forEach(function (b) { b.setAttribute('aria-pressed', String(window.Cue && b.dataset.style === Cue.currentStyle())); });
+    $$('[data-mark]', pop).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mark === html.dataset.mark)); });
   }
   function popOpen(open) { pop.hidden = !open; sndBtn.setAttribute('aria-expanded', String(open)); }
   if (pop) {
     pop.innerHTML = '<p>Cue\'s voice</p><button type="button" data-voice="">Off</button>' +
       Voice.list.map(function (v, i) { return '<button type="button" data-voice="' + esc(v.id) + '"><b>' + (i + 1) + '</b>' + esc(v.label) + '</button>'; }).join('') +
       (window.Cue ? '<p>Cue\'s look</p>' + Cue.styles.map(function (s) { return '<button type="button" data-style="' + s.id + '">' + esc(s.label) + '</button>'; }).join('') : '') +
-      '<small>Here while the voice and look are being chosen.</small>';
+      (page === 'home' ? '<p>Highlights</p>' + MARKS.map(function (m) { return '<button type="button" data-mark="' + m[0] + '">' + esc(m[1]) + '</button>'; }).join('') : '') +
+      '<small>Here while the voice, look and highlights are being chosen.</small>';
     sndBtn.addEventListener('click', function (e) { e.stopPropagation(); popOpen(pop.hidden); });
     pop.addEventListener('click', function (e) {
       e.stopPropagation();
       var b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.style) { Cue.style(b.dataset.style); Sound.pop(); }
+      if (b.dataset.mark) { markSet(b.dataset.mark); Sound.tick(); }
+      else if (b.dataset.style) { Cue.style(b.dataset.style); Sound.pop(); }
       else if (!b.dataset.voice) Sound.set(false);
       else { Voice.use(b.dataset.voice); if (Sound.on) Cue.replay(); else Sound.set(true); }
       soundLabel();
