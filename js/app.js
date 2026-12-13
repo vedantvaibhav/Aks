@@ -371,7 +371,7 @@
   if (page === 'films') films();
   if (page === 'sub') started.then(revealAll);
   groupReveal(page === 'home'
-    ? '.stack, .grid-note, .sec-head > div:first-child, .work-brands, .reel-side, .series-grid > .scard, .series-sec .more, .cr-body, .shelf, .lab-cards > .lcard, .lab-open, .pinboard, .about-side, .sf-main, .sf-side, .sf-outro, .sf-base'
+    ? '.show, .grid-note, .sec-head > div:first-child, .work-brands, .reel-side, .series-grid > .scard, .series-sec .more, .cr-body, .shelf, .lab-cards > .lcard, .lab-open, .pinboard, .about-side, .sf-main, .sf-side, .sf-outro, .sf-base'
     : page === 'films' ? '.fsec-head, .fgrid > .film, .series > h3, .series > p, .closing > h2, .closing > p, .foot'
       : '.cs-hero > *:not(.seat), .cs-section > *:not(.seat), .cs-foot > *, .foot');
 
@@ -498,10 +498,11 @@
       1: [{ l: 12, t: 16, w: 52, r: 4.5 }],
       2: [{ l: 4, t: 2, w: 42, r: 5 }, { l: 50, t: 36, w: 46, r: -3 }],
       3: [{ l: 4, t: 0, w: 38, r: -6 }, { l: 52, t: 30, w: 44, r: 4 }, { l: 10, t: 64, w: 36, r: -3 }]
-    }, SHAPE = { tall: '4 / 5', wide: '4 / 3', square: '1 / 1' };
+    }, SHAPE = { tall: '4 / 5', wide: '4 / 3', square: '1 / 1' }, GROW = { tall: 1, wide: 1.36, square: 1.18 };
     shotsEl.innerHTML = Object.keys(SHOTS).map(function (k) {
       return SHOTS[k].map(function (sh, j) {
-        var set = SLOTS[Math.min(3, SHOTS[k].length)], sl = set[j % set.length];
+        var set = SLOTS[Math.min(3, SHOTS[k].length)], sl = Object.assign({}, set[j % set.length]), g = GROW[sh[1]] || 1;
+        if (g > 1) { var nw = Math.min(96, sl.w * g); sl.l = Math.max(0, sl.l - (nw - sl.w) / 2); sl.w = nw; }
         return '<figure data-b="' + k + '" style="left:' + sl.l + '%;top:' + sl.t + '%;width:' + sl.w + '%;--r:' + sl.r + 'deg;--d:' + (j * 90) + 'ms;aspect-ratio:' + (SHAPE[sh[1]] || '1 / 1') + '"><div class="print"><img src="' + sh[0] + '" alt="" decoding="async" loading="lazy"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></div></figure>';
       }).join('');
     }).join('');
@@ -653,112 +654,38 @@
       setTimeout(function () { countUp(rowEls.filter(function (li) { return li.classList.contains('on'); }).map(function (li) { return li.lastElementChild; })); }, 300);
     });
 
-    /* 02 ShopOS: the work as cards filed up and back like folders in a drawer, after the "case stack scroll" reference
-       (our own build). The nearest card faces you; the ones behind show a strip each. The stack holds its place while
-       the page scrolls past it, and the scroll files the cards forward one at a time, resting on each card for a moment
-       before the next arrives. Pointing at a card brings it out to face you and plays its film; the rest go faint. */
-    var hxItems = C.carousel.items, HXN = hxItems.length, HW = M.work || {}, stackEl = $('[data-stack]'), colEl = $('[data-stack-col]'), stageEl = $('[data-stack-stage]');
-    var hxName = $('[data-hx-name]'), hxLogo = $('[data-hx-logo]'), hxCount = $('[data-hx-count]'), hxOpen = $('[data-hx-open]'), hxInfo = $('.stack-info'), hxBlurb = $('[data-hx-blurb]');
-    var copyEl = $('.launched-copy');
+    /* 02 ShopOS: one picture of the work at a time, changing every few seconds (it holds while the pointer is on it).
+       Its name, or its logo, and one line sit underneath; a click opens the case study. Films come further down. */
+    var hxItems = C.carousel.items, HXN = hxItems.length, HW = M.work || {}, showEl = $('[data-show]'), frameEl = $('[data-show-frame]'), dotsEl = $('[data-show-dots]');
+    var hxName = $('[data-hx-name]'), hxLogo = $('[data-hx-logo]'), hxBlurb = $('[data-hx-blurb]'), hxOpen = $('[data-hx-open]'), hxInfo = $('.show-info');
+    frameEl.innerHTML = hxItems.map(function (it) {
+      var w = HW[it.id] || {};
+      return w.clip ? '<img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async">' : '<span class="show-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span>';
+    }).join('');
+    dotsEl.innerHTML = hxItems.map(function (it, i) { return '<button type="button" aria-label="' + esc(it.name) + '" data-show-go="' + i + '"></button>'; }).join('');
+    var shows = [].slice.call(frameEl.children), dots = $$('button', dotsEl), showAt = -1, showHold = false, showT = 0;
     function hxShow(i) {
+      i = mod(i, HXN); if (i === showAt) return;
+      showAt = i;
       var it = hxItems[i], w = HW[it.id] || {};
+      shows.forEach(function (el, j) { el.classList.toggle('on', j === i); });
+      dots.forEach(function (el, j) { el.classList.toggle('on', j === i); });
+      frameEl.href = hxOpen.href = ROOT + it.href;
       hxInfo.classList.add('swap');
       setTimeout(function () {
         hxLogo.innerHTML = w.logo ? '<img src="' + ROOT + w.logo + '" alt="' + esc(it.name) + '">' : w.mark ? '<img class="mark" src="' + ROOT + 'assets/brands/shopos-dark.svg" alt="">' : '';
         hxLogo.hidden = !w.logo && !w.mark;
         hxName.textContent = it.name; hxName.hidden = !!w.logo;
         hxBlurb.textContent = it.blurb;
-        hxCount.innerHTML = '<b>' + (i < 9 ? '0' : '') + (i + 1) + '</b> / ' + (HXN < 10 ? '0' : '') + HXN;
-        hxOpen.href = ROOT + it.href;
         hxInfo.classList.remove('swap');
-      }, 160);
+      }, 200);
     }
-    stageEl.innerHTML = hxItems.map(function (it, k) {
-      var w = HW[it.id] || {}, face = w.clip ? '<img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async" draggable="false">' :
-        '<span class="sk-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span>';
-      return '<a class="sk-card" href="' + ROOT + it.href + '" draggable="false" aria-label="' + esc(it.name + ': ' + it.blurb) + '"' + (w.clip ? ' data-video="' + w.clip.video + '"' : '') + '>' + face + '</a>';
-    }).join('');
-    var skCards = $$('.sk-card', stageEl), sk = { roll: 0, hover: -1, lifts: skCards.map(function () { return 0; }), h: 280, front: -1, stickTop: 96 };
-    function smooth01(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
-    function skFit() {
-      var W = stageEl.clientWidth, H = stageEl.clientHeight, w = Math.max(220, Math.min(W * (innerWidth < 640 ? .86 : .74), H / 1.6 * 1.6, 560));
-      sk.h = w / 1.6;
-      stageEl.style.setProperty('--sk-w', w.toFixed(1) + 'px');
-      sk.stickTop = parseFloat(getComputedStyle(stackEl).top) || 0;
-      // the words on the left scroll as usual, then hold at the foot of the screen while the last cards file past
-      if (copyEl) copyEl.style.top = innerWidth > 900 ? Math.min(sk.stickTop, innerHeight - copyEl.offsetHeight - 40) + 'px' : '';
-    }
-    // how far the page has scrolled through the stack, as a card number: it rests on each whole card for a while
-    function skScrollCard() {
-      var span = colEl.offsetHeight - stackEl.offsetHeight;
-      if (span < 10) return 0;
-      var p = clamp((sk.stickTop - colEl.getBoundingClientRect().top) / span, 0, 1), f = clamp(p * (HXN - 1 + .7) - .35, 0, HXN - 1), i = Math.floor(f);
-      return Math.min(HXN - 1, i + smooth01(.28, .72, f - i));
-    }
-    function skGoTo(n) {                                // the arrows: the page glides to where card n rests
-      n = clamp(n, 0, HXN - 1);
-      var span = colEl.offsetHeight - stackEl.offsetHeight, top = colEl.getBoundingClientRect().top + scrollY;
-      glideTo(top - sk.stickTop + (n + .35) / (HXN - 1 + .7) * span);
-    }
-    function skPlace() {
-      var hov = sk.hover, lift = hov >= 0 ? sk.lifts[hov] : 0, hs = hov >= 0 ? hov - sk.roll : 0, h = sk.h;
-      for (var k = 0; k < HXN; k++) {
-        var s = k - sk.roll, y, z, rot;
-        if (s >= 0) { y = -s * .15 - s * s * .004; z = -s * .16; rot = Math.min(s, 1) * 13; }   // filed up and back, a strip of each showing
-        else { y = -s * .8; z = -s * .04; rot = 0; }                                            // past the front, it drops away face on
-        if (hov >= 0 && lift > 0) {
-          if (k === hov) { rot *= 1 - lift; y -= lift * .1; z += lift * .1; }
-          else if (s < hs) y += lift * .66;                                                    // the ones in front slide down out of its way
-          else y -= lift * .04;
-        }
-        var op = s < -.25 ? Math.max(0, 1 + (s + .25) / .6) : s > 3.4 ? Math.max(0, 1 - (s - 3.4) / .8) : 1, el = skCards[k];
-        el.style.transform = 'translate3d(-50%,' + (y * h).toFixed(1) + 'px,' + (z * h).toFixed(1) + 'px) rotateX(' + (-rot).toFixed(2) + 'deg)';
-        el.style.opacity = op.toFixed(3);
-        el.style.zIndex = k === hov ? 2000 : Math.round(1000 - s * 10);
-        el.style.visibility = op <= .001 ? 'hidden' : 'visible';
-        el.style.setProperty('--shade', (hov >= 0 && k !== hov ? lift * .5 : Math.min(.2, Math.max(0, (s - .8) * .07))).toFixed(3));
-      }
-    }
-    function skFrame() {
-      var rc = colEl.getBoundingClientRect();
-      if (rc.bottom < -80 || rc.top > innerHeight + 80) return;
-      var want = reduce ? Math.round(skScrollCard()) : skScrollCard();
-      sk.roll += (want - sk.roll) * (reduce ? 1 : .16);
-      if (Math.abs(want - sk.roll) < .0005) sk.roll = want;
-      for (var k = 0; k < HXN; k++) sk.lifts[k] += ((k === sk.hover ? 1 : 0) - sk.lifts[k]) * (reduce ? 1 : .14);
-      var f = clamp(Math.round(sk.roll), 0, HXN - 1);
-      if (f !== sk.front) { var first = sk.front < 0; sk.front = f; if (sk.hover < 0) hxShow(f); if (!first) landed(null); }
-      skPlace();
-    }
-    function skHover(k) {
-      if (sk.hover === k) return;
-      var was = sk.hover; sk.hover = k;
-      stackEl.classList.toggle('lifting', k >= 0);
-      if (was >= 0) { var ov = skCards[was].querySelector('video'); if (ov) { ov.pause(); skCards[was].removeChild(ov); } }
-      if (k >= 0) {
-        hxShow(k);
-        if (cueOk) Cue.look('delighted');
-        var el = skCards[k];
-        if (el.dataset.video && !reduce && !el.querySelector('video')) {
-          var v = d.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.src = el.dataset.video; el.appendChild(v);
-          v.play().then(function () { v.classList.add('on'); }).catch(function () {});
-        }
-      } else { hxShow(sk.front < 0 ? 0 : sk.front); if (cueOk && Cue.at()) Cue.look(Cue.at().dataset.look || 'neutral'); }
-    }
-    skCards.forEach(function (el, k) {
-      el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') skHover(k); });
-      el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && sk.hover === k) skHover(-1); });
-      el.addEventListener('focus', function () { skHover(k); });
-      el.addEventListener('blur', function () { if (sk.hover === k) skHover(-1); });
-      // on a touch screen the first tap brings a card out, the second opens it
-      el.addEventListener('click', function (e) { if (matchMedia('(hover: none)').matches && sk.hover !== k) { e.preventDefault(); skHover(k); } });
-    });
-    d.addEventListener('pointerdown', function (e) { if (sk.hover >= 0 && !e.target.closest('.sk-card')) skHover(-1); });
-    $('[data-hx-prev]').addEventListener('click', function () { skGoTo(Math.round(sk.roll) - 1); });
-    $('[data-hx-next]').addEventListener('click', function () { skGoTo(Math.round(sk.roll) + 1); });
-    skFit(); addEventListener('resize', skFit);
-    if (d.fonts && d.fonts.ready) d.fonts.ready.then(skFit);
-    hxShow(0);
+    function showNext() { if (!showHold && !d.hidden && !reduce) hxShow(showAt + 1); }
+    function showRestart() { clearInterval(showT); showT = setInterval(showNext, 3800); }
+    showEl.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') showHold = true; });
+    showEl.addEventListener('pointerleave', function () { showHold = false; });
+    dotsEl.addEventListener('click', function (e) { var b = e.target.closest('[data-show-go]'); if (b) { hxShow(+b.dataset.showGo); landed(null); showRestart(); } });
+    hxShow(0); showRestart();
 
     $('[data-shop-paras]').innerHTML = C.carousel.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
 
@@ -767,7 +694,7 @@
        and a click opens the films page. */
     var pool = [];
     Object.keys(M.films).forEach(function (k) { var f = M.films[k]; [f.final].concat((f.eps || []).slice(0, 1)).forEach(function (c) { if (c && pool.indexOf(c) < 0) pool.push(c); }); });
-    var vreel = $('[data-vreel]'), VW = 7, vh2 = '';
+    var vreel = $('[data-vreel]'), VW = 6, vh2 = '';
     for (var vi = 0; vi < VW; vi++) {
       var vc = pool[vi % pool.length], va = vi * 360 / VW;
       vh2 += '<a class="vwin" style="--a:' + va + 'deg" href="films.html" data-video="' + vc.video + '" tabindex="-1" draggable="false"><img src="' + vc.poster + '" alt="" loading="lazy" decoding="async" draggable="false"></a>' +
@@ -779,27 +706,28 @@
     vFit(); addEventListener('resize', vFit);
     vreel.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') vHover = true; });
     vreel.addEventListener('pointerleave', function () { vHover = false; });
-    vreel.addEventListener('pointerover', function (e) {
-      var t = e.target.closest && e.target.closest('.vwin');
-      if (!t || e.pointerType !== 'mouse' || reduce || t.querySelector('video')) return;
-      var v = d.createElement('video');
-      v.muted = true; v.loop = true; v.playsInline = true; v.src = t.dataset.video;
-      t.appendChild(v);
-      v.play().then(function () { v.classList.add('on'); }).catch(function () {});
-    });
-    vreel.addEventListener('pointerout', function (e) {
-      var t = e.target.closest && e.target.closest('.vwin');
-      if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return;
-      var v = t.querySelector('video'); if (v) { v.pause(); t.removeChild(v); }
-    });
     function vreelFrame() {
       var rc = vreel.getBoundingClientRect();
-      if (rc.bottom < -80 || rc.top > innerHeight + 80) { vT = 0; return; }
+      if (rc.bottom < -80 || rc.top > innerHeight + 80) {   // off screen: nothing plays
+        if (vT && vreel._wins) vreel._wins.forEach(function (w) { var v = w.querySelector('video'); if (v) { v.pause(); w.removeChild(v); } });
+        vT = 0; return;
+      }
       var now = performance.now(), dt = vT ? Math.min(50, now - vT) : 16; vT = now;
       if (!vHover && !reduce) vDrift += dt * .006;                                         // about a turn a minute
       var want = vDrift + (reduce ? 0 : (innerHeight - rc.top) * .06);                     // and a little more as the page moves
       vAng += (want - vAng) * .12;
       vdisc.style.transform = 'rotate(' + vAng.toFixed(2) + 'deg)';
+      // a window plays its film while it is on the visible side of the reel, and stops when it turns away
+      if (!reduce && (vT % 4 < 1 || !vreel._wins)) {
+        vreel._wins = vreel._wins || $$('.vwin', vreel);
+        var R = vreel.getBoundingClientRect(), cx = R.left + R.width / 2;
+        vreel._wins.forEach(function (w, i) {
+          var a = (i * 360 / VW + vAng) * Math.PI / 180, x = cx + Math.sin(a) * R.width * .34, on = x < innerWidth - 20 && R.bottom > 0 && R.top < innerHeight;
+          var v = w.querySelector('video');
+          if (on && !v) { v = d.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.src = w.dataset.video; w.appendChild(v); v.play().then(function () { v.classList.add('on'); }).catch(function () {}); }
+          else if (!on && v) { v.pause(); w.removeChild(v); }
+        });
+      }
     }
     // the showreel plays in the film player
     var player = $('[data-player]'), pv = $('video', player), playerBack = null;
@@ -974,7 +902,6 @@
       var vh = innerHeight;
       heroFrame(vh);
       vreelFrame();
-      skFrame();
       // dial
       var dp = reduce ? 0 : progress(dialSec), f = dp * (nD - 1);
       rot += (-f * step - rot) * .22;
