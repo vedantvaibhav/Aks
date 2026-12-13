@@ -389,7 +389,7 @@
     shotsEl.innerHTML = Object.keys(SHOTS).map(function (k) {
       return SHOTS[k].map(function (sh, j) {
         var set = SLOTS[Math.min(3, SHOTS[k].length)], sl = set[j % set.length];
-        return '<figure data-b="' + k + '" style="left:' + sl.l + '%;top:' + sl.t + '%;width:' + sl.w + '%;--r:' + sl.r + 'deg;--d:' + (j * 90) + 'ms;aspect-ratio:' + (SHAPE[sh[1]] || '1 / 1') + '"><img src="' + sh[0] + '" alt="" decoding="async" loading="lazy"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></figure>';
+        return '<figure data-b="' + k + '" style="left:' + sl.l + '%;top:' + sl.t + '%;width:' + sl.w + '%;--r:' + sl.r + 'deg;--d:' + (j * 90) + 'ms;aspect-ratio:' + (SHAPE[sh[1]] || '1 / 1') + '"><div class="print"><img src="' + sh[0] + '" alt="" decoding="async" loading="lazy"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></div></figure>';
       }).join('');
     }).join('');
     var shotEls = $$('figure', shotsEl);

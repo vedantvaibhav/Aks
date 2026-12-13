@@ -526,13 +526,22 @@ html:not(.motion) .marks .pen { stroke-dashoffset: 0; }
 .hero-pin { position: relative; }
 .shots { position: absolute; left: 49%; top: 46%; width: 22%; height: 40%; pointer-events: none; z-index: 1; }   /* level with the paragraph being read */
 .shots figure {
-  position: absolute; margin: 0; border-radius: 12px; overflow: hidden; background: var(--well);
-  box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 14px 34px rgba(0,0,0,.14);
+  position: absolute; margin: 0;
   opacity: 0; transform: translateY(24px) rotate(calc(var(--r) * 2.5)) scale(.82);
   transition: opacity .35s var(--ease), transform .45s var(--ease);
 }
 .shots figure.on { opacity: 1; transform: rotate(var(--r)); transition: opacity .45s var(--ease) var(--d), transform .8s cubic-bezier(.34, 1.45, .64, 1) var(--d); }
-.shots img { width: 100%; height: 100%; object-fit: cover; }
+/* each one a printed photograph: a white border, rounded corners, a soft shadow, and a second print tucked behind */
+.shots .print {
+  position: relative; height: 100%; padding: 6px; border-radius: 16px; background: #fff;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 1px 2px rgba(0,0,0,.06), 0 12px 28px rgba(0,0,0,.16);
+}
+.shots figure::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 16px; background: #fbfbf9;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 8px 20px rgba(0,0,0,.10);
+  transform: translate(7px, 5px) rotate(7deg);
+}
+.shots img { width: 100%; height: 100%; object-fit: cover; border-radius: 11px; display: block; }
 .stats.record { width: 100%; }
 .record li { max-height: 0; padding: 0; overflow: hidden; opacity: 0; filter: blur(4px); transform: translateY(8px); transition: max-height .6s var(--ease), padding .6s var(--ease), opacity .6s var(--ease), filter .6s var(--ease), transform .6s var(--ease); }
 .record li.on { max-height: 70px; padding: 7px 0; opacity: 1; filter: none; transform: none; }
