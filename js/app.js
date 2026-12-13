@@ -122,6 +122,7 @@
     localStorage.setItem('akshaanVisited', '1'); sessionStorage.setItem('aks-visit', '1');
   } catch (e) {}
   var introOn = !!stage && html.classList.contains('intro-on');
+  if (introOn) html.classList.add('hello');           // the page's script is up: the head's 30-second safety stands down
   if (stage && !introOn) { stage.parentNode.removeChild(stage); stage = null; }
 
   /* ---------- Cue ---------- */
@@ -265,20 +266,26 @@
     Sound.tick();
   });
 
-  /* ---------- Cue's hello: it pops up in the middle of the page, says who it is and who Akshaan is, then heads for its seat.
-     Scrolling cuts it short. If the browser held the voice back, a tap brings it in and the current line starts again. ---------- */
+  /* ---------- Cue's hello: it pops up in the middle of the page and says nothing yet. It asks first: "Unlock voice" or
+     "Continue without it". With the voice, it says who it is and who Akshaan is, out loud, then heads for its seat.
+     Without, it goes straight to its last line ("This is Akshaan...") in writing only, and the site stays quiet.
+     Scrolling cuts the whole thing short. ---------- */
   function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
   function hello() {
     return new Promise(function (res) {
       var say = $('.seat-say', stage), who = $('.who'), lines = back ? [C.buddy.lines.heroBack] : C.buddy.intro, over = false;
-      var token = 0, at = -1, safety;
-      function skipKey(e) { if (/^(ArrowDown|ArrowUp|PageDown|PageUp|Space| |End|Home|Escape)$/.test(e.key)) end(); }
+      var token = 0, at = -1, safety, box = null, picked = false;
+      function skipKey(e) {
+        if (e.target && e.target.closest && e.target.closest('.intro-ask') && e.key !== 'Escape') return;   // Space and Enter press the buttons
+        if (/^(ArrowDown|ArrowUp|PageDown|PageUp|Space| |End|Home|Escape)$/.test(e.key)) end();
+      }
       function end() {
         if (over) return; over = true;
         removeEventListener('wheel', end); removeEventListener('touchmove', end); removeEventListener('keydown', skipKey);
         d.removeEventListener('voice-unlocked', again);
         clearTimeout(safety);
         Voice.stop();
+        html.classList.remove('asking');
         stage.classList.add('leave');                    // its seat closes, so Cue sets off for the one in the hero
         setTimeout(function () { if (stage.parentNode) stage.parentNode.removeChild(stage); }, 600);
         res();
@@ -289,26 +296,44 @@
         var tok = ++token;
         (function next(i) {
           if (over || tok !== token) return;
-          if (i >= lines.length) { wait(html.classList.contains('voice-held') ? 4500 : 1100).then(function () { if (tok === token) end(); }); return; }
+          if (i >= lines.length) { wait(html.classList.contains('voice-held') ? 4500 : Sound.on ? 1100 : 1900).then(function () { if (tok === token) end(); }); return; }
           at = i;
           if (i === lines.length - 1) { if (who) who.classList.add('in'); Cue.gaze(-.9, -.55, 420, 2600); Cue.look('wink'); }   // "this is Akshaan": he appears, Cue looks his way
           Cue.tell(say, lines[i]).then(function () { if (tok === token) wait(90).then(function () { next(i + 1); }); });
         })(from);
       }
       function again() { if (!over && at >= 0) { arm(20000); play(0); } }
+      // the question, under Cue, once it has appeared: nothing is said or written until one of the two is chosen
+      function ask() {
+        box = d.createElement('div'); box.className = 'intro-ask';
+        box.innerHTML = '<button type="button" class="ask-yes"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg><span>Unlock voice</span></button>' +
+          '<button type="button" class="ask-no">Continue without it</button>';
+        stage.appendChild(box); stage.classList.add('asking'); html.classList.add('asking');
+        requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('in'); }); });
+        box.firstChild.addEventListener('click', function () { pick(true); });
+        box.lastChild.addEventListener('click', function () { pick(false); });
+      }
+      function pick(voice) {
+        if (over || picked) return; picked = true;
+        box.classList.remove('in');
+        setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); stage.classList.remove('asking'); html.classList.remove('asking'); }, 220);
+        if (voice) { if (Sound.on) Sound.unlock(); else Sound.set(true); }      // the click is what lets the browser play it
+        else if (Sound.on) Sound.set(false);
+        arm(20000);
+        wait(260).then(function () { if (!over) play(voice ? 0 : lines.length - 1); });
+      }
       addEventListener('wheel', end, { passive: true }); addEventListener('touchmove', end, { passive: true }); addEventListener('keydown', skipKey);
       d.addEventListener('voice-unlocked', again);
       scrollTo(0, 0);
       Cue.fx({ a: 0, s: .4 });
-      arm(20000);
       var set = window.VOICE && VOICE.lines && VOICE.lines[Voice.id];
       lines.forEach(function (l) { var v = set && set[l]; if (v) { var a = new Audio(); a.preload = 'auto'; a.src = ROOT + v.src; } });
       wait(120).then(function () {
         if (over) return;
         Cue.hop(); Sound.sparkle();
         tween(800, outExpo, function (e) { Cue.fx({ a: e, s: .4 + .6 * e }); });
-        return wait(260);
-      }).then(function () { if (!over) play(0); });
+        return wait(520);
+      }).then(function () { if (!over) ask(); });
     });
   }
   // once the browser lets the voice play, Cue says the line it is sitting next to (the hello handles its own)

@@ -557,6 +557,16 @@ html.intro-on .intro-stage, .intro-stage.leave { display: flex; }
 .intro-stage .seat-say { min-height: 3em; }
 .intro-stage.leave .seat-slot { width: 0; }
 .intro-stage.leave .seat-say { opacity: 0; }
+/* before the hello: with the voice, or without */
+.intro-stage.asking .seat-say { display: none; }
+.intro-ask { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 6px; pointer-events: auto; opacity: 0; translate: 0 8px; transition: opacity .3s var(--ease), translate .45s var(--ease); }
+.intro-ask.in { opacity: 1; translate: 0 0; }
+.intro-ask .ask-yes { display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 22px 0 18px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; box-shadow: 0 10px 30px rgba(0,0,0,.18); transition: scale .25s var(--ease), box-shadow .25s var(--ease); }
+.intro-ask .ask-yes svg { width: 16px; height: 16px; }
+.intro-ask .ask-no { height: 38px; padding: 0 14px; border-radius: 999px; font-size: 14px; color: var(--muted); transition: color .2s; }
+@media (hover: hover) { .intro-ask .ask-yes:hover { scale: 1.04; box-shadow: 0 14px 34px rgba(0,0,0,.24); } .intro-ask .ask-no:hover { color: var(--ink); } }
+.intro-ask button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+html.asking .voice-pill { display: none; }
 
 /* The first screen: the introduction on the left, read a paragraph at a time; the record on the right; small groups of
    photos drop in between them on some paragraphs. `.pinned` is set while the screen is big enough to hold still. */
