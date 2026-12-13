@@ -25,7 +25,7 @@
       var years = String(e.years || '').replace(/\s*[\u2013\u2014-]\s*/, ' to ');
       var kind = KIND[e.place] || SPARE[i % SPARE.length], art = (M.sleeves || {})[e.place];
       return (i ? '<li class="ed-link ed-link-' + i + '" aria-hidden="true"><svg viewBox="0 0 212 110" fill="none">' + LINKS[(i - 1) % LINKS.length] + '</svg></li>' : '') +
-        '<li class="ed-item ed-' + kind + '" style="--i:' + i + '">' +
+        '<li class="ed-item ed-' + kind + '" style="--ed-i:' + i + '">' +
           '<div class="ed-stage"><button type="button" class="ed-book" aria-expanded="false" aria-label="' + esc(course + ', ' + e.place + ', ' + years + '. Open the book') + '">' +
             '<span class="ed-cast"></span><span class="ed-back"></span><span class="ed-pages"></span><span class="ed-ribbon"></span>' +
             '<span class="ed-leaf" aria-hidden="true">' +
@@ -56,7 +56,7 @@
     var a = (180 - ANGLE) * Math.PI / 180, COVER = Math.cos(a) * PERSP / (PERSP - Math.sin(a));
 
     // Make room: the open book slides along until its cover has somewhere to land, and its neighbours step aside as far
-    // as the row lets them. Each book's move is handed to it as --sx.
+    // as the row lets them. Each book's move is handed to it as --ed-sx.
     function arrange(k) {
       var shift = lis.map(function () { return 0; }), q;
       if (k >= 0 && !api.reduce) {
@@ -89,7 +89,7 @@
           for (q = n - 1, edge = hi; q > k; q--) { shift[q] = Math.max(0, Math.min(shift[q], edge - r[q].right)); edge = r[q].left + shift[q] - g; }
         }
       }
-      lis.forEach(function (li, i) { li.style.setProperty('--sx', shift[i].toFixed(1) + 'px'); });
+      lis.forEach(function (li, i) { li.style.setProperty('--ed-sx', shift[i].toFixed(1) + 'px'); });
     }
     // Cue, if it is sitting by this section's title, glances at the book that opened
     function glance(k) {

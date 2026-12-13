@@ -2,7 +2,8 @@
    A stereoscope reel, drawn whole: a card disc with a ring of small windows, a notch at the rim for each one and a hole
    in the middle. Each window holds a still from a film. The reel turns one notch at a time (by itself every few
    seconds, on a click of a window, by dragging it round, or with the arrow keys). The window at the bottom is the one
-   "in the viewer": a lever sits in its notch, and that film plays, larger, in the frame underneath. */
+   "in the viewer": a needle sits in its notch, and that film plays, larger, in the frame underneath.
+   The films come from api.pool; their names from content.js (films.sections). Nothing here is made up. */
 (function () {
   var AKS = window.AKS = window.AKS || { sections: {} }, uid = 0;
 
@@ -74,24 +75,27 @@
     }
     var card = '<svg class="rl-card" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">' +
       '<defs><mask id="' + id + '" maskUnits="userSpaceOnUse" x="-100" y="-100" width="200" height="200"><circle r="100" fill="#fff"/>' + holes + '<circle r="' + HOLE_R + '"/></mask>' +
-      '<radialGradient id="' + id + 'g" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".9" stop-color="#5a4a20" stop-opacity="0"/><stop offset="1" stop-color="#5a4a20" stop-opacity=".1"/></radialGradient></defs>' +
-      '<g mask="url(#' + id + ')"><circle class="rl-paper" r="100"/><circle r="100" fill="url(#' + id + 'g)"/></g>' +
+      // the paper's tooth: fine noise, kept inside the card's own shape so it never lies over a picture
+      '<filter id="' + id + 'n" filterUnits="userSpaceOnUse" x="-100" y="-100" width="200" height="200" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="2" seed="7" stitchTiles="stitch"/>' +
+      '<feColorMatrix values="0 0 0 0 .16  0 0 0 0 .13  0 0 0 0 .06  0 0 0 .5 0"/><feComposite operator="in" in2="SourceGraphic"/></filter></defs>' +
+      '<g mask="url(#' + id + ')"><circle class="rl-paper" r="100"/><circle class="rl-tooth" r="100" filter="url(#' + id + 'n)"/></g>' +
       '<g class="rl-cuts">' + cuts + '<circle r="' + HOLE_R + '"/></g>' +
       '<circle class="rl-edge" r="99.7"/><circle class="rl-ring rl-track" r="' + TRACK_R + '"/><circle class="rl-ring" r="' + RING_R + '"/><circle class="rl-ring" r="' + HOLE_RING + '"/></svg>';
     var filmsLine = nFilms + (nFilms === 1 ? ' film' : ' films') + ', one reel';
+    var playSvg = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3.2 1.6v8.8L10.4 6z" fill="currentColor"/></svg>';
     root.innerHTML = '<div class="rl' + (reduce ? ' rl-still' : '') + '">' +
       '<div class="rl-stage">' +
-        '<div class="rl-disc" data-rl-disc tabindex="0" role="group" aria-roledescription="film reel" aria-label="Reel of films. Left and right arrow keys turn it one film at a time; Enter plays the film in the viewer.">' +
-          '<div class="rl-spin" data-rl-spin><div class="rl-pics">' + pics + '</div>' + card + nums + '</div>' +
-          '<i class="rl-grain"></i>' +
-          '<div class="rl-hub"><b class="rl-title">Films</b><i class="rl-hole"></i><span class="rl-count">' + esc(filmsLine) + '</span></div>' +
+        // the whole reel is one button: the arrow keys turn it, Enter plays the film in the viewer; a pointer can also pick a window or drag it round
+        '<button type="button" class="rl-disc" data-rl-disc aria-label="Reel of films">' +
+          '<span class="rl-spin" data-rl-spin><span class="rl-pics">' + pics + '</span>' + card + nums + '</span>' +
+          '<span class="rl-hub"><span class="rl-title">Films</span><i class="rl-hole"></i><span class="rl-count">' + esc(filmsLine) + '</span></span>' +
           '<i class="rl-sight"></i>' +
-        '</div>' +
+        '</button>' +
         '<i class="rl-pawl"></i>' +
       '</div>' +
       '<div class="rl-mid"><button type="button" class="rl-view" data-rl-view>' +
-        '<span class="rl-screen" data-rl-screen><i class="rl-play" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M3.2 1.6v8.8L10.4 6z" fill="currentColor"/></svg></i></span>' +
-        '<span class="rl-cap"><span class="rl-cap-t" data-rl-title></span><span class="rl-cap-n" data-rl-n></span></span>' +
+        '<span class="rl-screen" data-rl-screen>' + (reduce ? '<i class="rl-play rl-play-big" aria-hidden="true">' + playSvg + '</i>' : '') + '</span>' +
+        '<span class="rl-cap"><i class="rl-play" aria-hidden="true">' + playSvg + '</i><span class="rl-cap-t" data-rl-title></span><span class="rl-cap-n" data-rl-n></span></span>' +
       '</button></div>' +
       acts +
       '<span class="rl-sr" aria-live="polite" data-rl-live></span>' +
@@ -99,7 +103,7 @@
     wireShowreel();
 
     var wrap = root.firstChild, stage = root.querySelector('.rl-stage'), disc = root.querySelector('[data-rl-disc]'), spin = root.querySelector('[data-rl-spin]');
-    var view = root.querySelector('[data-rl-view]'), screen = root.querySelector('[data-rl-screen]'), playIcon = screen.firstChild;
+    var view = root.querySelector('[data-rl-view]'), screen = root.querySelector('[data-rl-screen]'), playIcon = screen.firstChild;   // (the big play button is there only when nothing moves)
     var capT = root.querySelector('[data-rl-title]'), capN = root.querySelector('[data-rl-n]'), live = root.querySelector('[data-rl-live]');
     var numEls = [].slice.call(root.querySelectorAll('[data-rl-num]'));
     function tallCheck(img) {                                   // an upright frame is cropped from higher up, where the faces are
@@ -110,7 +114,7 @@
     var player = d.querySelector('[data-player]'), seat = (root.closest && root.closest('section') || d).querySelector('.seat');
 
     /* ---- where it is ---- */
-    var idx = 0, cur = 180, vel = 0, drag = null, lastNotch = 0, prevU = 0, quiet = false, turning = false;
+    var idx = 0, cur = 180, vel = 0, drag = null, lastNotch = 0, prevU = 0, quiet = false, turning = false, moving = false;
     var sel = -1, shot = null, vidTimer = 0, seen1 = false, seenView = false, hover = false, holdUntil = 0, lastAdv = performance.now(), lastT = 0, lastTick = 0, lastGlance = 0;
     function target() { return 180 - idx * step; }
     function paint() { spin.style.setProperty('--r', cur.toFixed(2) + 'deg'); }
@@ -131,7 +135,7 @@
       var s = shot, v = s.querySelector('video');
       if (!v) {
         v = d.createElement('video');
-        v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true');
+        v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'none'; v.setAttribute('loop', ''); v.tabIndex = -1; v.setAttribute('aria-hidden', 'true');
         v.addEventListener('playing', function () { v.classList.add('on'); });
         v.src = srcOf(clips[sel]);
         s.appendChild(v);
@@ -153,11 +157,12 @@
       if (old) { var v = old.querySelector('video'); if (v) { try { v.pause(); } catch (e) {} } setTimeout(function () { dropShot(old); }, reduce ? 0 : 650); }
       capT.textContent = t; capN.textContent = two(k + 1) + ' / ' + two(N);
       view.setAttribute('aria-label', (t ? 'Play “' + t + '”' : 'Play film ' + (k + 1)) + ' with sound');
+      disc.setAttribute('aria-label', 'Reel of films. In the viewer: film ' + (k + 1) + ' of ' + N + (t ? ', ' + t : '') + '. Left and right arrow keys turn the reel, Enter plays this film with sound.');
       clearTimeout(vidTimer);
       vidTimer = setTimeout(startVideo, first ? 200 : 520);
     }
-    function openFilm() { var c = clips[mod(idx, N)]; api.playFilm(srcOf(c), c.poster, view); }
-    view.addEventListener('click', openFilm);
+    function openFilm(from) { var c = clips[mod(idx, N)]; api.playFilm(srcOf(c), c.poster, from || view); }
+    view.addEventListener('click', function () { openFilm(view); });
 
     /* ---- a click: the reel has arrived at a notch ---- */
     function give(el) { el.classList.remove('settle'); void el.offsetWidth; el.classList.add('settle'); }
@@ -198,24 +203,26 @@
       if (reduce) { cur = target(); vel = 0; paint(); notches(performance.now()); }
     }
     function touched() { holdUntil = performance.now() + 9000; }
+    function setMoving(on) { if (on !== moving) { moving = on; stage.classList.toggle('rl-live', on); } }   // the layers are only promoted while it turns
     function keyFocus() { try { return d.activeElement === disc && disc.matches(':focus-visible'); } catch (e) { return d.activeElement === disc; } }   // someone is steering it with the keys
 
     /* ---- every frame ---- */
     api.onFrame(function (now) {
       var dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now;
-      if (!drag) {
-        var tg = target();
-        if (cur !== tg || vel) {
-          if (reduce) { cur = tg; vel = 0; }
-          else {
-            var x = cur - tg, e = Math.exp(-OMEGA * dt), q = (vel + OMEGA * x) * dt;
-            cur = tg + (x + q) * e; vel = (vel - OMEGA * q) * e;
-            if (Math.abs(cur - tg) < .02 && Math.abs(vel) < .4) { cur = tg; vel = 0; }
-          }
-          paint(); notches(now);
-        } else if (!reduce && seen1 && !hover && !d.hidden && now > holdUntil && now - lastAdv > EVERY && !playerOpen() && !keyFocus()) {
-          lastAdv = now; goTo(idx + 1, true);
+      if (drag) return;
+      var tg = target();
+      if (cur !== tg || vel) {
+        if (reduce) { cur = tg; vel = 0; }
+        else {
+          setMoving(true);
+          var x = cur - tg, e = Math.exp(-OMEGA * dt), q = (vel + OMEGA * x) * dt;
+          cur = tg + (x + q) * e; vel = (vel - OMEGA * q) * e;
+          if (Math.abs(cur - tg) < .02 && Math.abs(vel) < .4) { cur = tg; vel = 0; }
         }
+        paint(); notches(now);
+      } else {
+        setMoving(false);
+        if (!reduce && seen1 && !hover && !d.hidden && now > holdUntil && now - lastAdv > EVERY && !playerOpen() && !keyFocus()) { lastAdv = now; goTo(idx + 1, true); }
       }
     });
 
@@ -242,7 +249,7 @@
         if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 7) return;
         drag.moved = true; drag.a = p.a; drag.t = now; vel = 0;
         try { disc.setPointerCapture(drag.id); } catch (err) {}
-        disc.classList.add('rl-grab'); touched();
+        disc.classList.add('rl-grab'); setMoving(true); touched();
         return;
       }
       if (p.r < 9) { drag.a = p.a; drag.t = now; return; }       // too close to the middle to tell which way it is being turned
@@ -261,7 +268,7 @@
         if (w < 0) return;
         touched();
         var s = mod(idx, N);
-        if (w === s) openFilm();
+        if (w === s) openFilm(disc);
         else goTo(idx + mod(w - s + N / 2, N) - N / 2);
         return;
       }
@@ -285,8 +292,9 @@
     disc.addEventListener('keydown', function (e) {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); touched(); goTo(idx + (e.key === 'ArrowRight' ? 1 : -1)); }
-      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFilm(); }
     });
+    // Enter, Space or a screen reader pressing the button: play the film in the viewer (a pointer's clicks are read above, by where they land)
+    disc.addEventListener('click', function (e) { if (!e.detail) openFilm(disc); });
     wrap.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hover = true; });
     wrap.addEventListener('pointerleave', function () { hover = false; lastAdv = performance.now(); });
 

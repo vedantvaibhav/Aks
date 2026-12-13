@@ -84,7 +84,7 @@
     function fit(f) {
       var body = f.querySelector('.lb-body'), front = f.querySelector('.lb-front'), top = f.querySelector('.lb-top'), go = f.querySelector('.lb-go');
       var cs = getComputedStyle(body), P = parseFloat(cs.perspective) || 900, oy = parseFloat(String(cs.perspectiveOrigin).split(' ')[1]) || body.offsetHeight * .22;
-      var ft = front.offsetTop, fh = front.offsetHeight, end = top.offsetTop + go.offsetTop + go.offsetHeight + 9, lean = 32, rise = 14;
+      var ft = front.offsetTop, fh = front.offsetHeight, end = top.offsetTop + go.offsetTop + go.offsetHeight + 12, lean = 32, rise = 14;
       function shows() { var t = lean * Math.PI / 180; return oy + (ft + fh * (1 - Math.cos(t)) - oy) * P / (P - fh * Math.sin(t)) >= end - rise; }
       while (!shows()) { if (lean < 42) lean += 2; else if (rise < 20) rise += 2; else if (lean < 50) lean += 2; else break; }
       f.style.setProperty('--lb-lean', -lean + 'deg'); f.style.setProperty('--lb-rise', rise);
