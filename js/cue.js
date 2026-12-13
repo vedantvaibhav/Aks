@@ -501,7 +501,9 @@
         // its seat has scrolled away: on a wide screen Cue waits small in the corner, on a phone it leaves the page clear
         tg.r = 22; tg.x = innerWidth - 22 - 20; tg.y = innerHeight - 22 - 20; key = 'park'; want = small ? 0 : 1;
       }
-      tg.x = Math.max(tg.r + 6, Math.min(innerWidth - tg.r - 6, tg.x));
+      // keep the whole canvas (it reaches PAD radii out, for the hats) on screen, or it widens the page on a phone
+      var reach = Math.ceil(tg.r * PAD) + 1;
+      tg.x = Math.max(reach, Math.min(document.documentElement.clientWidth - reach, tg.x));
       // A seated Cue rides the page itself, so the browser scrolls it in step with its seat and it cannot shake.
       var docY = r.top + scrollY;
       if (key === 'park') ride = false;

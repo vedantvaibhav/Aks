@@ -499,7 +499,7 @@ html.intro-on .intro-stage, .intro-stage.leave { display: flex; }
 .hero-main { display: grid; grid-template-columns: minmax(0, 560px) 280px; justify-content: space-between; gap: 40px; align-items: end; min-height: 0; }
 .story { min-width: 0; }
 .story-track p { margin: 0 0 1.25em; font-size: 22px; line-height: 1.55; letter-spacing: -.02em; color: var(--faint); transition: opacity .6s var(--ease); }
-.story-track span { transition: color .3s; }
+.story-track span { transition: color .45s var(--ease); }
 .story-track span.lit { color: var(--ink); }
 /* what matters gets a hand-drawn mark as it is read (drawn by app.js into .marks): a loop round a short phrase, a pen
    line under a longer one, and a couple of glints where a loop closes */

@@ -401,8 +401,14 @@
     var tY = null, opP = [];
     function two(n) { return (n < 10 ? '0' : '') + n; }
     function smooth(t) { return t * t * (3 - 2 * t); }
-    function light(i, k) {
-      var ws = words[i], n = Math.ceil(k * ws.length);
+    // Words darken one after another at a reading pace, however fast the scroll gets there (a snap jumps straight to the
+    // end of a paragraph; the words still follow on one by one). Going back, they fade faster.
+    var shownN = ps.map(function () { return 0; }), lastLT = performance.now(), LDT = 0, PACE = 16, BACK = 45;
+    function light(i, k, instant) {
+      var ws = words[i], target = k * ws.length, cur = shownN[i];
+      cur = instant ? target : cur < target ? Math.min(target, cur + PACE * LDT) : Math.max(target, cur - BACK * LDT);
+      shownN[i] = cur;
+      var n = Math.ceil(cur - 1e-6);
       if (litN[i] === n) return; litN[i] = n;
       ws.forEach(function (w, j) { w.classList.toggle('lit', j < n); });
       ems[i].forEach(function (em) { var on = em.lastElementChild.classList.contains('lit'); em.classList.toggle('lit', on); if (em._mark) em._mark.classList.toggle('on', on); });
@@ -443,7 +449,7 @@
       if (!pinned) {
         ps.forEach(function (p, j) {
           var r = p.getBoundingClientRect(), k = j ? clamp((vh * .92 - r.top) / (r.height + vh * .08), 0, 1) : 1;
-          light(j, k); if (k > 0) b = j;
+          light(j, k, true); if (k > 0) b = j;
         });
         setBeat(b);
         return;
@@ -452,6 +458,7 @@
       while (b < SN - 1 && pos >= CUM[b + 1]) b++;
       var frac = clamp((pos - CUM[b]) / W[b], 0, 1);
       setBeat(b);
+      var lnow = performance.now(); LDT = Math.min(.1, (lnow - lastLT) / 1000); lastLT = lnow;
       for (i = 0; i < SN; i++) light(i, i < b || !i ? 1 : i > b ? 0 : clamp(frac / READ, .08, 1));
       // where the reading is: on paragraph b, gliding towards the next one in the last part of its stretch
       var g = b + (b < SN - 1 ? smooth(clamp((frac - READ) / (1 - READ), 0, 1)) : 0);
@@ -460,7 +467,7 @@
       tY = tY == null ? target : tY + (target - tY) * .16;
       if (Math.abs(target - tY) < .2) tY = target;
       track.style.transform = 'translate3d(0,' + tY.toFixed(2) + 'px,0)';
-      fade(ps, opP, g, .1, .26);
+      fade(ps, opP, g, .34, .3);
     }
     function heroMode() {
       // the screen holds still on anything wider than a phone and tall enough to fit both columns
@@ -492,7 +499,7 @@
       clearTimeout(snapT); snapT = setTimeout(function () { snapHero(); lastRestY = scrollY; }, 220);
     }, { passive: true });
     var lastRestY = scrollY;
-    if (reduce) { ps.forEach(function (p, i) { light(i, 1); }); rowEls.forEach(function (li) { li.classList.add('on'); }); stepEl.hidden = true; }
+    if (reduce) { ps.forEach(function (p, i) { light(i, 1, true); }); rowEls.forEach(function (li) { li.classList.add('on'); }); stepEl.hidden = true; }
     else setBeat(0);
 
     /* Cue's hello ends, then the hero rises and its first numbers count up */
