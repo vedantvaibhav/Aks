@@ -36,13 +36,16 @@
     films: films,
     photos: photos,
     portrait: 'assets/akshaan.webp',                     // the small round photo beside the hello: black and white, cropped from `museum`
-    // Photos that drop in beside some paragraphs of the hero's story (mostly one, now and then two), and clear away when
+    // A photo drops in beside each paragraph of the hero's story, and clears away when
     // the reading moves on. Keyed by paragraph (0 is the first). Each: [photo, shape (tall, wide or square), which part to keep].
     shots: {
-      0: [[photos.camera, 'tall'], [films.music.final.poster, 'wide']],
-      3: [[photos.team, 'wide', '50% 60%']],
-      4: [[films.empire.eps[0].poster, 'tall'], [films.footwear.final.poster, 'wide']],
-      5: [[photos.stage, 'square']],
+      0: [[photos.camera, 'tall']],
+      1: [[photos.museum, 'wide', '60% 70%']],
+      2: [[photos.summit, 'wide']],
+      3: [[photos.monitor, 'tall']],
+      4: [[photos.vr, 'square', '70% 50%']],
+      5: [[photos.team, 'wide', '50% 60%']],
+      6: [[photos.techsparks, 'square', '60% 40%']],
       7: [[photos.aurora, 'wide', '60% 60%']]
     },
     showreelVimeo: '1149425273',

@@ -877,13 +877,13 @@
     /* The other version of 04 Films: three strips of 35mm film, after the illustration on shopos.ai/about-us. Every
        frame is a film; the strips run past as you scroll, the middle one the other way, and creep along when left
        alone. A frame plays while the pointer rests on it. */
-    var stripsEl = $('[data-strips]'), SN = 3, stripRuns = [], sDrift = 0, sT = 0, sHover = false, sY = null;
+    var stripsEl = $('[data-strips]'), STRIPS = 3, stripRuns = [], sDrift = 0, sT = 0, sHover = false, sY = null;
     (function () {
-      var per = Math.ceil(pool.length / SN), h = '';
-      for (var sn = 0; sn < SN; sn++) {
+      var per = Math.ceil(pool.length / STRIPS), h = '';
+      for (var sn = 0; sn < STRIPS; sn++) {
         var fr = '';
         for (var rp = 0; rp < 2; rp++) for (var n = 0; n < per; n++) {            // the run is laid out twice so it can loop
-          var c = pool[(sn + n * SN) % pool.length];
+          var c = pool[(sn + n * STRIPS) % pool.length];
           fr += '<a class="sframe" href="films.html" data-video="' + c.video + '" tabindex="-1" draggable="false"' + (rp ? ' aria-hidden="true"' : '') + '><img src="' + c.poster + '" alt="" loading="lazy" decoding="async" draggable="false"><i>' + (11 + sn * 7 + n) + '</i></a>';
         }
         h += '<div class="strip"><div class="strip-run">' + fr + '</div></div>';

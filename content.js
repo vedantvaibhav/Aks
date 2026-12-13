@@ -124,7 +124,6 @@ window.CONTENT = {
 
   // 03 Brands: the dial, then the train of names
   dial: {
-    kicker: "Different brands. Different worlds.",
     items: [
       { brand: "Prime Video", line: "AI-led creative, via ShopOS, 2026" },
       { brand: "SHEIN", line: "Catalogue and lifestyle production at scale, via ShopOS, 2026" },

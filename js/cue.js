@@ -436,7 +436,9 @@
   // a line is one span per word: the whole line shows in grey and each word turns dark as it is spoken
   function setLine(say, text) {
     var m = text.match(/^(.+?[.!?])(\s|$)/), lead = (m ? m[1] : text).split(/\s+/).length;
-    say.innerHTML = text.split(/\s+/).map(function (w, i) { return '<span class="w' + (i < lead ? ' lead' : '') + '">' + w + '</span>'; }).join(' ');
+    // data-split on a line puts its second sentence on a line of its own
+    var cut = say.dataset.split != null && m && m[1].length < text.length ? lead - 1 : -1;
+    say.innerHTML = text.split(/\s+/).map(function (w, i) { return '<span class="w' + (i < lead ? ' lead' : '') + '">' + w + '</span>' + (i === cut ? '<br>' : ''); }).join(' ');
   }
   function showAll(say) { say.querySelectorAll('.w').forEach(function (w) { w.classList.add('on'); }); }
   // say the line out loud, showing each word as it comes; a newer line cuts this one short (its words all show at once)
