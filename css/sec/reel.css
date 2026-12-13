@@ -91,7 +91,7 @@
 .rl-play-big { position: absolute; left: 50%; top: 50%; z-index: 2; width: 48px; height: 48px; margin: -24px 0 0 -24px; background: rgba(255, 255, 255, .94); box-shadow: 0 2px 8px rgba(0, 0, 0, .2); }
 .rl-play-big svg { width: 13px; height: 13px; margin-left: 2px; }
 .rl-cap-t { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; letter-spacing: -.01em; color: var(--ink); }
-.rl-cap-n { flex: none; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--faint); }
+.rl-cap-n { flex: none; position: relative; top: 1px; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--faint); }
 
 /* ---------- the two actions ---------- */
 .rl-acts { margin-top: 26px; justify-content: center; flex-wrap: wrap; gap: 12px 22px; }

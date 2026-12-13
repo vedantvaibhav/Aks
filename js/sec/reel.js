@@ -42,10 +42,10 @@
     for (var rep = 0; clips.length < N && real; rep++) clips.push(clips[rep % real]);
     // the series' frames are upright, the rest are wide: deal them out evenly round the reel so the two kinds alternate
     (function () {
-      var a = clips.filter(function (c) { return !isEp(c); }), b = clips.filter(isEp), out = [];
-      if (!a.length || !b.length) return;
+      var a = clips.filter(function (c) { return !isEp(c); }), b = clips.filter(isEp), nb = b.length, out = [];
+      if (!a.length || !nb) return;
       for (var i = 0; i < N; i++) {
-        var takeB = Math.floor((i + 1) * b.length / N) > Math.floor(i * b.length / N);
+        var takeB = Math.floor((i + 1) * nb / N) > Math.floor(i * nb / N);
         out.push(takeB && b.length ? b.shift() : (a.length ? a.shift() : b.shift()));
       }
       clips = out;
@@ -296,7 +296,7 @@
     // Enter, Space or a screen reader pressing the button: play the film in the viewer (a pointer's clicks are read above, by where they land)
     disc.addEventListener('click', function (e) { if (!e.detail) openFilm(disc); });
     wrap.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hover = true; });
-    wrap.addEventListener('pointerleave', function () { hover = false; lastAdv = performance.now(); });
+    wrap.addEventListener('pointerleave', function () { hover = false; lastAdv = performance.now(); disc.classList.remove('rl-over'); });
 
     /* ---- only while it is on screen ---- */
     if ('IntersectionObserver' in window) {
