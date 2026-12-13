@@ -13,7 +13,7 @@ generated: its copy lives in content.js.
 import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = '1214i'
+V = '1214j'
 LOOKS = ['wink', 'smug', 'happy', 'skeptic', 'starry', 'surprised', 'shy', 'normal']
 SVG_ON = '<svg class="snd-on" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>'
 SVG_OFF = '<svg class="snd-off" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="m10.5 6 4 4m0-4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>'

@@ -653,13 +653,13 @@
       setTimeout(function () { countUp(rowEls.filter(function (li) { return li.classList.contains('on'); }).map(function (li) { return li.lastElementChild; })); }, 300);
     });
 
-    /* 02 ShopOS: the work as cards filed one behind the next, after the "case stack" reference (our own build, no
-       libraries). The nearest card faces you; the ones behind stand off to the right showing a strip each. The row keeps
-       moving sideways on its own and a little more as the page scrolls, and it loops. Pointing at a card stops the row,
-       brings that card forward to face you a little larger, plays its film and dims the rest. The arrows, a sideways
-       drag or a swipe move it by hand. The wheel is left alone, so the page always scrolls. */
-    var hxItems = C.carousel.items, HXN = hxItems.length, HW = M.work || {}, stackEl = $('[data-stack]'), stageEl = $('[data-stack-stage]');
+    /* 02 ShopOS: the work as cards filed up and back like folders in a drawer, after the "case stack scroll" reference
+       (our own build). The nearest card faces you; the ones behind show a strip each. The stack holds its place while
+       the page scrolls past it, and the scroll files the cards forward one at a time, resting on each card for a moment
+       before the next arrives. Pointing at a card brings it out to face you and plays its film; the rest go faint. */
+    var hxItems = C.carousel.items, HXN = hxItems.length, HW = M.work || {}, stackEl = $('[data-stack]'), colEl = $('[data-stack-col]'), stageEl = $('[data-stack-stage]');
     var hxName = $('[data-hx-name]'), hxLogo = $('[data-hx-logo]'), hxCount = $('[data-hx-count]'), hxOpen = $('[data-hx-open]'), hxInfo = $('.stack-info'), hxBlurb = $('[data-hx-blurb]');
+    var copyEl = $('.launched-copy');
     function hxShow(i) {
       var it = hxItems[i], w = HW[it.id] || {};
       hxInfo.classList.add('swap');
@@ -671,54 +671,63 @@
         hxCount.innerHTML = '<b>' + (i < 9 ? '0' : '') + (i + 1) + '</b> / ' + (HXN < 10 ? '0' : '') + HXN;
         hxOpen.href = ROOT + it.href;
         hxInfo.classList.remove('swap');
-      }, 180);
+      }, 160);
     }
-    // the six engagements twice round, so the row is always full
-    var SKN = HXN * 2, FALLS = 1.5;
-    stageEl.innerHTML = hxItems.concat(hxItems).map(function (it, k) {
+    stageEl.innerHTML = hxItems.map(function (it, k) {
       var w = HW[it.id] || {}, face = w.clip ? '<img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async" draggable="false">' :
         '<span class="sk-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span>';
-      return '<a class="sk-card" href="' + ROOT + it.href + '" draggable="false" tabindex="' + (k < HXN ? 0 : -1) + '" aria-label="' + esc(it.name + ': ' + it.blurb) + '"' + (w.clip ? ' data-video="' + w.clip.video + '"' : '') + '>' + face + '</a>';
+      return '<a class="sk-card" href="' + ROOT + it.href + '" draggable="false" aria-label="' + esc(it.name + ': ' + it.blurb) + '"' + (w.clip ? ' data-video="' + w.clip.video + '"' : '') + '>' + face + '</a>';
     }).join('');
-    var skCards = $$('.sk-card', stageEl), sk = { roll: 0, target: 0, hover: -1, lifts: skCards.map(function () { return 0; }), w: 400, front: -1, t: 0, drag: null, block: 0, lastY: scrollY };
-    function skSlot(k) { return mod(k - sk.roll + FALLS, SKN) - FALLS; }
+    var skCards = $$('.sk-card', stageEl), sk = { roll: 0, hover: -1, lifts: skCards.map(function () { return 0; }), h: 280, front: -1, stickTop: 96 };
+    function smooth01(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
     function skFit() {
-      var W = stageEl.clientWidth, H = stageEl.clientHeight;
-      sk.w = Math.max(220, Math.min(W * (innerWidth < 640 ? .74 : .6), H * .78 * 1.6, 560));
-      stageEl.style.setProperty('--sk-w', sk.w.toFixed(1) + 'px');
+      var W = stageEl.clientWidth, H = stageEl.clientHeight, w = Math.max(220, Math.min(W * (innerWidth < 640 ? .86 : .74), H / 1.6 * 1.6, 560));
+      sk.h = w / 1.6;
+      stageEl.style.setProperty('--sk-w', w.toFixed(1) + 'px');
+      sk.stickTop = parseFloat(getComputedStyle(stackEl).top) || 0;
+      // the words on the left scroll as usual, then hold at the foot of the screen while the last cards file past
+      if (copyEl) copyEl.style.top = innerWidth > 900 ? Math.min(sk.stickTop, innerHeight - copyEl.offsetHeight - 40) + 'px' : '';
+    }
+    // how far the page has scrolled through the stack, as a card number: it rests on each whole card for a while
+    function skScrollCard() {
+      var span = colEl.offsetHeight - stackEl.offsetHeight;
+      if (span < 10) return 0;
+      var p = clamp((sk.stickTop - colEl.getBoundingClientRect().top) / span, 0, 1), f = clamp(p * (HXN - 1 + .7) - .35, 0, HXN - 1), i = Math.floor(f);
+      return Math.min(HXN - 1, i + smooth01(.28, .72, f - i));
+    }
+    function skGoTo(n) {                                // the arrows: the page glides to where card n rests
+      n = clamp(n, 0, HXN - 1);
+      var span = colEl.offsetHeight - stackEl.offsetHeight, top = colEl.getBoundingClientRect().top + scrollY;
+      glideTo(top - sk.stickTop + (n + .35) / (HXN - 1 + .7) * span);
     }
     function skPlace() {
-      var hov = sk.hover, lift = hov >= 0 ? sk.lifts[hov] : 0, hs = hov >= 0 ? skSlot(hov) : 0, w = sk.w, far = SKN - FALLS;
-      for (var k = 0; k < SKN; k++) {
-        var s = skSlot(k), x, z, rot, sc = 1;
-        if (s >= 0) { x = s * .21 + s * s * .004; z = -s * .13; rot = Math.min(s, 1) * 30; }      // filed off to the right and back
-        else { x = s * .7; z = 0; rot = 0; }                                                  // past the front it slips out to the left, under the edge
-        var op = s < -.35 ? Math.max(0, 1 + (s + .35) / .75) : s > far - 2 ? Math.max(0, (far - s) / 2) : 1;
+      var hov = sk.hover, lift = hov >= 0 ? sk.lifts[hov] : 0, hs = hov >= 0 ? hov - sk.roll : 0, h = sk.h;
+      for (var k = 0; k < HXN; k++) {
+        var s = k - sk.roll, y, z, rot;
+        if (s >= 0) { y = -s * .15 - s * s * .004; z = -s * .16; rot = Math.min(s, 1) * 13; }   // filed up and back, a strip of each showing
+        else { y = -s * .8; z = -s * .04; rot = 0; }                                            // past the front, it drops away face on
         if (hov >= 0 && lift > 0) {
-          if (k === hov) { rot *= 1 - lift; z += lift * .12; x -= lift * Math.min(.1, s * .03); sc = 1 + lift * .06; }
-          else { if (s < hs) x -= lift * .5; else x += lift * .04; }                              // the ones in front step aside
+          if (k === hov) { rot *= 1 - lift; y -= lift * .1; z += lift * .1; }
+          else if (s < hs) y += lift * .66;                                                    // the ones in front slide down out of its way
+          else y -= lift * .04;
         }
-        var el = skCards[k];
-        el.style.transform = 'translate3d(' + (x * w).toFixed(1) + 'px,-50%,' + (z * w).toFixed(1) + 'px) rotateY(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
+        var op = s < -.25 ? Math.max(0, 1 + (s + .25) / .6) : s > 3.4 ? Math.max(0, 1 - (s - 3.4) / .8) : 1, el = skCards[k];
+        el.style.transform = 'translate3d(-50%,' + (y * h).toFixed(1) + 'px,' + (z * h).toFixed(1) + 'px) rotateX(' + (-rot).toFixed(2) + 'deg)';
         el.style.opacity = op.toFixed(3);
-        el.style.setProperty('--dim', (hov >= 0 && k !== hov ? lift * .72 : 0).toFixed(3));   // all but the one pointed at go faint
         el.style.zIndex = k === hov ? 2000 : Math.round(1000 - s * 10);
-        el.style.visibility = op <= 0.001 ? 'hidden' : 'visible';
+        el.style.visibility = op <= .001 ? 'hidden' : 'visible';
+        el.style.setProperty('--shade', (hov >= 0 && k !== hov ? lift * .5 : Math.min(.2, Math.max(0, (s - .8) * .07))).toFixed(3));
       }
     }
     function skFrame() {
-      var rc = stackEl.getBoundingClientRect();
-      if (rc.bottom < -80 || rc.top > innerHeight + 80) { sk.t = 0; sk.lastY = scrollY; return; }
-      var now = performance.now(), dt = sk.t ? Math.min(50, now - sk.t) : 16; sk.t = now;
-      var dy = scrollY - sk.lastY; sk.lastY = scrollY;
-      if (sk.hover < 0 && !sk.drag) {
-        if (!reduce) sk.target += dt * .00021;                     // a card every five seconds or so
-        sk.target += dy / 1100;                                    // and the page carries it along a little
-      }
-      sk.roll += (sk.target - sk.roll) * (reduce ? 1 : .1);
-      for (var k = 0; k < SKN; k++) sk.lifts[k] += ((k === sk.hover ? 1 : 0) - sk.lifts[k]) * (reduce ? 1 : .14);
-      var f = mod(Math.round(sk.roll), SKN) % HXN;
-      if (f !== sk.front) { sk.front = f; if (sk.hover < 0) hxShow(f); }
+      var rc = colEl.getBoundingClientRect();
+      if (rc.bottom < -80 || rc.top > innerHeight + 80) return;
+      var want = reduce ? Math.round(skScrollCard()) : skScrollCard();
+      sk.roll += (want - sk.roll) * (reduce ? 1 : .16);
+      if (Math.abs(want - sk.roll) < .0005) sk.roll = want;
+      for (var k = 0; k < HXN; k++) sk.lifts[k] += ((k === sk.hover ? 1 : 0) - sk.lifts[k]) * (reduce ? 1 : .14);
+      var f = clamp(Math.round(sk.roll), 0, HXN - 1);
+      if (f !== sk.front) { var first = sk.front < 0; sk.front = f; if (sk.hover < 0) hxShow(f); if (!first) landed(null); }
       skPlace();
     }
     function skHover(k) {
@@ -727,7 +736,7 @@
       stackEl.classList.toggle('lifting', k >= 0);
       if (was >= 0) { var ov = skCards[was].querySelector('video'); if (ov) { ov.pause(); skCards[was].removeChild(ov); } }
       if (k >= 0) {
-        hxShow(k % HXN);
+        hxShow(k);
         if (cueOk) Cue.look('delighted');
         var el = skCards[k];
         if (el.dataset.video && !reduce && !el.querySelector('video')) {
@@ -737,31 +746,18 @@
       } else { hxShow(sk.front < 0 ? 0 : sk.front); if (cueOk && Cue.at()) Cue.look(Cue.at().dataset.look || 'neutral'); }
     }
     skCards.forEach(function (el, k) {
-      el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && !sk.drag) skHover(k); });
+      el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') skHover(k); });
       el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && sk.hover === k) skHover(-1); });
       el.addEventListener('focus', function () { skHover(k); });
       el.addEventListener('blur', function () { if (sk.hover === k) skHover(-1); });
-      // on a touch screen the first tap brings a card forward, the second opens it
-      el.addEventListener('click', function (e) { if (performance.now() < sk.block || (matchMedia('(hover: none)').matches && sk.hover !== k)) { e.preventDefault(); if (performance.now() >= sk.block) skHover(k); } });
+      // on a touch screen the first tap brings a card out, the second opens it
+      el.addEventListener('click', function (e) { if (matchMedia('(hover: none)').matches && sk.hover !== k) { e.preventDefault(); skHover(k); } });
     });
-    stageEl.addEventListener('pointerdown', function (e) { if (!e.button) sk.drag = { id: e.pointerId, x: e.clientX, t: sk.target, moved: false }; });
-    addEventListener('pointermove', function (e) {
-      if (!sk.drag || sk.drag.id !== e.pointerId) return;
-      var dx = sk.drag.x - e.clientX;
-      if (!sk.drag.moved && Math.abs(dx) > 8) { sk.drag.moved = true; skHover(-1); stackEl.classList.add('dragging'); }
-      if (sk.drag.moved) sk.target = sk.drag.t + dx / (sk.w * .32);
-    }, { passive: true });
-    function skUp(e) {
-      if (!sk.drag || sk.drag.id !== e.pointerId) return;
-      if (sk.drag.moved) { sk.target = Math.round(sk.target); sk.block = performance.now() + 350; landed(null); }
-      stackEl.classList.remove('dragging'); sk.drag = null;
-    }
-    addEventListener('pointerup', skUp); addEventListener('pointercancel', skUp);
-    stageEl.addEventListener('dragstart', function (e) { e.preventDefault(); });
     d.addEventListener('pointerdown', function (e) { if (sk.hover >= 0 && !e.target.closest('.sk-card')) skHover(-1); });
-    $('[data-hx-prev]').addEventListener('click', function () { sk.target = Math.round(sk.target) - 1; landed(null); });
-    $('[data-hx-next]').addEventListener('click', function () { sk.target = Math.round(sk.target) + 1; landed(null); });
+    $('[data-hx-prev]').addEventListener('click', function () { skGoTo(Math.round(sk.roll) - 1); });
+    $('[data-hx-next]').addEventListener('click', function () { skGoTo(Math.round(sk.roll) + 1); });
     skFit(); addEventListener('resize', skFit);
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(skFit);
     hxShow(0);
 
     $('[data-shop-paras]').innerHTML = C.carousel.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
