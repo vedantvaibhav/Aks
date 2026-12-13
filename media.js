@@ -84,10 +84,10 @@
     reelHero: films.party.final,
     // Case cards: a real still where one exists
     cases: { 'fizzy-goblet': films.footwear.final.poster, 'van-heusen': films.party.final.poster },
-    // About: the wireframe's six tiles, in its order. [photo, caption]; a null photo is an empty slot waiting for the real picture.
-    life: [
-      [photos.camera, 'Film sets'], [null, 'Music & guitar'], [photos.aurora, 'Travel'],
-      [null, 'Golden retriever / Head of employee morale'], [null, 'College memories'], [photos.team, 'Creative team']
+    // About: the photographs pinned up. [photo, caption, which part to keep]
+life: [
+      [photos.camera, 'Film sets'], [photos.aurora, 'Chasing the aurora', '60% 60%'], [photos.team, 'The team', '50% 60%'],
+      [photos.mountains, 'Mountains, often'], [photos.museum, 'Museums, always', '70% 60%']
     ]
   };
 })();

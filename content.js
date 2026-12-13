@@ -155,21 +155,27 @@ window.CONTENT = {
     linkLabel: "Explore all films →"
   },
 
-  // 05 Cases
+  // 04 Work: the brands grid beside the reel of films
+  work: {
+    title: "Who I've worked with, and what we made.",
+    sub: "Brands, agencies and collaborators on the left. The films on the reel.",
+    play: "Play showreel"
+  },
+
+  // 05 Cases: the ones the ShopOS section above does not already open
   cases: {
     kicker: "Cases",
     title: "Good stories. Better outcomes.",
-    sub: "I start with the problem, not the medium. A few selected projects; the full collection is one click away.",
+    sub: "I start with the problem, not the medium. Six more, beyond the ShopOS work above.",
     allCta: "Explore all case studies →",
+    cta: "Read the case →",
     cards: [
-      { id: "fizzy-goblet", title: "A castle without the cost.", meta: "Fizzy Goblet / ShopOS",
-        blurb: "3.8M views · 85% reported cost reduction", chips: ["Hybrid film", "AI set design"], cta: "Read the case →" },
-      { id: "van-heusen", title: "One of our largest AI campaigns.", meta: "Van Heusen / Aditya Birla Group",
-        blurb: "12,476 personalised films · 3 festivals", chips: ["Personalisation", "Enterprise AI"], cta: "Read the case →" },
-      { id: "diljit-dosanjh", title: "Live edits. Real-time artist storytelling.", meta: "BMW JOYTOWN / Diljit Dosanjh",
-        blurb: "Artist BTS · Live reels · Two days", chips: ["Live content", "Films"], cta: "Read the case →" },
-      { id: "gail-fire-simulation", title: "Making dangerous situations safe to experience.", meta: "GAIL / ONGC",
-        blurb: "Industry 4.0 · VR · Safety training", chips: ["VR", "Simulation"], cta: "Read the case →" }
+      { id: "diljit-dosanjh", brand: "BMW JOYTOWN", title: "The show couldn't wait. Neither could the content.", meta: "Diljit Dosanjh · Live content · Two days" },
+      { id: "bmw-official-renders", brand: "BMW India", title: "Before generative AI, there was craft.", meta: "Automotive CGI · Creative direction" },
+      { id: "teachmint", brand: "Teachmint", title: "One product. Eight films. Two shooting days.", meta: "Content strategy · Video production" },
+      { id: "kookaburra", brand: "Kookaburra India", title: "Built for the game. Designed for growth.", meta: "Brand strategy · Creative leadership" },
+      { id: "metabloqs", brand: "Metabloqs", title: "Building worlds. Creating real business value.", meta: "Brand · Product · Creative technology" },
+      { id: "gail-fire-simulation", brand: "GAIL / ONGC", title: "Making dangerous situations safe to experience.", meta: "VR · Simulation · Safety training" }
     ]
   },
 

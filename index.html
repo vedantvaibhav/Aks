@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Instrument+Serif:ital@1&display=swap">
-<link rel="stylesheet" href="css/site.css?v=1214e">
+<link rel="stylesheet" href="css/site.css?v=1214f">
 </head>
 <body data-page="home">
 
@@ -75,7 +75,7 @@
         <div class="kicker-line"><span class="kicker"><img class="kicker-logo" src="assets/brands/shopos-dark.svg" alt="" width="15" height="16"><span data-c="carousel.kicker"></span></span><span class="pill" data-c="carousel.pill"></span></div>
         <p class="launched-soft" data-c="carousel.footSoft"></p>
         <div class="launched-more" data-shop-paras></div>
-        <p class="note" data-c="carousel.aside"></p>
+        <p class="pinned-note yellow" data-c="carousel.aside"></p>
       </div>
       <div class="helix" data-helix>
         <div class="helix-info" aria-live="polite">
@@ -101,110 +101,121 @@
       </div>
     </div>
   </section>
-  <!-- Brands: Cue on one side, the names on the other in a grid whose squares keep changing -->
-  <section class="clients" id="clients">
-    <div class="wrap clients-grid">
-      <div class="clients-side">
-        <div class="seat" data-look="starry"><div class="seat-slot"></div></div>
-        <h4 data-c="clients.label"></h4>
-        <p class="clients-note" data-c="clients.caption"></p>
+  <!-- 04 Work: a title, then every brand on one side and the films on a turning reel on the other -->
+  <section class="work" id="films">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><h2 class="sec-title" data-c="work.title"></h2><p class="sec-sub" data-c="work.sub"></p></div>
+        <div class="seat" data-look="starry"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.films"></p></div>
       </div>
-      <div class="logo-grid" data-logo-grid aria-label="Brands, agencies and collaborators"></div>
+      <div class="work-grid">
+        <div class="work-brands">
+          <div class="logo-grid" data-logo-grid aria-label="Brands, agencies and collaborators"></div>
+          <p class="clients-note" data-c="clients.caption"></p>
+        </div>
+        <div class="reel-side">
+          <div class="vreel" data-vreel></div>
+          <div class="reel-cta"><button type="button" class="btn-chrome" data-showreel-open data-c="work.play"></button><a class="link-arrow" href="films.html" data-c="showreel.linkLabel"></a></div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- 04 Films: the work on strips of film that run as you scroll (or, the other version, a globe you can turn), then the showreel -->
-  <section class="reel" id="films" data-reel>
-    <div class="reel-sticky">
-      <div class="floor" data-floor>
-        <svg class="globe-limb" data-globe-limb preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="limb-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e8e2"/><stop offset=".5" stop-color="#f4f3ef"/><stop offset="1" stop-color="#f7f6f3"/></linearGradient></defs><path class="limb-body" fill="url(#limb-fill)"/><path class="limb-line" fill="none"/></svg>
-        <div class="globe" data-globe></div>
-      </div>
-      <div class="strips" data-strips></div>
-      <p class="globe-hint" data-globe-hint><svg viewBox="0 0 20 12" fill="none" aria-hidden="true"><path d="M5 2 1.5 6 5 10M15 2l3.5 4L15 10M2 6h16"/></svg><span>Drag to look around</span></p>
-      <div class="seat bubble" data-look="starry"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.films"></p></div>
+  <!-- 05 Cases: the ones the ShopOS spiral above does not already hold, as a numbered series -->
+  <section class="series-sec wrap" id="cases">
+    <div class="sec-head">
+      <div><h2 class="sec-title" data-c="cases.title"></h2><p class="sec-sub" data-c="cases.sub"></p></div>
+      <div class="seat" data-look="surprised"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.cases"></p></div>
     </div>
-  </section>
-  <section class="showreel">
-    <div class="center reel-head"><span class="kicker"><span data-c="reel.kicker"></span></span><strong data-c="reel.title"></strong></div>
-    <div class="reel-frame" data-showreel></div>
-    <div class="reel-cap"><span data-c="showreel.caption"></span><a href="films.html" data-c="showreel.linkLabel"></a></div>
+    <div class="series-grid" data-series></div>
+    <p class="more"><a class="link-arrow" href="case-studies.html" data-tip="cases" data-c="cases.allCta"></a></p>
   </section>
 
-  <!-- 05 Cases -->
-  <section class="explore wrap" id="cases">
-    <div class="seat center" data-look="surprised"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.cases"></p></div>
-    <div class="center" style="margin-top:40px"><span class="kicker"><span data-c="cases.kicker"></span></span></div>
-    <div class="head"><strong data-c="cases.title"></strong><p data-c="cases.sub"></p></div>
-    <div class="cards" data-cards="cases"></div>
-    <p class="center more"><a class="link-arrow" href="case-studies.html" data-tip="cases" data-c="cases.allCta"></a></p>
-  </section>
-
-  <!-- 06 Career, then education -->
-  <section class="chapters" id="career">
+  <!-- 06 Career: the jobs on the left, the one being read in the middle, its photo on the right. Then education. -->
+  <section class="career" id="career">
     <div class="chap-run" data-chap-run>
-      <div class="chap-pin">
-        <div class="center"><span class="kicker"><span data-c="chapters.kicker"></span></span></div>
-        <p class="center chap-title" data-c="chapters.title"></p>
-        <div class="chap-stage" data-chap-stage></div>
-        <div class="chap-text" data-chap-text></div>
-        <div class="chap-ctrl"><button data-chap-prev aria-label="Previous job">&larr;</button><span data-chap-count></span><button data-chap-next aria-label="Next job">&rarr;</button></div>
-        <div class="seat" data-look="dizzy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.career"></p></div>
+      <div class="cr-pin wrap">
+        <div class="sec-head">
+          <div><h2 class="sec-title" data-c="chapters.title"></h2></div>
+          <div class="seat" data-look="skeptic"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.career"></p></div>
+        </div>
+        <div class="cr-body">
+          <ol class="cr-list" data-chap-list></ol>
+          <div class="cr-text" data-chap-text aria-live="polite"></div>
+          <div class="cr-stage" data-chap-stage></div>
+        </div>
+        <div class="cr-ctrl"><button data-chap-prev aria-label="Previous job">&larr;</button><span data-chap-count></span><button data-chap-next aria-label="Next job">&rarr;</button></div>
       </div>
     </div>
-    <div class="edu wrap" id="education">
-      <div class="seat center" data-look="shy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.education"></p></div>
-      <p class="center edu-title" data-c="education.title"></p>
-      <ul class="stats" data-edu></ul>
-      <p class="center muted edu-close" data-c="education.closing"></p>
+  </section>
+
+  <!-- Education: three records on a shelf -->
+  <section class="edu-sec wrap" id="education">
+    <div class="sec-head">
+      <div><h2 class="sec-title" data-c="education.title"></h2><p class="sec-sub" data-c="education.closing"></p></div>
+      <div class="seat" data-look="shy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.education"></p></div>
     </div>
+    <div class="shelf" data-edu></div>
   </section>
 
   <!-- 07 Lab -->
-  <section class="explore wrap" id="lab">
-    <div class="seat center" data-look="smug"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.lab"></p></div>
-    <div class="center" style="margin-top:40px"><span class="kicker"><span data-c="lab.kicker"></span></span></div>
-    <div class="head"><strong data-c="lab.title"></strong><p data-c="lab.sub"></p></div>
-    <div class="cards" data-cards="lab"></div>
-    <a class="article-card" href="lab.html" data-tip="lab"><span class="thumb">&#8734;</span><span><b data-c="lab.openTitle"></b><small data-c="lab.openSub"></small></span><span class="muted">&#8599;</span></a>
-  </section>
-
-  <!-- 08 About -->
-  <section class="explore about wrap" id="about">
-    <div class="seat center" data-look="happy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.about"></p></div>
-    <div class="center" style="margin-top:40px"><span class="kicker"><span data-c="about.kicker"></span></span></div>
-    <div class="head"><strong data-c="about.title"></strong></div>
-    <div class="life" data-life></div>
-    <div class="head mentors-head"><strong data-c="about.mentorsTitle"></strong></div>
-    <ul class="mentors" data-mentors></ul>
-  </section>
-
-  <!-- 09 Contact -->
-  <section class="closing wrap" id="contact">
-    <div class="seat" data-look="wink"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.contact"></p></div>
-    <div class="kicker-row"><span class="kicker"><span data-c="closing.line"></span></span></div>
-    <h2 data-c="closing.title"></h2>
-    <p data-c="closing.sub"></p>
-    <div class="ctas"><a class="btn-chrome" data-mail data-tip="contact" data-c="closing.cta"></a><a class="link-arrow" data-linkedin target="_blank" rel="noopener noreferrer">LinkedIn &#8599;</a><a class="link-arrow" data-cv data-c="closing.cv"></a></div>
-    <p class="callback" data-c="buddy.callback"></p>
-    <div class="outro">
-      <div class="seat" data-look="happy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.outro"></p></div>
-      <p><span data-c="closing.outro"></span> <a data-mail data-tip="contact">Get in touch &#8599;</a></p>
+  <section class="lab-sec wrap" id="lab">
+    <div class="sec-head">
+      <div><h2 class="sec-title" data-c="lab.title"></h2><p class="sec-sub" data-c="lab.sub"></p></div>
+      <div class="seat" data-look="smug"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.lab"></p></div>
     </div>
-    <footer class="foot">
-      <span>&copy; 2026 <span data-c="person.name"></span> &middot; <a data-linkedin target="_blank" rel="noopener">LinkedIn</a> &middot; <a href="films.html">Films</a> &middot; <span data-c="footer.line"></span></span>
-      <span class="npx">AK. / Imagined by Akshaan</span>
-    </footer>
+    <div class="lab-cards" data-cards="lab"></div>
+    <a class="lab-open" href="lab.html" data-tip="lab"><span><b data-c="lab.openTitle"></b><small data-c="lab.openSub"></small></span><i aria-hidden="true">&#8599;</i></a>
+  </section>
+
+  <!-- 08 About: photographs pinned up, a small note beside them, and the people who shaped his thinking -->
+  <section class="about-sec wrap" id="about">
+    <div class="about-grid">
+      <div class="pinboard" data-life></div>
+      <div class="about-side">
+        <div class="seat" data-look="happy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.about"></p></div>
+        <p class="pinned-note" data-c="about.title"></p>
+        <h3 class="mentors-title" data-c="about.mentorsTitle"></h3>
+        <ul class="mentors" data-mentors></ul>
+      </div>
+    </div>
   </section>
 </main>
 
+<!-- 09 Contact, as the footer -->
+<footer class="site-foot" id="contact">
+  <div class="wrap">
+    <div class="sf-top">
+      <div class="sf-main">
+        <p class="sf-kicker" data-c="closing.line"></p>
+        <h2 data-c="closing.title"></h2>
+        <p class="sf-sub" data-c="closing.sub"></p>
+        <div class="ctas"><a class="btn-chrome" data-mail data-tip="contact" data-c="closing.cta"></a><a class="link-arrow" data-linkedin target="_blank" rel="noopener noreferrer">LinkedIn &#8599;</a><a class="link-arrow" data-cv data-c="closing.cv"></a></div>
+      </div>
+      <div class="sf-side">
+        <div class="seat" data-look="wink"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.contact"></p></div>
+        <nav class="sf-links" aria-label="More"><a href="films.html">Films</a><a href="case-studies.html">Case studies</a><a href="lab.html">Lab</a><a href="#top">Back to top &uarr;</a></nav>
+      </div>
+    </div>
+    <div class="sf-outro">
+      <div class="seat" data-look="happy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.outro"></p></div>
+      <p><span data-c="closing.outro"></span> <a data-mail data-tip="contact">Get in touch &#8599;</a></p>
+    </div>
+    <div class="sf-base">
+      <span>&copy; 2026 <span data-c="person.name"></span> &middot; <span data-c="footer.line"></span></span>
+      <span class="sf-callback" data-c="buddy.callback"></span>
+    </div>
+  </div>
+</footer>
+
+
 <div class="player" data-player role="dialog" aria-label="Film player"><button>Close &times;</button><video controls playsinline></video></div>
 
-<script src="content.js?v=1214e"></script>
-<script src="media.js?v=1214e"></script>
-<script src="voice/manifest.js?v=1214e"></script>
-<script src="js/cue.js?v=1214e"></script>
-<script src="js/helix.js?v=1214e"></script>
-<script src="js/app.js?v=1214e"></script>
+<script src="content.js?v=1214f"></script>
+<script src="media.js?v=1214f"></script>
+<script src="voice/manifest.js?v=1214f"></script>
+<script src="js/cue.js?v=1214f"></script>
+<script src="js/helix.js?v=1214f"></script>
+<script src="js/app.js?v=1214f"></script>
 </body>
 </html>
