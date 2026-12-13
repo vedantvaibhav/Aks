@@ -69,7 +69,7 @@
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheet.classList.contains('open')) menu(false); });
 
   /* ---------- How the phrases that matter are marked in the introduction, while it is being chosen ---------- */
-  var MARKS = [['silver', 'Silver'], ['bold', 'Bold'], ['pill', 'Soft pill'], ['invert', 'Inverted']];
+  var MARKS = [['yellow', 'Hand-drawn, yellow'], ['ink', 'Hand-drawn, ink'], ['violet', 'Hand-drawn, violet']];
   function markSet(id) {
     if (!MARKS.some(function (m) { return m[0] === id; })) id = MARKS[0][0];
     html.dataset.mark = id;
@@ -311,13 +311,75 @@
       return '<p>' + out + '</p>';
     }).join('');
     var ps = $$('p', track), words = ps.map(function (p) { return $$('span', p); }), ems = ps.map(function (p) { return $$('em', p); }), litN = ps.map(function () { return -1; });
+    // Hand-drawn marks, as on atulkhola.com: a loose loop drawn round a short phrase, a drawn line under a longer one,
+    // and a couple of glints where a loop closes. They draw themselves as the words are read.
+    var NS = 'http://www.w3.org/2000/svg', marksSvg = document.createElementNS(NS, 'svg'), allEms = [];
+    marksSvg.setAttribute('class', 'marks'); marksSvg.setAttribute('aria-hidden', 'true');
+    track.appendChild(marksSvg);
+    ems.forEach(function (list) { list.forEach(function (em) { allEms.push(em); }); });
+    function rnd(seed) { var x = Math.sin(seed * 999.13) * 43758.5453; return x - Math.floor(x); }
+    function smoothPath(pts) {                          // Catmull-Rom through the points, as cubic Béziers
+      var d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+      for (var i = 0; i < pts.length - 1; i++) {
+        var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+        d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' +
+          (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+      }
+      return d;
+    }
+    function loop(x, y, w, h, s) {                      // a little more than one turn, starting top left, never quite round
+      var cx = x + w / 2, cy = y + h / 2, rx = w / 2 + 9, ry = h / 2 + 5, pts = [], n = 22, a0 = Math.PI * 1.08;
+      for (var i = 0; i <= n; i++) {
+        var t = i / n, a = a0 + t * Math.PI * 2.18, wob = 1 + (rnd(s + i) - .5) * .08 + t * .07;
+        pts.push([cx + Math.cos(a) * rx * wob, cy + Math.sin(a) * ry * wob - t * 3]);
+      }
+      return smoothPath(pts);
+    }
+    function under(x, y, w, s) {                         // a quick pen line, a slight wave, lifting at the end
+      var pts = [], n = 8;
+      for (var i = 0; i <= n; i++) { var t = i / n; pts.push([x - 3 + t * (w + 8), y + Math.sin(t * Math.PI * 1.4 + s) * 1.6 + (rnd(s + i) - .5) * 1.4 - (t > .9 ? (t - .9) * 30 : 0)]); }
+      return smoothPath(pts);
+    }
+    function glint(x, y, r) { return 'M' + x + ' ' + (y - r) + 'L' + x + ' ' + (y + r) + 'M' + (x - r) + ' ' + y + 'L' + (x + r) + ' ' + y; }
+    function drawMarks() {
+      var base = track.getBoundingClientRect();
+      marksSvg.innerHTML = '';
+      marksSvg.setAttribute('width', track.offsetWidth); marksSvg.setAttribute('height', track.offsetHeight);
+      allEms.forEach(function (em, k) {
+        // the browser gives a box per word; join them into one box per line
+        var rects = [], g = document.createElementNS(NS, 'g'), html = '';
+        [].forEach.call(em.getClientRects(), function (r) {
+          if (!r.width) return;
+          var line = rects.filter(function (q) { return Math.abs(q.top - r.top) < 4; })[0];
+          if (line) { line.left = Math.min(line.left, r.left); line.right = Math.max(line.right, r.right); line.width = line.right - line.left; }
+          else rects.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height });
+        });
+        if (!rects.length) return;
+        var r0 = rects[0], short = rects.length === 1 && em.textContent.length <= 20;
+        if (short) {
+          var x = r0.left - base.left, y = r0.top - base.top, w = r0.width, h = r0.height;
+          html += '<path class="pen" d="' + loop(x, y + 2, w, h - 4, k * 7) + '"/>';
+          html += '<path class="glint" style="--gd:.55s" d="' + glint(x + w + 14, y - 4, 5) + '"/><path class="glint" style="--gd:.68s" d="' + glint(x + w + 24, y + 8, 3) + '"/>';
+        } else {
+          rects.forEach(function (r, j) { html += '<path class="pen" style="--pd:' + (j * .35) + 's" d="' + under(r.left - base.left, r.bottom - base.top + 1, r.width, k * 7 + j) + '"/>'; });
+        }
+        g.innerHTML = html;
+        marksSvg.appendChild(g);
+        [].forEach.call(g.querySelectorAll('.pen'), function (p) { var L = Math.ceil(p.getTotalLength()) + 2; p.style.strokeDasharray = L; p.style.setProperty('--len', L); });
+        em._mark = g;
+        if (em.classList.contains('lit')) g.classList.add('on');
+      });
+    }
+    drawMarks();
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(drawMarks);
+    addEventListener('resize', function () { clearTimeout(drawMarks.t); drawMarks.t = setTimeout(drawMarks, 150); });
     var statsEl = $('[data-stats]'), rowsHTML = '';
     story.forEach(function (s, i) { (s.record || []).forEach(function (r) { rowsHTML += '<li data-b="' + i + '"><span>' + esc(r.label) + '</span><b data-count="' + esc(r.value) + '">' + esc(r.value) + '</b></li>'; }); });
     statsEl.innerHTML = rowsHTML;
     var rowEls = $$('li', statsEl);
     // the photo groups: three small blocks each, tilted, dropped into the open space beside the text
     var SHOTS = M.shots || {}, shotsEl = $('[data-shots]'), SLOTS = [
-      { l: 2, t: 6, w: 34, r: -6 }, { l: 40, t: 0, w: 44, r: 4 }, { l: 58, t: 46, w: 32, r: -3 }
+      { l: 4, t: 0, w: 38, r: -6 }, { l: 52, t: 30, w: 44, r: 4 }, { l: 10, t: 64, w: 36, r: -3 }
     ], SHAPE = { tall: '4 / 5', wide: '4 / 3', square: '1 / 1' };
     shotsEl.innerHTML = Object.keys(SHOTS).map(function (k) {
       return SHOTS[k].map(function (sh, j) {
@@ -338,7 +400,7 @@
       var ws = words[i], n = Math.ceil(k * ws.length);
       if (litN[i] === n) return; litN[i] = n;
       ws.forEach(function (w, j) { w.classList.toggle('lit', j < n); });
-      ems[i].forEach(function (em) { em.classList.toggle('lit', em.lastElementChild.classList.contains('lit')); });
+      ems[i].forEach(function (em) { var on = em.lastElementChild.classList.contains('lit'); em.classList.toggle('lit', on); if (em._mark) em._mark.classList.toggle('on', on); });
     }
     function at(list, x) {                               // a position between two items' offsets
       var i = Math.max(0, Math.min(list.length - 1, Math.floor(x))), j = Math.min(list.length - 1, i + 1);

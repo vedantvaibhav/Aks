@@ -501,37 +501,21 @@ html.intro-on .intro-stage, .intro-stage.leave { display: flex; }
 .story-track p { margin: 0 0 1.25em; font-size: 22px; line-height: 1.55; letter-spacing: -.02em; color: var(--faint); transition: opacity .6s var(--ease); }
 .story-track span { transition: color .3s; }
 .story-track span.lit { color: var(--ink); }
-/* what matters gets a pen line under it, drawn left to right as it is read: a paper-coloured band over the line
-   shrinks away to the right */
-.story-track em { font-style: normal; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-/* Silver: once read, the phrase takes the chrome of the CV button and of Cue, and a light runs across it once */
-html[data-mark="silver"] .story-track em.lit span {
-  font-weight: 560; color: transparent; -webkit-background-clip: text; background-clip: text; background-repeat: no-repeat;
-  background-image:
-    linear-gradient(105deg, transparent 0%, transparent 40%, rgba(255,255,255,.95) 50%, transparent 60%, transparent 100%),
-    linear-gradient(180deg, #9b9ba1 0%, #4a4a50 44%, #121214 50%, #2c2c30 70%, #8a8a90 100%);
-  background-size: 300% 100%, 100% 100%; background-position: 140% 0, 0 0;
-  animation: sheen 4.5s cubic-bezier(.4, 0, .2, 1) .2s infinite;
-}
-@keyframes sheen { 0% { background-position: 140% 0, 0 0; } 40%, 100% { background-position: -40% 0, 0 0; } }
-/* Bold: the phrase is set heavier and darker than the rest of the line */
-html[data-mark="bold"] .story-track em span { font-weight: 600; letter-spacing: -.025em; }
-/* Soft pill: a pale rounded ground grows in behind the phrase */
-html[data-mark="pill"] .story-track em {
-  margin: 0 -.18em; padding: .02em .18em; border-radius: .32em;
-  background: linear-gradient(#efefea, #efefea) no-repeat left center / 0% 100%;
-  transition: background-size .7s cubic-bezier(.65, 0, .35, 1);
-}
-html[data-mark="pill"] .story-track em.lit { background-size: 100% 100%; }
-/* Inverted: an ink block wipes across and the phrase turns white on it */
-html[data-mark="invert"] .story-track em {
-  margin: 0 -.14em; padding: .04em .14em; border-radius: .18em;
-  background: linear-gradient(var(--ink), var(--ink)) no-repeat left center / 0% 100%;
-  transition: background-size .6s cubic-bezier(.65, 0, .35, 1);
-}
-html[data-mark="invert"] .story-track em.lit { background-size: 100% 100%; }
-html[data-mark="invert"] .story-track em.lit span { color: #fff; transition: color .3s .25s; }
-html:not(.motion) .story-track em { background-size: 100% 100%; }
+/* what matters gets a hand-drawn mark as it is read (drawn by app.js into .marks): a loop round a short phrase, a pen
+   line under a longer one, and a couple of glints where a loop closes */
+.story-track { position: relative; }
+.story-track em { font-style: normal; }
+:root { --mark: #f2b705; }
+html[data-mark="ink"] { --mark: #161615; }
+html[data-mark="violet"] { --mark: #8a3ffc; }
+.marks { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.marks path { fill: none; stroke: var(--mark); stroke-linecap: round; stroke-linejoin: round; }
+.marks .pen { stroke-width: 2.2; stroke-dashoffset: var(--len, 400); transition: stroke-dashoffset .25s ease-in; }
+.marks g.on .pen { stroke-dashoffset: 0; transition: stroke-dashoffset .75s cubic-bezier(.6, .05, .3, 1) var(--pd, 0s); }
+.marks .glint { stroke-width: 1.8; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.2) rotate(-30deg); transition: opacity .2s, transform .2s; }
+.marks g.on .glint { opacity: 1; transform: none; transition: opacity .3s var(--gd), transform .5s cubic-bezier(.34, 1.8, .64, 1) var(--gd); animation: twinkle 2.6s ease-in-out calc(var(--gd) + .6s) infinite; }
+@keyframes twinkle { 0%, 100% { opacity: 1; transform: none; } 50% { opacity: .35; transform: scale(.7) rotate(20deg); } }
+html:not(.motion) .marks .pen { stroke-dashoffset: 0; }
 .hero.pinned .hero-pin { position: sticky; top: 0; height: 100svh; }
 .hero.pinned .story-view { height: min(42svh, 420px); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); }
 .hero.pinned .story-track { will-change: transform; }
@@ -540,7 +524,7 @@ html:not(.motion) .story-track em { background-size: 100% 100%; }
 /* photo groups: small tilted blocks in the open space between the text and the record; a group drops in when its
    paragraph is read and clears away when the reading moves on */
 .hero-pin { position: relative; }
-.shots { position: absolute; left: 52%; top: 31%; width: 22%; height: 36%; pointer-events: none; z-index: 1; }
+.shots { position: absolute; left: 49%; top: 46%; width: 22%; height: 40%; pointer-events: none; z-index: 1; }   /* level with the paragraph being read */
 .shots figure {
   position: absolute; margin: 0; border-radius: 12px; overflow: hidden; background: var(--well);
   box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 14px 34px rgba(0,0,0,.14);
