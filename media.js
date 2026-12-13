@@ -36,17 +36,17 @@
     films: films,
     photos: photos,
     portrait: 'assets/akshaan.webp',                     // the small round photo beside the hello: black and white, cropped from `museum`
-    // One photo for each paragraph of the hero's story (null for none). They sit one below the other beside the text and
-    // glide up as the paragraphs are read, each with a short line under it. `at` says which part of the photo the frame keeps.
+    // A photo for some paragraphs of the hero's story (null for none): three is plenty. One at a time, small, at the top of
+    // its column; the next glides up into place as its paragraph comes in. `at` says which part of the photo the frame keeps.
     story: [
       { src: photos.camera, cap: 'On set, behind the camera.' },
-      { src: photos.summit, at: '75% 40%', cap: 'At the Tech & Innovation Summit, 2023.' },
-      { src: photos.techsparks, at: '80% 30%', cap: 'At YourStory TechSparks.' },
+      null,
+      null,
       { src: photos.monitor, cap: 'Particular about the edit. Still.' },
-      { src: photos.vr, cap: 'Building for headsets, too.' },
+      null,
       { src: photos.team, cap: 'The people who make the work.' },
-      { src: photos.museum, at: '62% 60%', cap: 'Borrowing ideas from the old masters.' },
-      { src: photos.aurora, at: '60% 60%', cap: 'Chasing the northern lights.' }
+      null,
+      null
     ],
     showreelVimeo: '1149425273',
     showreel: films.music.final,

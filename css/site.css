@@ -497,7 +497,7 @@ html.intro-on .intro-stage, .intro-stage.leave { display: flex; }
 /* The first screen: the introduction on the left, read a paragraph at a time; beside it photos one below the other, each with a
    line under it, above the record. `.pinned` is set while the screen is big enough to hold still. */
 /* three columns ending on one line: the text, its photos (level with it), and the record */
-.hero-main { display: grid; grid-template-columns: minmax(0, 560px) 230px 280px; justify-content: space-between; gap: 40px; align-items: end; min-height: 0; }
+.hero-main { display: grid; grid-template-columns: minmax(0, 560px) 190px 280px; justify-content: space-between; gap: 40px; align-items: end; min-height: 0; }
 .story { min-width: 0; }
 .story-track p { margin: 0 0 .7em; font-size: 22px; line-height: 1.42; letter-spacing: -.02em; color: var(--faint); transition: opacity .6s var(--ease); }
 .story-track span { transition: color .3s; }
@@ -538,10 +538,11 @@ html:not(.motion) .story-track em { background-size: 100% 100%; }
 .hero.pinned .story-track { will-change: transform; }
 .story-step { margin: 0 0 10px; font-size: 15px; color: var(--faint); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .story-step b { font-weight: 400; color: var(--ink); }
-.strip { height: min(42svh, 420px); margin-top: 32px; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 8%, #000 94%, transparent); mask-image: linear-gradient(transparent, #000 8%, #000 94%, transparent); }
+.photos { align-self: start; }
+.strip { height: 290px; margin-top: 32px; overflow: hidden; }
 .strip-track { will-change: transform; }
-.strip figure { margin: 0 0 26px; }
-.strip .ph { border-radius: 16px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--well); box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
+.strip figure { margin: 0 0 60px; }
+.strip .ph { border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 5; background: var(--well); box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
 .strip img { width: 100%; height: 100%; object-fit: cover; }
 .strip figcaption { margin-top: 10px; font-size: 13px; color: var(--muted); }
 .strip-track:empty, .strip:has(.strip-track:empty) { display: none; }

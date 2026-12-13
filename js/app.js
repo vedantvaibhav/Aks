@@ -133,11 +133,13 @@
   function revealAll() { $$('.reveal').forEach(function (el, i) { setTimeout(function () { el.classList.add('in'); }, i * 50); }); }
 
   /* ---------- Smooth scroll: wheel input eases toward its target (lerp .085, like the reference) ---------- */
+  var glideTo = function (y) { scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); };
   function smoothScroll() {
     if (reduce || matchMedia('(pointer: coarse)').matches) return;
     var target = scrollY, cur = scrollY, running = false, last = 0;
     function maxY() { return d.documentElement.scrollHeight - innerHeight; }
     function kick() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); } }
+    glideTo = function (y) { if (!running) cur = scrollY; target = clamp(y, 0, maxY()); kick(); };
     function step(now) {
       var dt = Math.min(.05, (now - last) / 1000); last = now;
       cur += (target - cur) * (1 - Math.exp(-.085 * 60 * dt));
@@ -390,12 +392,11 @@
       var k = 0; while (k < figs.length - 1 && figB[k + 1] <= g) k++;
       var q = figB[0] > g ? 0 : k + (k < figs.length - 1 ? clamp(g - (figB[k + 1] - 1), 0, 1) : 0);
       var fo = figs.map(function (f) { return f.offsetTop; });
-      var lineY = view.getBoundingClientRect().top + view.clientHeight * .24 - stripEl.parentNode.getBoundingClientRect().top;
-      var ft = Math.max(0, lineY) - at(fo, q);
+      var ft = -at(fo, q);
       sY = sY == null ? ft : sY + (ft - sY) * .16;
       if (Math.abs(ft - sY) < .2) sY = ft;
       stripEl.style.transform = 'translate3d(0,' + sY.toFixed(2) + 'px,0)';
-      fade(figs, opF, q, .1, .72, true);
+      fade(figs, opF, q, 0, 0, true);
     }
     function heroMode() {
       // the screen holds still on anything wider than a phone and tall enough to fit both columns
@@ -405,6 +406,28 @@
       if (!pinned) { track.style.transform = stripEl.style.transform = ''; ps.concat(figs).forEach(function (el) { el.style.opacity = ''; }); opP = []; opF = []; tY = sY = null; }
     }
     heroMode(); addEventListener('resize', heroMode);
+    // When the scroll stops inside the first screen it settles on a paragraph, fully read: the next one if the scroll went
+    // down, the one before if it went up. A big flick carries past several and settles on the next one after where it
+    // stopped; once past the last paragraph the page is free to leave.
+    var snapT = 0, snapFrom = null;
+    function snapHero() {
+      var from = snapFrom; snapFrom = null;
+      if (!pinned || reduce || html.classList.contains('intro-on')) return;
+      var top = heroEl.getBoundingClientRect().top + scrollY, span = heroEl.offsetHeight - innerHeight, y = scrollY - top;
+      if (y < 2 || y > span - 2) return;
+      var rests = story.map(function (s, b) { return (CUM[b] + (b ? READ * W[b] : 0)) / TOTAL * span; });
+      if (y > rests[rests.length - 1] + 4) return;
+      var moved = from == null ? 0 : y - (from - top), to = null, i;
+      if (moved > 3) { for (i = 0; i < rests.length; i++) if (rests[i] >= y - 2) { to = rests[i]; break; } }
+      else if (moved < -3) { for (i = rests.length - 1; i >= 0; i--) if (rests[i] <= y + 2) { to = rests[i]; break; } }
+      else { to = rests.reduce(function (a, r) { return Math.abs(r - y) < Math.abs(a - y) ? r : a; }, rests[0]); }
+      if (to != null && Math.abs(to - y) > 2) glideTo(top + to);
+    }
+    addEventListener('scroll', function () {
+      if (snapFrom == null) snapFrom = lastRestY;
+      clearTimeout(snapT); snapT = setTimeout(function () { snapHero(); lastRestY = scrollY; }, 220);
+    }, { passive: true });
+    var lastRestY = scrollY;
     if (reduce) { ps.forEach(function (p, i) { light(i, 1); }); rowEls.forEach(function (li) { li.classList.add('on'); }); stepEl.hidden = true; }
     else setBeat(0);
 
