@@ -19,7 +19,8 @@ Run it once and leave it open (on a Mac you can double-click `Preview.command` i
 - `media.js`: links to film, image and showreel media.
 - `js/cue.js`: Cue, the narrator. The body, face and outfits are ray-traced in one WebGL shader, so they turn together in 3D. Also seat following, sound and voice.
 - `js/helix.js`: the ShopOS work as a spiral of cards that breaks into print grain at its edges (a plain-JavaScript port of the dither helix carousel reference; WebGL2, with a plain list as the fallback).
-- The films globe (in `js/app.js` and `css/site.css`): the film stills lie in small plots on a very large sphere seen from just above it. Scrolling rolls it toward you, dragging turns it any way (sideways on a phone), and it drifts when left alone. After labs.griflan.com; our own CSS 3D build.
+- The films section (in `js/app.js` and `css/site.css`) has two versions while one is being chosen, switched from the sound button's menu or with `?films=strips` / `?films=globe`. Strips: three strips of 35mm film whose frames are the films, running past as you scroll (after the illustration on shopos.ai/about-us). Globe: the stills in small plots on a very large sphere you can drag (after labs.griflan.com). Both are our own CSS builds.
+- The brands grid: Cue on the left, twelve squares of logos on the right; every couple of seconds one square swaps to a brand not on show (after mysa.io).
 - `assets/brands/`: official brand logos (Wikimedia Commons, the Katalog site). A brand without a file shows its name in type; add the file and a line in `media.js` → `logos`.
 - `js/app.js`: page behaviour (Cue's hello, the scroll-read first screen, navigation, each section, films page, player).
 - `css/site.css`: the original styles, plus a block at the end for what the new order needs (Cue's hello, the first screen, voice list, phone fixes). `css/pages.css`: case studies, Lab and 404.

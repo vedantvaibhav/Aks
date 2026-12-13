@@ -81,6 +81,20 @@
     markSet(q ? q[1] : saved || MARKS[0][0]);
   })();
 
+  /* ---------- The films section comes in two versions while one is being chosen: strips of film, or the globe ---------- */
+  var FILMS = [['strips', 'Film strips'], ['globe', 'Globe']];
+  function filmsSet(id) {
+    if (!FILMS.some(function (m) { return m[0] === id; })) id = FILMS[0][0];
+    html.dataset.filmsec = id;
+    try { localStorage.setItem('aks-films', id); } catch (e) {}
+    d.dispatchEvent(new CustomEvent('films-change'));
+  }
+  (function () {
+    var q = /[?&]films=(\w+)/.exec(location.search), saved = null;
+    try { saved = localStorage.getItem('aks-films'); } catch (e) {}
+    filmsSet(q ? q[1] : saved || FILMS[0][0]);
+  })();
+
   /* ---------- Sound: off until the visitor turns it on; captions always show.
      While Cue's voice and look are still being chosen, the sound button opens a short list of the candidates. ---------- */
   var sndBtn = $('.nav [data-sound-toggle]'), pop = $('[data-voice-pop]');
@@ -91,6 +105,7 @@
     $$('[data-voice]', pop).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.voice ? Sound.on && b.dataset.voice === Voice.id : !Sound.on)); });
     $$('[data-style]', pop).forEach(function (b) { b.setAttribute('aria-pressed', String(window.Cue && b.dataset.style === Cue.currentStyle())); });
     $$('[data-mark]', pop).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mark === html.dataset.mark)); });
+    $$('[data-filmsec]', pop).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.filmsec === html.dataset.filmsec)); });
   }
   function popOpen(open) { pop.hidden = !open; sndBtn.setAttribute('aria-expanded', String(open)); }
   if (pop) {
@@ -98,12 +113,14 @@
       Voice.list.map(function (v, i) { return '<button type="button" data-voice="' + esc(v.id) + '"><b>' + (i + 1) + '</b>' + esc(v.label) + '</button>'; }).join('') +
       (window.Cue ? '<p>Cue\'s look</p>' + Cue.styles.map(function (s) { return '<button type="button" data-style="' + s.id + '">' + esc(s.label) + '</button>'; }).join('') : '') +
       (page === 'home' ? '<p>Highlights</p>' + MARKS.map(function (m) { return '<button type="button" data-mark="' + m[0] + '">' + esc(m[1]) + '</button>'; }).join('') : '') +
-      '<small>Here while the voice, look and highlights are being chosen.</small>';
+      (page === 'home' ? '<p>Films section</p>' + FILMS.map(function (m) { return '<button type="button" data-filmsec="' + m[0] + '">' + esc(m[1]) + '</button>'; }).join('') : '') +
+      '<small>Here while the voice, look, highlights and films section are being chosen.</small>';
     sndBtn.addEventListener('click', function (e) { e.stopPropagation(); popOpen(pop.hidden); });
     pop.addEventListener('click', function (e) {
       e.stopPropagation();
       var b = e.target.closest('button'); if (!b) return;
       if (b.dataset.mark) { markSet(b.dataset.mark); Sound.tick(); }
+      else if (b.dataset.filmsec) { filmsSet(b.dataset.filmsec); Sound.tick(); }
       else if (b.dataset.style) { Cue.style(b.dataset.style); Sound.pop(); }
       else if (!b.dataset.voice) Sound.set(false);
       else { Voice.use(b.dataset.voice); if (Sound.on) Cue.replay(); else Sound.set(true); }
@@ -365,7 +382,7 @@
   if (page === 'films') films();
   if (page === 'sub') started.then(revealAll);
   groupReveal(page === 'home'
-    ? '.helix, .clients h4, .clients-note, .chapters .kicker, .chap-title, .chap-text, .chap-ctrl, .edu-title, .edu .stats, .edu-close, .reel-head, .reel-cap, .explore .kicker, .explore .head, .cards > .card, .explore > .article-card, .explore .more, .life > *, .mentors, .closing .kicker-row, .closing > h2, .closing > p, .closing > .ctas, .outro, .foot'
+    ? '.helix, .clients-side, .logo-grid, .chapters .kicker, .chap-title, .chap-text, .chap-ctrl, .edu-title, .edu .stats, .edu-close, .reel-head, .reel-cap, .explore .kicker, .explore .head, .cards > .card, .explore > .article-card, .explore .more, .life > *, .mentors, .closing .kicker-row, .closing > h2, .closing > p, .closing > .ctas, .outro, .foot'
     : page === 'films' ? '.fsec-head, .fgrid > .film, .series > h3, .series > p, .closing > h2, .closing > p, .foot'
       : '.cs-hero > *:not(.seat), .cs-section > *:not(.seat), .cs-foot > *, .foot');
 
@@ -762,12 +779,15 @@
       limbEl.querySelector('.limb-line').setAttribute('d', 'M' + pts.join(' L'));
       G.dirty = true;
     }
-    globeFit();
-    addEventListener('resize', globeFit);
+    function globeOn() { return html.dataset.filmsec === 'globe'; }
+    if (globeOn()) globeFit();
+    addEventListener('resize', function () { if (globeOn()) globeFit(); });
+    d.addEventListener('films-change', function () { if (globeOn()) { gPanY = null; globeFit(); } });
     if (hintEl && matchMedia('(pointer: coarse)').matches) hintEl.lastChild.textContent = 'Swipe sideways to look around';
     function mod(a, n) { return ((a % n) + n) % n; }
     var gPanX = 0, gPanY = null, gUserX = 0, gUserY = 0, gVX = 0, gVY = 0, gDrag = null, gHover = false, gT = 0, gLastX = 1e9, gLastY = 1e9, gBlock = 0;
     function floorFrame() {
+      if (!globeOn()) { stripFrame(); return; }
       var rc = reelSec.getBoundingClientRect();
       if (rc.bottom < -60 || rc.top > innerHeight + 60) { gT = 0; return; }
       var now = performance.now(), dt = gT ? Math.min(50, now - gT) : 16; gT = now;
@@ -836,20 +856,57 @@
     floorEl.addEventListener('pointerleave', function () { gHover = false; });
     // a sideways swipe on a trackpad turns it too
     floorEl.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { gUserX -= e.deltaX * 1.2 / G.k; if (hintEl) hintEl.classList.add('gone'); } }, { passive: true });
-    // a tile plays its film while the pointer rests on it
-    globeEl.addEventListener('pointerover', function (e) {
-      var t = e.target.closest && e.target.closest('.ftile[data-video]');
-      if (!t || e.pointerType !== 'mouse' || reduce || gDrag || t.querySelector('video')) return;
-      var v = d.createElement('video');
-      v.muted = true; v.loop = true; v.playsInline = true; v.src = t.dataset.video;
-      t.appendChild(v);
-      v.play().then(function () { v.classList.add('on'); }).catch(function () {});
-    });
-    globeEl.addEventListener('pointerout', function (e) {
-      var t = e.target.closest && e.target.closest('.ftile[data-video]');
-      if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return;
-      var v = t.querySelector('video'); if (v) { v.pause(); t.removeChild(v); }
-    });
+    // a tile, or a frame of film, plays its film while the pointer rests on it
+    function playOnHover(host, sel) {
+      host.addEventListener('pointerover', function (e) {
+        var t = e.target.closest && e.target.closest(sel);
+        if (!t || e.pointerType !== 'mouse' || reduce || gDrag || t.querySelector('video')) return;
+        var v = d.createElement('video');
+        v.muted = true; v.loop = true; v.playsInline = true; v.src = t.dataset.video;
+        t.appendChild(v);
+        v.play().then(function () { v.classList.add('on'); }).catch(function () {});
+      });
+      host.addEventListener('pointerout', function (e) {
+        var t = e.target.closest && e.target.closest(sel);
+        if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return;
+        var v = t.querySelector('video'); if (v) { v.pause(); t.removeChild(v); }
+      });
+    }
+    playOnHover(globeEl, '.ftile[data-video]');
+
+    /* The other version of 04 Films: three strips of 35mm film, after the illustration on shopos.ai/about-us. Every
+       frame is a film; the strips run past as you scroll, the middle one the other way, and creep along when left
+       alone. A frame plays while the pointer rests on it. */
+    var stripsEl = $('[data-strips]'), SN = 3, stripRuns = [], sDrift = 0, sT = 0, sHover = false, sY = null;
+    (function () {
+      var per = Math.ceil(pool.length / SN), h = '';
+      for (var sn = 0; sn < SN; sn++) {
+        var fr = '';
+        for (var rp = 0; rp < 2; rp++) for (var n = 0; n < per; n++) {            // the run is laid out twice so it can loop
+          var c = pool[(sn + n * SN) % pool.length];
+          fr += '<a class="sframe" href="films.html" data-video="' + c.video + '" tabindex="-1" draggable="false"' + (rp ? ' aria-hidden="true"' : '') + '><img src="' + c.poster + '" alt="" loading="lazy" decoding="async" draggable="false"><i>' + (11 + sn * 7 + n) + '</i></a>';
+        }
+        h += '<div class="strip"><div class="strip-run">' + fr + '</div></div>';
+      }
+      stripsEl.innerHTML = h;
+      stripRuns = $$('.strip-run', stripsEl);
+    })();
+    stripsEl.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') sHover = true; });
+    stripsEl.addEventListener('pointerleave', function () { sHover = false; });
+    playOnHover(stripsEl, '.sframe[data-video]');
+    var S_SPEED = [1, -.8, 1.15], S_START = [.1, .55, .3];
+    function stripFrame() {
+      var rc = reelSec.getBoundingClientRect();
+      if (rc.bottom < -60 || rc.top > innerHeight + 60) { sT = 0; return; }
+      var now = performance.now(), dt = sT ? Math.min(50, now - sT) : 16; sT = now;
+      if (!sHover && !reduce) sDrift += dt * .018;
+      var ty = (reduce ? 0 : progress(reelSec)) * innerHeight * 1.9 + sDrift;
+      sY = sY == null ? ty : sY + (ty - sY) * .16;
+      for (var n = 0; n < stripRuns.length; n++) {
+        var run = stripRuns[n], loop = run.offsetHeight / 2; if (!loop) continue;
+        run.style.transform = 'translate3d(0,' + (-mod(sY * S_SPEED[n] + S_START[n] * loop, loop)).toFixed(1) + 'px,0)';
+      }
+    }
 
     /* Brand dial */
     var dItems = C.dial.items, nD = dItems.length, step = 12, face = $('[data-dial-face]'), fh = '';
@@ -889,11 +946,36 @@
     }, { passive: true });
 
 
-    /* Train: two rows of names, drifting opposite ways */
-    C.clients.rows.forEach(function (row, i) {
-      var names = row.map(function (n) { return '<span>' + brandMark(n) + '</span>'; }).join('');
-      $('[data-train="' + i + '"]').innerHTML = names + names;
-    });
+    /* Brands: a grid of squares, after mysa.io. Twelve names show at a time; every couple of seconds one square lets its
+       name go and takes one that is not on show, so all of them come round. Cue sits beside the grid and looks at the
+       square that changes. */
+    var gridEl = $('[data-logo-grid]'), allBrands = [].concat.apply([], C.clients.rows), CELLS = 12;
+    // logos first in the opening set, then the rest wait their turn
+    allBrands.sort(function (a, b) { return (LOGOS[b] ? 1 : 0) - (LOGOS[a] ? 1 : 0); });
+    var shown = allBrands.slice(0, CELLS), waiting = allBrands.slice(CELLS), lastCell = -1, gridSeen = false;
+    function mark(name) { return '<span class="lmark">' + brandMark(name) + '</span>'; }
+    gridEl.innerHTML = shown.map(function (n) { return '<div class="lcell">' + mark(n).replace('lmark', 'lmark in') + '</div>'; }).join('');
+    var lcells = [].slice.call(gridEl.children);
+    function swapLogo() {
+      if (d.hidden || !gridSeen || !waiting.length) return;
+      var open = []; lcells.forEach(function (c, i) { if (i !== lastCell && c.offsetParent) open.push(i); });
+      if (!open.length) return;
+      var i = open[Math.floor(Math.random() * open.length)], cell = lcells[i], old = cell.querySelector('.lmark.in');
+      var next = waiting.shift(); waiting.push(shown[i]); shown[i] = next; lastCell = i;
+      cell.insertAdjacentHTML('beforeend', mark(next));
+      var neu = cell.lastChild;
+      requestAnimationFrame(function () { requestAnimationFrame(function () { if (old) { old.classList.remove('in'); old.classList.add('out'); } neu.classList.add('in'); }); });
+      setTimeout(function () { if (old && old.parentNode) old.parentNode.removeChild(old); }, 700);
+      // Cue glances at it, if it is sitting here
+      var seat = $('.clients .seat');
+      if (cueOk && Cue.at() === seat) {
+        var a = seat.querySelector('.seat-slot').getBoundingClientRect(), b2 = cell.getBoundingClientRect();
+        var dx = b2.left + b2.width / 2 - (a.left + a.width / 2), dy = b2.top + b2.height / 2 - (a.top + a.height / 2), len = Math.sqrt(dx * dx + dy * dy) || 1;
+        Cue.gaze(dx / len * .9, dy / len * .7, 320, 1300);
+      }
+    }
+    new IntersectionObserver(function (es) { gridSeen = es[0].isIntersecting; }, { threshold: .15 }).observe(gridEl);
+    if (!reduce) setInterval(swapLogo, 1700);
 
     /* 06 Career: the chapter carousel */
     var ch = C.chapters.items, cur = 0, stage = $('[data-chap-stage]');

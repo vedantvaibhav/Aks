@@ -462,7 +462,7 @@
     look(seat.dataset.look || 'normal');
     seat.classList.add('said');                         // a line only shows once Cue is there to say it
     if (seat.dataset.spoken) return; seat.dataset.spoken = '1';
-    sayLine(seat.querySelector('.seat-say'));
+    var say = seat.querySelector('.seat-say'); if (say) sayLine(say);
   }
   // turning the voice on says the line Cue is sitting next to, out loud
   document.addEventListener('sound-change', function (e) { if (e.detail) setTimeout(replay, 350); });
@@ -610,7 +610,7 @@
   function replay() {
     if (!active) return;
     var say = active.querySelector('.seat-say');
-    setLine(say, say.dataset.line); sayLine(say);
+    if (say) { setLine(say, say.dataset.line); sayLine(say); }
   }
   // Cue's looks: a shape (orb or ghost) and a fill (chrome, aurora, iris)
   var LOOKSETS = [
