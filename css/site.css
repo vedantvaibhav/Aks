@@ -500,6 +500,9 @@ html.intro-on .intro-stage, .intro-stage.leave { display: flex; }
 .story { min-width: 0; }
 .story-track p { margin: 0 0 1.25em; font-size: 22px; line-height: 1.55; letter-spacing: -.02em; color: var(--faint); transition: opacity .6s var(--ease); }
 .story-track span { transition: color .25s var(--ease); }
+/* landing on a paragraph: it settles into place with a small give, like a detent */
+.story-track p.settle { animation: settle .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes settle { 0% { transform: translateY(7px); } 100% { transform: none; } }
 .story-track span.lit { color: var(--ink); }
 /* what matters gets a hand-drawn mark as it is read (drawn by app.js into .marks): a loop round a short phrase, a pen
    line under a longer one, and a couple of glints where a loop closes */

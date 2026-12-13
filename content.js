@@ -76,9 +76,9 @@ window.CONTENT = {
     story: [
       { text: "For over 8 years, I've turned complex ideas into stories, *directed films*, built *creative businesses* and led multidisciplinary teams across *AI, AR and VR*.",
         wear: "none", record: [{ label: "Years telling stories", value: "8+" }, { label: "Fiction and branded films", value: "100+" }] },
-      { text: "A B.A. in Hindustani Classical Music, a B.E. in Mechanical Engineering from Thapar, and Management in Creative Businesses at IIM Ahmedabad. An unusual combination. Surprisingly useful.",
+      { text: "A B.A. in Hindustani Classical Music, a B.E. in Mechanical Engineering from Thapar, and Management in Creative Businesses at *IIM Ahmedabad*. An unusual combination. Surprisingly useful.",
         wear: "gradcap", record: [{ label: "Disciplines studied", value: "3" }] },
-      { text: "Music taught me emotion. Engineering taught me systems. Entrepreneurship taught me that both need to make commercial sense.",
+      { text: "Music taught me emotion. Engineering taught me systems. *Entrepreneurship* taught me that both need to make commercial sense.",
         wear: "phones" },
       { text: "I've built a creative business from scratch and worked with global brands. I still write scripts, direct films and build workflows. Leadership hasn't cured me of being particular about the edit.",
         wear: "hardhat", record: [{ label: "Views on Creatiwe campaigns", value: "150M+" }, { label: "Programmes delivered at Creatiwe", value: "120+" }] },

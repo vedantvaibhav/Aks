@@ -134,6 +134,7 @@
 
   /* ---------- Smooth scroll: wheel input eases toward its target (lerp .085, like the reference) ---------- */
   var glideTo = function (y) { scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); };
+  var wheelGuard = null;                               // set by the first screen: returns true when it has used the wheel event
   function smoothScroll() {
     if (reduce || matchMedia('(pointer: coarse)').matches) return;
     var target = scrollY, cur = scrollY, running = false, last = 0;
@@ -153,6 +154,7 @@
       var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
       if (Math.abs(e.deltaX) > Math.abs(dy)) return;
       e.preventDefault();
+      if (wheelGuard && wheelGuard(dy)) return;
       if (!running) cur = target = scrollY;
       target = clamp(target + dy * .9, 0, maxY());
       kick();
@@ -319,7 +321,7 @@
     var NS = 'http://www.w3.org/2000/svg', marksSvg = document.createElementNS(NS, 'svg'), allEms = [];
     marksSvg.setAttribute('class', 'marks'); marksSvg.setAttribute('aria-hidden', 'true');
     track.appendChild(marksSvg);
-    ems.forEach(function (list) { list.forEach(function (em) { allEms.push(em); }); });
+    ems.forEach(function (list, pi) { list.forEach(function (em) { em._pi = pi; allEms.push(em); }); });
     function rnd(seed) { var x = Math.sin(seed * 999.13) * 43758.5453; return x - Math.floor(x); }
     function smoothPath(pts) {                          // Catmull-Rom through the points, as cubic Béziers
       var d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
@@ -367,6 +369,8 @@
           rects.forEach(function (r, j) { html += '<path class="pen" style="--pd:' + (j * .35) + 's" d="' + under(r.left - base.left, r.bottom - base.top + 1, r.width, k * 7 + j) + '"/>'; });
         }
         g.innerHTML = html;
+        g.dataset.p = em._pi;
+        if (opP && opP[em._pi] != null) g.style.opacity = opP[em._pi];
         marksSvg.appendChild(g);
         [].forEach.call(g.querySelectorAll('.pen'), function (p) { var L = Math.ceil(p.getTotalLength()) + 2; p.style.strokeDasharray = L; p.style.setProperty('--len', L); });
         em._mark = g;
@@ -441,7 +445,11 @@
       });
       stepEl.innerHTML = '<b>' + two(b + 1) + '</b> / ' + two(SN);
       shotEls.forEach(function (f) { f.classList.toggle('on', heroLive && +f.dataset.b === b); });
-      if (!first && heroLive) { Sound.tick(); dress(); }
+      if (!first && heroLive) {
+        Sound.tick(); dress();
+        if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
+        var cp = ps[b]; cp.classList.remove('settle'); void cp.offsetWidth; cp.classList.add('settle');
+      }
     }
     function heroFrame(vh) {
       if (reduce) return;
@@ -468,6 +476,7 @@
       if (Math.abs(target - tY) < .2) tY = target;
       track.style.transform = 'translate3d(0,' + tY.toFixed(2) + 'px,0)';
       fade(ps, opP, g, 0, .28);   // read ones are gone, upcoming ones stay faint
+      [].forEach.call(marksSvg.children, function (mg) { var o = opP[+mg.dataset.p]; if (o != null) mg.style.opacity = o; });   // and their marks with them
     }
     function heroMode() {
       // the screen holds still on anything wider than a phone and tall enough to fit both columns
@@ -480,6 +489,34 @@
     // When the scroll stops inside the first screen it settles on a paragraph, fully read: the next one if the scroll went
     // down, the one before if it went up. A big flick carries past several and settles on the next one after where it
     // stopped; once past the last paragraph the page is free to leave.
+    // The wheel inside the first screen moves exactly one paragraph per gesture, then holds still until the gesture's
+    // momentum has died away, so each paragraph locks into place. Past the last paragraph (or above the first) the
+    // page scrolls on as normal. Keys and the scrollbar still settle through snapHero below.
+    var acc = 0, lockUntil = 0, stepAt = 0, lastWheel = 0, lastAbs = 0;
+    wheelGuard = function (dy) {
+      if (!pinned || reduce || html.classList.contains('intro-on')) return false;
+      var top = heroEl.getBoundingClientRect().top + scrollY, span = heroEl.offsetHeight - innerHeight, y = scrollY - top;
+      var rests = story.map(function (s, b) { return (CUM[b] + (b ? READ * W[b] : 0)) / TOTAL * span; });
+      var now = performance.now(), last = rests.length - 1;
+      if (y < -2 || y > rests[last] + 6) return false;
+      var ci = 0; rests.forEach(function (r, i) { if (Math.abs(r - y) < Math.abs(rests[ci] - y)) ci = i; });
+      if (now < lockUntil) {
+        // the same gesture still running (its momentum decays): swallow it. A fresh, stronger swipe starts a new step.
+        var surge = Math.abs(dy) > lastAbs * 1.6 + 4 && now - stepAt > 380;
+        lastAbs = Math.abs(dy); lastWheel = now;
+        if (!surge) { lockUntil = Math.max(lockUntil, now + 140); return true; }
+        acc = 0;
+      }
+      lastWheel = now; lastAbs = Math.abs(dy);
+      if (dy > 0 && ci === last && y >= rests[last] - 2) return false;   // reading done: let the page go on
+      if (dy < 0 && ci === 0 && y <= 2) return false;
+      acc += dy;
+      if (Math.abs(acc) < 18) return true;               // a nudge too small to count yet
+      var to = clamp(ci + (acc > 0 ? 1 : -1), 0, last);
+      acc = 0; stepAt = now; lockUntil = now + 620;
+      glideTo(top + rests[to]);
+      return true;
+    };
     var snapT = 0, snapFrom = null;
     function snapHero() {
       var from = snapFrom; snapFrom = null;
