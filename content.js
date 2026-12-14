@@ -248,7 +248,9 @@ title: "Building a creative business inside an AI company.",
     // learning that is not a qualification: a card after the books
     internet: {
       title: "The internet was my other university.",
-      text: "Some of my best teachers never knew they were teaching me. From Unreal Engine and interface design to cinematography and AI, I owe much of my practical education to the people who shared what they knew online. Thank you, YouTube, Discord, Substack and the countless independent creators who made learning accessible.",
+      // short enough to read at a glance: it is written by hand on a note
+      text: "Thank you, YouTube, Discord, Substack and every creator who taught me without knowing it.",
+      long: "Some of my best teachers never knew they were teaching me. From Unreal Engine and interface design to cinematography and AI, I owe much of my practical education to the people who shared what they knew online. Thank you, YouTube, Discord, Substack and the countless independent creators who made learning accessible.",   // the full version (not shown)
       tags: ["Unreal Engine", "UI/UX", "Filmmaking", "Cinematography", "Prompt design"]
     }
   },

@@ -985,18 +985,21 @@
     // Browsers keep a page quiet until the visitor has touched it. When that happens the line shows as text, a small
     // "tap to hear Cue" pill appears, and the first tap or key anywhere unlocks the voice and says the line again.
     var waiting = false, EVS = ['pointerdown', 'keydown', 'touchend'];
+    var pillT = 0, pillScroll = null;
     function held() {
-      if (waiting) return; waiting = true;
+      if (!waiting) { waiting = true; EVS.forEach(function (ev) { addEventListener(ev, unlock, true); }); }
+      // The pill is an offer, not a fixture: it goes after a while or once the visitor has scrolled on (a tap still
+      // unlocks the voice), and it comes back with the next line the browser holds back, so the quiet is never a mystery.
       document.documentElement.classList.add('voice-held');
-      EVS.forEach(function (ev) { addEventListener(ev, unlock, true); });
-      // the pill is an offer, not a fixture: it goes after a while or once the visitor has scrolled on (a tap still unlocks the voice)
-      var y0 = scrollY, hide = function () { document.documentElement.classList.remove('voice-held'); removeEventListener('scroll', onScroll); };
-      function onScroll() { if (Math.abs(scrollY - y0) > 500) hide(); }
-      addEventListener('scroll', onScroll, { passive: true }); setTimeout(hide, 9000);
+      clearTimeout(pillT); if (pillScroll) removeEventListener('scroll', pillScroll);
+      var y0 = scrollY, hide = function () { document.documentElement.classList.remove('voice-held'); removeEventListener('scroll', pillScroll); clearTimeout(pillT); };
+      pillScroll = function () { if (Math.abs(scrollY - y0) > 500) hide(); };
+      addEventListener('scroll', pillScroll, { passive: true }); pillT = setTimeout(hide, 9000);
     }
     function unlock() {
       if (!waiting) return; waiting = false;
       EVS.forEach(function (ev) { removeEventListener(ev, unlock, true); });
+      clearTimeout(pillT); if (pillScroll) removeEventListener('scroll', pillScroll);
       document.documentElement.classList.remove('voice-held');
       Sound.unlock();
       // play the audio element once, silently, inside the tap: Safari only lets an element play after that
@@ -1050,6 +1053,8 @@
     if (heard(line)) { showAll(say); return; }
     heard(line, true); sayLine(say);
   }
+  // A reload is a fresh start: everything is said again. Going to another page and back in the same sitting is not.
+  try { var navs = performance.getEntriesByType && performance.getEntriesByType('navigation'); if (navs && navs[0] && navs[0].type === 'reload') sessionStorage.removeItem('cue-said'); } catch (e) {}
   function heard(line, mark) {
     try {
       var a = JSON.parse(sessionStorage.getItem('cue-said') || '[]');
@@ -1284,8 +1289,7 @@
   // Cue's looks: a shape (orb or ghost) and a fill. The first four have the drawn face: a dark heart inside a slowly
   // turning ring of colour (Aura, and a quieter blue one), and a glass bubble (dark, and a pale pearl with ink eyes).
   var LOOKSETS = [
-    { id: 'aura', label: 'Aura', form: 0, skin: 4, v: 0, face: 'aura' },
-    { id: 'bubble', label: 'Bubble', form: 0, skin: 5, v: 0, face: 'bubble', ink: [1, .985, .93] }
+    { id: 'aura', label: 'Aura', form: 0, skin: 4, v: 0, face: 'aura' }      // the one look on offer (a second, 'bubble', was tried and shelved: skin 5, face 'bubble')
   ], styleId = '';
   function style(id, keep) {
     var s = LOOKSETS.filter(function (x) { return x.id === id; })[0] || LOOKSETS[0];

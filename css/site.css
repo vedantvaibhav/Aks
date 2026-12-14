@@ -205,6 +205,18 @@ section { position: relative; }
 .hh-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 26px; }
 .hh-acts .link-arrow { font-size: 15px; color: var(--ink); border-bottom: 1px solid currentColor; }
 @media (max-width: 640px) { .hero-head { min-height: 0; padding: 88px 0 56px; gap: 56px; } }
+/* two printed photographs at the foot of the first screen, on the right: a wide one and a tall one, overlapping a little */
+.hero-head { position: relative; }
+.hh-pics { position: absolute; right: 0; bottom: 64px; width: min(44vw, 560px); height: min(42vh, 380px); pointer-events: none; }
+.hh-pic { position: absolute; margin: 0; }
+.hh-pic .print { height: 100%; padding: 7px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.04), 0 18px 34px -14px rgba(0,0,0,.2); }
+.hh-pic img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+.hh-wide { left: 0; bottom: 0; width: 62%; aspect-ratio: 16 / 10; rotate: -3deg; }
+.hh-tall { right: 0; bottom: 8%; width: 40%; aspect-ratio: 4 / 5; rotate: 4deg; z-index: 1; }
+html.motion .hh-pic { opacity: 0; translate: 0 26px; scale: .9; transition: opacity .6s var(--ease), translate .9s cubic-bezier(.34, 1.4, .64, 1), scale .9s cubic-bezier(.34, 1.4, .64, 1); transition-delay: calc(.35s + var(--i) * .14s); }
+html.motion.ready .hh-pic { opacity: 1; translate: 0 0; scale: 1; }
+@media (max-width: 900px) { .hh-pics { display: none; } }
+@media (max-height: 640px) { .hh-pics { display: none; } }
 .hero { position: relative; }
 .hero-pin { min-height: 100svh; padding: 100px 0 36px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 28px; }
 .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
@@ -348,14 +360,15 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .dial-face { position: absolute; inset: 0; border-radius: 50%; will-change: transform; }
 .dial-face .tick { position: absolute; left: 50%; top: 0; width: 1px; height: 10px; background: #c8c7c0; transform-origin: 50% calc(min(1500px, 122vw) / 2); }
 .dial-face .tick.major { height: 22px; width: 1.5px; background: #9d9c95; }
-.dial-face .lab { transition: opacity .4s var(--ease); position: absolute; left: 50%; top: 46px; height: 30px; display: flex; align-items: center; transform-origin: 0 calc(min(1500px, 122vw) / 2 - 46px); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.dial-face .lab { transition: opacity .4s var(--ease); position: absolute; left: 50%; top: 46px; height: 30px; display: flex; align-items: center; transform-origin: 0 calc(min(1500px, 122vw) / 2 - 46px); font-size: 15px; color: var(--muted); white-space: nowrap; }
 .dial-face .lab span { display: inline-block; transform: translateX(-50%) rotate(calc(-1 * (var(--a, 0deg) + var(--rot, 0deg)))); transition: color .3s, font-weight .3s; }   /* centred under its mark on the rim, and level */
 .dial-face .lab.on span { color: var(--ink); font-weight: 400; }
 .dial-knob { position: absolute; left: 50%; top: calc(14vh - 26px); transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; }
 .dial-knob i { width: 12px; height: 12px; border-radius: 50%; background: #111; box-shadow: 0 0 0 3px #fff, 0 2px 6px rgba(0,0,0,.2); }
 .dial-knob b { width: 1.5px; height: 26px; background: #111; }
 .dial-stage { position: absolute; left: 50%; top: 36vh; transform: translateX(-50%); width: min(520px, 82vw); text-align: center; }
-.dial-card { position: relative; aspect-ratio: 16/9; border-radius: 26px; overflow: hidden; background: #fff; box-shadow: 0 30px 60px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.04); }
+/* the card takes the shape of its film (js sets width and height) and eases from one shape to the next */
+.dial-card { position: relative; aspect-ratio: 16/9; margin: 0 auto; transition: width .7s var(--ease), height .7s var(--ease); border-radius: 26px; overflow: hidden; background: #fff; box-shadow: 0 30px 60px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.04); }
 .dial-card > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s var(--ease), transform .7s var(--ease); transform: scale(1.04); }
 .dial-card > .on { opacity: 1; transform: none; }
 .dial-card .dcard img, video.inl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -363,8 +376,26 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 video.inl { opacity: 0; transition: opacity .45s var(--ease); pointer-events: none; }
 video.inl.on { opacity: 1; }
 .dial-card.can-play { cursor: pointer; }
-.dial-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-.dial-card .play { position: absolute; z-index: 2; left: 14px; bottom: 14px; font-size: 12px; color: #fff; background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-radius: 999px; padding: 5px 11px; font-variant-numeric: tabular-nums; }
+/* the film's controls, like any video player's: over the foot of the picture, on hover (always on a touch screen, and while paused) */
+.dial-card > .vctl { inset: auto 0 0 0; width: auto; height: auto; z-index: 3; transform: none; object-fit: fill; opacity: 0; transition: opacity .25s var(--ease);
+  display: flex; flex-direction: column; gap: 2px; padding: 30px 10px 6px; color: #fff; text-align: left; cursor: default;
+  background: linear-gradient(transparent, rgba(0,0,0,.6)); }
+.dial-card:not(.can-play) > .vctl { display: none; }
+.dial-card.can-play:hover > .vctl, .dial-card.can-play:focus-within > .vctl, .dial-card.can-play.is-paused > .vctl { opacity: 1; }
+@media (hover: none) { .dial-card.can-play > .vctl { opacity: 1; } }
+.vc-bar { position: relative; height: 16px; margin: 0 4px; cursor: pointer; touch-action: none; }
+.vc-bar::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.32); }
+.vc-fill { position: absolute; left: 0; top: 6px; height: 4px; width: calc(var(--p, 0) * 100%); border-radius: 2px; background: #fff; }
+.vc-fill::after { content: ""; position: absolute; right: -6px; top: -4px; width: 12px; height: 12px; border-radius: 50%; background: #fff; scale: 0; transition: scale .2s var(--ease); }
+.vc-bar:hover .vc-fill::after, .vc-bar:focus-visible .vc-fill::after { scale: 1; }
+.vc-bar:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px; }
+.vc-row { display: flex; align-items: center; gap: 2px; }
+.vc-row button { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: #fff; transition: background .2s var(--ease); }
+.vc-row button svg { width: 22px; height: 22px; display: block; pointer-events: none; }
+.vc-row button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+@media (hover: hover) { .vc-row button:hover { background: rgba(255,255,255,.2); } }
+.vc-time { margin-left: 6px; font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.vc-full { margin-left: auto; }
 .dial-card .wordcard { display: grid; place-items: center; font-size: 34px; font-weight: 400; letter-spacing: -.035em; background: #fff; }
 .dial-stage small { display: block; margin-top: 26px; font-size: 15px; color: var(--muted); }
 .dial-line { font-size: 17px; line-height: 1.4; letter-spacing: -.01em; color: var(--ink); min-height: 24px; margin-top: 10px; }
@@ -408,12 +439,17 @@ video.inl.on { opacity: 1; }
 .blogo[data-brand="l-or-al"], .blogo[data-brand="samsung"] { height: 16px; }
 .blogo[data-brand="shein"] { height: 15px; }
 .blogo[data-brand="porsche"] { height: 12px; }
-.dial-face .lab .blogo { height: 13px; opacity: .55; }
-.dial-face .lab .blogo[data-brand="shein"] { height: 10px; }
-.dial-face .lab .blogo[data-brand="van-heusen"] { height: 15px; }
-.dial-face .lab .blogo[data-brand="l-or-al"], .dial-face .lab .blogo[data-brand="samsung"] { height: 11px; }
-.dial-face .lab .blogo[data-brand="bmw"], .dial-face .lab .blogo[data-brand="lego"] { height: 24px; }
-.dial-face .lab .blogo[data-brand="prime-video"] { height: 19px; }
+.dial-face .lab .blogo { height: 16px; opacity: .55; }
+.dial-face .lab .blogo[data-brand="shein"] { height: 12px; }
+.dial-face .lab .blogo[data-brand="van-heusen"] { height: 19px; }
+.dial-face .lab .blogo[data-brand="l-or-al"], .dial-face .lab .blogo[data-brand="samsung"] { height: 13px; }
+.dial-face .lab .blogo[data-brand="bmw"], .dial-face .lab .blogo[data-brand="lego"] { height: 38px; }
+.dial-face .lab .blogo[data-brand="prime-video"] { height: 24px; }
+.dial-face .lab .blogo[data-brand="levi-s"] { height: 26px; }
+.dial-face .lab .blogo[data-brand="nothing"] { height: 13px; }
+.dial-face .lab .blogo[data-brand="jockey"] { height: 13px; }
+.dial-face .lab .blogo[data-brand="teachmint"] { height: 15px; }
+.dial-face .lab .blogo[data-brand="metabloqs"] { height: 24px; }
 .dial-face .lab.on .blogo { scale: 1.12; opacity: 1; }
 .dial-card .wordcard .blogo.big { height: auto; width: 38%; max-height: 40%; filter: none; opacity: 1; object-fit: contain; }
 .dial-card .wordcard .blogo.big[data-brand="lego"], .dial-card .wordcard .blogo.big[data-brand="bmw"] { width: 22%; }
@@ -909,12 +945,14 @@ main { overflow-x: clip; }
 /* ---------- Education, lab, about: their insides are in css/sec/ ---------- */
 .edu-sec, .lab-sec, .about-sec { padding: 14vh 0 12vh; }
 /* after the books: the learning that is not a qualification, as one compact card */
-.edu-net { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px 48px; margin-top: 72px; padding: 32px 36px; border-radius: 18px; background: var(--well); }
-.edu-net h3 { margin: 0; font-size: 22px; line-height: 1.3; font-weight: 400; letter-spacing: -.02em; text-wrap: balance; }
-.edu-net p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
-.edu-net ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; padding: 0; }
-.edu-net li { padding: 3px 10px; border-radius: 999px; background: #fff; font-size: 12px; line-height: 1.5; color: var(--muted); }
-@media (max-width: 760px) { .edu-net { grid-template-columns: 1fr; padding: 26px 22px; margin-top: 52px; } }
+/* a handwritten note under the books, taped up like the one in the ShopOS section (.grid-note, further down) */
+.edu-net { display: flex; justify-content: center; margin-top: 64px; }
+.edu-net .grid-note { width: 430px; margin: 0; rotate: 1.8deg; }
+.edu-net .grid-note p { padding: 38px 30px 30px 34px; font-size: 24px; }
+.edu-net .grid-note p b { display: block; margin-bottom: 8px; font-weight: 600; font-size: 28px; line-height: 1.08; }
+.edu-net .grid-note p small { display: block; margin-top: 12px; font-size: 19px; line-height: 1.2; color: #5b6170; }
+@media (hover: hover) { .edu-net .grid-note:hover { rotate: .4deg; } }
+@media (max-width: 640px) { .edu-net { margin-top: 48px; } .edu-net .grid-note { width: auto; max-width: 100%; } .edu-net .grid-note p { font-size: 21px; padding: 36px 22px 26px 26px; } .edu-net .grid-note p b { font-size: 24px; } .edu-net .grid-note p small { font-size: 17px; } }
 
 /* ---------- 09 Contact, as the footer ---------- */
 .site-foot { margin-top: 4vh; padding: 11vh 0 0; border-radius: 40px 40px 0 0; background: var(--well-2); }
@@ -923,6 +961,8 @@ main { overflow-x: clip; }
 .site-foot h2 { margin: 0; font-size: clamp(34px, 5.2vw, 68px); line-height: 1.03; font-weight: 400; letter-spacing: -.05em; max-width: 10em; text-wrap: balance; }
 .sf-sub { margin: 22px 0 32px; font-size: 17px; line-height: 1.5; letter-spacing: -.01em; color: var(--muted); max-width: 31em; }
 .site-foot .ctas { flex-wrap: wrap; }
+.sf-mail { margin: 22px 0 0; font-size: 17px; letter-spacing: -.01em; }
+.sf-mail a { color: var(--ink); border-bottom: 1px solid currentColor; }
 .sf-side { display: flex; flex-direction: column; align-items: flex-end; gap: 44px; }
 .sf-side .seat { width: auto; }
 .sf-links { display: flex; flex-direction: column; align-items: flex-end; gap: 9px; font-size: 17px; letter-spacing: -.01em; }
@@ -962,17 +1002,17 @@ main { overflow-x: clip; }
 /* ---------- The ShopOS work: a slideshow, the one before it peeking in at the left ---------- */
 .show { position: relative; }
 .show-stage { position: relative; aspect-ratio: 1.5; }
-.slide { position: absolute; inset: 0; padding: 8px; border-radius: 20px; background: #fff;
+.slide { position: absolute; inset: auto 0 0 0; margin: 0 auto; width: var(--sw, 100%); height: var(--sh, 100%); padding: 8px; border-radius: 20px; background: #fff;
   box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 2px 4px rgba(0,0,0,.04), 0 18px 30px -18px rgba(0,0,0,.2);
-  opacity: 0; pointer-events: none; transition: transform .8s var(--ease), opacity .5s var(--ease); }
+  opacity: 0; pointer-events: none; transition: transform 1.1s cubic-bezier(.22, .8, .24, 1), opacity .8s cubic-bezier(.3, .1, .3, 1); }
 .slide > * { display: block; width: 100%; height: 100%; border-radius: 13px; overflow: hidden; }
 .slide-pic { position: relative; }
 .slide-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .slide.on { z-index: 2; transform: none; opacity: 1; pointer-events: auto; will-change: transform, opacity; }
-.slide.wait-r { transform: translateX(5%); transition: none; }          /* waiting its turn, just off to the side it will come from */
-.slide.wait-l { transform: translateX(-5%); transition: none; }
-.slide.gone-l { z-index: 1; transform: translateX(-5%); }               /* the one that has just left */
-.slide.gone-r { z-index: 1; transform: translateX(5%); }
+.slide.wait-r { transform: translateX(40px) scale(.985); transition: none; }          /* waiting its turn, just off to the side it will come from */
+.slide.wait-l { transform: translateX(-40px) scale(.985); transition: none; }
+.slide.gone-l { z-index: 1; transform: translateX(-40px) scale(.985); }               /* the one that has just left */
+.slide.gone-r { z-index: 1; transform: translateX(40px) scale(.985); }
 .show-plate { display: grid !important; place-items: center; background: #f1f0ec; color: var(--ink); font-size: 28px; }
 .show-plate img { width: 40%; height: auto; }
 .show-cap { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin: 20px 4px 0; }

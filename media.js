@@ -87,6 +87,8 @@
       4: [[me('p-2011'), 'square', '50% 55%']],        // Florence: a renaissance
       5: [[me('p-6044'), 'wide', '50% 50%']]           // a room where people do their best work
     },
+    // The first screen: two prints at its foot, on the right. [photo, shape, which part to keep]
+    first: [[me('p-2543'), 'wide', '50% 62%'], [me('p-7009'), 'tall', '50% 45%']],
     showreelVimeo: '1149425273',
     showreel: own('ai-prime-day'),
     // Ring icon art: a poster, or a glyph class (see .g-* in site.css)
@@ -95,7 +97,10 @@
       'Prime Video': 'assets/brands/prime-video.svg', 'SHEIN': 'assets/brands/shein.svg', 'Van Heusen': 'assets/brands/van-heusen.png',
       'BMW': 'assets/brands/bmw.svg', 'LEGO': 'assets/brands/lego.svg', "L'Oréal": 'assets/brands/loreal.svg', 'Samsung': 'assets/brands/samsung.svg',
       'Porsche': 'assets/brands/porsche.svg', 'Mothercare': 'assets/brands/mothercare.svg', 'Amazon Basics': 'assets/brands/amazon-basics.png',
-      'Indian Oil': 'assets/brands/indian-oil.svg', 'PwC': 'assets/brands/pwc.svg'
+      'Indian Oil': 'assets/brands/indian-oil.svg', 'PwC': 'assets/brands/pwc.svg',
+      "Levi's": 'assets/brands/levis.svg', 'Nothing': 'assets/brands/nothing.svg',
+      // taken from the end card of the brand's own film (media/films): Jockey, Teachmint X, Metabloqs
+      'Jockey': 'assets/brands/jockey.png', 'Teachmint': 'assets/brands/teachmint-x.png', 'Metabloqs': 'assets/brands/metabloqs.png'
     },
     // 02 ShopOS deck: each engagement's film (video + poster) and the brand's logo. A logo of null shows the name set in type;
     // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.

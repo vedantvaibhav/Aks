@@ -22,7 +22,7 @@
   /* A film playing silently in place, over its poster: the whole film on a computer, the short preview on a phone.
      playIn(holder, clip) starts it (once the picture is moving it fades in); stopIn(holder) takes it away again. */
   var lite = matchMedia('(pointer: coarse), (max-width: 760px)').matches;
-  function playIn(holder, c) {
+  function playIn(holder, c, whole) {                    // whole: the film itself even on a phone (the dial shows its timeline)
     if (reduce || !holder || !c || !c.video) return null;
     var v = $('video.inl', holder);
     if (!v) {
@@ -30,7 +30,7 @@
       v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('loop', '');
       v.preload = 'auto'; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true');
       v.addEventListener('playing', function () { v.classList.add('on'); }, { once: true });
-      v.src = lite ? (c.preview || c.video) : c.video + (c.at ? '#t=' + c.at : ''); if (c.zoom) v.style.scale = c.zoom;   // it picks up where its still was taken
+      v.src = lite && !whole ? (c.preview || c.video) : c.video + (c.at ? '#t=' + c.at : ''); if (c.zoom) v.style.scale = c.zoom;   // it picks up where its still was taken
       holder.appendChild(v);
     }
     var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
@@ -60,6 +60,7 @@
   var mail = 'mailto:' + C.person.email;
   var cvHref = C.person.cv ? ROOT + C.person.cv : mail + '?subject=' + encodeURIComponent('Could you send me your CV?');
   $$('[data-mail]').forEach(function (a) { a.href = mail; });
+  $$('[data-mail-text]').forEach(function (a) { a.textContent = C.person.email; });      // the address itself, written out
   $$('[data-linkedin]').forEach(function (a) { a.href = C.person.linkedin; });
   $$('[data-cv]').forEach(function (a) { a.href = cvHref; a.title = C.tips.cv; if (C.person.cv) a.setAttribute('download', ''); });
   $$('[data-tip]').forEach(function (a) { if (C.tips[a.dataset.tip]) a.title = C.tips[a.dataset.tip]; });
@@ -69,7 +70,8 @@
   var hhY = $('[data-hh-years]'), HH = C.heroHead;
   if (HH && hhY) hhY.innerHTML = HH.years.map(function (y) { return '<span>' + esc(y[0]) + '</span>' + esc(y[1]); }).join(' ');
   var netEl = $('[data-edu-net]'), NET = C.education && C.education.internet;
-  if (netEl && NET) netEl.innerHTML = '<h3>' + esc(NET.title) + '</h3><div><p>' + esc(NET.text) + '</p><ul>' + NET.tags.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+  if (netEl && NET) netEl.innerHTML = '<div class="grid-note"><div class="gn"><i class="tape"></i>' +
+    '<p><b>' + esc(NET.title) + '</b>' + esc(NET.text) + '<small>' + NET.tags.map(esc).join(' &middot; ') + '</small></p></div></div>';
   else if (netEl) netEl.hidden = true;
 
   /* ---------- Nav: on hover each button's icon rolls away and a second one rolls in ---------- */
@@ -99,7 +101,7 @@
     var cur = (page === 'home' && i === 0) || (/case-studies/.test(here) && m.href === 'case-studies.html') || (/\/lab/.test(here) && m.href === 'lab.html');
     var at = m.cv ? 'href="' + esc(cvHref) + '"' + (C.person.cv ? ' download' : '') + ' title="' + esc(C.tips.cv) + '"' : 'href="' + href(m.href) + '"';
     return '<li><a ' + at + (cur ? ' aria-current="page"' : '') + ' style="transition-delay:' + (i * 40) + 'ms"><span>0' + (i + 1) + '</span>' + esc(m.label) + '</a></li>';
-  }).join('') + '</ol><div class="socials"><a href="' + C.person.linkedin + '" target="_blank" rel="noopener">LinkedIn &#8599;</a><a href="' + mail + '">Email &#8599;</a><span>' + esc(C.person.location) + '</span></div></div>';
+  }).join('') + '</ol><div class="socials"><a href="' + C.person.linkedin + '" target="_blank" rel="noopener">LinkedIn &#8599;</a><a href="' + mail + '">' + esc(C.person.email) + ' &#8599;</a><span>' + esc(C.person.location) + '</span></div></div>';
   var menuBtn = $('[data-menu]');
   function menu(open) { sheet.classList.toggle('open', open); html.classList.toggle('menu-open', open); menuBtn.setAttribute('aria-expanded', String(open)); if (open) Sound.pop(); else Sound.tick(); }
   menuBtn.addEventListener('click', function () { menu(!sheet.classList.contains('open')); });
@@ -119,8 +121,8 @@
     markSet(q ? q[1] : saved || MARKS[0][0]);
   })();
 
-  /* ---------- Sound: off until the visitor turns it on; captions always show.
-     While Cue's voice and look are still being chosen, the sound button opens a short list of the candidates. ---------- */
+  /* ---------- Sound: the button in the nav turns Cue's voice and the small sounds on and off; captions always show.
+     (With more than one voice or look on offer, in voice/lines.json or cue.js, it opens a short list of them instead.) ---------- */
   var sndBtn = $('.nav [data-sound-toggle]'), pop = $('[data-voice-pop]');
   if (pop && Voice.list.length < 2 && (!window.Cue || Cue.styles.length < 2)) pop = null;
   function soundLabel() {
@@ -574,6 +576,11 @@
       return '<figure data-b="' + k + '" style="--x:' + sl.x + ';--y:' + sl.y + ';--w:' + sl.w + ';--r:' + sl.r + 'deg;--d:0ms;aspect-ratio:' + (SHAPE[sh[1]] || '1 / 1') + '"><div class="print"><img src="' + sh[0] + '" alt="" decoding="async" loading="lazy"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></div></figure>';
     }).join('');
     var shotEls = $$('figure', shotsEl);
+    // the first screen's two prints
+    var hhPics = $('[data-hh-pics]');
+    if (hhPics) hhPics.innerHTML = (M.first || []).map(function (sh, i) {
+      return '<figure class="hh-pic hh-' + sh[1] + '" style="--i:' + i + '"><div class="print"><img src="' + sh[0] + '" alt="" decoding="async"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></div></figure>';
+    }).join('');
     var stepEl = $('[data-story-step]'), heroSeat = $('[data-hero-seat]'), beat = -1, beatDue = false, pinned = false, heroLive = false;
     // the opening paragraph is already read when the page arrives, so it takes only a short stretch of scroll
     var W = story.map(function (s, i) { return i ? 1 : .4; }), CUM = [0], TOTAL = 0;
@@ -652,7 +659,7 @@
       var g = b + (b < SN - 1 ? smooth(clamp((frac - READ) / (1 - READ), 0, 1)) : 0);
       var offs = heroOffs || (heroOffs = ps.map(function (p) { return p.offsetTop; }));
       var target = view.clientHeight * (wideHero.matches ? .14 : .1) - at(offs, g);
-      tY = tY == null ? target : tY + (target - tY) * .16;
+      tY = tY == null ? target : tY + (target - tY) * .1;                  // unhurried
       if (Math.abs(target - tY) < .2) tY = target;
       track.style.transform = 'translate3d(0,' + tY.toFixed(2) + 'px,0)';
       fade(ps, opP, g, 0, .28);   // read ones are gone, upcoming ones stay faint
@@ -660,14 +667,14 @@
       if (beatDue && Math.abs(target - tY) < 1.5) {              // it has come to rest: now it lands (if the hero is what is on screen)
         beatDue = false;
         var hr = heroEl.getBoundingClientRect();
-        if (hr.top < vh * .5 && hr.bottom > vh * .5) landed(ps[beat], true);
+        if (hr.top < vh * .5 && hr.bottom > vh * .5) landed(null, true);      // a click as it locks in; the words themselves stay still
       }
     }
     function heroMode() {
       // the screen holds still on anything wider than a phone and tall enough to fit both columns
       pinned = !reduce && innerWidth > 640 && innerHeight >= 600;
       heroEl.classList.toggle('pinned', pinned);
-      heroEl.style.height = pinned ? 'calc(100svh + ' + Math.round(TOTAL * 52) + 'vh)' : '';
+      heroEl.style.height = pinned ? 'calc(100svh + ' + Math.round(TOTAL * 68) + 'vh)' : '';      // a good stretch of scroll per paragraph, so it reads slowly
       if (!pinned) { track.style.transform = ''; ps.forEach(function (el) { el.style.opacity = ''; }); opP = []; tY = null; }
     }
     heroMode(); addEventListener('resize', heroMode);
@@ -755,7 +762,9 @@
     var hxName = $('[data-hx-name]'), hxLogo = $('[data-hx-logo]'), hxBlurb = $('[data-hx-blurb]'), hxOpen = $('[data-hx-open]'), hxInfo = $('.show-info'), hxCount = $('[data-hx-count]');
     frameEl.innerHTML = hxItems.map(function (it) {
       var w = HW[it.id] || {};
-      return '<a class="slide" href="' + ROOT + it.href + '" tabindex="-1" aria-label="' + esc(it.name) + '">' + (w.clip ? '<span class="slide-pic"><img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async"' + (w.clip.zoom ? ' style="scale:' + w.clip.zoom + '"' : '') + '></span>' : '<span class="show-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span>') + '</a>';
+      // the frame takes the shape of its film, as large as fits the stage (1.5 wide to 1 tall), standing on the stage's foot
+      var sr = w.clip && w.clip.w ? w.clip.w / w.clip.h : 1.5, box = sr >= 1.5 ? '--sw:100%;--sh:' + (150 / sr).toFixed(2) + '%' : '--sh:100%;--sw:' + (sr / 1.5 * 100).toFixed(2) + '%';
+      return '<a class="slide" style="' + box + '" href="' + ROOT + it.href + '" tabindex="-1" aria-label="' + esc(it.name) + '">' + (w.clip ? '<span class="slide-pic"><img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async"' + (w.clip.zoom ? ' style="scale:' + w.clip.zoom + '"' : '') + '></span>' : '<span class="show-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span>') + '</a>';
     }).join('');
     dotsEl.innerHTML = hxItems.map(function (it, i) { return '<button type="button" aria-label="' + esc(it.name) + '" data-show-go="' + i + '"></button>'; }).join('');
     hxCount.innerHTML = '<span class="num"><b></b></span> / ' + (HXN < 10 ? '0' : '') + HXN;
@@ -818,7 +827,7 @@
     var player = $('[data-player]'), pv = $('video', player), playerBack = null;
     playerButtons(player, pv);
     function closePlayer() { if (d.fullscreenElement && d.exitFullscreen) d.exitFullscreen(); pv.pause(); pv.removeAttribute('src'); pv.load(); player.classList.remove('open'); var mn = $('main'); if (mn) mn.inert = false; if (playerBack) playerBack.focus(); showPlay(); dialPlay(); }
-    function playFilm(src, poster, from) { playerBack = from || null; $$('video.inl').forEach(function (v) { v.pause(); }); pv.src = src; if (poster) pv.poster = poster; player.classList.add('open'); var mn = $('main'); if (mn) mn.inert = true; pv.muted = false; pv.play().catch(function () {}); $('button', player).focus(); }
+    function playFilm(src, poster, from, at) { playerBack = from || null; $$('video.inl').forEach(function (v) { v.pause(); v.muted = true; }); pv.src = src + (at > 1 ? '#t=' + at.toFixed(1) : ''); if (poster) pv.poster = poster; player.classList.add('open'); var mn = $('main'); if (mn) mn.inert = true; pv.muted = false; pv.play().catch(function () {}); $('button', player).focus(); }
     $('button', player).addEventListener('click', closePlayer);
     player.addEventListener('click', function (e) { if (e.target === player) closePlayer(); });
     addEventListener('keydown', function (e) { if (e.key === 'Escape' && player.classList.contains('open')) closePlayer(); });
@@ -836,10 +845,76 @@
     var card = $('[data-dial-card]');
     card.innerHTML = dItems.map(function (b) {
       var m = M.dial[b.brand];
-      return m && m.poster ? '<div class="dcard"><img src="' + m.poster + '"' + (m.zoom ? ' style="scale:' + m.zoom + '"' : '') + ' alt="" loading="lazy">' + (m.video ? '<span class="play">&#9654; ' + m.dur + '</span>' : '') + '</div>'
+      return m && m.poster ? '<div class="dcard"><img src="' + m.poster + '"' + (m.zoom ? ' style="scale:' + m.zoom + '"' : '') + ' alt="" loading="lazy"></div>'
         : '<div class="wordcard">' + brandMark(b.brand, 'big') + '</div>';
     }).join('');
     var cards = [].slice.call(card.children), labs = $$('[data-lab]', face), dialSec = $('[data-dial-sec]'), lineEl = $('[data-dial-line]'), curD = -1, rot = 0;
+    /* The film in the card has controls like any video player: they show on hover (always, on a touch screen, and
+       while it is paused). Play or pause, sound, the time, a timeline to drag, and full screen. */
+    var ICO = {
+      play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z" fill="currentColor"/></svg>',
+      pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z" fill="currentColor"/></svg>',
+      mute: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/><path d="M16 9.500l5 5M21 9.500l-5 5" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>',
+      sound: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>',
+      full: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10V5h5M19 10V5h-5M5 14v5h5M19 14v5h-5" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    };
+    function ico(k) { return ICO[k].replace(/\.(\d)00\b/g, '.$1'); }
+    var ctl = d.createElement('div'); ctl.className = 'vctl';
+    ctl.innerHTML = '<div class="vc-bar" role="slider" tabindex="0" aria-label="Timeline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="vc-fill"></i></div>' +
+      '<div class="vc-row"><button type="button" class="vc-play" aria-label="Pause">' + ico('pause') + '</button><button type="button" class="vc-mute" aria-label="Turn the sound on">' + ico('mute') + '</button>' +
+      '<span class="vc-time">0:00 / 0:00</span><button type="button" class="vc-full" aria-label="Full screen">' + ico('full') + '</button></div>';
+    card.appendChild(ctl);
+    var vcBar = $('.vc-bar', ctl), vcPlay = $('.vc-play', ctl), vcMute = $('.vc-mute', ctl), vcTime = $('.vc-time', ctl), dialHeld = false;
+    function dialVid() { return curD >= 0 ? $('video.inl', cards[curD]) : null; }
+    function clock(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+    function ctlShow() {
+      var v = dialVid(), m = curD >= 0 && dialClip(curD), dur = v && isFinite(v.duration) && v.duration ? v.duration : 0, t = v ? v.currentTime : 0;
+      var off = !v || v.paused;
+      card.classList.toggle('is-paused', !!m && dialHeld);
+      // the icons are redrawn only when they change (a button redrawn under the pointer would swallow the click)
+      if (vcPlay.dataset.s !== String(off)) { vcPlay.dataset.s = String(off); vcPlay.innerHTML = ico(off ? 'play' : 'pause'); vcPlay.setAttribute('aria-label', off ? 'Play' : 'Pause'); }
+      var quiet = !v || v.muted;
+      if (vcMute.dataset.s !== String(quiet)) { vcMute.dataset.s = String(quiet); vcMute.innerHTML = ico(quiet ? 'mute' : 'sound'); vcMute.setAttribute('aria-label', quiet ? 'Turn the sound on' : 'Turn the sound off'); }
+      vcBar.style.setProperty('--p', dur ? (t / dur).toFixed(4) : 0); vcBar.setAttribute('aria-valuenow', dur ? Math.round(t / dur * 100) : 0);
+      vcTime.textContent = clock(t) + ' / ' + (dur ? clock(dur) : m ? m.dur : '0:00');
+    }
+    function dialToggle() {
+      var v = dialVid();
+      if (!v) { dialHeld = false; dialPlay(); return; }
+      if (v.paused) { dialHeld = false; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } else { dialHeld = true; v.pause(); }
+      ctlShow();
+    }
+    function seekTo(e) {
+      var v = dialVid(); if (!v || !isFinite(v.duration) || !v.duration) return;
+      var r = vcBar.getBoundingClientRect(); v.currentTime = clamp((e.clientX - r.left) / r.width, 0, 1) * v.duration; ctlShow();
+    }
+    var seeking = false;
+    vcBar.addEventListener('pointerdown', function (e) { seeking = true; try { vcBar.setPointerCapture(e.pointerId); } catch (err) {} seekTo(e); e.preventDefault(); });
+    vcBar.addEventListener('pointermove', function (e) { if (seeking) seekTo(e); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { vcBar.addEventListener(ev, function () { seeking = false; }); });
+    vcBar.addEventListener('keydown', function (e) {
+      var v = dialVid(); if (!v || !/^Arrow(Left|Right)$/.test(e.key)) return;
+      e.preventDefault(); v.currentTime = clamp(v.currentTime + (e.key === 'ArrowRight' ? 5 : -5), 0, v.duration || 0); ctlShow();
+    });
+    vcPlay.addEventListener('click', dialToggle);
+    vcMute.addEventListener('click', function () { var v = dialVid(); if (!v) return; v.muted = !v.muted; if (!v.muted && v.paused) dialToggle(); ctlShow(); });
+    $('.vc-full', ctl).addEventListener('click', function () {
+      // full screen is the film player, from where the card had got to, with the sound on
+      var m = dialClip(curD), v = dialVid(); if (!m) return;
+      playFilm(m.video, m.poster, vcPlay, v ? v.currentTime : 0);
+      var go = pv.requestFullscreen || pv.webkitRequestFullscreen || pv.webkitEnterFullscreen;
+      if (go) { try { var r = go.call(pv); if (r && r.catch) r.catch(function () {}); } catch (err) {} }
+    });
+    card.addEventListener('click', function (e) { if (!e.target.closest('.vctl') && dialClip(curD)) dialToggle(); });   // a click on the picture plays or pauses it
+    // the card takes the shape of what it shows: wide for a wide film, tall for a vertical one
+    function dialBox() {
+      if (curD < 0) return;
+      var m = M.dial[dItems[curD].brand] || {}, r = m.w && m.h ? m.w / m.h : 16 / 9, st = card.parentNode;
+      var W = st.clientWidth, room = st.parentNode.clientHeight - st.offsetTop - 100;          // leave the line of words under it, and a margin
+      var H = Math.max(140, Math.min(room, W * (r < 1 ? .86 : 1))), w = Math.min(W, H * r);
+      card.style.width = Math.round(w) + 'px'; card.style.height = Math.round(w / r) + 'px';
+    }
+    addEventListener('resize', dialBox);
     function setDial(i) {
       if (i === curD) return;
       var firstD = curD < 0; curD = i;
@@ -847,12 +922,14 @@
       labs.forEach(function (l, j) { l.classList.toggle('on', j === i); l.style.opacity = Math.abs(j - i) > 3 ? '0' : ''; });
       lineEl.textContent = dItems[i].line;
       if (!firstD) dialDue = true;
-      // the brand's film plays in the card once the dial has come to rest on it; the card opens it in the player
+      // the brand's film plays in the card once the dial has come to rest on it
       var m = dialClip(i);
       card.classList.toggle('can-play', !!m);
-      if (m) { card.tabIndex = 0; card.setAttribute('role', 'button'); card.setAttribute('aria-label', 'Play the ' + dItems[i].brand + ' film'); }
-      else { card.removeAttribute('tabindex'); card.removeAttribute('role'); card.removeAttribute('aria-label'); }
+      if (m) { card.setAttribute('role', 'group'); card.setAttribute('aria-label', dItems[i].brand + ' film'); }
+      else { card.removeAttribute('role'); card.removeAttribute('aria-label'); }
+      dialHeld = false; dialBox();
       clearTimeout(dialVT); cards.forEach(function (c, j) { if (j !== i) stopIn(c); });
+      ctlShow();
       dialVT = setTimeout(dialPlay, 420);
     }
     var dialVT = 0, dialSeen = !('IntersectionObserver' in window);
@@ -860,12 +937,13 @@
     function dialPlay() {
       if (curD < 0) return;
       var m = dialClip(curD); if (!m) return;
-      if (dialSeen && !d.hidden && !player.classList.contains('open')) playIn(cards[curD], m); else stopIn(cards[curD], true);
+      if (dialSeen && !d.hidden && !dialHeld && !player.classList.contains('open')) {
+        var v = playIn(cards[curD], m, true);
+        if (v && !v.dataset.ctl) { v.dataset.ctl = '1'; ['timeupdate', 'play', 'pause', 'playing', 'loadedmetadata', 'volumechange'].forEach(function (ev) { v.addEventListener(ev, ctlShow); }); }
+      } else { var cur = dialVid(); if (cur) { cur.pause(); if (!dialSeen) cur.muted = true; } }
+      ctlShow();
     }
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { dialSeen = es[0].isIntersecting; dialPlay(); }, { threshold: .5 }).observe(card);
-    function dialOpen() { var m = dialClip(curD); if (m) playFilm(m.video, m.poster, card); }
-    card.addEventListener('click', dialOpen);
-    card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dialOpen(); } });
     var dialDue = false, dialKnob = $('.dial-knob'), dialPick = 0, shownRot = 1e9;
     if (reduce) {
       var pickEl = d.createElement('div'); pickEl.className = 'dial-pick';
@@ -956,7 +1034,7 @@
       for (var fi = 0; fi < frameFns.length; fi++) frameFns[fi](performance.now());
       // dial
       var f = reduce ? dialPick : progress(dialSec) * (nD - 1);
-      if (reduce) rot = -f * step; else rot += (-f * step - rot) * .22;
+      if (reduce) rot = -f * step; else rot += (-f * step - rot) * .14;
       if (Math.abs(rot - shownRot) > .005) {
         shownRot = rot;
         var rs = rot.toFixed(2) + 'deg';

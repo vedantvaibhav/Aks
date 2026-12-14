@@ -284,6 +284,28 @@
     });
     api.stepThrough(root, N, function () { return want != null ? want : Math.max(0, active); }, function () { return pinned; }, function (n) { goTo(n); });
 
+    // A sideways swipe on a trackpad moves one job along too. It is taken only while the section holds the screen, and one
+    // swipe is one job: the rest of the gesture (its momentum) is swallowed.
+    var hAcc = 0, hLock = 0, hLast = 0, hAbs = 0;
+    root.addEventListener('wheel', function (e) {
+      if (!pinned || e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      var rr = root.getBoundingClientRect(); if (rr.top > 2 || rr.bottom < innerHeight - 2) return;
+      e.preventDefault();
+      var now = performance.now(), mag = Math.abs(e.deltaX);
+      if (now < hLock) {
+        var fresh = mag > hAbs * 1.6 + 4 && now - hLast > 60;                // a new, stronger swipe while the old one dies away
+        hAbs = mag; hLast = now;
+        if (!fresh) { hLock = Math.max(hLock, now + 130); return; }
+        hAcc = 0;
+      }
+      if (now - hLast > 260) hAcc = 0;
+      hLast = now; hAbs = mag; hAcc += e.deltaX;
+      if (Math.abs(hAcc) < 30) return;
+      var cur = want != null ? want : Math.max(0, active), to = clamp(cur + (hAcc > 0 ? 1 : -1), 0, N - 1);
+      hAcc = 0; hLock = now + 560;
+      if (to !== cur) goTo(to);
+    }, { passive: false });
+
     // Keys, the scrollbar and a finger on a touch screen do not go through the wheel: when such a scroll stops between two
     // jobs it settles on one, the next if it was going down, the one before if it was going up; arriving from outside the
     // section it settles on the nearer end.
