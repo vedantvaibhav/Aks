@@ -138,7 +138,7 @@
   // A detent: one step per scroll gesture. It swallows the rest of that gesture (its momentum decays); a fresh, stronger
   // swipe starts a new step. Returns 0 while swallowing, or +1 / -1 for a step.
   function Detent(flow) {
-    var acc = 0, lockUntil = 0, stepAt = 0, lastAbs = 0, lastAt = 0, liveUntil = 0;
+    var acc = 0, lockUntil = 0, stepAt = 0, lastAbs = 0, lastAt = 0, liveUntil = 0, heldUntil = 0;
     function step(dy, e) {
       // timed by when the wheel moved, not when the page got round to hearing about it, so a slow frame cannot split one
       // swipe into two
@@ -160,7 +160,9 @@
       if (now < lockUntil) {
         var surge = Math.abs(dy) > lastAbs * 1.6 + 4 && now - stepAt > 380;
         lastAbs = Math.abs(dy);
-        if (!surge) { lockUntil = Math.max(lockUntil, now + 140); return 0; }
+        // heldUntil is the same hold on the page's own clock: when frames run slow the wheel's timestamps fall behind, and
+        // the tail of a swipe must still count as that swipe
+        if (!surge) { lockUntil = Math.max(lockUntil, now + 140); heldUntil = real + 160; return 0; }
         acc = 0;
       }
       lastAbs = Math.abs(dy); acc += dy;
@@ -169,7 +171,7 @@
       return sgn;
     }
     // still settling the last step (or, with `flow`, still inside the tail of the flick that made it)
-    step.busy = function () { var now = performance.now(); return now < lockUntil || (!!flow && now > liveUntil && now - lastAt < 140); };
+    step.busy = function () { var now = performance.now(); return now < lockUntil || now < heldUntil || (!!flow && now > liveUntil && now - lastAt < 140); };
     step.hold = function () { acc = 0; stepAt = performance.now(); lockUntil = stepAt + 620; };   // swallow the rest of the gesture that brought us here
     return step;
   }

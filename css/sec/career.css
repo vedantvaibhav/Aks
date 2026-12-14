@@ -89,7 +89,7 @@
 .cx-swipe .cx-view { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-left: var(--cx-left); overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 10px 0 26px; }
 .cx-swipe .cx-view::-webkit-scrollbar { display: none; }
 .cx-swipe .cx-track { --cx-pw: min(86vw, 1040px); gap: clamp(18px, 4vw, 56px); padding-left: var(--cx-left); }
-.cx-swipe .cx-track::after { content: ""; flex: none; width: calc(100% - var(--cx-pw) - var(--cx-left) - clamp(18px, 4vw, 56px)); }
+.cx-swipe .cx-track::after { content: ""; flex: none; width: calc(100% - var(--cx-pw) - clamp(18px, 4vw, 56px)); }   /* room for the last job to come to rest at the left as well */
 .cx-swipe .cx-panel { width: var(--cx-pw); scroll-snap-align: start; scroll-snap-stop: always; opacity: .42; transition: opacity .45s var(--ease); }
 .cx-swipe .cx-panel.cx-cur { opacity: 1; }
 .cx-swipe .cx-shot { max-width: 520px; }

@@ -175,7 +175,7 @@
         if (ob) { ob.className = 'cx-out'; setTimeout(function () { if (ob.parentNode) ob.parentNode.removeChild(ob); }, 500); }
         requestAnimationFrame(function () { requestAnimationFrame(function () { nb.className = ''; }); });
       }
-      if (was >= 0 && seen) { if (pinned) landDue = true; else land(); }
+      if (was >= 0 && seen) landDue = true;               // it lands once it has come to rest (the frame loop, or the carousel's scroll, says when)
     }
     // the job has arrived: the tick and the small give, its marks draw themselves, and Cue glances over at it
     function land() {
@@ -304,11 +304,13 @@
     addEventListener('touchcancel', function () { touching = false; }, { passive: true });
 
     /* ---------- The carousel: the job nearest the left edge is the one showing ---------- */
+    var swipeT = 0;
     view.addEventListener('scroll', function () {
       if (pinned) return;
       var st = swipeStep(), at = view.scrollLeft / st;
       bar.style.setProperty('--cx-at', clamp(at, 0, N - 1).toFixed(3));
       setActive(clamp(Math.round(at), 0, N - 1));
+      clearTimeout(swipeT); swipeT = setTimeout(function () { if (!pinned && landDue) land(); }, 110);
     }, { passive: true });
 
     /* ---------- Arrows, the row of years, and the job peeking in at the edge ---------- */
