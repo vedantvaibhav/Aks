@@ -251,11 +251,13 @@
     pop.innerHTML = '<p>Cue\'s voice</p><button type="button" data-voice="">Off</button>' +
       Voice.list.map(function (v, i) { return '<button type="button" data-voice="' + esc(v.id) + '"><b>' + (i + 1) + '</b>' + esc(v.label) + '</button>'; }).join('') +
       (window.Cue ? '<p>Cue\'s look</p>' + Cue.styles.map(function (s) { return '<button type="button" data-style="' + s.id + '">' + esc(s.label) + '</button>'; }).join('') : '') +
+      (window.Cue ? '<p>Prototype</p><button type="button" data-restart>Start over</button>' : '') +
       '<small>Here while the voice and look are being chosen.</small>';
     sndBtn.addEventListener('click', function (e) { e.stopPropagation(); popOpen(pop.hidden); });
     pop.addEventListener('click', function (e) {
       e.stopPropagation();
       var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-restart')) { Cue.startOver(); return; }
       if (b.dataset.mark) { markSet(b.dataset.mark); Sound.tick(); }
       else if (b.dataset.style) { Cue.style(b.dataset.style); Sound.pop(); }
       else if (!b.dataset.voice) Sound.set(false);

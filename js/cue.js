@@ -814,10 +814,7 @@
     '@keyframes cue-acc-pop{0%{opacity:0;transform:scale(.1)}50%{opacity:1}100%{opacity:1;transform:scale(1)}}' +
     '@keyframes cue-acc-beat{0%,100%{transform:scale(1)}40%{transform:scale(1.16)}}' +
     '@keyframes cue-acc-wag{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}70%{transform:rotate(9deg)}}' +
-    '@media (prefers-reduced-motion:reduce){.buddy-acc.on .s{animation:none!important}.buddy-acc.out{transition:none}}' +
-    '.start-over{position:fixed;left:16px;bottom:16px;z-index:62;height:32px;padding:0 13px;border-radius:999px;font:inherit;font-size:12px;cursor:pointer;' +
-    'color:#111;background:rgba(255,255,255,.9);border:0;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}' +
-    '.start-over:hover{background:#111;color:#fff}html.menu-open .start-over{display:none}';
+    '@media (prefers-reduced-motion:reduce){.buddy-acc.on .s{animation:none!important}.buddy-acc.out{transition:none}}';
   function showAccent(kind, hold) {
     kind = ACCENTS[kind] ? kind : faceNow().acc;
     accWant = false;
@@ -1508,16 +1505,6 @@
       pill.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>' +
         (matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click') + ' to turn on Cue\'s voice';
       document.body.appendChild(pill);
-      var again = document.createElement('button');
-      again.type = 'button'; again.className = 'start-over'; again.textContent = 'Start over';
-      again.addEventListener('click', function () {
-        try { Object.keys(localStorage).forEach(function (k) { if (/^(aks|cue)-|^akshaanVisited$/.test(k)) localStorage.removeItem(k); }); sessionStorage.clear(); } catch (e) {}
-        Voice.stop();
-        try { history.scrollRestoration = 'manual'; } catch (e) {}
-        scrollTo(0, 0);
-        location.href = ROOT + 'index.html';
-      });
-      document.body.appendChild(again);
       look('normal');
       seats = [].slice.call(document.querySelectorAll('.seat'));
       seats.forEach(prepSeat);
@@ -1532,6 +1519,15 @@
     gaze: function (x, y, ms, hold) { gaze = { x: x, y: y, ms: ms || 380, until: performance.now() + (hold || 4000) }; },
     hop: function () { if (!reduce) { hopAt = performance.now(); popAt = hopAt + 60; } },
     wear: function (id) { outfit = WEAR_ID[id] != null ? id : 'none'; },
+    // for the prototype ("Start over" in the sound menu): forget everything the site remembers and open the home page
+    // from the very beginning, hello and all
+    startOver: function () {
+      try { Object.keys(localStorage).forEach(function (k) { if (/^(aks|cue)-|^akshaanVisited$/.test(k)) localStorage.removeItem(k); }); sessionStorage.clear(); } catch (e) {}
+      Voice.stop();
+      try { history.scrollRestoration = 'manual'; } catch (e) {}
+      scrollTo(0, 0);
+      location.href = ROOT + 'index.html';
+    },
     poke: poke, don: don, tell: tell, at: function () { return active; }, replay: replay, style: style, styles: LOOKSETS, currentStyle: function () { return styleId; },
     look: look, expression: function () { return expr; }, expressions: EXPRESSIONS,
     accent: function (kind, hold) { showAccent(kind, hold); }, quip: quip,

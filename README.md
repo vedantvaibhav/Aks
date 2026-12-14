@@ -54,8 +54,8 @@ clay bunny with no arms or legs) and Bot (an orange toy robot whose eyes are lig
 colours of their own. Every look can wear black sunglasses (the contact section puts them on, and they are in the
 click-through outfits); they are fitted to each face and stay black on every look. The sound button in the navigation lists the voices and the looks, and `?cue=pearl`, `?cue=ghost`
 `?cue=sprout` or `?cue=bot` on the address opens the page in that look. Everyone still gets Aura and Callirrhoe unless they pick
-another. To drop a look, delete its line from `LOOKSETS` in `js/cue.js`. For the prototype a "Start over" button
-(bottom left, every page) forgets everything the site remembers (the hello, the chosen look and voice, the lines
+another. To drop a look, delete its line from `LOOKSETS` in `js/cue.js`. For the prototype "Start over" in the
+sound menu (every page) forgets everything the site remembers (the hello, the chosen look and voice, the lines
 already said) and opens the home page from the top. Captions always show.
 
 All four voices recorded so far are offered again while the voice is being chosen (`offer` in `voice/lines.json`).
