@@ -1040,7 +1040,20 @@
     if (!seat.hasAttribute('data-hero-seat')) don(seat.dataset.wear || 'none');      // each section, something new to wear
     seat.classList.add('said');                         // a line only shows once Cue is there to say it
     if (seat.dataset.spoken) return; seat.dataset.spoken = '1';
-    var say = seat.querySelector('.seat-say'); if (say) sayLine(say);
+    var say = seat.querySelector('.seat-say'); if (!say) return;
+    // a line is said once: not again on the way back up the page, nor after a reload or a visit to another page in the
+    // same sitting. Then it simply stands there, complete.
+    var line = say.dataset.line || say.textContent.trim();
+    if (heard(line)) { showAll(say); return; }
+    heard(line, true); sayLine(say);
+  }
+  function heard(line, mark) {
+    try {
+      var a = JSON.parse(sessionStorage.getItem('cue-said') || '[]');
+      if (!mark) return a.indexOf(line) > -1;
+      if (a.indexOf(line) < 0) { a.push(line); sessionStorage.setItem('cue-said', JSON.stringify(a)); }
+    } catch (e) {}
+    return false;
   }
   /* A click also gets a quip: one short line from CONTENT.buddy.quips, said in the caption of the seat Cue is at (and
      out loud when the voice has a clip for it). Afterwards the seat's own line comes back, complete and unspoken.

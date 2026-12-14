@@ -7,11 +7,17 @@
   var AKS = window.AKS = window.AKS || { sections: {} };
   var ART = 'assets/stickers/', LOGO = 'assets/brands/';
 
-  // a few stickers on the half of the folder that shows: x and y in % of that half, w its width in % of it, r degrees
-  var STUCK = [
-    { logo: 'shopos-light.svg', shape: 'round', dark: 1, x: 30, y: 44, w: 21, r: -6 },
-    { art: 'nodes', x: 66, y: 34, w: 26, r: 7 },
-    { art: 'bulb', x: 54, y: 72, w: 19, r: -8 }
+  // On the half of the folder that shows: one sticker for each project, with its number and name set beside it (the way
+  // things are listed on a file), and three small ones between them. x and y are the middle of a sticker in % of that
+  // half, w its width in % of it, r degrees; a label's x and y are its top left corner.
+  var MAIN = [
+    { art: 'nodes', x: 19, y: 37, w: 14, r: -7, lx: 31, ly: 29 },
+    { art: 'clapper', x: 21, y: 73, w: 15, r: 5, lx: 33, ly: 65 }
+  ];
+  var LOOSE = [
+    { logo: 'shopos-light.svg', shape: 'round', dark: 1, x: 80, y: 33, w: 11, r: 8 },
+    { art: 'bolt', x: 71, y: 55, w: 6.5, r: 12 },
+    { art: 'smiley', x: 81, y: 76, w: 9, r: -8 }
   ];
 
   function sticker(s, R) {
@@ -37,7 +43,9 @@
       '<span class="lb-back"><span class="lb-tab"><b>' + esc(L.kicker || 'Lab') + '</b></span></span>' +
       '<span class="lb-sheet lb-s1"></span><span class="lb-sheet lb-s2"></span>' +
       '<div class="lb-front"><span class="lb-sh"></span><span class="lb-fold"></span>' +
-        '<span class="lb-vis">' + STUCK.map(function (s) { return sticker(s, R); }).join('') + '</span>' +
+        '<span class="lb-vis">' +
+          L.cards.map(function (c, i) { var m = MAIN[i % MAIN.length]; return sticker(m, R) + '<span class="lb-lbl" style="--lb-x:' + m.lx + ';--lb-y:' + m.ly + '"><b>' + num(i) + '</b><span>' + esc(c.title) + '</span></span>'; }).join('') +
+          LOOSE.map(function (s) { return sticker(s, R); }).join('') + '</span>' +
       '</div></div></div>';
 
     // the open problems: the first sentence of the line beside the title gets the pen underline

@@ -18,12 +18,14 @@ Run it once and leave it open (on a Mac you can double-click `Preview.command` i
 - `content.js`: the home page copy, including the only lines Cue says. Read its `notes` before publishing: they list every fact, credit and asset that still needs confirming.
 - `media.js`: links to film, image and showreel media.
 - `js/cue.js`: Cue, the narrator. The body, face and outfits are ray-traced in one WebGL shader, so they turn together in 3D. Also seat following, sound and voice.
+- The top of the home page (in `js/app.js` and `css/site.css`): the first screen is his picture and name with Cue across from him, and the line, roles, tenure and two actions at the foot (`content.js` → `heroHead`). After the first scroll comes the journey (`content.js` → `hero.story`): the words in the middle, one paragraph per swipe, with his photographs (`media.js` → `shots`) and the figures (each paragraph's `record`) landing round them. On narrower screens it is the words with the current figures under them.
+- Cue says each line once in a sitting (`sessionStorage`): not again on the way back up, after a reload, or on returning from another page. The voice question is asked once in a sitting too.
 - The ShopOS work (in `js/app.js` and `css/site.css`): a slideshow. The picture on show is large, the one before it peeks in smaller at the left, and a new one comes in every few seconds. Under it: the name and one line, the case study link on the right, then a rolling count and dots.
 - The second half of the home page: every section opens with its title on the left and Cue on the right. Cases (in `js/app.js`) is a numbered series with empty frames until its pictures arrive; contact is the footer. Five sections each live in their own pair of files, `js/sec/<name>.js` and `css/sec/<name>.css`, and draw themselves into a slot in `index.html` (`data-sec="<name>"`):
-  - `reel`: a View-Master style film reel that clicks round one window at a time; the film in the viewer plays below it.
+  - `reel`: a View-Master style film reel, large, coming in from the right edge of the screen; it turns as the page scrolls and by itself, and the film in the viewer plays in its window.
   - `career`: six jobs in a sideways run, one per swipe, with hand-drawn marks and a framed picture each.
   - `education`: three books that open on their spine.
-  - `lab`: four file folders with stickers, and a clipped note for the open problems.
+  - `lab`: the lab's two planned projects to read, beside one big file folder that runs off the screen's edge with a few labelled stickers; a clipped note for the open problems.
   - `about`: a scrapbook page of photographs, then name cards for the people who shaped his thinking.
   Each file registers `AKS.sections.<name> = function (root, api) {…}`; `js/app.js` calls it with the slot and a few helpers (the copy, the media, the tick-and-settle `landed`, one-swipe-one-step `stepThrough`, the film player). To change a section, edit its two files only.
 - Highlights in the opening paragraphs (`content.js` → `hero.story`): `*stars*` round a phrase draw a pen loop (or an underline if the phrase is long); `~tildes~` always underline.

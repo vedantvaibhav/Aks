@@ -355,6 +355,7 @@
       }
       function pick(voice) {
         if (over || picked) return; picked = true;
+        try { sessionStorage.setItem('aks-hello', '1'); } catch (e) {}
         if (Cue.fidget) Cue.fidget(false);
         box.classList.remove('in');
         setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); stage.classList.remove('asking'); html.classList.remove('asking'); }, 220);
@@ -374,7 +375,12 @@
         Cue.hop(); Sound.sparkle();
         tween(800, outExpo, function (e) { Cue.fx({ a: e, s: .4 + .6 * e }); });
         return wait(520);
-      }).then(function () { if (!over) ask(); });
+      }).then(function () {
+        if (over) return;
+        // the question is asked once in a sitting: on a reload Cue appears, and the page simply opens (the voice stays as it was left)
+        var asked = false; try { asked = !!sessionStorage.getItem('aks-hello'); } catch (e) {}
+        if (asked) wait(650).then(function () { if (!over) end(); }); else ask();
+      });
     });
   }
   // once the browser lets the voice play, Cue says the line it is sitting next to (the hello handles its own)

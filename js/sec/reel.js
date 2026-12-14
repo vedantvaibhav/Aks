@@ -121,7 +121,7 @@
       var vw = d.documentElement.clientWidth, vh = window.innerHeight, b = root.getBoundingClientRect();
       if (!b.width || !vw) return;
       var off = vw - b.right, one = vw <= 900;                           // how far the column ends from the screen's right edge
-      var R0 = one ? Math.min(.75 * vw, .4 * vh) : Math.min(.46 * vh, 520);
+      var R0 = one ? Math.min(.82 * vw, .44 * vh) : Math.min(.53 * vh, 600);
       R = Math.max(120, Math.round(Math.min(Math.max(R0, one ? 170 : 250), off + b.width - (one ? 18 : 12))));   // the half that shows stays inside its column
       wrap.style.setProperty('--rl-off', off.toFixed(2) + 'px');
       wrap.style.setProperty('--rl-r', R + 'px');
@@ -139,7 +139,7 @@
 
     /* ---- where it is ---- */
     var idx = 0, cur = VIEW, vel = 0, drag = null, lastNotch = 0, prevU = 0, quiet = false, turning = false, moving = false, shown = false, dir = 1;
-    var sel = -1, shot = null, vidTimer = 0, seen1 = false, seenView = false, hover = false, holdUntil = 0, lastAdv = performance.now(), lastT = 0, lastTick = 0, lastGlance = 0, autoCount = 0;
+    var sel = -1, shot = null, vidTimer = 0, seen1 = false, seenView = false, hover = false, holdUntil = 0, lastAdv = performance.now(), lastT = 0, lastTick = 0, lastGlance = 0, autoCount = 0, lastSY = window.scrollY, scrollAcc = 0, SCROLL_NOTCH = 150;
     function target() { return VIEW - idx * step; }
     var cutNow = [];
     function paint() {
@@ -253,6 +253,15 @@
     /* ---- every frame ---- */
     api.onFrame(function (now) {
       var dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now;
+      // the page's scroll turns the reel: a notch for every stretch scrolled while it is on screen, either way
+      var sy = window.scrollY, moved = sy - lastSY; lastSY = sy;
+      if (moved && !reduce && !drag) {
+        var wr = wrap.getBoundingClientRect();
+        if (wr.bottom > 0 && wr.top < window.innerHeight) {
+          scrollAcc += moved;
+          while (Math.abs(scrollAcc) >= SCROLL_NOTCH) { var sg = scrollAcc > 0 ? 1 : -1; scrollAcc -= sg * SCROLL_NOTCH; goTo(idx + sg, true); lastAdv = now; }
+        } else scrollAcc = 0;
+      }
       if (drag) return;
       var tg = target();
       if (cur !== tg || vel) {
