@@ -48,8 +48,12 @@ This rewrites the case study, Lab and 404 pages. The home page is not generated:
 
 ## Cue's voice and look
 
-Cue has one look (Aura) and one voice (Callirrhoe), so the sound button in the navigation is a plain on/off switch.
-Captions always show.
+Cue's look is Aura, and it has one voice (Callirrhoe). Three more looks are being tried beside Aura: Pearl (a milky
+see-through orb with two soft lights for eyes), Ghost (a sheet of cloth whose folds and hem keep moving) and Buddy (a
+small clay character). While they are on trial the sound button in the navigation opens a short list to switch between
+them, and `?cue=pearl`, `?cue=ghost` or `?cue=buddy` on the address opens the page in that look. Everyone still gets
+Aura unless they pick another. To drop a look, delete its line from `LOOKSETS` in `js/cue.js`; with only Aura left the
+sound button is a plain on/off switch again. Captions always show.
 
 The other voices recorded so far are kept on file in `voice/` and listed in `voice/lines.json`; only the ids under
 `offer` are used by the site. To change the voice, or to offer a choice again, edit `offer` and run:
