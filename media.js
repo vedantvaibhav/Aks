@@ -69,6 +69,8 @@
       'amazon-basics': { clip: null, logo: 'assets/brands/amazon-basics.png' }
     },
     // Career images, most recent job first (placeholders from the current site, confirm with Akshaan)
+    // People who shaped his thinking: a picture for each, by name as written in content.js. Empty until they are given.
+    people: {},
     // null leaves an empty frame: those two jobs have no photo of their own yet (the ones tried there are in About)
     chapters: [photos.monitor, photos.stage, null, photos.vr, photos.techsparks, null],
     // Dial cards, by brand

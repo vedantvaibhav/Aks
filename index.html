@@ -56,7 +56,7 @@
           <svg class="who-arrow" viewBox="0 0 120 70" fill="none" aria-hidden="true"><path pathLength="1" d="M112 40c-10 12-26 20-43 21-19 1-33-7-38-23-2-6-2-11-1-17"/><path pathLength="1" d="M17 35c5-5 9-10 12-17 4 6 9 10 16 13"/></svg>
           <div><h1 data-c="hero.hello"></h1><p><span data-c="hero.rolePrefix"></span> <span class="role" data-role aria-live="polite"></span></p></div>
         </div>
-        <div class="seat" data-hero-seat data-look="welcome"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.hero"></p></div>
+        <div class="seat" data-hero-seat data-look="welcome" data-rays="sun"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.hero"></p></div>
       </div>
       <div class="shots" data-shots aria-hidden="true"></div>
       <div class="hero-main">
@@ -74,7 +74,7 @@
   <!-- 02 ShopOS: on the left what Akshaan does there; on the right one picture of the work that keeps changing -->
   <section class="launched" id="shopos" aria-label="ShopOS">
     <div class="wrap launched-grid">
-      <div class="seat" data-look="proud"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.shopos"></p></div>
+      <div class="seat" data-look="proud" data-rays="burst"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.shopos"></p></div>
       <div class="launched-copy">
         <div class="kicker-line"><span class="kicker"><img class="kicker-logo" src="assets/brands/shopos-dark.svg" alt="" width="15" height="16"><span data-c="carousel.kicker"></span></span><span class="pill" data-c="carousel.pill"></span></div>
         <p class="launched-soft" data-c="carousel.footSoft"></p>
@@ -91,7 +91,7 @@
           </div>
           <a class="helix-open" data-hx-open>Open case study &rarr;</a>
         </div>
-        <div class="show-bar"><span class="show-count" data-hx-count></span><div class="show-dots" data-show-dots></div></div>
+        <div class="show-bar"><span class="show-count" data-hx-count></span><button type="button" class="show-arrow" data-show-step="-1" aria-label="Previous">&larr;</button><div class="show-dots" data-show-dots></div><button type="button" class="show-arrow" data-show-step="1" aria-label="Next">&rarr;</button></div>
       </div>
     </div>
   </section>
@@ -101,7 +101,7 @@
     <div class="dial-sticky">
       <div class="dial"><div class="dial-face" data-dial-face></div></div>
       <div class="dial-knob"><i></i><b></b></div>
-      <div class="seat" data-look="amused"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.brands"></p></div>
+      <div class="seat" data-look="starstruck" data-rays="dots"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.brands"></p></div>
       <div class="dial-stage">
         <div class="dial-card" data-dial-card></div>
         <div class="dial-line" data-dial-line></div>
@@ -113,14 +113,14 @@
     <div class="wrap">
       <div class="sec-head">
         <div><h2 class="sec-title" data-c="work.title"></h2><p class="sec-sub" data-c="work.sub"></p></div>
-        <div class="seat" data-look="delighted"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.films"></p></div>
+        <div class="seat" data-look="delighted" data-rays="crown"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.films"></p></div>
       </div>
       <div class="work-grid">
+        <div class="reel-side" data-sec="reel"></div>
         <div class="work-brands">
           <div class="logo-grid" data-logo-grid aria-label="Brands, agencies and collaborators"></div>
           <p class="clients-note" data-c="clients.caption"></p>
         </div>
-        <div class="reel-side" data-sec="reel"></div>
       </div>
     </div>
   </section>
@@ -129,7 +129,7 @@
   <section class="series-sec wrap" id="cases">
     <div class="sec-head">
       <div><h2 class="sec-title" data-c="cases.title"></h2><p class="sec-sub" data-c="cases.sub"></p></div>
-      <div class="seat" data-look="surprised"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.cases"></p></div>
+      <div class="seat" data-look="surprised" data-rays="zigzag"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.cases"></p></div>
     </div>
     <div class="series-grid" data-series></div>
     <p class="more"><a class="link-arrow" href="case-studies.html" data-tip="cases" data-c="cases.allCta"></a></p>
@@ -142,7 +142,7 @@
   <section class="edu-sec wrap" id="education">
     <div class="sec-head">
       <div><h2 class="sec-title" data-c="education.title"></h2><p class="sec-sub" data-c="education.closing"></p></div>
-      <div class="seat" data-look="contemplative"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.education"></p></div>
+      <div class="seat" data-look="contemplative" data-rays="wiggle"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.education"></p></div>
     </div>
     <div data-sec="education"></div>
   </section>
@@ -151,7 +151,7 @@
   <section class="lab-sec wrap" id="lab">
     <div class="sec-head">
       <div><h2 class="sec-title" data-c="lab.title"></h2><p class="sec-sub" data-c="lab.sub"></p></div>
-      <div class="seat" data-look="confused"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.lab"></p></div>
+      <div class="seat" data-look="dizzy" data-rays="confetti"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.lab"></p></div>
     </div>
     <div data-sec="lab"></div>
   </section>
@@ -160,7 +160,7 @@
   <section class="about-sec wrap" id="about">
     <div class="sec-head">
       <div><h2 class="sec-title" data-c="about.title"></h2></div>
-      <div class="seat" data-look="affectionate"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.about"></p></div>
+      <div class="seat" data-look="smitten" data-rays="hearts"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.about"></p></div>
     </div>
     <div data-sec="about"></div>
   </section>
@@ -177,7 +177,7 @@
         <div class="ctas"><a class="btn-chrome" data-mail data-tip="contact" data-c="closing.cta"></a><a class="link-arrow" data-linkedin target="_blank" rel="noopener noreferrer">LinkedIn &#8599;</a><a class="link-arrow" data-cv data-c="closing.cv"></a></div>
       </div>
       <div class="sf-side">
-        <div class="seat" data-look="playful"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.contact"></p></div>
+        <div class="seat" data-look="playful" data-rays="sun"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.contact"></p></div>
         <nav class="sf-links" aria-label="More"><a href="films.html">Films</a><a href="case-studies.html">Case studies</a><a href="lab.html">Lab</a><a href="#top">Back to top &uarr;</a></nav>
       </div>
     </div>

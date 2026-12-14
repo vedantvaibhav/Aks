@@ -170,7 +170,7 @@ footSoft: "A $20M-funded AI-native creative and commerce startup, backed by Binn
   // 04 Work: the brands grid beside the reel of films
   work: {
     title: "Who I've worked with, and what we made.",
-    sub: "Brands, agencies and collaborators. And the films, on a reel.",
+    sub: "The films, on a reel. And the brands, agencies and collaborators they were made with.",
     play: "Play showreel"
   },
 

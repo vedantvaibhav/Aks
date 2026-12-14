@@ -54,7 +54,6 @@
     });
 
     var h = '<div class="ab-sheet"><div class="ab-paper"></div>';
-    if (A.kicker) h += '<p class="ab-top" aria-hidden="true">' + esc(A.kicker) + '</p>';      // the line along the top of the page
     var sides = 0;
     life.forEach(function (t, i) {
       var s = SLOTS[i];
@@ -68,11 +67,12 @@
     h += '<p class="ab-sticky ab-it" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 4c-9 0-16 7-15.5 16.5C5 30 12 36 21 35.5 30 35 36 28 35.5 19 35 11 29 4 19 4.500"/><path d="M14 16v3M26 15v3M12 24c4 6 13 6 17-.5"/></svg></p>';
     h += '</div>';
 
+    var FACES = (api.M && api.M.people) || {};
     h += '<div class="ab-people"><h3 class="ab-ptitle">' + esc(A.mentorsTitle || '') + '</h3><ul class="ab-tags">' +
       (A.mentors || []).map(function (m, i) {
         return '<li class="ab-tag' + (i % 2 ? ' v' : '') + '" style="--r:' + [-2, 1.4, -1, 2, -1.6, 1.2][i % 6] + 'deg">' +
           (i % 2 ? '<i class="ab-tape"></i>' : '<i class="pin ab-pin"></i>') +
-          '<span class="ab-mono" aria-hidden="true"><svg viewBox="-4 -4 72 72"><path pathLength="1" d="' + ring(i + 3) + '"/></svg><b>' + esc(initials(m)) + '</b></span>' +
+          '<span class="ab-face">' + (FACES[m] ? '<img src="' + esc(FACES[m]) + '" alt="" loading="lazy" decoding="async">' : '') + '</span>' +      // a frame for their picture (media.js, people); empty until one is given
           '<span class="ab-name">' + esc(m) + '</span></li>';
       }).join('') + '</ul></div>';
     root.innerHTML = h;

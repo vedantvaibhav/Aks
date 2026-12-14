@@ -34,7 +34,7 @@
 .cx-shot { justify-self: end; width: 100%; margin: 0; padding: 8px 8px 0; background: #fff; border-radius: 18px; rotate: var(--cx-r, 1.5deg);
   box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 2px 4px rgba(0,0,0,.04), 0 18px 30px -18px rgba(0,0,0,.2); }
 .cx-pic { aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--well); }
-.cx-pic img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s var(--ease); }
+.cx-pic img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s var(--ease); }
 .cx-pic img.cx-in { opacity: 1; }
 .cx-shot figcaption { padding: 12px 10px 15px; font-family: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; font-weight: 500; font-size: 25px; line-height: 1.05; color: #23221d; }
 
@@ -45,9 +45,9 @@
 .cx-num b { position: absolute; left: 0; top: 0; font-weight: 400; color: var(--ink); line-height: 1.4; transition: translate .45s var(--ease), opacity .3s var(--ease); }
 .cx-num b.cx-in { translate: 0 100%; opacity: 0; }
 .cx-num b.cx-out { translate: 0 -100%; opacity: 0; }
-.cx-ticks { position: relative; flex: 1 1 auto; max-width: min(400px, 50% - 224px); display: grid; grid-template-columns: repeat(var(--cx-n, 6), minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+.cx-ticks { position: relative; flex: 1 1 auto; max-width: min(600px, 100% - 300px); display: grid; grid-template-columns: repeat(var(--cx-n, 6), minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
 .cx-ticks::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line); }
-.cx-ticks button { position: relative; display: block; width: 100%; padding: 15px 0 9px; text-align: left; font-size: 13px; line-height: 1.3; letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--faint); transition: color .3s var(--ease); }
+.cx-ticks button { position: relative; display: block; width: 100%; padding: 15px 0 9px; text-align: left; font-size: 13px; line-height: 1.3; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; font-variant-numeric: tabular-nums; color: var(--faint); transition: color .3s var(--ease); }
 .cx-ticks button::before { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 6px; background: currentColor; opacity: .7; }
 .cx-ticks li.cx-on button { color: var(--ink); }
 .cx-ticks .cx-at { position: absolute; left: 0; top: -.5px; width: calc(100% / var(--cx-n, 6)); height: 2px; border-radius: 2px; background: var(--ink); translate: calc(var(--cx-at, 0) * 100%) 0; pointer-events: none; }
@@ -72,13 +72,7 @@
 .cx-pinned .cx-shot { width: min(100%, (var(--cx-vh, 600px) - 80px) * 1.3333); }
 /* the words trail the panel a little and the picture a little more; when the job lands they rise into place: the title,
    then the line, then the picture */
-.cx-pinned .cx-text { translate: calc(var(--cx-d, 0) * 34px) 0; }
-.cx-pinned .cx-shot { translate: calc(var(--cx-d, 0) * 110px) 0; }
-.cx-pinned .cx-when, .cx-pinned .cx-role, .cx-pinned .cx-body { transform: translateY(12px); transition: transform .5s var(--ease); }
-.cx-pinned .cx-shot { opacity: 0; transform: translateY(22px) scale(.965); rotate: 0deg; transition: opacity .35s var(--ease), transform .5s var(--ease), rotate .5s var(--ease); }
-.cx-pinned .cx-on .cx-when, .cx-pinned .cx-on .cx-role, .cx-pinned .cx-on .cx-body { transform: none; transition: transform .9s var(--ease) .04s; }
-.cx-pinned .cx-on .cx-body { transition-delay: .14s; }
-.cx-pinned .cx-on .cx-shot { opacity: 1; transform: none; rotate: var(--cx-r, 1.5deg); transition: opacity .6s var(--ease) .24s, transform .9s var(--ease) .24s, rotate .9s var(--ease) .24s; }
+.cx-pinned .cx-shot { rotate: var(--cx-r, 1.5deg); transition: rotate .45s var(--ease), transform .45s var(--ease); }
 @media (hover: hover) { .cx-pinned .cx-on .cx-shot:hover, .cx-swipe .cx-cur .cx-shot:hover { rotate: 0deg; transform: translateY(-4px); transition: rotate .45s var(--ease), transform .45s var(--ease); } }
 .cx-swipe .cx-shot { transition: rotate .45s var(--ease), transform .45s var(--ease); }
 

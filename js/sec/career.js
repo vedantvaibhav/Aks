@@ -51,7 +51,7 @@
       '<div class="cx-pin">' +
         '<div class="cx-wrap"><div class="sec-head cx-head">' +
           '<div><h2 class="sec-title">' + esc(C.chapters.title) + '</h2></div>' +
-          '<div class="seat" data-look="skeptical"><div class="seat-slot"></div><p class="seat-say" data-split>' + esc(((C.buddy || {}).lines || {}).career || '') + '</p></div>' +
+          '<div class="seat" data-look="skeptical" data-rays="wiggle"><div class="seat-slot"></div><p class="seat-say" data-split>' + esc(((C.buddy || {}).lines || {}).career || '') + '</p></div>' +
         '</div></div>' +
         '<div class="cx-view"><ol class="cx-track">' + jobs.map(function (c, i) {
           return '<li class="cx-panel" data-cx-i="' + i + '" style="--cx-r:' + (i % 2 ? -1.3 : 1.5) + 'deg">' +
@@ -90,8 +90,10 @@
       });
     }
     if ('IntersectionObserver' in window) {
-      var picIO = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { picIO.disconnect(); loadPics(); } }, { rootMargin: '150% 0px' });
+      var picsDone = false, picsGo = function () { if (!picsDone) { picsDone = true; loadPics(); } };
+      var picIO = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { picIO.disconnect(); picsGo(); } }, { rootMargin: '300% 0px' });
       picIO.observe(root);
+      if (document.readyState === 'complete') setTimeout(picsGo, 1200); else addEventListener('load', function () { setTimeout(picsGo, 1200); });
     } else loadPics();
 
     /* ---------- Pen marks: a line under the quote's phrase, a loop round the figure; drawn to fit, redrawn on resize ---------- */

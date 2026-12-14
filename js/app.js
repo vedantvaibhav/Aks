@@ -180,18 +180,19 @@
   // stop n. Arriving in the section ends the swipe that brought you there; past the last stop, or above the first, the
   // page carries on.
   function stepThrough(sec, count, cur, enabled, go, flow) {
-    var det = Detent(flow), inside = false, outAt = -1e9;
+    var det = Detent(flow), inside = false, outAt = -1e9, fromBelow = false;
     pinStops.push(function () { if (!enabled()) return null; var t = sec.getBoundingClientRect().top + scrollY; return [t, t + sec.offsetHeight - innerHeight]; });
     wheelGuards.push(function (dy, e) {
       if (!enabled()) return false;
       var top = sec.getBoundingClientRect().top + scrollY, span = sec.offsetHeight - innerHeight, y = scrollY - top;
-      if (y < -2 || y > span + 2) { inside = false; outAt = performance.now(); return false; }
+      if (y < -2 || y > span + 2) { inside = false; outAt = performance.now(); fromBelow = y > span + 2; return false; }
       if (!inside) { inside = true; if (performance.now() - outAt < 250 && (y < span * .5 ? dy > 0 : dy < 0)) { det.hold(); glideTo(top + (dy > 0 ? 0 : span)); return true; } }
       var i = cur();
-      if (dy > 0 && i === count - 1 && y >= span - 2 && !det.busy()) return false;
-      if (dy < 0 && i === 0 && y <= 2 && !det.busy()) return false;
+      // at either end, heading out: the swipe that brought it here is still swallowed; a fresh one lets the page go on
+      if ((dy > 0 && i === count - 1 && y >= span - 2) || (dy < 0 && i === 0 && y <= 2)) return det.busy() ? !det(dy, e) : false;
       var st = det(dy, e);
-      if (st) go(Math.max(0, Math.min(count - 1, i + st)), top, span);
+      if (st < 0 && fromBelow) { fromBelow = false; go(0, top, span); }          // on the way back up it is not read again stop by stop: one swipe takes it to its start
+      else if (st) { if (st > 0) fromBelow = false; go(Math.max(0, Math.min(count - 1, i + st)), top, span); }
       return true;
     });
   }
@@ -330,20 +331,25 @@
         box.firstChild.setAttribute('aria-label', 'Unlock voice'); box.lastChild.setAttribute('aria-label', 'Continue without it');
         stage.appendChild(box); stage.classList.add('asking'); html.classList.add('asking');
         requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('in'); }); });
-        // while it waits, Cue looks about: left, right, down at the two buttons, back at you, with a blink now and then
-        var looks = [[-.7, -.15], [.7, -.1], [0, .6], [0, 0], [.5, .35], [-.45, .3], [0, 0]], li = 0;
-        (function lookAbout() {
-          if (over || picked) return;
-          var g = looks[li++ % looks.length];
-          Cue.gaze(g[0], g[1], 420, 1500);
-          if (li % 2 && Cue.blink) setTimeout(function () { if (!over && !picked) Cue.blink(li % 4 === 1); }, 620);
-          setTimeout(lookAbout, 1250);
-        })();
+        // while it waits Cue is awake: eyes open, looking about, blinking, a small something now and then (Cue.fidget)
+        if (Cue.fidget) Cue.fidget(true);
+        else {
+          Cue.look('neutral');
+          var looks = [[-.7, -.15], [.7, -.1], [0, .6], [0, 0], [.5, .35], [-.45, .3], [0, 0]], li = 0;
+          (function lookAbout() {
+            if (over || picked) return;
+            var g = looks[li++ % looks.length];
+            Cue.gaze(g[0], g[1], 420, 1500);
+            if (li % 2 && Cue.blink) setTimeout(function () { if (!over && !picked) Cue.blink(li % 4 === 1); }, 620);
+            setTimeout(lookAbout, 1250);
+          })();
+        }
         box.firstChild.addEventListener('click', function () { pick(true); });
         box.lastChild.addEventListener('click', function () { pick(false); });
       }
       function pick(voice) {
         if (over || picked) return; picked = true;
+        if (Cue.fidget) Cue.fidget(false);
         box.classList.remove('in');
         setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); stage.classList.remove('asking'); html.classList.remove('asking'); }, 220);
         if (voice) { if (Sound.on) Sound.unlock(); else Sound.set(true); }      // the click is what lets the browser play it
@@ -597,7 +603,7 @@
       // where the reading is: on paragraph b, gliding towards the next one in the last part of its stretch
       var g = b + (b < SN - 1 ? smooth(clamp((frac - READ) / (1 - READ), 0, 1)) : 0);
       var offs = ps.map(function (p) { return p.offsetTop; });
-      var target = view.clientHeight * .24 - at(offs, g);
+      var target = view.clientHeight * .1 - at(offs, g);
       tY = tY == null ? target : tY + (target - tY) * .16;
       if (Math.abs(target - tY) < .2) tY = target;
       track.style.transform = 'translate3d(0,' + tY.toFixed(2) + 'px,0)';
@@ -623,13 +629,13 @@
     // The wheel inside the first screen moves exactly one paragraph per gesture, then holds still until the gesture's
     // momentum has died away, so each paragraph locks into place. Past the last paragraph (or above the first) the
     // page scrolls on as normal. Keys and the scrollbar still settle through snapHero below.
-    var acc = 0, lockUntil = 0, stepAt = 0, lastWheel = 0, lastAbs = 0;
+    var acc = 0, lockUntil = 0, stepAt = 0, lastWheel = 0, lastAbs = 0, heroBelow = false;
     wheelGuards.push(function (dy) {
       if (!pinned || reduce || html.classList.contains('intro-on')) return false;
       var top = heroEl.getBoundingClientRect().top + scrollY, span = heroEl.offsetHeight - innerHeight, y = scrollY - top;
       var rests = story.map(function (s, b) { return (CUM[b] + (b ? READ * W[b] : 0)) / TOTAL * span; });
       var now = performance.now(), last = rests.length - 1;
-      if (y < -2 || y > rests[last] + 6) return false;
+      if (y < -2 || y > rests[last] + 6) { if (y > rests[last] + 6) heroBelow = true; return false; }
       var ci = 0; rests.forEach(function (r, i) { if (Math.abs(r - y) < Math.abs(rests[ci] - y)) ci = i; });
       if (now < lockUntil) {
         // the same gesture still running (its momentum decays): swallow it. A fresh, stronger swipe starts a new step.
@@ -644,6 +650,8 @@
       acc += dy;
       if (Math.abs(acc) < 18) return true;               // a nudge too small to count yet
       var to = clamp(ci + (acc > 0 ? 1 : -1), 0, last);
+      if (acc < 0 && heroBelow && ci < last) to = 0;       // back up from below: one swipe returns to the top rather than through every paragraph (after a look at the last one)
+      if (acc > 0 || to === 0) heroBelow = false;
       acc = 0; stepAt = now; lockUntil = now + 620;
       glideTo(top + rests[to]);
       return true;
@@ -694,9 +702,10 @@
     var shows = [].slice.call(frameEl.children), dots = $$('button', dotsEl), numEl = $('.num', hxCount), showAt = -1, showHold = false, showT = 0;
     function hxShow(i) {
       i = mod(i, HXN); if (i === showAt) return;
-      var first = showAt < 0; showAt = i;
+      var first = showAt < 0, showAt0 = showAt; showAt = i;
       var it = hxItems[i], w = HW[it.id] || {};
-      shows.forEach(function (el, j) { var o = mod(j - i, HXN); el.className = 'slide ' + (o === 0 ? 'on' : o === HXN - 1 ? 'prev' : o === 1 ? 'next' : 'off'); });
+      var back = !first && mod(showAt0 - i, HXN) === 1;                  // going to the one before: it comes in from the left
+      shows.forEach(function (el, j) { el.className = 'slide ' + (j === i ? 'on' : j === showAt0 ? (back ? 'gone-r' : 'gone-l') : (back ? 'wait-l' : 'wait-r')); });
       dots.forEach(function (el, j) { el.classList.toggle('on', j === i); });
       // the count rolls: the old number leaves upward as the new one comes up from below
       var nb = d.createElement('b'), ob = numEl.lastChild; nb.textContent = (i < 9 ? '0' : '') + (i + 1);
@@ -723,7 +732,7 @@
     showEl.addEventListener('focusin', function () { showHold = true; });
     showEl.addEventListener('focusout', function () { showHold = false; });
     dotsEl.addEventListener('click', function (e) { var b = e.target.closest('[data-show-go]'); if (b) { hxShow(+b.dataset.showGo); landed(hxCount); showRestart(); } });
-    frameEl.addEventListener('click', function (e) { var sl = e.target.closest('.slide'); if (sl && !sl.classList.contains('on')) { e.preventDefault(); hxShow(shows.indexOf(sl)); landed(hxCount); showRestart(); } });
+    $$('[data-show-step]', showEl).forEach(function (b) { b.addEventListener('click', function () { hxShow(showAt + (+b.dataset.showStep)); landed(hxCount); showRestart(); }); });
     hxShow(0); showRestart();
 
     $('[data-shop-paras]').innerHTML = C.carousel.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
@@ -812,9 +821,14 @@
     new IntersectionObserver(function (es) { gridSeen = es[0].isIntersecting; }, { threshold: .15 }).observe(gridEl);
     if (!reduce) setInterval(swapLogo, 1700);
 
-    /* 05 Cases: a numbered series. Their pictures are still to come, so each card opens with an empty frame waiting for one. */
+    /* 05 Cases: a numbered series, edge to edge. Until a case has a picture (media.js, cases) its frame shows the brand's
+       logo, or its name in type, on a soft ground. */
+    var CASE_TINTS = ['#eef0f4', '#f4efe7', '#ecf2ee', '#f5eeee', '#efeef6', '#f4f2e6'];
     $('[data-series]').innerHTML = C.cases.cards.map(function (c, i) {
-      return '<a class="scard" href="case-studies/' + c.id + '.html"><div class="scard-art"><i>' + (i < 9 ? '0' : '') + (i + 1) + '</i></div><p class="scard-brand">' + esc(c.brand) + '</p>' +
+      var lg = /^BMW/.test(c.brand) ? M.logos.BMW : M.logos[c.brand], pic = (M.cases || {})[c.id];
+      return '<a class="scard" href="case-studies/' + c.id + '.html"><div class="scard-art" style="--tint:' + CASE_TINTS[i % CASE_TINTS.length] + '"><i>' + (i < 9 ? '0' : '') + (i + 1) + '</i>' +
+        (pic ? '<img class="scard-pic" src="' + pic + '" alt="" loading="lazy" decoding="async">' : lg ? '<img class="scard-logo" src="' + ROOT + lg + '" alt="">' : '<b>' + esc(c.brand.replace(/ India$/, '')) + '</b>') +
+        '</div><p class="scard-brand">' + esc(c.brand) + '</p>' +
         '<h3>' + esc(c.title) + '</h3><p>' + esc(c.meta) + '</p><span class="go">' + esc(C.cases.cta) + '</span></a>';
     }).join('');
 
