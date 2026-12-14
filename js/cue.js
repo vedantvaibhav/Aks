@@ -1206,9 +1206,8 @@
     var shut = faceStep(now, dt, lx, ly) > .5;
     // a poke: one full turn in 3D; the old outfit sinks into the orb on the way round and the new one grows out
     if (spin) {
-      var sp = Math.min(1, (now - spin.t0) / SPIN_MS);
-      yaw += inOut(sp) * 2 * Math.PI;
-      pitch += Math.sin(Math.PI * sp) * -.18;
+      var sp = Math.min(1, (now - spin.t0) / (spin.swap ? SWAP_MS : SPIN_MS));
+      if (!spin.swap) { yaw += inOut(sp) * 2 * Math.PI; pitch += Math.sin(Math.PI * sp) * -.18; }
       if (sp < .5) wearS = 1 - inOut(Math.min(1, sp / .42));
       else {
         if (outfit !== spin.to) { outfit = spin.to; spin.then(); }
@@ -1249,7 +1248,7 @@
   }
 
   /* ---------- Outfits: click Cue and it turns right round in 3D into the next one, then says a line about it ---------- */
-  var SPIN_MS = 1250, OUTFITS = (window.CONTENT && window.CONTENT.buddy.outfits) || [];
+  var SPIN_MS = 1250, SWAP_MS = 520, OUTFITS = (window.CONTENT && window.CONTENT.buddy.outfits) || [];
   var WEAR_ID = { none: 0, phones: 1, beret: 2, headset: 3, hardhat: 4, goggles: 5, gradcap: 6 };
   var wantWear = null;
   function don(id) {
@@ -1257,7 +1256,7 @@
     wantWear = id;
     if (spin || id === outfit) return;
     if (reduce) { outfit = id; return; }
-    spin = { t0: performance.now(), to: id, then: function () {} }; hopAt = spin.t0;
+    spin = { t0: performance.now(), to: id, then: function () {}, swap: true };        // arriving at a seat: a quick swap, the face stays on you
   }
   function poke() {
     if (spin || !active || !OUTFITS.length) return;

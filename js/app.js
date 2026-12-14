@@ -296,6 +296,7 @@
       }
       function end() {
         if (over) return; over = true;
+        try { localStorage.setItem('aks-hello', '1'); } catch (e) {}          // the hello is for the first visit only
         removeEventListener('wheel', end); removeEventListener('touchmove', end); removeEventListener('keydown', skipKey);
         d.removeEventListener('voice-unlocked', again);
         clearTimeout(safety);
@@ -356,7 +357,6 @@
       }
       function pick(voice) {
         if (over || picked) return; picked = true;
-        try { sessionStorage.setItem('aks-hello', '1'); } catch (e) {}
         if (Cue.fidget) Cue.fidget(false);
         box.classList.remove('in');
         setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); stage.classList.remove('asking'); html.classList.remove('asking'); }, 220);
@@ -379,7 +379,7 @@
       }).then(function () {
         if (over) return;
         // the question is asked once in a sitting: on a reload Cue introduces him straight away, aloud if the voice is on
-        var asked = false; try { asked = !!sessionStorage.getItem('aks-hello'); } catch (e) {}
+        var asked = false; try { asked = !!localStorage.getItem('aks-hello'); } catch (e) {}
         if (asked) { picked = true; arm(20000); wait(260).then(function () { if (!over) play(Sound.on ? 0 : lines.length - 1); }); }
         else ask();
       });

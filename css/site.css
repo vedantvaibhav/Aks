@@ -571,8 +571,8 @@ html.intro-on .intro-stage, .intro-stage.leave { display: flex; }
 .intro-ask.in { opacity: 1; translate: 0 0; }
 .intro-ask .ask-yes { display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 22px 0 18px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; box-shadow: 0 10px 30px rgba(0,0,0,.18); transition: scale .25s var(--ease), box-shadow .25s var(--ease); }
 .intro-ask .ask-yes svg { width: 16px; height: 16px; }
-.intro-ask .ask-no { height: 38px; padding: 0 14px; border-radius: 999px; font-size: 14px; color: var(--muted); transition: color .2s; }
-@media (hover: hover) { .intro-ask .ask-yes:hover { scale: 1.04; box-shadow: 0 14px 34px rgba(0,0,0,.24); } .intro-ask .ask-no:hover { color: var(--ink); } }
+.intro-ask .ask-no { height: 40px; padding: 0 18px; border-radius: 999px; font-size: 14px; color: var(--muted); transition: color .2s, background .25s var(--ease); }
+@media (hover: hover) { .intro-ask .ask-yes:hover { scale: 1.04; box-shadow: 0 14px 34px rgba(0,0,0,.24); } .intro-ask .ask-no:hover { color: var(--ink); background: var(--well-2); } }
 .intro-ask button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 html.asking .voice-pill { display: none; }
 .roll { position: relative; display: inline-block; overflow: hidden; line-height: 1.5; vertical-align: top; }
