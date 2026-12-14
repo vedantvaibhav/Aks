@@ -32,20 +32,73 @@
     chrome: W + '694bd5e995754d4c135fe25c_36446cc0e2a3544f090369642a2188f8.avif'
   };
 
+  /* Our own films, in this repo under media/ (from the Showreel, Peter England and ShopOS portfolio folders on Drive;
+     the private register of which Drive file is which lives in a Google Doc, not here). Each key has three files:
+     posters/<key>.webp (loads with the page), previews/<key>.mp4 (6 s, silent, on hover) and films/<key>.mp4 (720p, on click).
+     To move them to a CDN later, change V and nothing else. LIB is written by the encode script: [seconds, width, height]. */
+  var R = (document.body && document.body.getAttribute('data-root')) || '';
+  var V = R + 'media/';
+  var LIB = {
+    'acadally-fiber': [306.4, 1280, 720], 'acadally-food': [286.0, 1280, 720], 'ai-cee': [17.1, 1702, 720],
+    'ai-fashion-01': [40.7, 1700, 720], 'ai-fodl-01': [45.3, 1700, 720], 'ai-fodl-abluka': [38.3, 720, 1280],
+    'ai-prime-day': [35.2, 1280, 720], 'ai-promo-02': [50.6, 720, 1280], 'ai-rhea': [62.7, 1280, 720], 'ai-vh': [56.3, 1280, 720],
+    'best-abyss-tote': [8.2, 720, 926], 'best-ajmal': [15.1, 720, 1280], 'best-brandfilm-02': [27.5, 720, 1288],
+    'best-esdee': [22.2, 1700, 720], 'best-fibo': [33.3, 1280, 720], 'best-fizzix': [36.6, 720, 1288],
+    'best-lighter-holder': [10.0, 720, 926], 'best-maison-1': [10.0, 720, 964], 'best-maison-2': [6.6, 720, 964],
+    'best-pandoras-box': [10.0, 720, 926], 'best-psyfyi': [32.4, 720, 1080], 'best-touch-of-death': [9.6, 720, 1078],
+    'cgi-dabur-gulabari': [20.0, 720, 1280], 'cgi-dabur-marching': [13.3, 720, 1280], 'cgi-dabur-ram-mandir': [19.9, 720, 1280],
+    'cgi-dhara-oil': [14.1, 720, 1280], 'cgi-export-connect': [25.0, 720, 1280], 'cgi-fair-handsome': [25.4, 720, 1280],
+    'cgi-gulp': [17.6, 720, 1280], 'cgi-jiomart-1': [11.5, 720, 1280], 'cgi-jiomart-2': [23.1, 720, 1280], 'cgi-laneige': [22.6, 720, 1280],
+    'cgi-lf-bakery': [20.0, 720, 1280], 'cgi-metabloqs-paris': [57.1, 1434, 720], 'cgi-metabloqs-retail': [68.0, 1280, 720],
+    'cgi-mobile-case': [31.5, 960, 544], 'cgi-suroskie-2': [51.3, 720, 1280], 'cgi-suroskie-oil': [4.0, 960, 544],
+    'gail-cinematics': [237.3, 1622, 720], 'gail-fire': [43.7, 1330, 720], 'gail-walkthrough': [102.1, 1330, 720],
+    'glucon-commute': [15.1, 1280, 720], 'glucon-cycling': [15.1, 1280, 720], 'glucon-dance': [15.1, 1280, 720],
+    'glucon-parents': [15.1, 1280, 720], 'meta-ecloset': [264.6, 1280, 720], 'meta-kempinski': [58.7, 1280, 720],
+    'meta-metabloqs-2': [56.7, 1434, 720], 'meta-retail': [63.0, 1280, 720], 'meta-videowall': [71.1, 1356, 720],
+    'pe-five-favourites': [40.0, 1280, 720], 'pe-lifestyle': [18.6, 1280, 720], 'pe-logo-reveal': [24.1, 1280, 720],
+    'pe-pant-1': [27.0, 1280, 720], 'pe-pant-2': [25.5, 1280, 720], 'pe-stool-reel': [17.8, 720, 1280], 'pe-vapour-tee': [22.7, 1280, 720],
+    'pe-wa-video-1209': [24.7, 1024, 576], 'pe-wa-video-1210': [23.1, 1024, 576], 'sp-agilitas-25hrs': [37.3, 1280, 720],
+    'sp-agilitas-4k': [27.0, 1280, 720], 'sp-anniversary': [17.8, 720, 1280], 'sp-aristocrat-femme': [18.8, 720, 1280],
+    'sp-aurum-summer': [12.4, 720, 1280], 'sp-bon-credit-1': [24.3, 1698, 720], 'sp-bon-credit-2': [54.9, 1698, 720],
+    'sp-cerise': [17.6, 720, 1280], 'sp-coke-zero-zero': [25.1, 720, 1280], 'sp-jock-jones': [22.5, 720, 1280],
+    'sp-jockey': [22.2, 1698, 720], 'sp-levis-editorial': [20.2, 720, 1280], 'sp-levis-lifestyle': [27.0, 720, 1280],
+    'sp-nothing-teaser': [10.0, 1280, 720], 'sp-rani-jeans': [14.0, 720, 1280], 'sp-shasta-jeans': [14.4, 720, 1280],
+    'sp-shein-1': [20.0, 720, 1280], 'sp-sloosh-micro-drama': [136.9, 1280, 720], 'sp-stacie-jeans': [12.4, 720, 1280],
+    'sp-thanksgiving': [23.9, 720, 1280], 'sp-van-heusen-diwali': [100.9, 720, 1280], 'sp-video-1': [21.9, 720, 1280],
+    'sp-video-1b': [17.2, 720, 1280], 'teachmint-x': [96.8, 1280, 720], 'teachmint-x2': [41.2, 1280, 720]
+  };
+  var PICS = {
+    'bmw-bts': [1800, 980], 'bmw-i3': [1200, 1500], 'bmw-white-blue': [1800, 1012], 'bmw-x3x5x7': [1800, 1350], 'bmw-x5x7-zoe': [1800, 1012],
+    'bmw-x5x7': [1800, 1350], 'bmw-x7': [1800, 1012], 'pe-wa-img-1': [712, 590], 'pe-wa-img-2': [712, 1315], 'pe-wa-img-3': [1600, 900],
+    'pe-wa-img-4': [1188, 1325]
+  };
+  function mmss(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+  function own(k) {
+    var e = LIB[k];
+    if (!e) { var q = k.split('.'), f = films[q[0]]; return f ? (q[1] ? f[q[1]] : (f.final || f)) : null; }   // a ShopOS showcase film works too: 'footwear', 'footwear.bts'
+    return { video: V + 'films/' + k + '.mp4', preview: V + 'previews/' + k + '.mp4', poster: V + 'posters/' + k + '.webp', dur: mmss(e[0]), w: e[1], h: e[2], v: e[2] > e[1] };
+  }
+  function me(k) { return V + 'photos/' + k + '-sm.webp'; }   // his own photographs (the PERSONAL PHOTOS folder), 720 px
+  function pic(k) { return { src: V + 'photos/' + k + '.webp', sm: V + 'photos/' + k + '-sm.webp', w: (PICS[k] || [])[0], h: (PICS[k] || [])[1] }; }
+
   window.MEDIA = {
     films: films,
+    own: own,
+    pic: pic,
+    lib: LIB,
     photos: photos,
     portrait: 'assets/akshaan.webp',                     // the small round photo beside the hello: black and white, cropped from `museum`
     // A photo drops in beside each paragraph of the hero's story, and clears away when
     // the reading moves on. Keyed by paragraph (0 is the first). Each: [photo, shape (tall, wide or square), which part to keep,
     // how much lower to sit, in percent].
+    // Each photo appears once on the page: the journey, the career years and About each have their own.
     shots: {
-      0: [[photos.camera, 'tall']],
-      1: [[photos.museum, 'wide', '60% 70%']],
-      2: [[photos.summit, 'wide', null, 16]],
-      3: [[photos.monitor, 'tall']],
-      4: [[photos.vr, 'square', '70% 50%']],
-      5: [[photos.team, 'wide', '50% 60%']]
+      0: [[me('p-3054'), 'tall', '50% 40%']],          // a theatre: stories
+      1: [[me('p-iap8674'), 'wide', '50% 45%']],       // IIM Ahmedabad
+      2: [[me('p-1595'), 'wide', '50% 35%']],          // a summit stage: entrepreneurship
+      3: [[me('p-5187'), 'tall', '50% 45%']],          // the team he built
+      4: [[me('p-2011'), 'square', '50% 55%']],        // Florence: a renaissance
+      5: [[me('p-6044'), 'wide', '50% 50%']]           // a room where people do their best work
     },
     showreelVimeo: '1149425273',
     showreel: films.music.final,
@@ -70,12 +123,14 @@
     // Career images, most recent job first (placeholders from the current site, confirm with Akshaan)
     // People who shaped his thinking: a picture for each, by name as written in content.js. Empty until they are given.
     people: {},
-    // null leaves an empty frame: those two jobs have no photo of their own yet (the ones tried there are in About)
-    chapters: [photos.monitor, photos.stage, null, photos.vr, photos.techsparks, null],
+    // ShopOS, Creatiwe and TechSparks (Fork Media) from his own photos; Metabloqs a frame from its virtual Paris;
+    // Radio Mirchi has no picture of its own, so it gets the chrome figure
+    chapters: [me('p-6529'), me('p-2949'), own('meta-metabloqs-2').poster, photos.vr, me('p-c11164c7'), photos.chrome],
     // Dial cards, by brand
     dial: {
-      'Prime Video': films.music.final, 'SHEIN': films.menswear.final, 'Van Heusen': films.party.final,
-      'Fizzy Goblet': films.footwear.final, 'Samsung': { poster: photos.vr }
+      'Prime Video': films.music.final, 'SHEIN': own('sp-shein-1'), 'Van Heusen': own('sp-van-heusen-diwali'),
+      'Fizzy Goblet': films.footwear.final, 'BMW': { poster: pic('bmw-x7').sm }, "Levi's": own('sp-levis-editorial'),
+      'Nothing': own('sp-nothing-teaser'), 'Jockey': own('sp-jockey'), 'Teachmint': own('teachmint-x2'), 'Metabloqs': own('cgi-metabloqs-paris')
     },
     // Reel bento: [clip, label]
     reel: [
@@ -90,8 +145,8 @@
     sleeves: { 'Prayag Sangeet Samiti': 'assets/edu/music.webp', 'Thapar Institute': 'assets/edu/engineering.webp', 'IIM Ahmedabad': 'assets/edu/iima.webp' },
     // About: the photographs pinned up. [photo, caption, which part to keep]
 life: [
-      [photos.camera, 'Film sets'], [photos.aurora, 'Chasing the aurora', '60% 60%'], [photos.team, 'The team', '50% 60%'],
-      [photos.mountains, 'Mountains, often'], [photos.museum, 'Museums, always', '70% 60%']
+      [photos.camera, 'Film sets'], [photos.aurora, 'Chasing the aurora', '60% 60%'], [me('p-3132'), 'The team', '50% 55%'],
+      [me('p-1651'), 'Mountains, often', '50% 60%'], [photos.museum, 'Museums, always', '70% 60%']
     ]
   };
 })();

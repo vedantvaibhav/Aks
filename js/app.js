@@ -406,11 +406,13 @@
     if (y) requestAnimationFrame(function () { requestAnimationFrame(function () { scrollTo(0, y); }); });
   })();
   if (page === 'films') films();
+  if (page === 'sub') caseLayout();
+  vids();
   if (page === 'sub') started.then(revealAll);
   groupReveal(page === 'home'
     ? '.show-stage, .show-cap, .grid-note, .sec-head > div:first-child, .work-brands, .series-grid > .scard, .series-sec .more, .sf-main, .sf-side'
     : page === 'films' ? '.fsec-head, .fgrid > .film, .series > h3, .series > p, .closing > h2, .closing > p, .foot'
-      : '.cs-hero > *:not(.seat), .cs-section > *:not(.seat), .cs-foot > *, .foot');
+      : '.cs-hero > *:not(.seat), .cs-cover, .cs-side > *, .cs-section > *:not(.seat), .cs-foot > *, .foot');
 
   /* =================================================================== HOME */
   function home() {
@@ -902,6 +904,96 @@
     }
     onFrame();
   }
+  /* ============================================================ CASE STUDY LAYOUT
+     The case pages' HTML is one long column. Lay it out like an editorial customer story: the opening film full width
+     under the headline, then a sticky side panel (facts, figures, "On this page") beside the sections. */
+  function caseLayout() {
+    var hero = $('.cs-hero'); if (!hero || !$('.cs-meta', hero) || !$('.cs-section')) return;
+    var main = hero.parentNode, side = d.createElement('aside'), body = d.createElement('div'), cols = d.createElement('div');
+    side.className = 'cs-side'; body.className = 'cs-body'; cols.className = 'cs-cols';
+    var cover = null;
+    [].slice.call(hero.children).forEach(function (el) { if (!cover && (el.matches('[data-vid], [data-pic]'))) cover = el; });
+    [$('.cs-meta', hero), $(':scope > .cs-grid', hero), $(':scope > .cs-note', hero), $('.cs-nav', hero)].forEach(function (el) { if (el) side.appendChild(el); });
+    $$('.cs-section, .cs-foot', main).forEach(function (s) { body.appendChild(s); });
+    cols.appendChild(side); cols.appendChild(body);
+    if (cover) { cover.classList.add('cs-cover'); hero.parentNode.insertBefore(cover, hero.nextSibling); cover.parentNode.insertBefore(cols, cover.nextSibling); }
+    else hero.parentNode.insertBefore(cols, hero.nextSibling);
+    // "On this page": the section being read is marked
+    var links = $$('.cs-nav a', side);
+    if (links.length && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (!e.isIntersecting) return; links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); }); });
+      }, { rootMargin: '-30% 0px -60% 0px' });
+      links.forEach(function (a) { var t = d.getElementById(a.getAttribute('href').slice(1)); if (t) io.observe(t); });
+    }
+  }
+  /* ============================================================ FILMS, ON ANY PAGE
+     A film card costs one small poster until it is wanted: a 6-second silent preview plays on hover (on a phone, once
+     the card is in view) and the full film loads only on click, in the shared player. Our own films sit in media/ and
+     are looked up by key in MEDIA.own; a card in a page's HTML is just <div data-vid="key" data-title=".."></div>. */
+  var filmPlayer = null, filmPv = null;
+  function openPlayer(src) {
+    if (!filmPlayer) {
+      filmPlayer = $('[data-player]');
+      if (!filmPlayer) {
+        filmPlayer = d.createElement('div'); filmPlayer.className = 'player'; filmPlayer.setAttribute('data-player', '');
+        filmPlayer.setAttribute('role', 'dialog'); filmPlayer.setAttribute('aria-label', 'Film player');
+        filmPlayer.innerHTML = '<button>Close &times;</button><video controls playsinline></video>'; d.body.appendChild(filmPlayer);
+      }
+      filmPv = $('video', filmPlayer);
+      $('button', filmPlayer).addEventListener('click', closePlayer);
+      filmPlayer.addEventListener('click', function (e) { if (e.target === filmPlayer) closePlayer(); });
+      addEventListener('keydown', function (e) { if (e.key === 'Escape' && filmPlayer.classList.contains('open')) closePlayer(); });
+    }
+    filmPv.src = src; filmPlayer.classList.add('open'); filmPv.muted = false; filmPv.play().catch(function () {}); $('button', filmPlayer).focus();
+  }
+  function closePlayer() { filmPv.pause(); filmPv.removeAttribute('src'); filmPv.load(); filmPlayer.classList.remove('open'); }
+  function playPreview(v) {
+    if (reduce) return;
+    if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', function () { v.classList.add('ready'); }, { once: true }); }
+    v.play().catch(function () {});
+  }
+  var filmSeen = 'IntersectionObserver' in window && matchMedia('(hover: none)').matches
+    ? new IntersectionObserver(function (es) {
+      es.forEach(function (e) { var v = $('video', e.target); e.target.classList.toggle('live', e.isIntersecting); if (e.isIntersecting) playPreview(v); else v.pause(); });
+    }, { threshold: .6 })
+    : null;
+  function wireFilms(scope) {
+    $$('.film', scope).forEach(function (f) {
+      if (f.dataset.wired) return; f.dataset.wired = '1';
+      var v = $('video', f);
+      f.tabIndex = 0; f.setAttribute('role', 'button');
+      f.addEventListener('mouseenter', function () { playPreview(v); });
+      f.addEventListener('mouseleave', function () { v.pause(); });
+      f.addEventListener('click', function (e) { if (e.target.closest('[data-stop]')) return; openPlayer(f.dataset.src); });
+      f.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPlayer(f.dataset.src); } });
+      if (filmSeen) filmSeen.observe(f);
+    });
+  }
+  function filmInner(c, label, alt) {
+    return '<div class="media"><img src="' + c.poster + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="' + (c.preview || c.video) + '"></video>' + (label ? '<span class="lbl">' + esc(label) + '</span>' : '') + '<span class="play">&#9654; ' + (c.dur ? c.dur : 'Watch') + '</span></div>';
+  }
+  function vids() {
+    if (!M.own) return;
+    $$('[data-vid]').forEach(function (el) {
+      var c = M.own(el.dataset.vid); if (!c) return;
+      var t = el.dataset.title, tag = el.dataset.tag, cap = el.dataset.cap;
+      el.classList.add('film'); if (c.v) el.classList.add('v');
+      el.dataset.src = c.video;
+      el.innerHTML = filmInner(c, el.dataset.label, t) + (t ? '<h3>' + esc(t) + (tag ? '<em>' + esc(tag) + '</em>' : '') + '</h3>' : '') + (cap ? '<p>' + esc(cap) + '</p>' : '');
+    });
+    // A still for a card that is itself a link: the film's poster, or a photo
+    $$('[data-still]').forEach(function (el) {
+      var k = el.dataset.still, c = M.own(k), src = c ? c.poster : (M.lib && M.pic(k).sm);
+      el.className = 'still'; el.innerHTML = '<img src="' + src + '" alt="" loading="lazy" decoding="async">';
+    });
+    $$('[data-pic]').forEach(function (el) {
+      var p = M.pic(el.dataset.pic);
+      el.classList.add('pic');
+      el.innerHTML = '<img src="' + p.sm + '" srcset="' + p.sm + ' 720w, ' + p.src + ' 1800w" sizes="(max-width: 760px) 100vw, 60vw" alt="' + esc(el.dataset.alt || '') + '" loading="lazy" decoding="async">' + (el.dataset.cap ? '<small>' + esc(el.dataset.cap) + '</small>' : '');
+    });
+    wireFilms(d);
+  }
   /* =================================================================== FILMS */
   function films() {
     var F = C.films, out = '';
@@ -910,11 +1002,22 @@
     $('[data-subnav]').innerHTML = F.sections.map(function (s) { return '<a href="#' + s.id + '">' + s.n + ' ' + esc(s.label) + '</a>'; }).join('');
     var steps = { hybrid: ['Live shoot', 'AI worlds', 'AI compositing', 'Grade + edit'], vfx: ['Agency shoot', 'AI set design', 'Plate replacement', 'AI VFX'], generated: ['Script', 'AI cast + worlds', 'AI shots', 'Edit + sound'], dramas: ['Series bible', 'AI cast lock', 'AI episodes', 'Subtitles + sound'] };
     function film(c, label, cls) {
-      return '<div class="film' + (cls || '') + '" data-src="' + c.video + '"><div class="media"><img src="' + c.poster + '" alt="" loading="lazy"><video muted loop playsinline preload="none" data-src="' + c.video + '"></video>' + (label ? '<span class="lbl">' + esc(label) + '</span>' : '') + '<span class="play">&#9654; ' + (c.dur ? c.dur : 'Watch') + '</span></div>';
+      return '<div class="film' + (cls || '') + '" data-src="' + c.video + '">' + filmInner(c, label);
     }
     F.sections.forEach(function (s) {
-      out += '<section class="fsec wrap" id="' + s.id + '"><div class="fsec-head"><div><span class="kicker"><b>' + s.n + '</b>' + esc(s.label) + '</span><h2>' + esc(s.title) + '</h2></div><div><p>' + esc(s.body) + '</p><div class="steps">' + steps[s.id].map(function (x) { return '<span>' + x.toUpperCase() + '</span>'; }).join('') + '</div></div></div>';
-      if (s.id === 'dramas') {
+      var st = steps[s.id] || s.steps || [];
+      out += '<section class="fsec wrap" id="' + s.id + '"><div class="fsec-head"><div><span class="kicker"><b>' + s.n + '</b>' + esc(s.label) + '</span><h2>' + esc(s.title) + '</h2></div><div><p>' + esc(s.body) + '</p>' + (st.length ? '<div class="steps">' + st.map(function (x) { return '<span>' + x.toUpperCase() + '</span>'; }).join('') + '</div>' : '') + '</div></div>';
+      if (s.own) {
+        // Our own films (media/): wide ones three to a row, upright ones four to a row
+        var wide = '', tall = '';
+        s.items.forEach(function (it) {
+          var c = M.own(it.vid); if (!c) return;
+          var card = film(c, it.label, c.v ? ' v' : '') + '<h3>' + esc(it.title) + (it.tag ? '<em>' + esc(it.tag) + '</em>' : '') + '</h3>' + (it.caption ? '<p>' + esc(it.caption) + '</p>' : '') + (it.link ? '<p><a href="' + it.link + '" data-stop>Case study &#8599;</a></p>' : '') + '</div>';
+          if (c.v) tall += card; else wide += card;
+        });
+        if (wide) out += '<div class="fgrid three">' + wide + '</div>';
+        if (tall) out += '<div class="fgrid five"' + (wide ? ' style="margin-top:18px"' : '') + '>' + tall + '</div>';
+      } else if (s.id === 'dramas') {
         s.items.forEach(function (it) {
           var m = M.films[it.id];
           out += '<div class="series"><h3>' + esc(it.title) + '<em>' + esc(it.tag) + '</em></h3><p>' + esc(it.caption) + '</p><div class="fgrid four">' + m.eps.map(function (e, i) { return film(e, 'EP 0' + (i + 1), ' v') + '</div>'; }).join('') + '</div></div>';
@@ -933,19 +1036,7 @@
     });
     $('[data-films]').innerHTML = out;
 
-    // Hover preview + lightbox
-    $$('.film').forEach(function (f) {
-      var v = $('video', f);
-      f.addEventListener('mouseenter', function () { if (reduce) return; if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', function () { v.classList.add('ready'); }, { once: true }); } v.play().catch(function () {}); });
-      f.addEventListener('mouseleave', function () { v.pause(); });
-      f.addEventListener('click', function () { openPlayer(f.dataset.src); });
-    });
-    var player = $('[data-player]'), pv = $('video', player);
-    function openPlayer(src) { pv.src = src; player.classList.add('open'); pv.muted = false; pv.play().catch(function () {}); $('button', player).focus(); }
-    function closePlayer() { pv.pause(); pv.removeAttribute('src'); pv.load(); player.classList.remove('open'); }
-    $('button', player).addEventListener('click', closePlayer);
-    player.addEventListener('click', function (e) { if (e.target === player) closePlayer(); });
-    addEventListener('keydown', function (e) { if (e.key === 'Escape') closePlayer(); });
+    wireFilms($('[data-films]'));
     started.then(revealAll);
   }
 })();
