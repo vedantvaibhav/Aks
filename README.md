@@ -48,15 +48,17 @@ This rewrites the case study, Lab and 404 pages. The home page is not generated:
 
 ## Cue's voice and look
 
-Cue's look is Aura, and it has one voice (Callirrhoe). Three more looks are being tried beside Aura: Pearl (a milky
-see-through orb with two soft lights for eyes), Ghost (a sheet of cloth whose folds and hem keep moving) and Buddy (a
-small clay character). While they are on trial the sound button in the navigation opens a short list to switch between
-them, and `?cue=pearl`, `?cue=ghost` or `?cue=buddy` on the address opens the page in that look. Everyone still gets
-Aura unless they pick another. To drop a look, delete its line from `LOOKSETS` in `js/cue.js`; with only Aura left the
-sound button is a plain on/off switch again. Captions always show.
+Cue's look is Aura. Three more looks are being tried beside it: Pearl (a milky see-through orb with two soft lights
+for eyes, which wears nothing), Ghost (a sheet of cloth whose folds and hem keep moving) and Sprout (a small sage-green
+clay bunny). Those three have no mouth until they speak, and Ghost and Sprout wear the section outfits in soft, matte
+colours of their own. The sound button in the navigation lists the voices and the looks, and `?cue=pearl`, `?cue=ghost`
+or `?cue=sprout` on the address opens the page in that look. Everyone still gets Aura and Callirrhoe unless they pick
+another. To drop a look, delete its line from `LOOKSETS` in `js/cue.js`. For the prototype a "Start over" button
+(bottom left, every page) forgets everything the site remembers (the hello, the chosen look and voice, the lines
+already said) and opens the home page from the top. Captions always show.
 
-The other voices recorded so far are kept on file in `voice/` and listed in `voice/lines.json`; only the ids under
-`offer` are used by the site. To change the voice, or to offer a choice again, edit `offer` and run:
+All four voices recorded so far are offered again while the voice is being chosen (`offer` in `voice/lines.json`).
+Only Ananya has every line; the others show the caption without sound for the lines they lack. To change the voice, or to offer a choice again, edit `offer` and run:
 
 ```bash
 python3 tools/build_voice.py
