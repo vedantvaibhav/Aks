@@ -51,7 +51,7 @@
       '<div class="cx-pin">' +
         '<div class="cx-wrap"><div class="sec-head cx-head">' +
           '<div><h2 class="sec-title">' + esc(C.chapters.title) + '</h2></div>' +
-          '<div class="seat" data-look="skeptical" data-rays="wiggle"><div class="seat-slot"></div><p class="seat-say" data-split>' + esc(((C.buddy || {}).lines || {}).career || '') + '</p></div>' +
+          '<div class="seat" data-look="skeptical" data-wear="phones"><div class="seat-slot"></div><p class="seat-say" data-split>' + esc(((C.buddy || {}).lines || {}).career || '') + '</p></div>' +
         '</div></div>' +
         '<div class="cx-view"><ol class="cx-track">' + jobs.map(function (c, i) {
           return '<li class="cx-panel" data-cx-i="' + i + '" style="--cx-r:' + (i % 2 ? -1.3 : 1.5) + 'deg">' +
@@ -72,13 +72,13 @@
           '<ol class="cx-ticks">' + jobs.map(function (c, i) {
             return '<li><button type="button" data-cx-go="' + i + '" aria-label="' + esc(c.place + ', ' + years(c.years)) + '"><span>' + esc(String(c.place).split(' ')[0]) + '</span></button></li>';
           }).join('') + '<li class="cx-at" aria-hidden="true"></li></ol>' +
-          '<div class="cx-arrows"><button type="button" class="cx-prev" aria-label="Previous job">' + arrow + '</button><button type="button" class="cx-next" aria-label="Next job">' + arrow + '</button></div>' +
+          '<button type="button" class="cx-skip">Skip ' + arrow + '</button>' +
         '</div></div>' +
       '</div>';
 
     var $ = function (s, r) { return (r || root).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || root).querySelectorAll(s)); };
     var headWrap = $('.cx-wrap'), seat = $('.seat'), view = $('.cx-view'), track = $('.cx-track'), bar = $('.cx-bar'), numEl = $('.cx-num');
-    var panels = $$('.cx-panel'), ticks = $$('.cx-ticks li:not(.cx-at)'), prevBtn = $('.cx-prev'), nextBtn = $('.cx-next');
+    var panels = $$('.cx-panel'), ticks = $$('.cx-ticks li:not(.cx-at)'), skipBtn = $('.cx-skip');
     var fine = matchMedia('(pointer: fine)');
 
     /* ---------- Pictures: fetched when the section is near; a picture that fails leaves its frame blank ---------- */
@@ -168,7 +168,6 @@
         if (i !== n) p.classList.remove('cx-drawn');
       });
       ticks.forEach(function (li, i) { li.classList.toggle('cx-on', i === n); var b = li.firstChild; if (i === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-      prevBtn.setAttribute('aria-disabled', n === 0); nextBtn.setAttribute('aria-disabled', n === N - 1);
       // the count rolls: the old number leaves upward as the new one comes up from below
       var nb = d.createElement('b'), ob = numEl.lastChild; nb.textContent = two(n + 1);
       if (was < 0 || reduce) { numEl.innerHTML = ''; numEl.appendChild(nb); }
@@ -183,7 +182,7 @@
     function land() {
       landDue = false;
       var p = panels[active];
-      api.landed(p);
+      api.landed(null);                                  // the tick and the buzz; the job itself holds still
       p.classList.add('cx-drawn');
       var Cue = api.Cue;
       try {
@@ -325,8 +324,11 @@
     }, { passive: true });
 
     /* ---------- Arrows, the row of years, and the job peeking in at the edge ---------- */
-    prevBtn.addEventListener('click', function () { goTo((want != null ? want : active) - 1); });
-    nextBtn.addEventListener('click', function () { goTo((want != null ? want : active) + 1); });
+    // Skip: past the rest of the jobs, straight on to the next section
+    skipBtn.addEventListener('click', function () {
+      var nx = root.nextElementSibling;
+      api.glideTo(nx ? nx.getBoundingClientRect().top + scrollY : root.getBoundingClientRect().bottom + scrollY);
+    });
     bar.addEventListener('click', function (e) { var b = e.target.closest('[data-cx-go]'); if (b) goTo(+b.getAttribute('data-cx-go')); });
     track.addEventListener('click', function (e) {
       var p = e.target.closest('.cx-panel'); if (!p) return;

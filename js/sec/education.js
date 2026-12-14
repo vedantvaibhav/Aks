@@ -8,7 +8,7 @@
   AKS.sections.education = function (root, api) {
     var C = api.C, M = api.M, esc = api.esc, clamp = api.clamp;
     var KIND = { 'Prayag Sangeet Samiti': 'music', 'Thapar Institute': 'eng', 'IIM Ahmedabad': 'mgmt' }, SPARE = ['music', 'eng', 'mgmt'];
-    var items = (C.education.items || []).slice().reverse();      // oldest first, so the three read left to right as they happened
+    var items = (C.education.items || []).slice();      // as content.js lists them: IIM Ahmedabad, then Thapar, then Prayag Sangeet Samiti
     var who = (C.person && C.person.short) || '';
     var LINKS = [
       '<path class="ed-pen" pathLength="1" d="M6 68c20-28 50-42 78-33 22 8 24 37 5 41-17 3-22-24-2-39 28-21 70-18 112 10"/><path class="ed-pen ed-tip" pathLength="1" d="M185 36l15 11-18 7"/>',

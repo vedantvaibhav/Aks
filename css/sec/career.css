@@ -31,11 +31,10 @@
 .cx-still .cx-marks path, html:not(.motion) .cx-marks path { stroke-dashoffset: 0; transition: none; }
 
 /* ---------- Its picture, kept like a print with a note written on the border ---------- */
-.cx-shot { justify-self: end; width: 100%; margin: 0; padding: 8px 8px 0; background: #fff; border-radius: 18px; rotate: var(--cx-r, 1.5deg);
+.cx-shot { justify-self: end; width: 100%; margin: 0; padding: 8px 8px 0; background: #fff; border-radius: 18px;
   box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 2px 4px rgba(0,0,0,.04), 0 18px 30px -18px rgba(0,0,0,.2); }
 .cx-pic { aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--well); }
-.cx-pic img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s var(--ease); }
-.cx-pic img.cx-in { opacity: 1; }
+.cx-pic img { width: 100%; height: 100%; object-fit: cover; }
 .cx-shot figcaption { padding: 12px 10px 15px; font-family: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; font-weight: 500; font-size: 25px; line-height: 1.05; color: #23221d; }
 
 /* ---------- Where you are: the count, the years, the arrows ---------- */
@@ -45,19 +44,16 @@
 .cx-num b { position: absolute; left: 0; top: 0; font-weight: 400; color: var(--ink); line-height: 1.4; transition: translate .45s var(--ease), opacity .3s var(--ease); }
 .cx-num b.cx-in { translate: 0 100%; opacity: 0; }
 .cx-num b.cx-out { translate: 0 -100%; opacity: 0; }
-.cx-ticks { position: relative; flex: 1 1 auto; max-width: min(600px, 100% - 300px); display: grid; grid-template-columns: repeat(var(--cx-n, 6), minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+.cx-ticks { position: relative; flex: 1 1 auto; display: grid; grid-template-columns: repeat(var(--cx-n, 6), minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
 .cx-ticks::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line); }
 .cx-ticks button { position: relative; display: block; width: 100%; padding: 15px 0 9px; text-align: left; font-size: 13px; line-height: 1.3; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; font-variant-numeric: tabular-nums; color: var(--faint); transition: color .3s var(--ease); }
 .cx-ticks button::before { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 6px; background: currentColor; opacity: .7; }
 .cx-ticks li.cx-on button { color: var(--ink); }
 .cx-ticks .cx-at { position: absolute; left: 0; top: -.5px; width: calc(100% / var(--cx-n, 6)); height: 2px; border-radius: 2px; background: var(--ink); translate: calc(var(--cx-at, 0) * 100%) 0; pointer-events: none; }
-.cx-arrows { flex: none; display: flex; gap: 8px; margin-left: auto; }
-.cx-arrows button { width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.07), 0 4px 14px rgba(0,0,0,.05); transition: transform .25s var(--ease), background .25s, color .25s, opacity .25s; }
-.cx-arrows svg { width: 15px; height: 15px; }
-.cx-prev svg { rotate: 180deg; }
-.cx-arrows button[aria-disabled="true"] { opacity: .35; cursor: default; }
+.cx-skip { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 18px; border-radius: 999px; font-size: 14px; color: var(--ink); background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.07), 0 4px 14px rgba(0,0,0,.05); transition: background .25s var(--ease), color .25s var(--ease); }
+.cx-skip svg { width: 14px; height: 14px; rotate: 90deg; }
 @media (hover: hover) {
-  .cx-arrows button:not([aria-disabled="true"]):hover { transform: scale(1.06); background: var(--ink); color: #fff; }
+  .cx-skip:hover { background: var(--ink); color: #fff; }
   .cx-ticks button:hover { color: var(--ink); }
 }
 .cx-root button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
@@ -72,9 +68,7 @@
 .cx-pinned .cx-shot { width: min(100%, (var(--cx-vh, 600px) - 80px) * 1.3333); }
 /* the words trail the panel a little and the picture a little more; when the job lands they rise into place: the title,
    then the line, then the picture */
-.cx-pinned .cx-shot { rotate: var(--cx-r, 1.5deg); transition: rotate .45s var(--ease), transform .45s var(--ease); }
-@media (hover: hover) { .cx-pinned .cx-on .cx-shot:hover, .cx-swipe .cx-cur .cx-shot:hover { rotate: 0deg; transform: translateY(-4px); transition: rotate .45s var(--ease), transform .45s var(--ease); } }
-.cx-swipe .cx-shot { transition: rotate .45s var(--ease), transform .45s var(--ease); }
+
 
 /* ---------- The carousel ---------- */
 .cx-swipe { padding: 12vh 0 10vh; }

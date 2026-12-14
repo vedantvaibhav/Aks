@@ -815,7 +815,9 @@
      looks alive. A glance every second or so (left, right, down at the buttons, back at you), blinks, and every few
      seconds one small extra beat. All of it runs off the frame loop, so switching it off simply stops it. ---------- */
   var FID_LOOKS = [[-.8, -.1], [.8, -.05], [0, .78], [0, 0], [-.5, .55], [.55, .5], [-.6, -.42], [.65, -.36]];
-  var FID_BEATS = ['brows', 'tilt', 'hop', 'rays', 'peek', 'wink', 'nod'];
+  var FID_BEATS = ['brows', 'wink'];                 // only the face plays: the orb itself holds still while it waits
+  var ptr = { x: 0, y: 0, at: -1e9 };
+  addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' || e.pointerType === 'pen') { ptr.x = e.clientX; ptr.y = e.clientY; ptr.at = performance.now(); } }, { passive: true });
   function fidLook(x, y, ms, now) {
     fid.gz = gaze = { x: x, y: y, ms: ms || 360, until: now + 2600 };
     fid.gx = x * .07; fid.gy = -y * .055;             // the eyes go further than the head, and get there first
@@ -833,7 +835,7 @@
       if (gaze && gaze === fid.gz) gaze = null;
       fid.gz = null; fid.raysUntil = -1e9; idle.type = ''; idle.next = now + 2200 + Math.random() * 2000;
     }
-    if (!reduce) { blinkNow(now); nextBlink = now + 1300 + Math.random() * 1500; popAt = now + 120; }
+    if (!reduce && on) { blinkNow(now); nextBlink = now + 1300 + Math.random() * 1500; }
     return on;
   }
   function fidgetStep(now) {
@@ -858,6 +860,15 @@
       }
       else if (beat === 'wink') { fidLook(0, 0, 260, now); fidFace('wink', 720, now); }
       else { nodAt = now; fidLook(0, .2, 260, now); fidLater(300, function (t) { blinkNow(t); }, now); fidLater(560, function (t) { blinkNow(t); }, now); }
+      return;
+    }
+    if (now - ptr.at < 3500) {
+      // a pointer is about: the eyes follow it
+      var fx = (ptr.x - st.x) / Math.max(200, innerWidth * .42), fy = (ptr.y - st.y) / Math.max(200, innerHeight * .42);
+      fx = Math.max(-1, Math.min(1, fx)); fy = Math.max(-1, Math.min(1, fy));
+      fid.gz = gaze = { x: fx, y: fy, ms: 140, until: now + 600 };
+      fid.gx = fx * .07; fid.gy = -fy * .055;
+      fid.glanceAt = now + 1200;
       return;
     }
     if (now >= fid.glanceAt) {
@@ -1026,6 +1037,7 @@
   function speak(seat) {
     look(seat.dataset.look || 'normal');
     setRays(seat.dataset.rays);
+    if (!seat.hasAttribute('data-hero-seat')) don(seat.dataset.wear || 'none');      // each section, something new to wear
     seat.classList.add('said');                         // a line only shows once Cue is there to say it
     if (seat.dataset.spoken) return; seat.dataset.spoken = '1';
     var say = seat.querySelector('.seat-say'); if (say) sayLine(say);

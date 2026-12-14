@@ -1,6 +1,6 @@
 /* The reel section. Registers itself on window.AKS.sections; js/app.js calls it with its slot and the helpers.
-   A stereoscope reel, drawn large and coming in from the left edge of the screen: its centre sits on the edge, so only
-   its right half shows. A card disc with a ring of windows, a notch in the rim for each one and a hole in the middle.
+   A stereoscope reel, drawn large and coming in from the right edge of the screen: its centre sits on the edge, so only
+   its left half shows. A card disc with a ring of windows, a notch in the rim for each one and a hole in the middle.
    Each window holds a still from a film. The reel turns one notch at a time (by itself every few seconds, on a click of
    a window, by dragging it round, or with the arrow keys). The window at 3 o'clock, the one pointing into the page, is
    "in the viewer": a needle sits in its notch, that film plays inside the window, and its number and name are set
@@ -9,7 +9,7 @@
   var AKS = window.AKS = window.AKS || { sections: {} }, uid = 0;
 
   /* The drawing, in units where the disc's radius is 100 */
-  var VIEW = 90;                                // where the viewer is: degrees clockwise from the top (3 o'clock)
+  var VIEW = 270;                               // where the viewer is: degrees clockwise from the top (9 o'clock, pointing into the page)
   var VS = 1.1;                                 // the film in the viewer is shown this much larger than its window
   var NOTCH_W = 2.6, NOTCH_D = 2.7;             // a notch: a small bite out of the rim
   var NUM_R = 58.4, RING_R = 52.6, HOLE_R = 5.2, HOLE_RING = 9.6;
@@ -54,16 +54,7 @@
       clips = out;
     })();
 
-    var playText = (C.work && C.work.play) || 'Play showreel';
-    var allText = (C.showreel && C.showreel.linkLabel) || 'Explore all films →';
-    var sr = M.showreel || clips[0] || {};
-    var acts = '<div class="rl-acts ctas">' + (srcOf(sr) ? '<button type="button" class="btn-chrome" data-rl-showreel>' + esc(playText) + '</button>' : '') +
-      '<a class="link-arrow" href="' + ROOT + 'films.html">' + esc(allText) + '</a></div>';
-    function wireShowreel() {
-      var b = root.querySelector('[data-rl-showreel]');
-      if (b) b.addEventListener('click', function () { api.playFilm(srcOf(sr), sr.poster, b); });
-    }
-    if (!clips.length) { root.innerHTML = '<div class="rl rl-bare">' + acts + '</div>'; wireShowreel(); return; }
+    if (!clips.length) return;
 
     /* ---- draw it ---- */
     // the windows: as large as twelve (or fourteen) of them can be and still leave card between them
@@ -97,7 +88,7 @@
       '<circle class="rl-ring" r="' + RING_R + '"/><circle class="rl-ring" r="' + HOLE_RING + '"/></svg>';
     var filmsLine = N + ' frames, one reel';                 // (the windows: some films have two frames on it)
     var playSvg = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3.2 1.6v8.8L10.4 6z" fill="currentColor"/></svg>';
-    root.innerHTML = '<div class="rl' + (reduce ? ' rl-still' : '') + '" style="--rl-pic:' + f2(PIC) + '%;--rl-vx:' + f2(50 + RW / 2) + '%;--rl-vs:' + f2(WW * VS / 2) + '%;--rl-px:' + f2(100 - (NOTCH_D - .3) / 2) + '%">' +
+    root.innerHTML = '<div class="rl' + (reduce ? ' rl-still' : '') + '" style="--rl-pic:' + f2(PIC) + '%;--rl-vx:' + f2(50 - RW / 2) + '%;--rl-vs:' + f2(WW * VS / 2) + '%;--rl-px:' + f2((NOTCH_D - .3) / 2) + '%">' +
       '<div class="rl-stage">' +
         // the whole reel is one button: the arrow keys turn it, Enter plays the film in the viewer; a pointer can also pick a window or drag it round
         '<button type="button" class="rl-disc" data-rl-disc aria-label="Reel of films">' +
@@ -108,20 +99,10 @@
         '</button>' +
         '<i class="rl-pawl"></i>' +
       '</div>' +
-      '<div class="rl-side">' +
-        '<button type="button" class="rl-cap" data-rl-cap>' +
-          '<span class="rl-cap-n">' + (reduce ? '<i class="rl-play" aria-hidden="true">' + playSvg + '</i>' : '') + '<span data-rl-n></span></span>' +
-          '<span class="rl-cap-t" data-rl-title></span>' +
-        '</button>' +
-        acts +
-      '</div>' +
       '<span class="rl-sr" aria-live="polite" data-rl-live></span>' +
     '</div>';
-    wireShowreel();
-
     var wrap = root.firstChild, stage = root.querySelector('.rl-stage'), disc = root.querySelector('[data-rl-disc]'), spin = root.querySelector('[data-rl-spin]');
-    var screen = root.querySelector('[data-rl-screen]'), cap = root.querySelector('[data-rl-cap]');
-    var capT = root.querySelector('[data-rl-title]'), capN = root.querySelector('[data-rl-n]'), live = root.querySelector('[data-rl-live]');
+    var screen = root.querySelector('[data-rl-screen]'), live = root.querySelector('[data-rl-live]');
     var numEls = [].slice.call(root.querySelectorAll('[data-rl-num]'));
     function tallCheck(img) {                                   // an upright frame is cropped from higher up, where the faces are
       function go() { if (img.naturalHeight > img.naturalWidth) img.classList.add('rl-tall'); }
@@ -136,30 +117,14 @@
        the reel is a little smaller to leave them room; on a phone the caption takes the lower right corner of the disc's
        square and the actions go under it. */
     var R = 0, lastVW = 0, lastVH = 0, layRaf = 0;
-    function clearOfDisc(el, pad) {                              // is this element wholly outside the disc
-      var w = wrap.getBoundingClientRect(), r = el.getBoundingClientRect(), cx = w.left - parseFloat(wrap.style.getPropertyValue('--rl-off') || 0), cy = w.top + R;
-      var nx = Math.max(r.left, Math.min(cx, r.right)), ny = Math.max(r.top, Math.min(cy, r.bottom));
-      return Math.sqrt((nx - cx) * (nx - cx) + (ny - cy) * (ny - cy)) >= R + pad;
-    }
     function layout() {
       var vw = d.documentElement.clientWidth, vh = window.innerHeight, b = root.getBoundingClientRect();
       if (!b.width || !vw) return;
-      var brands = root.parentNode && root.parentNode.querySelector('.work-brands'), bb = brands && brands.getBoundingClientRect();
-      var one = bb && bb.width ? bb.left < b.right - 1 : vw <= 900;      // one column: the brands are under the reel, not beside it
-      var off = b.left, right = b.right;                               // the column, measured from the screen's left edge
+      var off = vw - b.right, one = vw <= 900;                           // how far the column ends from the screen's right edge
       var R0 = one ? Math.min(.75 * vw, .4 * vh) : Math.min(.46 * vh, 520);
-      R0 = Math.max(R0, one ? 170 : 250);
-      var Rb = Math.min(R0, right - GAP - SIDE), mode;
-      if (Rb >= .82 * R0) { mode = 'beside'; R = Rb; }
-      else if (one) { mode = 'under'; R = Math.min(R0, vw - 60); }
-      else { mode = 'narrow'; R = Math.min(R0, right - NGAP - NSIDE); }
-      R = Math.max(120, Math.round(R));
+      R = Math.max(120, Math.round(Math.min(Math.max(R0, one ? 170 : 250), off + b.width - (one ? 18 : 12))));   // the half that shows stays inside its column
       wrap.style.setProperty('--rl-off', off.toFixed(2) + 'px');
       wrap.style.setProperty('--rl-r', R + 'px');
-      wrap.classList.toggle('rl-narrow', mode === 'narrow');
-      wrap.classList.toggle('rl-under', mode === 'under');
-      wrap.classList.remove('rl-flow');
-      if (mode === 'under' && !clearOfDisc(cap, 10)) wrap.classList.add('rl-flow');          // no room in the corner: the caption goes under the reel too
     }
     function relayout() { cancelAnimationFrame(layRaf); layRaf = requestAnimationFrame(layout); }
     addEventListener('resize', function () {
@@ -228,13 +193,7 @@
       sel = k;
       var t = titleOf(clips[k]);
       numEls.forEach(function (n, j) { n.classList.toggle('on', j === k); });
-      if (first || reduce) { capT.textContent = t; capN.textContent = two(k + 1); }          // the same number as the one lit beside its window
-      else {
-        cap.classList.add('rl-swap');
-        setTimeout(function () { capT.textContent = titleOf(clips[sel]); capN.textContent = two(sel + 1); cap.classList.remove('rl-swap'); }, 190);
-      }
-      cap.setAttribute('aria-label', 'Film ' + (k + 1) + ' of ' + N + (t ? ', ' + t : '') + '. Play it with sound');
-      disc.setAttribute('aria-label', 'Reel of films. In the viewer, on the right: film ' + (k + 1) + ' of ' + N + (t ? ', ' + t : '') + '. The arrow keys turn the reel, Enter plays this film with sound.');
+      disc.setAttribute('aria-label', 'Reel of films. In the viewer: film ' + (k + 1) + ' of ' + N + (t ? ', ' + t : '') + '. The arrow keys turn the reel, Enter plays this film with sound.');
       if (reduce) rest();
     }
     // the film comes up in the viewer as the reel drops into its notch, and goes as soon as the reel leaves it
@@ -244,7 +203,6 @@
       if (on) rest(first); else stopVideo();
     }
     function openFilm(from) { var c = clips[mod(idx, N)]; api.playFilm(srcOf(c), c.poster, from || disc); }
-    cap.addEventListener('click', function () { touched(); openFilm(cap); });
 
     /* ---- a click: the reel has arrived at a notch ---- */
     function give(el) { el.classList.remove('settle'); void el.offsetWidth; el.classList.add('settle'); }
@@ -308,7 +266,7 @@
         paint(); notches(now);
       } else {
         setMoving(false); show(true);
-        if (!reduce && seen1 && !hover && !d.hidden && now > holdUntil && now - lastAdv > EVERY && autoCount < N && !playerOpen() && !keyFocus()) { lastAdv = now; autoCount++; goTo(idx + 1, true); }   // once round by itself, then it is the visitor's
+        if (!reduce && seen1 && !hover && !d.hidden && now > holdUntil && now - lastAdv > EVERY && !playerOpen() && !keyFocus()) { lastAdv = now; autoCount++; goTo(idx + 1, true); }   // once round by itself, then it is the visitor's
       }
     });
 
@@ -395,7 +353,7 @@
     disc.addEventListener('click', function (e) { if (!e.detail) openFilm(disc); });
     function over(e) { if (e.pointerType === 'mouse') hover = true; }
     function out() { hover = false; lastAdv = performance.now(); disc.classList.remove('rl-over'); }
-    [disc, cap].forEach(function (el) { el.addEventListener('pointerenter', over); el.addEventListener('pointerleave', out); });
+    disc.addEventListener('pointerenter', over); disc.addEventListener('pointerleave', out);
 
     /* ---- only while it is on screen ---- */
     if ('IntersectionObserver' in window) {
@@ -411,6 +369,6 @@
     select(0, true);
     show(true, true);
     layout();
-    if (api.reveal) api.reveal('[data-sec="reel"] .rl-stage, [data-sec="reel"] .rl-cap, [data-sec="reel"] .rl-acts');
+    if (api.reveal) api.reveal('[data-sec="reel"] .rl-stage');
   };
 })();

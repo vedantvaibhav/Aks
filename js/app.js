@@ -332,7 +332,7 @@
         stage.appendChild(box); stage.classList.add('asking'); html.classList.add('asking');
         requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('in'); }); });
         // while it waits Cue is awake: eyes open, looking about, blinking, a small something now and then (Cue.fidget)
-        if (Cue.fidget) Cue.fidget(true);
+        if (Cue.fidget) { Cue.look('awake'); Cue.fidget(true); }
         else {
           Cue.look('neutral');
           var looks = [[-.7, -.15], [.7, -.1], [0, .6], [0, 0], [.5, .35], [-.45, .3], [0, 0]], li = 0;
@@ -716,9 +716,10 @@
       setTimeout(function () {
         hxOpen.innerHTML = /^films\.html/.test(it.href) ? esc(C.showreel.linkLabel) : 'Open case study &rarr;';     // the two that are films, not cases, say so
         hxOpen.classList.remove('swap');
-        hxLogo.innerHTML = w.logo ? '<img src="' + ROOT + w.logo + '" alt="' + esc(it.name) + '">' : w.mark ? '<img class="mark" src="' + ROOT + 'assets/brands/shopos-dark.svg" alt="">' : '';
-        hxLogo.hidden = !w.logo && !w.mark;
-        hxName.textContent = it.name; hxName.hidden = !!w.logo;
+        hxLogo.innerHTML = w.logo ? '<img src="' + ROOT + w.logo + '" alt="' + esc(it.name) + '">' : '';
+        hxLogo.hidden = !w.logo;
+        hxName.innerHTML = (w.mark ? '<img class="mark" src="' + ROOT + 'assets/brands/shopos-dark.svg" alt="">' : '') + esc(it.name);   // the ShopOS mark sits beside the name
+        hxName.hidden = !!w.logo;
         hxBlurb.textContent = it.blurb;
         hxInfo.classList.remove('swap');
       }, 200);
