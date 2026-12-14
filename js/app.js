@@ -765,8 +765,9 @@
     var shopStats = $('[data-shop-stats]'), okStats = (C.carousel.metrics || []).filter(function (m) { return m.approved; });
     if (shopStats) { shopStats.innerHTML = okStats.map(function (m) { return '<li><b>' + esc(m.value) + '</b><span>' + esc(m.label) + '</span></li>'; }).join(''); shopStats.hidden = !okStats.length; }
 
-    var pool = [];
-    Object.keys(M.films).forEach(function (k) { var f = M.films[k]; [f.final].concat((f.eps || []).slice(0, 1)).forEach(function (c) { if (c && pool.indexOf(c) < 0) pool.push(c); }); });
+    // the reel's films: media.js reel (keys of his own films), each with its title from the films page
+    var FT = {}; ((C.films || {}).sections || []).forEach(function (s) { (s.items || []).forEach(function (it) { if (it.vid) FT[it.vid] = it.title + (it.tag ? ' · ' + it.tag : ''); }); });
+    var pool = (M.reel || []).map(function (k) { var c = M.own(k); return c ? Object.assign({ key: k, title: FT[k] || '' }, c) : null; }).filter(Boolean);
     // the showreel plays in the film player
     var player = $('[data-player]'), pv = $('video', player), playerBack = null;
     function closePlayer() { pv.pause(); pv.removeAttribute('src'); pv.load(); player.classList.remove('open'); var mn = $('main'); if (mn) mn.inert = false; if (playerBack) playerBack.focus(); }
@@ -1026,20 +1027,6 @@
         });
         if (wide) out += '<div class="fgrid three">' + wide + '</div>';
         if (tall) out += '<div class="fgrid five"' + (wide ? ' style="margin-top:18px"' : '') + '>' + tall + '</div>';
-      } else if (s.id === 'dramas') {
-        s.items.forEach(function (it) {
-          var m = M.films[it.id];
-          out += '<div class="series"><h3>' + esc(it.title) + '<em>' + esc(it.tag) + '</em></h3><p>' + esc(it.caption) + '</p><div class="fgrid four">' + m.eps.map(function (e, i) { return film(e, 'EP 0' + (i + 1), ' v') + '</div>'; }).join('') + '</div></div>';
-        });
-      } else {
-        var cols = s.items.length === 1 || s.id === 'hybrid' ? 'two' : 'three';
-        out += '<div class="fgrid ' + cols + '">';
-        s.items.forEach(function (it) {
-          var m = M.films[it.id];
-          if (m.bts && s.items.length === 1) out += film(m.bts, 'Before') + '<h3>' + esc(it.title) + '<em>BTS</em></h3><p>What the camera saw.</p></div>';
-          out += film(m.final, m.bts && s.items.length === 1 ? 'After' : 'Final film') + '<h3>' + esc(it.title) + '<em>' + esc(it.tag) + '</em></h3><p>' + esc(it.caption) + '</p></div>';
-        });
-        out += '</div>';
       }
       out += '</section>';
     });

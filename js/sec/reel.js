@@ -29,12 +29,12 @@
     var films = M.films || {}, keys = Object.keys(films), titles = {};
     ((C.films || {}).sections || []).forEach(function (s) { (s.items || []).forEach(function (it) { if (it && it.id) titles[it.id] = it.title || ''; }); });
     function keyOf(c) { for (var i = 0; i < keys.length; i++) { var f = films[keys[i]] || {}; if (f.final === c || f.bts === c || (f.eps || []).indexOf(c) > -1) return keys[i]; } return ''; }
-    function isEp(c) { var f = films[keyOf(c)]; return !!(f && (f.eps || []).indexOf(c) > -1); }
+    function isEp(c) { if (c && c.key) return !!c.v; var f = films[keyOf(c)]; return !!(f && (f.eps || []).indexOf(c) > -1); }
     var clips = [];
     (api.pool || []).forEach(function (c) { if (srcOf(c) && c.poster && clips.indexOf(c) < 0) clips.push(c); });
     // how many films that is: by title where the films page names them, so two episodes of one series count once
     var seen = {}, nFilms = 0;
-    clips.forEach(function (c) { var k = keyOf(c) || srcOf(c); if (!seen[k]) { seen[k] = 1; nFilms++; } });
+    clips.forEach(function (c) { var k = (c && c.key) || keyOf(c) || srcOf(c); if (!seen[k]) { seen[k] = 1; nFilms++; } });
     var N = clips.length >= 14 ? 14 : 12, real = clips.length;
     clips = clips.slice(0, N);
     // fewer films than windows: first another episode of each series already here (its latest, then the one before),
@@ -151,7 +151,7 @@
       }
     }
     function playerOpen() { return !!(player && player.classList.contains('open')); }
-    function titleOf(c) { return titles[keyOf(c)] || ''; }
+    function titleOf(c) { return (c && c.title) || titles[keyOf(c)] || ''; }
 
     /* ---- the film in the viewer: its still while the reel turns; once the reel has stopped there, the film itself, muted, in its own window ---- */
     function dropShot(s) {

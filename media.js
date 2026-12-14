@@ -1,22 +1,8 @@
-/* Media map. Film clips come from the ShopOS films showcase; photos from the current imaginedbyakshaan.com.
+/* Media map. Every film is one of Akshaan's own, from the Drive folders (media/, listed in LIB); some photos come from the current imaginedbyakshaan.com.
    Swap any entry here without touching layout code. */
 (function () {
-  var S = 'https://cdn.pro.shopos.ai/';
   var W = 'https://cdn.prod.website-files.com/693c474fd12dfd536c91222f/';
-  function clip(v, p) { return { video: S + v + '.mp4', poster: S + p + '.jpg' }; }
-  function eps(list) { return list.map(function (x) { return Object.assign(clip(x[0], x[1]), { dur: x[2] }); }); }
 
-  var films = {
-    party: { bts: clip('Iqm44iGoAIY', 'yLzQzZPprxF'), final: clip('LwNQW2HqBfb', '3gacEYNMqkN') },
-    earbuds: { final: clip('ooMu2pcuToZ', 'zregD89WR8I') },
-    footwear: { bts: clip('Ss3koR29AZx', 'kzIJ6wfgq3r'), final: clip('XvqLdohwIMI', 'Uh7EpA9dLxZ') },
-    menswear: { final: clip('bdVTiNvKMbm', '3knwtpaogRt') },
-    music: { final: Object.assign(clip('HXjFNKvUisB', 'iCKUQVcyCzA'), { zoom: 1.14 }) },     // zoom: this film has black bands top and bottom; enlarge it past them wherever it shows
-    previz: { final: clip('945Md2M8Enx', 'bZDYA9XAvVm') },
-    empire: { eps: eps([['Iig8Gigkw8B', 'xyZfQYlZovW', '1:42'], ['VyNguviwf6i', 'pW27fdVmpwJ', '1:52'], ['nCCncPIjh9J', '8XECBRWsCSe', '1:04'], ['rsh2jjWasmP', 'gPLKyjEyRCH', '1:39']]) },
-    phoenix: { eps: eps([['SJQMlAilZid', 'X5CJIwkffs8', '1:41'], ['1evWIw5b4YQ', 'sE95pLpwIE2', '1:37'], ['MWTfiPtYUg7', 'unNedvxYpi6', '1:32'], ['awFhoWi2cte', 'Tmf3DzB3QYk', '1:23']]) },
-    witch: { eps: eps([['s7WkKgGfMAu', 'xWBIjZu1xjH', '1:14'], ['GfQxFA2TeDU', 'lZ7Fflkx874', '2:18'], ['p7hoXytxvsF', 'qaKRdCGitAH', '1:27'], ['TRCnAZV7uUU', 'nL195J8FtsZ', '1:56']]) }
-  };
 
   var photos = {
     team: W + '694d4842b7e0df143d89dd53_IMG_2957.avif',
@@ -40,7 +26,7 @@
   var V = R + 'media/';
   var LIB = {
     'acadally-fiber': [306.4, 1280, 720], 'acadally-food': [286.0, 1280, 720], 'ai-cee': [17.1, 1702, 720],
-    'ai-fashion-01': [40.7, 1700, 720], 'ai-fodl-01': [45.3, 1700, 720], 'ai-fodl-abluka': [38.3, 720, 1280],
+    'ai-fashion-01': [40.7, 1700, 720], 'ai-fodl-01': [45.3, 1700, 720], 'ai-fodl-abluka': [38.3, 720, 1280], 'ai-jutti': [91.6, 1448, 720],
     'ai-prime-day': [35.2, 1280, 720], 'ai-promo-02': [50.6, 720, 1280], 'ai-rhea': [62.7, 1280, 720], 'ai-vh': [56.3, 1280, 720],
     'best-abyss-tote': [8.2, 720, 926], 'best-ajmal': [15.1, 720, 1280], 'best-brandfilm-02': [27.5, 720, 1288],
     'best-esdee': [22.2, 1700, 720], 'best-fibo': [33.3, 1280, 720], 'best-fizzix': [36.6, 720, 1288],
@@ -75,14 +61,14 @@
   function mmss(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
   function own(k) {
     var e = LIB[k];
-    if (!e) { var q = k.split('.'), f = films[q[0]]; return f ? (q[1] ? f[q[1]] : (f.final || f)) : null; }   // a ShopOS showcase film works too: 'footwear', 'footwear.bts'
+    if (!e) return null;   // a ShopOS showcase film works too: 'footwear', 'footwear.bts'
     return { video: V + 'films/' + k + '.mp4', preview: V + 'previews/' + k + '.mp4', poster: V + 'posters/' + k + '.webp', dur: mmss(e[0]), w: e[1], h: e[2], v: e[2] > e[1] };
   }
   function me(k) { return V + 'photos/' + k + '-sm.webp'; }   // his own photographs (the PERSONAL PHOTOS folder), 720 px
   function pic(k) { return { src: V + 'photos/' + k + '.webp', sm: V + 'photos/' + k + '-sm.webp', w: (PICS[k] || [])[0], h: (PICS[k] || [])[1] }; }
 
   window.MEDIA = {
-    films: films,
+    films: {},                      // the old ShopOS-website clips are gone; every film is in LIB (own)
     own: own,
     pic: pic,
     lib: LIB,
@@ -101,7 +87,7 @@
       5: [[me('p-6044'), 'wide', '50% 50%']]           // a room where people do their best work
     },
     showreelVimeo: '1149425273',
-    showreel: films.music.final,
+    showreel: own('ai-prime-day'),
     // Ring icon art: a poster, or a glyph class (see .g-* in site.css)
     // Brand logos (official marks, from Wikimedia Commons and the Katalog site). A brand with no entry shows its name in type.
     logos: {
@@ -113,11 +99,11 @@
     // 02 ShopOS deck: each engagement's film (video + poster) and the brand's logo. A logo of null shows the name set in type;
     // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
     work: {
-      'shopos-films': { clip: films.music.final, mark: true },
-      'ai-dramas': { clip: films.empire.eps[0], mark: true },
-      'van-heusen': { clip: films.party.final, logo: 'assets/brands/van-heusen.png' },
-      'shein': { clip: films.menswear.final, logo: 'assets/brands/shein.png' },
-      'fizzy-goblet': { clip: films.footwear.final, logo: null },
+      'shopos-films': { clip: own('ai-rhea'), mark: true },
+      'ai-dramas': { clip: own('sp-sloosh-micro-drama'), mark: true },
+      'van-heusen': { clip: own('ai-vh'), logo: 'assets/brands/van-heusen.png' },
+      'shein': { clip: own('sp-shein-1'), logo: 'assets/brands/shein.png' },
+      'fizzy-goblet': { clip: own('ai-jutti'), logo: null },
       'amazon-basics': { clip: null, logo: 'assets/brands/amazon-basics.png' }
     },
     // Career images, most recent job first (placeholders from the current site, confirm with Akshaan)
@@ -128,20 +114,16 @@
     chapters: [me('p-6529'), me('p-2949'), own('meta-metabloqs-2').poster, photos.vr, me('p-c11164c7'), photos.chrome],
     // Dial cards, by brand
     dial: {
-      'Prime Video': films.music.final, 'SHEIN': own('sp-shein-1'), 'Van Heusen': own('sp-van-heusen-diwali'),
-      'Fizzy Goblet': films.footwear.final, 'BMW': { poster: pic('bmw-x7').sm }, "Levi's": own('sp-levis-editorial'),
+      'Prime Video': own('ai-prime-day'), 'SHEIN': own('sp-shein-1'), 'Van Heusen': own('sp-van-heusen-diwali'),
+      'Fizzy Goblet': own('ai-jutti'), 'BMW': { poster: pic('bmw-x7').sm }, "Levi's": own('sp-levis-editorial'),
       'Nothing': own('sp-nothing-teaser'), 'Jockey': own('sp-jockey'), 'Teachmint': own('teachmint-x2'), 'Metabloqs': own('cgi-metabloqs-paris')
     },
-    // Reel bento: [clip, label]
-    reel: [
-      [films.empire.eps[1], 'AI drama'], [films.party.bts, 'On set'], [films.menswear.final, 'Generated'], [films.phoenix.eps[0], 'AI drama'], [films.earbuds.final, 'Hybrid'],
-      [films.footwear.bts, 'VFX'], [films.previz.final, 'Previz'], null, [films.witch.eps[2], 'AI drama'], [films.music.final, 'Music video'],
-      [films.witch.eps[0], 'AI drama'], [films.footwear.final, 'VFX'], null, [films.party.final, 'Hybrid'], [films.phoenix.eps[2], 'AI drama']
-    ],
-    reelHero: films.party.final,
+    // The reel on the home page (Films): fourteen of his films, keys from LIB. Titles come from content.js (films).
+    reel: ['cgi-laneige', 'best-fizzix', 'gail-cinematics', 'sp-cerise', 'cgi-metabloqs-retail', 'sp-levis-lifestyle', 'glucon-dance',
+      'teachmint-x', 'sp-aristocrat-femme', 'cgi-dabur-ram-mandir', 'sp-agilitas-25hrs', 'meta-ecloset', 'best-esdee', 'ai-fodl-abluka'],
     // Case cards: a real still where one exists
     // (stills not already used by the dial above, so nothing repeats on the page)
-    cases: { 'fizzy-goblet': films.footwear.final.poster, 'van-heusen': films.party.final.poster,
+    cases: { 'fizzy-goblet': own('ai-jutti').poster, 'van-heusen': own('ai-vh').poster,
       'bmw-official-renders': pic('bmw-x5x7-zoe').sm, 'teachmint': own('teachmint-x').poster,
       'metabloqs': own('meta-kempinski').poster, 'gail-fire-simulation': own('gail-walkthrough').poster },
     // Education: the art on each record sleeve (made for this site). A place with no entry gets a drawn sleeve.
