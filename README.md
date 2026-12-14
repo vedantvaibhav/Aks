@@ -55,8 +55,8 @@ colours of their own. Every look can wear black sunglasses (the contact section 
 click-through outfits); they are fitted to each face and stay black on every look. The sound button in the navigation lists the voices and the looks, and `?cue=pearl`, `?cue=ghost`
 `?cue=sprout` or `?cue=bot` on the address opens the page in that look. Everyone still gets Aura and Callirrhoe unless they pick
 another. To drop a look, delete its line from `LOOKSETS` in `js/cue.js`. For the prototype "Start over" in the
-sound menu (every page) forgets everything the site remembers (the hello, the chosen look and voice, the lines
-already said) and opens the home page from the top. Captions always show.
+sound menu (every page) forgets what the site remembers (the hello, the lines already said) but keeps the chosen look and
+voice, and opens the home page from the top. Captions always show.
 
 All four voices recorded so far are offered again while the voice is being chosen (`offer` in `voice/lines.json`).
 Only Ananya has every line; the others show the caption without sound for the lines they lack. To change the voice, or to offer a choice again, edit `offer` and run:
