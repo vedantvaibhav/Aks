@@ -860,6 +860,15 @@
         '<h3>' + esc(c.title) + '</h3><p>' + esc(c.meta) + '</p><span class="go">' + esc(C.cases.cta) + '</span></a>';
     }).join('');
 
+    /* AI, long before it was in my job title: a slim date rail of five milestones under the cases (content.js, cases.ai) */
+    var AI = C.cases.ai, rail = $('[data-ai-rail]');
+    if (rail && AI) rail.innerHTML = '<div class="air-head"><h3>' + esc(AI.title) + '</h3><p>' + esc(AI.lead) + '</p></div><ol class="air-steps">' +
+      AI.steps.map(function (st) {
+        return '<li><span class="air-when">' + esc(st.when) + '</span><h4>' + esc(st.t) + '</h4><p>' + esc(st.b) + '</p>' +
+          (st.link ? '<a class="link-arrow" href="' + ROOT + st.link + '">See the work ↗</a>' : '') + '</li>';
+      }).join('') + '</ol>';
+    else if (rail) rail.parentNode.removeChild(rail);
+
     /* The sections that live in their own files (js/sec/<name>.js, css/sec/<name>.css): each registers a function on
        window.AKS.sections and is handed its slot in the page and the helpers below. */
     var frameFns = [], AKS = window.AKS = window.AKS || { sections: {} };

@@ -1,7 +1,7 @@
 /* Imagined by Akshaan: site copy. Words only; layout lives elsewhere.
    The home page keeps the site's original pieces (ring, reel wall, dial, brand train, chapter carousel,
    showreel, cards, closing). Their order and words follow Akshaan's unified wireframe (V21), including every line Cue says.
-   See `notes` before publishing. */
+   Open questions before publishing (facts, permissions, figures) are kept in the private media register, not here. */
 window.CONTENT = {
   person: {
     name: "Akshaan Kumar",
@@ -139,7 +139,7 @@ title: "Building a creative business inside an AI company.",
     footSoft: "A $20M-funded AI-native creative and commerce startup, backed by Binny Bansal's 3STATE Ventures.",
     // the mandate (designer brief v2.6): no money figures, no P&L claim, no growth percentage until one is approved
     paragraphs: [
-      "I was brought in to build a commercially viable creative business: originating and selling enterprise projects, leading production, and building the teams and AI-enabled infrastructure to deliver at scale."
+      "At ShopOS, I'm building a creative business within a technology company. My work spans business development, enterprise client relationships, account management, filmmaking and AI-powered production systems. I bring together commercial thinking, creative ambition and technological possibilities, from the first client conversation through delivery and account growth."
     ],
     aside: "AI has made production faster. Getting everyone to agree on the brief remains a human problem.",
     footCta: "Explore selected engagements →",
@@ -200,6 +200,19 @@ title: "Building a creative business inside an AI company.",
     sub: "I start with the problem, not the medium. Six more, beyond the ShopOS work above.",
     allCta: "Explore all case studies →",
     cta: "Read the case →",
+    // AI, long before it was in my job title (designer brief v2.6, section 08): five milestones on a slim date rail.
+    // Owner-reported. No client or model is named until the early work, dates and roles are confirmed (see notes).
+    ai: {
+      title: "AI, long before it was in my job title.",
+      lead: "I've been exploring what AI can do for businesses since 2021: first through conversational experiences, then creative workflows, and now enterprise production systems. The tools have changed. The fascination with finding useful applications hasn't.",
+      steps: [
+        { when: "2021", t: "Conversational AI, before the ChatGPT era.", b: "Exploring conversational AI as an outside collaborator on an early enterprise initiative." },
+        { when: "2021 to 2022", t: "Intelligence inside virtual worlds.", b: "Conversational bots, personalised interactions and virtual commerce in metaverse experiences." },
+        { when: "2022 onward", t: "Generative AI enters the creative process.", b: "Image generation for concept art, pitch decks, design and visual development." },
+        { when: "Late 2022 onward", t: "From tools to client solutions.", b: "Language-model workflows, custom assistants and use cases for businesses, including education." },
+        { when: "Now", t: "From experimentation to enterprise infrastructure.", b: "Leading AI-enabled creative production, personalisation and scalable workflows at ShopOS.", link: "case-studies.html" }
+      ]
+    },
     cards: [
       { id: "diljit-dosanjh", brand: "BMW JOYTOWN", title: "The show couldn't wait. Neither could the content.", meta: "Diljit Dosanjh · Live content · Two days" },
       { id: "bmw-official-renders", brand: "BMW India", title: "Before generative AI, there was craft.", meta: "Automotive CGI · Creative direction" },
@@ -275,6 +288,14 @@ title: "Building a creative business inside an AI company.",
   about: {
     kicker: "About",
     title: "Not everything needs a business model.",
+    // How I work: exactly four principles (designer brief v2.6, section 10). Each has one of his own photographs (media.js, principles).
+    howTitle: "How I work.",
+    how: [
+      { t: "Thinking through making.", b: "I understand ideas better when I can make something out of them. A prototype is often my way of asking a question. The joy is in discovering something I hadn't anticipated when I began." },
+      { t: "Finding the missing dot.", b: "I enjoy finding connections between things that seemingly have nothing to do with each other. Sometimes the answer isn't a new invention. It's a relationship between things that already exist, which nobody has thought to connect." },
+      { t: "The business of beautiful ideas.", b: "Shakespeare was a shareholder. Michelangelo worked on commission. Art and commerce have been sharing a room for centuries. I believe entrepreneurship is about creating value worth sharing: the more meaningful the problem we solve, the greater the opportunity." },
+      { t: "Making possibilities tangible.", b: "I like making the future a little less hypothetical. A film, a prototype or a working business model can move a conversation further than a hundred slides. Although, admittedly, I do enjoy making those slides." }
+    ],
     mentorsTitle: "People who shaped my thinking.",
     mentors: ["Prof. Amit Karna", "Aanchal Jain", "Nitin Saluja", "Chitra Malik", "Megha", "Marc"]
   },
@@ -434,19 +455,5 @@ title: "Building a creative business inside an AI company.",
           { vid: "teachmint-x2", title: "Teachmint X2", link: "case-studies/teachmint.html" }
         ] }
     ]
-  },
-
-  notes: [
-    "1. Order, copy and Cue's lines on the home page follow the unified wireframe (V21). The layout pieces are the site's own.",
-    "2. ShopOS: '$20M-funded ... backed by Binny Bansal's 3STATE Ventures' is from the wireframe and CV. Confirm it may be stated publicly.",
-    "3. The CV at assets/Akshaan_CV.pdf was taken from inside the wireframe file. It shows a date of birth and a phone number: swap in a version without them if they should not be public.",
-    "4. Hero stats, the dial's ten brands and their lines, and the reel wall are carried over from the earlier site; the wireframe has no equivalent copy for them. Confirm or trim.",
-    "5. Brand train uses typeset names, not logos. The list (including agencies and collaborators) is the wireframe's.",
-    "6. Ring: Van Heusen, SHEIN, Fizzy Goblet and Amazon Basics open their case studies; their one-liners are the wireframe's case titles.",
-    "7. Career photos are placeholders from the current site, as before. Confirm with Akshaan which photo belongs to which job.",
-    "8. Case study and Lab pages are generated from the wireframe (tools/import_wireframe.py) and keep its figures, caveats and 'pending' media boxes. The Fizzy Goblet study names the celebrity, as the wireframe does: confirm clearance.",
-    "9. About: Music & guitar, Golden retriever and College memories are empty slots waiting for real photos. Mentors show initials until portraits, full names and permissions are confirmed.",
-    "10. Films page (films.html) is not in the wireframe, which marks the film library as a concept. It keeps the ShopOS studio copy.",
-    "11. Voice: four candidate voices are recorded for the home page lines so one can be chosen (voice/lines.json). Lines on case study and Lab pages show captions only until the voice is picked."
-  ].join("\n")
+  }
 };

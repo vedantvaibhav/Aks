@@ -67,6 +67,15 @@
     h += '<p class="ab-sticky ab-it" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 4c-9 0-16 7-15.5 16.5C5 30 12 36 21 35.5 30 35 36 28 35.5 19 35 11 29 4 19 4.500"/><path d="M14 16v3M26 15v3M12 24c4 6 13 6 17-.5"/></svg></p>';
     h += '</div>';
 
+    // How I work: four short cards, a photograph of his own over each (content.js about.how, media.js principles)
+    var PR = (M && M.principles) || [];
+    if ((A.how || []).length) h += '<div class="ab-how"><h3 class="ab-ptitle">' + esc(A.howTitle || '') + '</h3><ol class="ab-hgrid">' +
+      A.how.map(function (c, i) {
+        var ph = PR[i];
+        return '<li class="ab-hcard">' + (ph ? '<span class="ab-himg"><img src="' + esc(ph[0]) + '" alt="" loading="lazy" decoding="async" draggable="false" style="object-position:' + esc(ph[1] || '50% 50%') + '"></span>' : '') +
+          '<h4>' + esc(c.t) + '</h4><p>' + esc(c.b) + '</p></li>';
+      }).join('') + '</ol></div>';
+
     var FACES = (api.M && api.M.people) || {};
     h += '<div class="ab-people"><h3 class="ab-ptitle">' + esc(A.mentorsTitle || '') + '</h3><ul class="ab-tags">' +
       (A.mentors || []).map(function (m, i) {
