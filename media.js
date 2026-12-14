@@ -20,7 +20,7 @@
 
   /* Our own films, in this repo under media/ (from the Showreel, Peter England and ShopOS portfolio folders on Drive;
      the private register of which Drive file is which lives in a Google Doc, not here). Each key has three files:
-     posters/<key>.webp (loads with the page), previews/<key>.mp4 (6 s, silent, on hover) and films/<key>.mp4 (720p, on click).
+     posters/<key>.webp (loads with the page), films/<key>.mp4 (720p: plays in place, silently, and in the player) and previews/<key>.mp4 (6 s, silent: the reel's viewer).
      To move them to a CDN later, change V and nothing else. LIB is written by the encode script: [seconds, width, height]. */
   var R = (document.body && document.body.getAttribute('data-root')) || '';
   var V = R + 'media/';

@@ -163,8 +163,7 @@
       if (s.parentNode) s.parentNode.removeChild(s);
     }
     var ppBtn = root.querySelector('[data-rl-pp]'), held = false;                 // held: the visitor has paused the film in the viewer
-    var PP = { play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>', pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>' };
-    function ppShow() { ppBtn.innerHTML = held ? PP.play : PP.pause; ppBtn.setAttribute('aria-label', held ? 'Play the film in the viewer' : 'Pause the film in the viewer'); }
+    function ppShow() { ppBtn.innerHTML = api.icon(held ? 'play' : 'pause'); ppBtn.setAttribute('aria-label', held ? 'Play the film in the viewer' : 'Pause the film in the viewer'); }
     ppBtn.addEventListener('click', function () { held = !held; ppShow(); if (held) stopVideo(); else { lastAdv = performance.now(); startVideo(); } });
     ppBtn.hidden = !!reduce; ppShow();
     function wantVideo() { return !reduce && shown && seenView && !held && !d.hidden && !playerOpen(); }
