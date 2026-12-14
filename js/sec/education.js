@@ -1,12 +1,12 @@
-/* The education section: three books, one per degree, laid out as a set (oldest first). A book opens on its spine when
-   it is hovered, tapped or reached with the keyboard: the cover swings over on a real hinge and the first page shows
-   what that degree left him with. One book is open at a time.
+/* The education section: three books, one per degree, laid out as a set (oldest first). The row is quiet: a book only
+   lifts a little under the pointer. Click one (or tap it, or press Enter on it) and it comes off the row to the middle
+   of the screen, grows, and opens: the cover swings over on its spine, the endpaper follows, and the first page shows
+   what that degree left him with. Click anywhere else, press Escape or scroll on, and it shuts and goes back.
    Registers itself on window.AKS.sections; js/app.js calls it with its slot and the helpers. */
 (function () {
   var AKS = window.AKS = window.AKS || { sections: {} };
   AKS.sections.education = function (root, api) {
     var C = api.C, M = api.M, esc = api.esc, clamp = api.clamp;
-    var ANGLE = 142, PERSP = 7;                                   // how far the cover swings (degrees), and the viewing distance in book widths
     var KIND = { 'Prayag Sangeet Samiti': 'music', 'Thapar Institute': 'eng', 'IIM Ahmedabad': 'mgmt' }, SPARE = ['music', 'eng', 'mgmt'];
     var items = (C.education.items || []).slice().reverse();      // oldest first, so the three read left to right as they happened
     var who = (C.person && C.person.short) || '';
@@ -14,123 +14,274 @@
       '<path class="ed-pen" pathLength="1" d="M6 68c20-28 50-42 78-33 22 8 24 37 5 41-17 3-22-24-2-39 28-21 70-18 112 10"/><path class="ed-pen ed-tip" pathLength="1" d="M185 36l15 11-18 7"/>',
       '<path class="ed-pen" pathLength="1" d="M6 44c28 28 58 38 90 28 16-5 30-17 46-21 22-6 40 0 58 12"/><path class="ed-pen ed-tip" pathLength="1" d="M184 51l16 12-20 4"/>'
     ];
+    var data = items.map(function (e, i) {
+      var parts = String(e.detail || '').split(' · ');
+      return { place: e.place, course: parts[0] || '', gave: parts[1] || '', years: String(e.years || '').replace(/\s*[–—-]\s*/, ' to '),
+        kind: KIND[e.place] || SPARE[i % SPARE.length], art: (M.sleeves || {})[e.place] };
+    });
+    // the front board: the publisher's line, the title, the picture
+    function front(d, now) {
+      return '<span class="ed-front">' +
+        '<span class="ed-band"><span class="ed-pub"><span>' + esc(d.place) + '</span><span>' + esc(d.years) + '</span></span><span class="ed-title">' + esc(d.course) + '</span></span>' +
+        '<span class="ed-art">' + (d.art ? '<img src="' + api.ROOT + d.art + '" alt="" ' + (now ? 'decoding="sync"' : 'loading="lazy" decoding="async"') + ' draggable="false">' : '') + '</span>' +
+        (now ? '<span class="ed-dk"></span>' : '') + '</span>';
+    }
 
     root.classList.add('ed');
     if (api.reduce) root.classList.add('ed-still');
-    root.style.setProperty('--ed-turn', -ANGLE + 'deg');
-    root.style.setProperty('--ed-persp', PERSP);
 
-    root.innerHTML = '<ul class="ed-row">' + items.map(function (e, i) {
-      var parts = String(e.detail || '').split(' · '), course = parts[0] || '', gave = parts[1] || '';
-      var years = String(e.years || '').replace(/\s*[\u2013\u2014-]\s*/, ' to ');
-      var kind = KIND[e.place] || SPARE[i % SPARE.length], art = (M.sleeves || {})[e.place];
+    root.innerHTML = '<ul class="ed-row">' + data.map(function (d, i) {
       return (i ? '<li class="ed-link ed-link-' + i + '" aria-hidden="true"><svg viewBox="0 0 212 110" fill="none">' + LINKS[(i - 1) % LINKS.length] + '</svg></li>' : '') +
-        '<li class="ed-item ed-' + kind + '" style="--ed-i:' + i + '">' +
-          '<div class="ed-stage"><button type="button" class="ed-book" aria-expanded="false" aria-label="' + esc(course + ', ' + e.place + ', ' + years + '. Open the book') + '">' +
-            '<span class="ed-cast"></span><span class="ed-back"></span><span class="ed-pages"></span><span class="ed-ribbon"></span>' +
-            '<span class="ed-leaf" aria-hidden="true">' +
-              '<span class="ed-gist"><span>' + esc(gave).replace(/ (&amp;) /g, '\u00a0$1 ') + '</span><svg viewBox="0 0 200 14" preserveAspectRatio="none" fill="none"><path class="ed-pen" pathLength="1" d="M3 9c30-5 62-6 96-4 34 2 66 1 98-3"/></svg></span>' +
-              '<span class="ed-fine"><span>' + esc(course) + '</span><span>' + esc(e.place + ', ' + years) + '</span></span>' +
-            '</span>' +
-            '<span class="ed-cover" aria-hidden="true">' +
-              '<span class="ed-front">' +
-                '<span class="ed-band"><span class="ed-pub"><span>' + esc(e.place) + '</span><span>' + esc(years) + '</span></span><span class="ed-title">' + esc(course) + '</span></span>' +
-                '<span class="ed-art">' + (art ? '<img src="' + api.ROOT + art + '" alt="" loading="lazy" decoding="async" draggable="false">' : '') + '</span>' +
-              '</span>' +
-              '<span class="ed-inside"><span class="ed-sign">' + esc((who ? who + ', ' : '') + years) + '</span></span>' +
-            '</span>' +
+        '<li class="ed-item ed-' + d.kind + '" style="--ed-i:' + i + '">' +
+          '<div class="ed-stage"><button type="button" class="ed-book" aria-haspopup="dialog" aria-label="' + esc(d.course + ', ' + d.place + ', ' + d.years + '. Open the book') + '">' +
+            '<span class="ed-back"></span><span class="ed-pages"></span><span class="ed-ribbon"></span>' +
+            '<span class="ed-cover" aria-hidden="true">' + front(d) + '</span>' +
           '</button></div>' +
-          '<div class="ed-cap"><p class="ed-yr">' + esc(years) + '</p><h3 class="ed-place">' + esc(e.place) + '</h3><p class="ed-course">' + esc(course) + '</p>' +
-            (gave ? '<p class="ed-gave">' + esc(gave) + '<svg viewBox="0 0 200 8" preserveAspectRatio="none" fill="none" aria-hidden="true"><path class="ed-pen" pathLength="1" d="M2 5c32-3 64-4 98-3 34 1 66 1 98-1"/></svg></p>' : '') + '</div>' +
+          '<div class="ed-cap"><p class="ed-yr">' + esc(d.years) + '</p><h3 class="ed-place">' + esc(d.place) + '</h3><p class="ed-course">' + esc(d.course) + '</p>' +
+            (d.gave ? '<p class="ed-gave">' + esc(d.gave) + '<svg viewBox="0 0 200 8" preserveAspectRatio="none" fill="none" aria-hidden="true"><path class="ed-pen" pathLength="1" d="M2 5c32-3 64-4 98-3 34 1 66 1 98-1"/></svg></p>' : '') + '</div>' +
         '</li>';
     }).join('') + '</ul>';
 
-    var row = root.firstChild, lis = api.$$('.ed-item', root), n = lis.length;
-    var stages = lis.map(function (li) { return li.querySelector('.ed-stage'); });
+    var row = root.firstChild, lis = api.$$('.ed-item', root);
+    var slots = lis.map(function (li) { return li.querySelector('.ed-stage'); });
     var books = lis.map(function (li) { return li.querySelector('.ed-book'); });
-    var open = -1, snapAt = -1, holdUntil = 0;
-    function keyed(el) { try { return el.matches(':focus-visible'); } catch (err) { return document.activeElement === el; } }   // focused from the keyboard
-    var phone = matchMedia('(max-width: 760px)');
 
-    // how wide the swung cover looks from here, as a share of the book's width
-    var a = (180 - ANGLE) * Math.PI / 180, COVER = Math.cos(a) * PERSP / (PERSP - Math.sin(a));
-
-    // Make room: the open book slides along until its cover has somewhere to land, and its neighbours step aside as far
-    // as the row lets them. Each book's move is handed to it as --ed-sx.
-    function arrange(k) {
-      var shift = lis.map(function () { return 0; }), q;
-      if (k >= 0 && !api.reduce) {
-        var r = stages.map(function (s) { return s.getBoundingClientRect(); }), w = r[k].width, cw = w * COVER, g = Math.min(18, w * .08);
-        if (phone.matches) {
-          // the row slides sideways here: bring the book to the row's left edge if it can get there, then move it over by
-          // whatever the cover still needs. The books after it go with it.
-          var box = row.getBoundingClientRect(), pl = parseFloat(getComputedStyle(row).paddingLeft) || 0;
-          snapAt = clamp(row.scrollLeft + r[k].left - box.left - pl, 0, row.scrollWidth - row.clientWidth);
-          var sx = Math.max(0, cw + 8 - (r[k].left - (snapAt - row.scrollLeft)));
-          holdUntil = performance.now() + 900;
-          row.scrollTo({ left: snapAt, behavior: 'smooth' });
-          for (q = k; q < n; q++) shift[q] = sx;
-        } else {
-          var slot = row.getBoundingClientRect(), pad = clamp(slot.left - 14, 0, 26), lo = slot.left - pad, hi = slot.right + pad, step = w + g;
-          var gapL = k > 0 ? r[k].left - r[k - 1].right - g : r[k].left - lo;                  // clear space beside the book as things stand
-          var gapR = k < n - 1 ? r[k + 1].left - r[k].right - g : hi - r[k].right;
-          var roomL = k > 0 ? Math.max(0, r[k].left - lo - k * step - gapL) : 0;               // what the neighbours could give up by closing ranks
-          var roomR = k < n - 1 ? Math.max(0, hi - r[k].right - (n - 1 - k) * step - gapR) : 0;
-          var need = Math.max(0, cw - gapL), move = Math.min(need, Math.max(0, gapR));
-          need -= move;
-          var give = Math.min(need, roomL); need -= give;
-          if (k === 0) move += need; else move += Math.min(need, roomR);
-          shift[k] = move;
-          var edge = r[k].left + move - cw;                                                    // the cover's free edge: the books before it keep clear
-          for (q = k - 1; q >= 0; q--) { shift[q] = Math.min(0, edge - g - r[q].right); edge = r[q].left + shift[q]; }
-          for (q = 0, edge = lo; q < k; q++) { shift[q] = Math.min(0, Math.max(shift[q], edge - r[q].left)); edge = r[q].right + shift[q] + g; }
-          edge = r[k].right + move;                                                            // and the ones after it make way for the page
-          for (q = k + 1; q < n; q++) { shift[q] = Math.max(0, edge + g - r[q].left); edge = r[q].right + shift[q]; }
-          for (q = n - 1, edge = hi; q > k; q--) { shift[q] = Math.max(0, Math.min(shift[q], edge - r[q].right)); edge = r[q].left + shift[q] - g; }
-        }
-      }
-      lis.forEach(function (li, i) { li.style.setProperty('--ed-sx', shift[i].toFixed(1) + 'px'); });
+    /* ---------- the book that is out ---------- */
+    var N = 5;                                     // a leaf is five strips hinged to one another, so it can bend as it turns
+    var DEPTH = 5;                                 // the eye sits this many book widths above the spine
+    var STRIP = 56;                                // on a phone: how much of the endpaper stays in sight beside the page
+    var BEND = 11, LIFT = [0, 3, 8, 15, 24];       // how far each strip trails the one before it (degrees); how the first page lifts in the draught
+    function bez(x1, y1, x2, y2) {                 // a cubic-bezier timing function, as in CSS
+      var cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+      return function (t) {
+        if (t <= 0) return 0; if (t >= 1) return 1;
+        var u = t, i, x, dx;
+        for (i = 0; i < 8; i++) { x = ((ax * u + bx) * u + cx) * u - t; if (Math.abs(x) < 1e-5) break; dx = (3 * ax * u + 2 * bx) * u + cx; if (Math.abs(dx) < 1e-6) break; u -= x / dx; }
+        return ((ay * u + by) * u + cy) * u;
+      };
     }
-    // Cue, if it is sitting by this section's title, glances at the book that opened
-    function glance(k) {
+    var EASE = bez(.16, 1, .3, 1);                 // var(--ease): the flight
+    var SWING = bez(.4, 0, .16, 1);                // the same landing with a soft start, for things that turn on a hinge
+    function rad(a) { return a * Math.PI / 180; }
+    function puff(p) { return p <= 0 || p >= 1 ? 0 : p < .32 ? Math.sin(p / .32 * Math.PI / 2) : .5 + .5 * Math.cos((p - .32) / .68 * Math.PI); }   // up quickly, down slowly
+
+    var live = null, raf = 0, lastW = innerWidth;
+
+    function leafHTML(id, recto, verso) {
+      for (var h = '', i = N - 1; i >= 0; i--) h = '<span class="ed-seg' + (i === N - 1 ? ' ed-tip' : '') + '" style="--i:' + i + '">' +
+        '<span class="ed-face ed-rf"><span class="ed-slice">' + recto + '</span><span class="ed-dk"></span></span>' +
+        '<span class="ed-face ed-vf"><span class="ed-slice">' + verso + '</span><span class="ed-dk"></span></span>' + h + '</span>';
+      return '<span class="ed-leaf ed-leaf-' + id + '" aria-hidden="true" style="--n:' + N + '">' + h + '</span>';
+    }
+    function leafParts(el) {
+      var segs = api.$$('.ed-seg', el);
+      return { segs: segs, rf: segs.map(function (s) { return s.children[0].lastChild; }), vf: segs.map(function (s) { return s.children[1].lastChild; }), was: [], shade: [] };
+    }
+    // lay a leaf out: A[i] is how far strip i has turned (0 flat on the right, 180 flat on the left); under is how dark the
+    // thing above leaves its face
+    function setLeaf(L, A, under) {
+      var i, s = [], a, b, v;
+      for (i = 0; i < N; i++) {
+        v = Math.round((A[i] - (i ? A[i - 1] : 0)) * 100) / 100;
+        if (L.was[i] !== v) { L.was[i] = v; L.segs[i].style.transform = 'rotateY(' + (-v) + 'deg)'; }
+        s[i] = A[i] < 90 ? under + .1 * Math.sin(rad(A[i])) : .36 * Math.pow((180 - A[i]) / 90, 1.3);
+      }
+      for (i = 0; i < N; i++) {                    // shade each strip from the one before to the one after, so the bend reads as a curve
+        a = Math.round((i ? (s[i - 1] + s[i]) / 2 : s[i]) * 1000) / 1000; b = Math.round((i < N - 1 ? (s[i] + s[i + 1]) / 2 : s[i]) * 1000) / 1000;
+        v = (A[i] < 90 ? 'r' : 'v') + a + '_' + b;
+        if (L.shade[i] === v) continue; L.shade[i] = v;
+        (A[i] < 90 ? L.rf : L.vf)[i].style.background = 'linear-gradient(' + (A[i] < 90 ? 90 : 270) + 'deg, rgba(0,0,0,' + a + '), rgba(0,0,0,' + b + '))';
+      }
+    }
+
+    function go(name, to, delay, dur, ease) { var t = live.T[name]; t.a = t.v; t.b = to; t.t0 = performance.now() + delay; t.d = dur; t.e = ease || EASE; }
+    function run() { if (!raf) raf = requestAnimationFrame(tick); }
+    function tick(now) {
+      raf = 0;
+      if (!live) return;
+      var busy = false, key, t, q;
+      for (key in live.T) { t = live.T[key]; q = t.d > 0 ? clamp((now - t.t0) / t.d, 0, 1) : 1; t.v = t.a + (t.b - t.a) * t.e(q); t.q = q; if (q < 1) busy = true; }
+      draw();
+      if (!live.closing && !live.landed && live.T.c.q >= 1) {      // the cover has come to rest
+        live.landed = true; live.veil.classList.add('is-landed'); api.landed(books[live.k]);
+      }
+      if (busy) raf = requestAnimationFrame(tick);
+      else if (live.closing) teardown();
+      else live.veil.classList.add('is-rest');                     // everything lies flat: the moving leaves hand over to still ones
+    }
+
+    function draw() {
+      var S = live, T = S.T, f = T.f.v, c = T.c.v, C = 180 * c, i, A = [], B = [];
+      // where the book belongs in the row, read each frame so it finds its place even while the page moves under it
+      var sr = slots[S.k].getBoundingClientRect(), k = S.closing ? 0 : 1;
+      var x = (sr.left + sr.width / 2 + S.off.x * k - S.cx) * (1 - f) + S.mid * f * (1 - T.s.v);
+      var y = (sr.top + sr.height / 2 + S.off.y * k - S.cy) * (1 - f);
+      S.fly.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) rotate(' + ((S.r0 + S.off.r * k) * (1 - f)).toFixed(3) + 'deg) scale(' + (S.s0 + (1 - S.s0) * f).toFixed(4) + ')';
+      S.dim.style.opacity = f.toFixed(3);
+      S.loft.style.opacity = (4 * f * (1 - f) * (1 - c)).toFixed(3);
+      // the cover, the light on its two faces, and the shadow it throws beside the book once it is over the spine
+      S.cover.style.transform = 'perspective(' + S.P + 'px) rotateY(' + (-C).toFixed(2) + 'deg)';
+      if (S.over !== (C > 90)) { S.over = C > 90; S.cover.style.zIndex = S.over ? 2 : 8; }
+      S.dkFront.style.opacity = (C < 90 ? .3 * Math.sin(rad(C)) : 0).toFixed(3);
+      S.dkInside.style.opacity = (C > 90 ? .42 * Math.pow((180 - C) / 90, 1.4) : 0).toFixed(3);
+      S.cast.style.transform = 'scaleX(' + (C > 90 ? .06 + .98 * -Math.cos(rad(C)) : .06).toFixed(3) + ')';
+      S.cast.style.opacity = (C > 90 ? .62 * Math.pow(Math.sin(rad(C)), .7) : 0).toFixed(3);
+      S.bed.style.opacity = clamp((C - 125) / 55, 0, 1).toFixed(3);
+      // the endpaper turns after the cover and never passes it; each strip trails the one nearer the spine
+      var th = 180 * T.l.v, bend = BEND * Math.sin(Math.PI * T.l.v) * (S.closing ? -1 : 1), top = Math.max(0, Math.min(180, C - 5));
+      for (i = 0; i < N; i++) A[i] = clamp(th - bend * i, 0, top);
+      setLeaf(S.la, A, .26 * clamp(1 - C / 100, 0, 1));
+      // and the first page lifts in its draught, then settles
+      var up = puff(T.p.v);
+      for (i = 0; i < N; i++) B[i] = Math.max(0, Math.min(up * LIFT[i], A[i] - 4));
+      setLeaf(S.lb, B, .2 * clamp(1 - th / 100, 0, 1));
+    }
+
+    // Cue, if it is sitting by this section's title, glances at the middle of the screen where the book has gone
+    function glance() {
       var Cue = api.Cue, sec = root.closest('section'), seat = sec && sec.querySelector('.seat');
       try {
         if (!Cue || !Cue.gaze || !seat || (Cue.at && Cue.at() !== seat)) return;
-        var a = (seat.querySelector('.seat-slot') || seat).getBoundingClientRect(), b = stages[k].getBoundingClientRect();
-        var dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), len = Math.sqrt(dx * dx + dy * dy) || 1;
+        var a = (seat.querySelector('.seat-slot') || seat).getBoundingClientRect();
+        var dx = innerWidth / 2 - (a.left + a.width / 2), dy = innerHeight / 2 - (a.top + a.height / 2), len = Math.sqrt(dx * dx + dy * dy) || 1;
         Cue.gaze(dx / len * .9, dy / len * .7, 320, 1100);
       } catch (err) {}
     }
-    var landT = 0, hoverT = 0, fineHover = window.matchMedia ? matchMedia('(hover: hover) and (pointer: fine)') : { matches: true };
-    function set(k) {
-      if (k === open) return;
-      open = k;
-      arrange(k);
-      lis.forEach(function (li, i) { li.classList.toggle('is-open', i === k); books[i].setAttribute('aria-expanded', i === k ? 'true' : 'false'); });
-      row.classList.toggle('has-open', k >= 0);
-      if (k >= 0) { glance(k); clearTimeout(landT); landT = setTimeout(function () { if (open === k) api.landed(books[k]); }, api.reduce ? 0 : 420); }   // the tick meets the cover as it comes to rest
+
+    function open(k) {
+      if (live) return;
+      var d = data[k], li = lis[k], book = books[k];
+      var vw = document.documentElement.clientWidth, vh = innerHeight;
+      var sr = slots[k].getBoundingClientRect(), br = book.getBoundingClientRect(), w0 = sr.width;
+      if (!w0) return;
+      // the size it grows to: both pages where they fit; on a narrow screen the page alone, with a strip of endpaper beside it
+      var both = (vw - 48) / 2.056, narrow = both < w0 * 1.15, room = (vh - (narrow ? 150 : 130)) / 1.428;
+      var W = Math.max(120, Math.round(Math.min(w0 * 1.75, narrow ? (vw - 28 - STRIP) / 1.028 : both, room)));
+      var left = Math.round(narrow ? (vw - W * 1.028 + STRIP) / 2 : vw / 2), topY = Math.round((vh - W * 1.428) / 2);
+      // how it is lying right now (it may be lifted under the pointer)
+      var m = /matrix(?:3d)?\(([^)]+)\)/.exec(getComputedStyle(book).transform), mv = m ? m[1].split(',') : null;
+      var r0 = parseFloat(getComputedStyle(li).getPropertyValue('--ed-r')) || 0, rNow = mv ? Math.atan2(+mv[1], +mv[0]) * 180 / Math.PI : r0;
+      var s0 = w0 / W;
+
+      var sheet = '<span class="ed-sheet"><span class="ed-gist"><span>' + esc(d.gave).replace(/ (&amp;) /g, ' $1 ') + '</span><svg viewBox="0 0 200 14" preserveAspectRatio="none" fill="none" aria-hidden="true"><path class="ed-pen" pathLength="1" d="M3 9c30-5 62-6 96-4 34 2 66 1 98-3"/></svg></span>' +
+        '<span class="ed-fine"><span>' + esc(d.course) + '</span><span>' + esc(d.place + ', ' + d.years) + '</span></span></span>';
+      var signed = '<span class="ed-end ed-end-v"><span class="ed-sign">' + esc((who ? who + ', ' : '') + d.years) + '</span></span>';
+      var bx = left + W * 1.028 + 16, by = topY - 4;                                     // the way out: beside the top of the page, or above it where there is no room
+      if (narrow || bx + 40 > vw - 12) { bx = left + W * 1.028 - 40; by = topY - 54; }
+
+      var veil = document.createElement('div');
+      veil.className = 'ed-veil ed-' + d.kind + (narrow ? ' ed-narrow' : '') + (api.reduce ? ' ed-calm' : '');
+      veil.setAttribute('role', 'dialog'); veil.setAttribute('aria-modal', 'true');
+      veil.setAttribute('aria-label', d.course + ', ' + d.place + ', ' + d.years);
+      veil.innerHTML = '<div class="ed-dim"></div>' +
+        '<div class="ed-fly" style="left:' + left + 'px;top:' + topY + 'px;--ed-w:' + W + 'px;--ed-px:' + (1 / s0).toFixed(3) + 'px">' +
+          '<span class="ed-loft"></span>' +
+          '<div class="ed-tome">' +
+            '<span class="ed-cast"></span><span class="ed-bed"></span><span class="ed-back"></span><span class="ed-pages"></span><span class="ed-ribbon"></span>' +
+            '<span class="ed-page">' + sheet + '</span>' +
+            leafHTML('b', sheet, '') + leafHTML('a', '<span class="ed-end"></span>', signed) +
+            '<span class="ed-verso">' + signed + '</span>' +
+            '<span class="ed-cover" aria-hidden="true">' + front(d, true) + '<span class="ed-inside"><span class="ed-dk"></span></span></span>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="ed-x" aria-label="Close the book" style="left:' + Math.round(bx) + 'px;top:' + Math.round(Math.max(10, by)) + 'px"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l8 8M11.5 3.5l-8 8"/></svg></button>';
+
+      var tw = function (v) { return { v: v, a: v, b: v, t0: 0, d: 0, q: 1, e: EASE }; }, at = api.reduce ? 1 : 0;
+      live = {
+        k: k, veil: veil, closing: false, landed: false, at: performance.now(), y0: scrollY, wheel: 0, wheelAt: 0, tx: 0, ty: 0,
+        fly: veil.querySelector('.ed-fly'), dim: veil.firstChild, loft: veil.querySelector('.ed-loft'), cast: veil.querySelector('.ed-cast'), bed: veil.querySelector('.ed-bed'),
+        cover: veil.querySelector('.ed-cover'), dkFront: veil.querySelector('.ed-front > .ed-dk'), dkInside: veil.querySelector('.ed-inside > .ed-dk'),
+        la: leafParts(veil.querySelector('.ed-leaf-a')), lb: leafParts(veil.querySelector('.ed-leaf-b')), x: veil.querySelector('.ed-x'),
+        P: Math.round(W * DEPTH), s0: s0, r0: r0, over: null,
+        cx: left + W / 2, cy: topY + W * .7,                                                // the middle of the shut book once the spread has come to rest
+        mid: narrow ? vw / 2 - (left + W * .514) : -W / 2,                                  // ... and how far from there it sits while still shut, in the middle of the screen
+        off: { x: br.left + br.width / 2 - (sr.left + sr.width / 2), y: br.top + br.height / 2 - (sr.top + sr.height / 2), r: rNow - r0 },
+        T: { f: tw(at), s: tw(at), c: tw(at), l: tw(at), p: tw(at) }                         // the flight, the slide that centres the spread, the cover, the endpaper, the first page's lift
+      };
+      document.body.appendChild(veil);
+      draw();
+      veil.addEventListener('click', function (e) {
+        if (!live || live.closing) return;
+        if (e.target.closest('.ed-x')) close();
+        else if (!e.target.closest('.ed-tome') && performance.now() - live.at > 350) close();   // the second half of a double click is not a goodbye
+      });
+      veil.addEventListener('touchstart', function (e) { if (live && e.touches[0]) { live.tx = e.touches[0].clientX; live.ty = e.touches[0].clientY; } }, { passive: true });
+      veil.addEventListener('touchmove', function (e) {
+        var t = e.touches[0];
+        if (live && !live.closing && t && Math.abs(t.clientX - live.tx) + Math.abs(t.clientY - live.ty) > 24) close();
+      }, { passive: true });
+      addEventListener('wheel', onWheel, { capture: true, passive: false });
+      addEventListener('scroll', onScroll, { passive: true });
+      document.addEventListener('keydown', onKey, true);
+      document.addEventListener('focusin', onFocus);
+
+      void veil.offsetWidth;
+      veil.classList.add('is-on');
+      live.x.focus({ preventScroll: true });
+      glance();
+      if (api.reduce) {                                                                    // no travel, no turning: the open book fades in where it will be read
+        veil.classList.add('is-rest', 'is-landed');
+        live.timer = setTimeout(function () { if (live && !live.closing && !live.landed) { live.landed = true; api.landed(books[k]); } }, 260);
+        return;
+      }
+      li.classList.add('ed-away');                                                         // its place in the row is kept; the book itself is the one in the air
+      go('f', 1, 0, 620, EASE);
+      go('s', 1, 300, 800, SWING); go('c', 1, 300, 800, SWING);
+      go('l', 1, 520, 800, SWING);
+      go('p', 1, 640, 780, function (q) { return q; });
+      run();
     }
 
-    lis.forEach(function (li, i) {
-      // a mouse opens by resting on the book; a finger or the keyboard toggles it
-      li.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && fineHover.matches) { clearTimeout(hoverT); hoverT = setTimeout(function () { set(i); }, 90); } });   // a pointer only passing over does not open it
-      li.addEventListener('pointerleave', function (e) { clearTimeout(hoverT); if (e.pointerType === 'mouse' && fineHover.matches && open === i && !keyed(books[i])) set(-1); });
-      var lastType = 'mouse', focusAt = 0;
-      li.addEventListener('pointerdown', function (e) { lastType = e.pointerType || 'mouse'; });
-      li.addEventListener('click', function (e) {
-        var keyed = e.detail === 0;
-        if (keyed) { if (performance.now() - focusAt > 250) set(open === i ? -1 : i); else set(i); }
-        else if (lastType === 'mouse') set(i);
-        else set(open === i ? -1 : i);
-      });
-      books[i].addEventListener('focus', function () { if (keyed(books[i])) { focusAt = performance.now(); set(i); } });
-      books[i].addEventListener('blur', function () { if (open === i && !li.matches(':hover')) set(-1); });
-      books[i].addEventListener('keydown', function (e) { if (e.key === 'Escape' && open === i) set(-1); });
-    });
-    document.addEventListener('pointerdown', function (e) { if (open >= 0 && !(e.target.closest && e.target.closest('.ed-item'))) set(-1); });
-    row.addEventListener('scroll', function () { if (open >= 0 && phone.matches && performance.now() > holdUntil && Math.abs(row.scrollLeft - snapAt) > 30) set(-1); }, { passive: true });
-    var lastW = innerWidth;
-    addEventListener('resize', function () { if (innerWidth !== lastW) { lastW = innerWidth; if (open >= 0) set(-1); } });   // a phone's address bar coming and going is not a new layout
+    function close(atOnce) {
+      if (!live || (live.closing && !atOnce)) return;
+      var veil = live.veil;
+      if (atOnce) { teardown(); return; }
+      live.closing = true;
+      veil.classList.add('is-closing'); veil.classList.remove('is-on', 'is-rest');
+      if (api.reduce) { clearTimeout(live.timer); live.timer = setTimeout(teardown, 260); return; }
+      // the endpaper first, the cover after it, then home
+      go('p', 1, 0, 180, function (q) { return q; });
+      go('l', 0, 0, 470, SWING);
+      go('c', 0, 110, 560, SWING); go('s', 0, 110, 560, SWING);
+      go('f', 0, 500, 600, EASE);
+      run();
+    }
+
+    function teardown() {
+      if (!live) return;
+      var S = live, back = S.veil.contains(document.activeElement);
+      live = null;
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      clearTimeout(S.timer);
+      removeEventListener('wheel', onWheel, { capture: true });
+      removeEventListener('scroll', onScroll);
+      document.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('focusin', onFocus);
+      S.veil.remove();
+      lis[S.k].classList.remove('ed-away');
+      if (back) books[S.k].focus({ preventScroll: true });
+    }
+
+    // While a book is out the page stays put under a nudge of the wheel; a real scroll shuts the book and the page moves on
+    function onWheel(e) {
+      if (!live || live.closing || e.ctrlKey) return;
+      var now = performance.now();
+      if (now - live.wheelAt > 300) live.wheel = 0;
+      live.wheelAt = now;
+      live.wheel += (Math.abs(e.deltaY) + Math.abs(e.deltaX)) * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
+      if (live.wheel > 36) { close(); return; }
+      e.preventDefault(); e.stopPropagation();
+    }
+    function onScroll() { if (live && !live.closing && Math.abs(scrollY - live.y0) > 80) close(); }
+    function onKey(e) {
+      if (!live) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === 'Tab') { e.preventDefault(); live.x.focus({ preventScroll: true }); }   // one thing to reach in here
+    }
+    function onFocus(e) { if (live && !live.closing && !live.veil.contains(e.target)) live.x.focus({ preventScroll: true }); }
+
+    books.forEach(function (b, i) { b.addEventListener('click', function () { open(i); }); });
+    addEventListener('resize', function () { if (innerWidth !== lastW) { lastW = innerWidth; close(true); } });   // a phone's address bar coming and going is not a new layout
 
     // the pen lines between the books draw themselves when the row comes into view
     if (!api.reduce && 'IntersectionObserver' in window) {
