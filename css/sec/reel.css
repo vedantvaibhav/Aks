@@ -1,0 +1,96 @@
+/* The reel section (js/sec/reel.js): a stereoscope reel, large, coming in from the left edge of the screen so that only
+   its left half shows. The window at 9 o'clock is the viewer: its film plays there. The reel turns by itself. Everything here is prefixed rl-. */
+[data-sec="reel"] { min-width: 0; }
+.rl {
+  --rl-card: #f2efe6;                                    /* the card: a warm off-white */
+  --rl-print: #2a2822;                                   /* what is printed on it */
+  --rl-off: max(28px, (100vw - 1200px) / 2);             /* how far the column starts from the screen's left edge (the script measures it) */
+  --rl-r: min(46vh, 520px);                              /* the disc's radius (the script sets it, to fit the screen and the column) */
+  --rl-gap: 48px;                                        /* from the rim to the caption */
+  --rl-tf: clamp(20px, 1.6vw, 24px);                     /* the film's name: its size, and how many lines it may run to */
+  --rl-tl: 2;
+  position: relative; height: calc(var(--rl-r) * 2); min-width: 0;
+}
+.rl.rl-bare { height: auto; }
+
+/* ---------- the disc: its centre on the screen's left edge ---------- */
+.rl-stage {
+  position: absolute; top: 0; right: calc(var(--rl-off) * -1 - var(--rl-r)); width: calc(var(--rl-r) * 2); height: calc(var(--rl-r) * 2);
+  container-type: inline-size;
+}
+.rl-disc {
+  position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; border-radius: 50%; outline: none; cursor: grab; touch-action: pan-y;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 1px 2px rgba(40, 34, 18, .16), 0 22px 36px -18px rgba(40, 34, 18, .3), 0 48px 60px -40px rgba(40, 34, 18, .28);
+}
+.rl-disc.rl-over { cursor: pointer; }
+.rl-disc.rl-grab { cursor: grabbing; }
+.rl-disc:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
+.rl-spin { position: absolute; inset: 0; display: block; transform: rotate(var(--r, 90deg)); }
+.rl-pics { position: absolute; inset: 0; display: block; clip-path: circle(48.1%); }
+/* a still sits behind each window, level whatever the reel's angle (and never as far out as the notches) */
+.rl-pic {
+  position: absolute; width: var(--rl-pic, 19.3%); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #d8d4c8;
+  transform: translate(-50%, -50%) rotate(calc(var(--r, 90deg) * -1));
+}
+.rl-pic img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.rl-pic img.rl-tall { object-position: 50% 15%; }      /* an upright frame: keep the faces, which sit high in it */
+.rl-live .rl-spin, .rl-live .rl-pic, .rl-live .rl-num { will-change: transform; }   /* only while it turns */
+.rl-card { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.rl-paper { fill: var(--rl-card); }
+.rl-tooth { opacity: .2; }                              /* the paper's tooth, on the card only */
+.rl-cuts rect, .rl-cuts circle { fill: none; stroke: rgba(46, 38, 18, .34); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.rl-edge { fill: none; stroke: rgba(46, 38, 18, .16); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.rl-ring { fill: none; stroke: rgba(46, 38, 18, .2); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.rl-num {
+  position: absolute; transform: translate(-50%, -50%) rotate(calc(var(--r, 90deg) * -1));
+  font-size: 11px; font-size: clamp(9px, 1.5cqw, 13px); line-height: 1; letter-spacing: .04em; font-variant-numeric: tabular-nums;
+  color: #9a9585; transition: color .3s var(--ease), opacity .15s linear; pointer-events: none;
+}
+.rl-num.on { color: var(--rl-print); }
+.rl-num.rl-cut { opacity: 0; }
+/* the middle: what the reel is, printed on the half that shows, set level and kept level */
+.rl-hub { position: absolute; inset: 0; display: block; pointer-events: none; color: var(--rl-print); text-align: right; }
+.rl-title {
+  position: absolute; right: 57.2%; bottom: 50.9%; font-weight: 400;
+  font-size: 28px; font-size: clamp(22px, 4.3cqw, 38px); line-height: 1; letter-spacing: -.035em;
+}
+.rl-count {
+  position: absolute; right: 57.3%; top: 51.4%; white-space: nowrap;
+  font-size: 12px; font-size: clamp(11px, 1.75cqw, 15px); line-height: 1.2; letter-spacing: -.005em; color: #77735f;
+}
+.rl-hole {
+  position: absolute; left: 50%; top: 50%; width: 5.2%; aspect-ratio: 1; margin: -2.6% 0 0 -2.6%; border-radius: 50%;
+  box-shadow: inset 0 1.5px 2.5px rgba(30, 24, 10, .38);
+}
+/* the viewer: the window at 3 o'clock is the one being shown. Its sight is always there; the film comes up in it,
+   a little larger than the window, once the reel has stopped */
+.rl-sight, .rl-viewer {
+  position: absolute; left: var(--rl-vx, 89.75%); top: 50%; width: var(--rl-vs, 16.5%); aspect-ratio: 1; translate: -50% -50%;
+  border-radius: 19%; pointer-events: none;
+}
+.rl-sight { box-shadow: 0 0 0 1.5px var(--rl-print); }
+.rl-viewer {
+  display: block; overflow: hidden; background: #d8d4c8; isolation: isolate;
+  box-shadow: 0 10px 18px -9px rgba(30, 24, 10, .5), 0 2px 4px rgba(30, 24, 10, .18);
+  opacity: 0; scale: .91; transition: opacity .12s var(--ease), scale .12s var(--ease);
+}
+.rl-in .rl-viewer { opacity: 1; scale: 1; transition-duration: .26s, .5s; }
+.rl-shot { position: absolute; inset: 0; display: block; }
+.rl-shot img, .rl-shot video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.rl-shot img.rl-tall, .rl-shot img.rl-tall + video { object-position: 50% 22%; }
+.rl-shot video { opacity: 0; transition: opacity .3s var(--ease); }
+.rl-shot video.on { opacity: 1; }
+/* the needle at the rim: its point sits in the notch of the window in the viewer, and draws back while the reel moves */
+.rl-pawl {
+  position: absolute; top: 50%; right: var(--rl-px, 1.2%); width: 14px; height: 10px; margin-top: -5px; background: var(--rl-print);
+  clip-path: polygon(100% 50%, 0 0, 0 100%); pointer-events: none; transition: translate .18s var(--ease);
+}
+.rl-turning .rl-pawl { translate: -10px 0; }
+/* arriving at a notch: the reel gives a hair past it, the way it was turning, and comes back (not the page's downward give) */
+.rl-disc.settle { animation: none; }
+.rl-disc.settle .rl-spin { animation: rl-give .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes rl-give { 0% { rotate: var(--rl-give, -.55deg); } 100% { rotate: 0deg; } }
+
+.rl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+

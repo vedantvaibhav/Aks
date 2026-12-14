@@ -11,7 +11,7 @@
     earbuds: { final: clip('ooMu2pcuToZ', 'zregD89WR8I') },
     footwear: { bts: clip('Ss3koR29AZx', 'kzIJ6wfgq3r'), final: clip('XvqLdohwIMI', 'Uh7EpA9dLxZ') },
     menswear: { final: clip('bdVTiNvKMbm', '3knwtpaogRt') },
-    music: { final: clip('HXjFNKvUisB', 'iCKUQVcyCzA') },
+    music: { final: Object.assign(clip('HXjFNKvUisB', 'iCKUQVcyCzA'), { zoom: 1.14 }) },     // zoom: this film has black bands top and bottom; enlarge it past them wherever it shows
     previz: { final: clip('945Md2M8Enx', 'bZDYA9XAvVm') },
     empire: { eps: eps([['Iig8Gigkw8B', 'xyZfQYlZovW', '1:42'], ['VyNguviwf6i', 'pW27fdVmpwJ', '1:52'], ['nCCncPIjh9J', '8XECBRWsCSe', '1:04'], ['rsh2jjWasmP', 'gPLKyjEyRCH', '1:39']]) },
     phoenix: { eps: eps([['SJQMlAilZid', 'X5CJIwkffs8', '1:41'], ['1evWIw5b4YQ', 'sE95pLpwIE2', '1:37'], ['MWTfiPtYUg7', 'unNedvxYpi6', '1:32'], ['awFhoWi2cte', 'Tmf3DzB3QYk', '1:23']]) },
@@ -35,23 +35,44 @@
   window.MEDIA = {
     films: films,
     photos: photos,
+    portrait: 'assets/akshaan.webp',                     // the small round photo beside the hello: black and white, cropped from `museum`
+    // A photo drops in beside each paragraph of the hero's story, and clears away when
+    // the reading moves on. Keyed by paragraph (0 is the first). Each: [photo, shape (tall, wide or square), which part to keep,
+    // how much lower to sit, in percent].
+    shots: {
+      0: [[photos.camera, 'tall']],
+      1: [[photos.museum, 'wide', '60% 70%']],
+      2: [[photos.summit, 'wide', null, 16]],
+      3: [[photos.monitor, 'tall']],
+      4: [[photos.vr, 'square', '70% 50%']],
+      5: [[photos.team, 'wide', '50% 60%']],
+      6: [[photos.techsparks, 'square', '60% 40%']]
+    },
     showreelVimeo: '1149425273',
     showreel: films.music.final,
-    // Carousel icon art: a poster, or a glyph class (see .g-* in site.css)
-    icons: {
-      'shopos-films': { img: films.party.final.poster },
-      'ai-dramas': { img: films.empire.eps[0].poster },
-      'van-heusen': { glyph: 'g-vh', text: 'VH', small: 'personalised' },
-      'shein': { glyph: 'g-shein', text: 'SHEIN', small: '2,000 / day' },
-      'fizzy-goblet': { glyph: 'g-fizzy', text: 'fg', small: 'hybrid film' },
-      'creativeos': { glyph: 'g-os', text: 'OS', small: 'concept' },
-      'creatiwe': { glyph: 'g-cw', text: 'Cw', small: 'co-founded' },
-      'metabloqs': { glyph: 'g-mb', svg: 'cube', small: 'zurich' },
-      'immersio': { glyph: 'g-im', svg: 'vr', small: 'ar / vr' },
-      'fork-media': { glyph: 'g-fork', text: 'F', small: '100+ films' }
+    // Ring icon art: a poster, or a glyph class (see .g-* in site.css)
+    // Brand logos (official marks, from Wikimedia Commons and the Katalog site). A brand with no entry shows its name in type.
+    logos: {
+      'Prime Video': 'assets/brands/prime-video.svg', 'SHEIN': 'assets/brands/shein.svg', 'Van Heusen': 'assets/brands/van-heusen.png',
+      'BMW': 'assets/brands/bmw.svg', 'LEGO': 'assets/brands/lego.svg', "L'Oréal": 'assets/brands/loreal.svg', 'Samsung': 'assets/brands/samsung.svg',
+      'Porsche': 'assets/brands/porsche.svg', 'Mothercare': 'assets/brands/mothercare.svg', 'Amazon Basics': 'assets/brands/amazon-basics.png',
+      'Indian Oil': 'assets/brands/indian-oil.svg', 'PwC': 'assets/brands/pwc.svg'
     },
-    // Chapter images (placeholders from the current site, confirm with Akshaan)
-    chapters: [photos.museum, photos.team, photos.techsparks, photos.vr, photos.mountains, photos.stage, photos.summit, photos.monitor],
+    // 02 ShopOS deck: each engagement's film (video + poster) and the brand's logo. A logo of null shows the name set in type;
+    // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
+    work: {
+      'shopos-films': { clip: films.music.final, mark: true },
+      'ai-dramas': { clip: films.empire.eps[0], mark: true },
+      'van-heusen': { clip: films.party.final, logo: 'assets/brands/van-heusen.png' },
+      'shein': { clip: films.menswear.final, logo: 'assets/brands/shein.png' },
+      'fizzy-goblet': { clip: films.footwear.final, logo: null },
+      'amazon-basics': { clip: null, logo: 'assets/brands/amazon-basics.png' }
+    },
+    // Career images, most recent job first (placeholders from the current site, confirm with Akshaan)
+    // People who shaped his thinking: a picture for each, by name as written in content.js. Empty until they are given.
+    people: {},
+    // null leaves an empty frame: those two jobs have no photo of their own yet (the ones tried there are in About)
+    chapters: [photos.monitor, photos.stage, null, photos.vr, photos.techsparks, null],
     // Dial cards, by brand
     dial: {
       'Prime Video': films.music.final, 'SHEIN': films.menswear.final, 'Van Heusen': films.party.final,
@@ -63,6 +84,15 @@
       [films.footwear.bts, 'VFX'], [films.previz.final, 'Previz'], null, [films.witch.eps[2], 'AI drama'], [films.music.final, 'Music video'],
       [films.witch.eps[0], 'AI drama'], [films.footwear.final, 'VFX'], null, [films.party.final, 'Hybrid'], [films.phoenix.eps[2], 'AI drama']
     ],
-    reelHero: films.party.final
+    reelHero: films.party.final,
+    // Case cards: a real still where one exists
+    cases: { 'fizzy-goblet': films.footwear.final.poster, 'van-heusen': films.party.final.poster },
+    // Education: the art on each record sleeve (made for this site). A place with no entry gets a drawn sleeve.
+    sleeves: { 'Prayag Sangeet Samiti': 'assets/edu/music.webp', 'Thapar Institute': 'assets/edu/engineering.webp', 'IIM Ahmedabad': 'assets/edu/iima.webp' },
+    // About: the photographs pinned up. [photo, caption, which part to keep]
+life: [
+      [photos.camera, 'Film sets'], [photos.aurora, 'Chasing the aurora', '60% 60%'], [photos.team, 'The team', '50% 60%'],
+      [photos.mountains, 'Mountains, often'], [photos.museum, 'Museums, always', '70% 60%']
+    ]
   };
 })();

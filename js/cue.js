@@ -1,25 +1,41 @@
-/* Cue: the chrome guide. WebGL liquid chrome + SVG face and outfits + seat-following.
-   window.Cue exposes: init(), set({x,y,r,morph,melt}), fx(), gaze(), hop(), mode('intro'|'seats'), look(name), faceAlpha(a), setLine(), sayLine(), state */
+/* Cue: the guide. A real 3D orb: the sphere, its face and everything it wears are ray-traced in one small
+   WebGL shader, so they turn together in 3D. Plus seat-following, sound and voice.
+   Its looks ("Aura", "Bubble" and their quieter cousins, then the older chrome ones) are fills of that one shader.
+   On the new looks the face is drawn from a handful of numbers (two eyes, two brows, a mouth), so one expression
+   melts into the next, the eyes blink and glance about, and the mouth moves while a line is spoken.
+   Some expressions swap the eyes for a shape (hearts, stars, spirals). Round the orb it can wear "rays": a ring of
+   small pen marks that barely move, one kind per seat (data-rays on .seat). On the hello it fidgets while it waits.
+   window.Cue exposes: init(), set({x,y,r}), fx(), gaze(), hop(), look(name), expression(), expressions, accent(kind),
+   rays(kind), raysKinds, fidget(on), quip(), setLine(), sayLine(), tell(el, text), don(outfit), at(), style(id),
+   styles, faceAlpha(a), state */
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var dpr = Math.min(window.devicePixelRatio || 1, 2);
-  var root, canvas, gl, prog, uni = {}, face, hit;
-  var st = { x: innerWidth / 2, y: innerHeight / 2, r: 36, morph: 1, melt: 0, vx: 0, vy: 0 };
-  var tg = { x: st.x, y: st.y, r: 36, morph: 1 };
-  var mode = 'seats', active = null, seats = [], lookMouse = [0, 0], mouse = [innerWidth / 2, innerHeight / 2];
+  var dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));   // always at least 2x, so 3D edges stay smooth
+  var PAD = 1.78;                                                     // the canvas reaches this many radii from the centre: room for hats
+  var root, canvas, gl, prog, uni = {}, hit, tex;
+  var st = { x: innerWidth / 2, y: innerHeight / 2, r: 36, vx: 0, vy: 0 };
+  var tg = { x: st.x, y: st.y, r: 36 };
+  var active = null, seats = [], lookMouse = [0, 0], mouse = [innerWidth / 2, innerHeight / 2];
   var t0 = performance.now(), cssSize = 0, faceAlpha = 1, fx = { a: 1, s: 1, b: 0 }, gaze = null, hopAt = -1e9;
-  var curKey, trav = null, prevX = st.x, prevY = st.y, wearFace, wearBody, wearAt = '', spin = null, outfit = 'none';
+  var curKey, trav = null, prevX = st.x, prevY = st.y, spin = null, outfit = 'none', wearS = 1, lean = 0;
   var ride = false, riding = false, lastKey, lastDocY = 0, lastScroll = 0, flow = 0, flowSpeed = 0, lastNow = 0, lastR = 0;
+  var shown = 0, form = 0, skinId = 0, skinVar = 0, faceKind = 'aura', inkCol = [1, 1, 1], glowAmt = 1;
+  var ROOT = (document.body && document.body.dataset.root) || '';
   function inOut(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function outExpo(t) { return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); }
+  function outBack(t) { var c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }
 
   var VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   var FS = [
     'precision highp float;',
-    'uniform vec2 uRes;uniform float uTime,uMorph,uR,uMelt;uniform vec2 uLook;',
-    'float sdRBox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}',
-    'float shape(vec2 p){p+=uMelt*vec2(.16*sin(p.y*2.6+uTime*2.1)+.07*sin(p.y*5.+uTime*3.),.2*cos(p.x*2.2-uTime*1.7)-.12*p.x*p.x);return sdRBox(p,vec2(1.),mix(.18,1.,uMorph));}',
-    'float hgt(vec2 p){float d=-shape(p);float e=clamp(d/mix(.2,.62,uMorph),0.,1.);return sqrt(1.-(1.-e)*(1.-e));}',
+    'uniform vec2 uRes;uniform float uTime,uR,uFace,uBlink,uWear,uWearS,uForm,uSkin,uEye,uVar;uniform mat3 uRot;uniform sampler2D uTex;',
+    // the drawn face: [0..3] left and right eye, [4,5] brows, [6,7] mouth, [8] blush, chevron eyes, hue, [9] warmth, glow, grey,
+    // star size, [10] how much the eyes are hearts, stars, spirals, four-pointed glints, [11] heart beat, star turn,
+    // spiral turn, eye tint (towards pink, or below zero towards yellow)
+    'uniform vec4 uF[12];uniform vec3 uInk;',
+    'vec4 gA;',
+    'const float D=7.;',
+    // the room the chrome reflects: a bright ceiling, a dark floor, two soft lights
     'vec3 env(vec3 r,float t){',
     '  float y=r.y,x=r.x;',
     '  vec3 c=mix(vec3(.16,.16,.18),vec3(.99),smoothstep(-1.05,.5,y+.15*sin(x*2.+t*.4)));',
@@ -29,25 +45,342 @@
     '  c+=.5*exp(-pow((x+.55)*4.,2.)-pow((y+.35)*6.,2.));',
     '  c*=1.-.45*exp(-pow((y+.08)*8.,2.));',
     '  return c;}',
+    'float sdTorusZ(vec3 p,float R,float r){return length(vec2(length(p.xy)-R,p.z))-r;}',
+    'float sdRing(vec3 p,float R,vec2 h,float r){vec2 w=abs(vec2(length(p.xz)-R,p.y))-h;return length(max(w,0.))+min(max(w.x,w.y),0.)-r;}',
+    'float sdRBox(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}',
+    'float sdCap(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h)-r;}',
+    'float sdCylX(vec3 p,float r,float h,float e){vec2 d=vec2(length(p.yz)-r,abs(p.x)-h)+e;return min(max(d.x,d.y),0.)+length(max(d,0.))-e;}',
+    'float sdCylY(vec3 p,float r,float h,float e){vec2 d=vec2(length(p.xz)-r,abs(p.y)-h)+e;return min(max(d.x,d.y),0.)+length(max(d,0.))-e;}',
+    'float sdEll(vec3 p,vec3 r){float k0=length(p/r),k1=length(p/(r*r));return k0*(k0-1.)/k1;}',
+    'vec2 rot2(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}',
+    'vec2 un(vec2 a,vec2 b){return a.x<b.x?a:b;}',
+    // what Cue is wearing, in the orb's own space (radius 1, +z is the face). Returns distance and material.
+    'vec2 wearMap(vec3 q){',
+    '  vec2 d=vec2(9.,0.);',
+    '  if(uWear<.5)return d;',
+    '  if(uWear<1.5){',                                            // headphones (music)
+    '    d=un(d,vec2(max(sdTorusZ(q,1.14,.055),.02-q.y),1.));',
+    '    vec3 c=vec3(abs(q.x)-1.1,q.y+.02,q.z);',
+    '    d=un(d,vec2(sdCylX(c,.37,.15,.07),1.));',
+    '    d=un(d,vec2(sdCylX(c-vec3(.13,0.,0.),.2,.05,.03),2.));',
+    '  }else if(uWear<2.5){',                                      // beret (film director)
+    '    vec3 p=q-vec3(-.12,.93,0.);p.xy=rot2(p.xy,-.22);',
+    '    d=un(d,vec2(sdEll(p,vec3(.84,.25,.8)),3.));',
+    '    d=un(d,vec2(sdCap(p,vec3(0.,.23,0.),vec3(.04,.37,0.),.035),3.));',
+    '    d=un(d,vec2(length(vec2(length(p.xz)-.5,p.y+.17))-.055,1.));',
+    '  }else if(uWear<3.5){',                                      // headset (AR and VR)
+    '    vec3 p=q-vec3(0.,.1,.8);p.z+=.3*p.x*p.x;',
+    '    d=un(d,vec2(sdRBox(p,vec3(.68,.31,.3),.17),4.));',
+    '    d=un(d,vec2(max(sdRing(q-vec3(0.,.1,0.),1.03,vec2(.008,.085),.02),q.z-.7),1.));',
+    '  }else if(uWear<4.5){',                                      // hard hat (engineering)
+    '    vec3 p=q-vec3(0.,.04,0.);',
+    '    float dome=max(length(p)-1.1,.4-q.y);',
+    '    float ridge=max(length(p)-1.15,max(abs(q.x)-.09,.5-q.y));',
+    '    float brim=sdCylY(vec3(q.x,q.y-.42,(q.z-.12)*.9),1.3,.035,.03);',
+    '    d=un(d,vec2(min(min(dome,ridge),brim),6.));',
+    '  }else if(uWear<5.5){',                                      // lab goggles (the scientist)
+    '    vec3 e=vec3(abs(q.x)-.215,q.y-.06,q.z-.975);',
+    '    d=un(d,vec2(sdTorusZ(e,.185,.04),8.));',
+    '    d=un(d,vec2(sdCap(q,vec3(-.04,.09,1.01),vec3(.04,.09,1.01),.03),8.));',
+    '    d=un(d,vec2(max(sdRing(q-vec3(0.,.06,0.),1.02,vec2(.006,.06),.018),q.z-.92),2.));',
+    '  }else{',                                                    // mortarboard (IIM Ahmedabad)
+    '    vec3 p=q;p.xy=rot2(p.xy,.1);',
+    '    d=un(d,vec2(max(length(p)-1.06,.6-p.y),3.));',
+    '    vec3 b=p-vec3(0.,1.1,0.);b.xz=rot2(b.xz,.785);',
+    '    d=un(d,vec2(sdRBox(b,vec3(.8,.035,.8),.02),3.));',
+    '    d=un(d,vec2(length(p-vec3(0.,1.15,0.))-.06,7.));',
+    '    d=un(d,vec2(sdCap(p,vec3(0.,1.15,0.),vec3(.54,1.15,.54),.018),7.));',
+    '    d=un(d,vec2(sdCap(p,vec3(.54,1.15,.54),vec3(.57,.74,.57),.018),7.));',
+    '    d=un(d,vec2(sdCap(p,vec3(.57,.74,.57),vec3(.57,.56,.57),.05),7.));',
+    '  }',
+    '  return d;}',
+    // outfits grow out of the orb and sink back into it when they change
+    'vec2 wear(vec3 q){float s=max(uWearS,.02);vec2 d=wearMap(q/s);d.x*=s;return d;}',
+    'vec3 wearN(vec3 q){vec2 e=vec2(.004,-.004);return normalize(e.xyy*wear(q+e.xyy).x+e.yyx*wear(q+e.yyx).x+e.yxy*wear(q+e.yxy).x+e.xxx*wear(q+e.xxx).x);}',
+    'vec3 shadeWear(vec3 q,float m,vec3 rd){',
+    '  vec3 nl=wearN(q),n=uRot*nl;',
+    '  vec3 base=vec3(.045);float gloss=.55;',
+    '  if(m>1.5&&m<2.5){base=vec3(.29,.28,.9);gloss=.5;}',                                    // indigo accent
+    '  else if(m<3.5&&m>2.5){base=vec3(.07,.07,.085);gloss=.08;}',                           // felt
+    '  else if(m<4.5&&m>3.5){base=vec3(.9,.9,.92);gloss=.35;',                               // headset shell, dark glass at the front
+    '    float g=smoothstep(.55,.8,nl.z);base=mix(base,vec3(.03,.03,.05),g);gloss=mix(gloss,1.,g);}',
+    '  else if(m>5.5&&m<6.5){base=vec3(.98,.76,.06);gloss=.6;}',                             // hard-hat yellow
+    '  else if(m>6.5&&m<7.5){base=vec3(.85,.62,.16);gloss=.5;}',                             // gold tassel
+    '  else if(m>7.5){base=vec3(.1,.1,.12);gloss=.85;}',                                     // goggle rims
+    '  vec3 L=normalize(vec3(-.45,.75,.55));',
+    '  float dif=clamp(dot(n,L)*.6+.4,0.,1.);',
+    '  float sp=pow(max(dot(n,normalize(L-rd)),0.),mix(14.,80.,gloss));',
+    '  float fr=pow(1.-max(dot(n,-rd),0.),4.);',
+    '  vec3 rf=env(reflect(rd,n),uTime);',
+    '  return base*(.28+.9*dif)+rf*gloss*(.1+.4*fr)+vec3(sp)*gloss*.7;}',
+    'vec3 hue(float h){return .5+.5*cos(6.2832*(h+vec3(0.,.33,.67)));}',
+    'float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}',
+    // the ghost: a tall dome over a gently flaring column of cloth, two deep oval eye sockets, and a hem of five drips
+    // of different lengths that trail and sway as it floats
+    'float smax(float a,float b,float k){return -smin(-a,-b,k);}',
+    'vec3 eyeP(vec3 q){return vec3(abs(q.x)-.285,q.y-.2,q.z-.64);}',
+    'float ghost(vec3 q){',
+    '  float sw=smoothstep(.05,-1.3,q.y);',
+    '  q.x+=sw*.14*sin(uTime*1.1);q.z+=sw*.09*cos(uTime*.9);',
+    '  float rad=.72+.2*smoothstep(.25,-.85,q.y);',
+    '  float d=length(vec3(q.x,max(q.y-.3,0.),q.z))-rad;',
+    '  d=smax(d,-(q.y+.74),.16);',
+    '  float seg=1.2566,a0=atan(q.x,q.z)+.35,id=floor(a0/seg+.5),a=a0-id*seg,r=length(q.xz);',
+    '  float len=.2+.15*sin(id*2.4+1.)+.04*sin(uTime*1.7+id*2.);',
+    '  d=smin(d,sdCap(vec3(r*sin(a),q.y,r*cos(a)-.6),vec3(0.,-.5,0.),vec3(0.,-.7-len,0.),.26),.28);',
+    '  d=smax(d,-sdEll(eyeP(q),vec3(.165,.25*uEye+.004,.2)),.03);',
+    '  return d;}',
+    'vec3 ghostN(vec3 q){vec2 e=vec2(.004,-.004);return normalize(e.xyy*ghost(q+e.xyy)+e.yyx*ghost(q+e.yyx)+e.yxy*ghost(q+e.yxy)+e.xxx*ghost(q+e.xxx));}',
+    // the colours of the aura, round the ring: orange, pink, violet, blue, cyan, teal, azure, violet, magenta and back.
+    // Neighbours always mix cleanly, so no stretch of it turns muddy on a white page. A mood warms or greys it.
+    'vec3 pal(float h){',
+    '  h=fract(h+uF[8].w);',
+    '  vec3 c=vec3(1.,.5,.12);',
+    '  c=mix(c,vec3(1.,.3,.6),smoothstep(.05,.15,h));',
+    '  c=mix(c,vec3(.6,.3,1.),smoothstep(.15,.26,h));',
+    '  c=mix(c,vec3(.2,.4,1.),smoothstep(.26,.37,h));',
+    '  c=mix(c,vec3(.05,.78,1.),smoothstep(.37,.5,h));',
+    '  c=mix(c,vec3(.08,.86,.66),smoothstep(.5,.62,h));',
+    '  c=mix(c,vec3(.14,.55,1.),smoothstep(.62,.73,h));',
+    '  c=mix(c,vec3(.66,.28,1.),smoothstep(.73,.84,h));',
+    '  c=mix(c,vec3(1.,.24,.6),smoothstep(.84,.93,h));',
+    '  c=mix(c,vec3(1.,.5,.12),smoothstep(.93,1.,h));',
+    '  if(uSkin<4.5)c=mix(c,mix(vec3(.3,.32,.98),vec3(.1,.74,.98),.5+.5*sin(6.2832*h)),uVar);',
+    '  c=mix(c,mix(vec3(1.,.44,.16),vec3(1.,.28,.58),.5+.5*sin(6.2832*h+1.)),uF[9].x);',
+    '  return mix(c,vec3(dot(c,vec3(.3,.5,.2))),uF[9].z);}',
+    // the aura: four soft loops, each a slightly squashed ring turning slowly its own way, plus a halo that fades out.
+    // Returns the colour and how much of it there is (real alpha, so it shows on a white page).
+    'vec4 aura(vec2 p,float t){',
+    '  float rr=length(p);',
+    '  if(rr>1.62)return vec4(0.);',
+    '  float th=atan(p.y,p.x)/6.2832-.06,I=0.;vec3 c=vec3(0.);',
+    '  for(int k=0;k<4;k++){',
+    '    float fk=float(k),a=t*(.2+.06*fk)*(1.-2.*mod(fk,2.))+fk*1.9;',
+    '    vec2 q=rot2(p-.04*vec2(cos(a*1.7+fk),sin(a*1.3+fk*2.)),a);',
+    '    q.y*=1.07+.03*fk;',
+    '    float r=length(q),x=r-(.9-.014*fk),wd=x<0.?.04+.01*fk:.07+.016*fk;',
+    '    float g=exp(-x*x/(wd*wd))+.45*exp(-x*x/.0005);',
+    '    g*=.58+.42*q.x/max(r,.001);',
+    '    c+=pal(th+t*.022+fk*.07+.08*q.y)*g;I+=g;}',
+    '  float halo=exp(-max(rr-.93,0.)*7.5)*smoothstep(.7,.93,rr)*mix(.36,.28,uVar);',
+    '  c+=pal(th+t*.022)*halo;I+=halo;',
+    '  vec3 avg=c/max(I,1e-4);',
+    '  avg=mix(avg,vec3(1.),smoothstep(1.2,2.6,I)*.3);',
+    '  return vec4(avg,1.-exp(-I*2.1));}',
+    // one feature of the face: a rounded box of half-size w,h that can bend into an arc (or a chevron), turn, lose its
+    // top to a lid, and have a pupil bitten out of it. Eyes, brows and the mouth are all this one shape.
+    'float feat(vec2 p,vec4 a,vec4 b,float sh){',
+    '  p-=b.yz;p=rot2(p,-a.w);',
+    '  float w=max(a.x,.004),h=max(a.y,.004),bd=a.z,W=w;vec2 s=p;',
+    '  if(abs(bd)>.002){',
+    // bent: measure along and across the circle through its two ends and its raised middle (or, for a chevron, its two arms)
+    '    float R=(w*w+bd*bd)/(2.*bd),aR=abs(R),sg=sign(R),ln=sqrt(w*w+bd*bd);',
+    '    vec2 v=vec2(p.x,p.y-.5*bd+R),rl=vec2(abs(p.x),p.y-.5*bd);',
+    '    vec2 arc=vec2(aR*atan(v.x,v.y*sg),(length(v)-aR)*sg);',
+    '    vec2 chev=vec2(sign(p.x)*dot(rl,vec2(w,-bd))/ln,dot(rl,vec2(bd,w))/ln);',
+    '    s=mix(arc,chev,sh);W=mix(aR*asin(min(w/aR,1.)),ln,sh);}',
+    '  float r=min(W,h);',
+    '  vec2 q=abs(s)-vec2(W,h)+r;',
+    '  float d=length(max(q,0.))+min(max(q.x,q.y),0.)-r;',
+    '  d=max(d,s.y-h*(1.-2.*b.x));',
+    '  if(b.w>.001)d=max(d,b.w-length(s-vec2(W*.5,h*.5)));',
+    '  return d;}',
+    // eyes that are a shape: a heart, a five-pointed star, a spiral, a four-pointed glint (the space left between four
+    // circles). All true distances, so they glow like the rest.
+    'float dot2(vec2 v){return dot(v,v);}',
+    'float sdHeart(vec2 p){p.x=abs(p.x);',
+    '  if(p.y+p.x>1.)return sqrt(dot2(p-vec2(.25,.75)))-.35355;',
+    '  return sqrt(min(dot2(p-vec2(0.,1.)),dot2(p-.5*max(p.x+p.y,0.))))*sign(p.x-p.y);}',
+    'float sdStar(vec2 p,float r,float rf){',
+    '  const vec2 k1=vec2(.809017,-.587785),k2=vec2(-.809017,-.587785);',
+    '  p.x=abs(p.x);p-=2.*max(dot(k1,p),0.)*k1;p-=2.*max(dot(k2,p),0.)*k2;p.x=abs(p.x);p.y-=r;',
+    '  vec2 ba=rf*vec2(-k1.y,k1.x)-vec2(0.,1.);',
+    '  float h=clamp(dot(p,ba)/dot(ba,ba),0.,r);',
+    '  return length(p-ba*h)*sign(p.y*ba.x-p.x*ba.y);}',
+    'float sdSpiral(vec2 p,float R,float ang,float w){',
+    '  float r=length(p),th=atan(p.y,p.x)+ang,T=8.2,a=R/T;',
+    '  float tn=clamp(th+6.2832*floor((r/a-th)/6.2832+.5),0.,T);',
+    '  return length(p-a*tn*vec2(cos(tn-ang),sin(tn-ang)))-w;}',
+    // an eye: the usual feature, melting into whichever shape the expression asks for (sized from the eye's own width)
+    'float eyeD(vec2 q,vec4 a,vec4 b,float sh,float sd){',
+    '  float d=feat(q,a,b,sh);vec4 s=uF[10];float w=s.x+s.y+s.z+s.w;',
+    '  vec2 p=q-b.yz;',
+    '  if(w>.004){',
+    '    float z=a.x,ds=0.;p.x*=sd;',
+    '    if(s.x>.004){float k=z*2.45*uF[11].x;ds+=s.x*k*sdHeart(p/k+vec2(0.,.57));}',
+    '    if(s.y>.004){float R=z*1.62*uF[9].w;ds+=s.y*(sdStar(rot2(p,uF[11].y),R*.9,.47)-R*.1);}',
+    '    if(s.z>.004)ds+=s.z*sdSpiral(p,z*1.5,uF[11].z,z*.2);',
+    '    if(s.w>.004){float R=z*2.5*(1.+sd*uF[11].y*1.1);ds+=s.w*(max(1.05*R-length(abs(p)-vec2(R)),length(p)-R*.68)-z*.07);}',
+    '    d=mix(d,ds/w,min(w,1.));}',
+    '  return d;}',
+    'vec3 face(vec3 col,vec2 q,float z,float aa){',
+    '  float d=min(eyeD(q,uF[0],uF[1],uF[8].y,1.),eyeD(q,uF[2],uF[3],uF[8].z,-1.)),db=1e5;',
+    '  if(uF[4].x>.004)db=min(db,feat(q,vec4(uF[4].x,.023,uF[4].zw),vec4(0.,uF[1].y,uF[1].z+uF[4].y,0.),0.));',
+    '  if(uF[5].x>.004)db=min(db,feat(q,vec4(uF[5].x,.023,uF[5].zw),vec4(0.,uF[3].y,uF[3].z+uF[5].y,0.),0.));',
+    // a dizzy mouth is a wavy line
+    '  vec2 qm=q;qm.y+=uF[10].z*.021*sin((q.x-uF[7].y)*40.+uF[11].z*2.);',
+    '  float ma=uF[7].w,dm=feat(qm,uF[6],vec4(uF[7].xyz,0.),0.),k=smoothstep(0.,.3,z)*uFace;',
+    '  float fe=1.-smoothstep(-aa,aa,d),fo=max(1.-smoothstep(-aa,aa,db),(1.-smoothstep(-aa,aa,dm))*ma);',
+    '  float gl=max(exp(-max(min(d,db),0.)*20.),exp(-max(dm,0.)*20.)*ma)*uF[9].y;',
+    '  vec2 bq=vec2(abs(q.x)-.47,q.y+.11);',
+    '  col=mix(col,vec3(1.,.38,.52),uF[8].x*exp(-bq.x*bq.x*90.-bq.y*bq.y*260.)*.6*k);',
+    '  float tn=uF[11].w;vec3 ink=mix(mix(uInk,vec3(1.,.45,.6),max(tn,0.)),vec3(1.,.86,.4),max(-tn,0.));',
+    '  col+=mix(ink,vec3(.5,.85,1.),.4)*gl*.3*k;',
+    '  col=mix(col,uInk,fo*k);',
+    '  return mix(col,ink,fe*k);}',
+    // fills: 0 liquid chrome, 1 dark glass with spectral ribbons circling the rim, 2 indigo glass, 3 iridescent,
+    // 4 the aura's dark heart (its ring is laid over it in main), 5 a glass bubble (uVar 1: a pearl)
+    'vec3 skin(vec3 n,vec3 pw,vec3 rd,vec2 p,float t){',
+    '  if(uSkin>4.5){',
+    '    float fr=1.-max(n.z,0.),th=atan(p.y,p.x)/6.2832-.06;',
+    '    vec3 ir=pal(th+t*.016+.07*sin(t*.3+p.y*2.4));',
+    // two thin crescents of light just inside the rim (top left, and a fainter one opposite) and one small soft glint
+    '    vec2 pn=normalize(p+1e-4);float ring=exp(-pow((length(p)-.9)/.022,2.));',
+    '    float sheen=ring*(smoothstep(.55,.98,dot(pn,vec2(-.6,.8)))+.35*smoothstep(.75,.99,dot(pn,vec2(.66,-.75))));',
+    '    float spec=pow(max(dot(n,normalize(vec3(-.4,.56,.72))),0.),60.);',
+    '    if(uVar>.5){',
+    '      vec3 c=mix(vec3(.985,.98,.99),vec3(.86,.86,.93),pow(fr,1.2));',
+    '      c=mix(c,mix(c,ir,.5),smoothstep(.3,1.,fr));',
+    '      c*=.94+.06*dot(n,normalize(vec3(-.4,.7,.6)));',
+    '      c=mix(c,vec3(.52,.5,.7),smoothstep(.86,1.,fr)*.5);',
+    '      return c+vec3(1.)*(sheen*.6+spec*.5);}',
+    // dark glass: colour bleeds in from the rim, most of all low down, where a bubble gathers the light
+    '    float low=smoothstep(.45,-1.,n.y);',
+    '    vec3 c=vec3(.02,.023,.042)+ir*(pow(fr,1.1)*(.36+.5*low)+.1*low*low);',
+    '    c=mix(c,ir*1.08+.16,smoothstep(.36,.9,fr));',
+    '    return c+vec3(.92,.96,1.)*(sheen*.6+spec*.14);}',
+    '  if(uSkin>3.5){',
+    '    vec2 g=p-vec2(-.38,-.34);',
+    '    vec3 c=vec3(.014,.018,.036)+vec3(0.,.2,.17)*exp(-dot(g,g)*5.)*.32*(1.-uF[9].z)*(1.-uF[9].x);',
+    '    return c+pal(atan(p.y,p.x)/6.2832-.06+t*.022)*smoothstep(.35,.95,length(p))*.13;}',
+    '  if(uSkin<.5){',
+    '    vec2 w=vec2(sin(pw.y*2.3+t*.9)+.5*sin(pw.x*3.1-t*.7),cos(pw.x*2.1-t*.8)+.5*cos(pw.y*3.7+t*.6));',
+    '    vec3 nn=normalize(n+vec3(w*.085,0.));',
+    '    vec2 g=nn.xy;float kk=.03*length(g)+.006;',
+    '    vec3 c=vec3(env(reflect(rd,normalize(nn+vec3(g*kk,0.))),t).r,env(reflect(rd,nn),t).g,env(reflect(rd,normalize(nn-vec3(g*kk,0.))),t).b);',
+    '    float rim=1.-n.z;',
+    '    c+=vec3(1.,.5,.12)*smoothstep(.3,.95,rim)*.3*(.5+.5*sin(p.x*4.+t));',
+    '    c+=vec3(.15,.45,1.)*smoothstep(.3,.95,rim)*.3*(.5+.5*cos(p.y*4.-t));',
+    '    return c;}',
+    '  if(uSkin<1.5){',
+    '    float rr=length(n.xy),th=atan(n.y,n.x);',
+    '    vec3 c=mix(vec3(.01,.13,.12),vec3(.04,.42,.34),smoothstep(-.7,.9,n.y*.55+n.z*.5));',
+    '    c+=vec3(.02,.3,.22)*pow(max(n.z,0.),5.)*.5;',
+    '    c+=.07*sin(n.x*5.+t*.8+sin(n.y*4.-t*.6)*1.5)*vec3(.1,.9,.6);',
+    '    for(int k=0;k<3;k++){float fk=float(k);',
+    '      float ring=.78+.1*sin(th*(fk+1.)+t*(.9+.4*fk)+fk*2.1),wd=.115-.018*fk;',
+    '      c+=hue(th/6.2832+.62+t*.11+fk*.21)*exp(-pow((rr-ring)/wd,2.))*(.95-.2*fk);}',
+    '    c+=vec3(1.)*pow(max(dot(n,normalize(vec3(-.4,.62,.68))),0.),46.)*.3;',
+    '    return c;}',
+    '  if(uSkin>2.5){',
+    '    float fr=pow(1.-max(n.z,0.),2.);',
+    '    vec3 c=mix(vec3(.22,.74,.96),vec3(.56,.42,.98),smoothstep(-.55,.6,n.x+.3*n.y+.18*sin(t*.6+pw.y*2.2)));',
+    '    c=mix(c,vec3(1.,.62,.4),smoothstep(.05,-.95,pw.y+.3*n.y+.1*sin(t*.5+pw.x*3.))*.9);',
+    '    c=mix(c,vec3(.99,.56,.78),fr*.4*(.5+.5*sin(n.y*3.+t)));',
+    '    c*=.8+.28*max(dot(n,normalize(vec3(-.4,.7,.6))),0.);',
+    '    c+=vec3(1.)*pow(max(dot(n,normalize(vec3(-.3,.78,.55))),0.),26.)*.42;',
+    '    c=mix(c,vec3(.18,.14,.5),fr*fr*.4);',
+    '    return c;}',
+    '  vec3 c=mix(vec3(.27,.25,.9),vec3(.6,.55,1.),smoothstep(.1,.95,n.y*.5+.5+.12*sin(n.x*3.+t*.7)));',
+    '  c=mix(c,vec3(.94,.91,1.),pow(max(dot(n,normalize(vec3(-.35,.7,.6))),0.),3.)*.55);',
+    '  c=mix(c,vec3(.14,.11,.56),pow(1.-max(n.z,0.),2.4)*.6);',
+    '  c+=vec3(1.)*pow(max(dot(n,normalize(vec3(-.4,.62,.68))),0.),64.)*.65;',
+    '  return c;}',
     'void main(){',
     '  vec2 p=(gl_FragCoord.xy-uRes*.5)/uR;',
-    '  float s=shape(p);float aa=1.6/uR;',
-    '  float al=1.-smoothstep(-aa,aa,s);',
-    '  if(al<=0.){gl_FragColor=vec4(0.);return;}',
-    '  float e=.004,t=uTime;',
-    '  vec2 g=vec2(hgt(p+vec2(e,0.))-hgt(p-vec2(e,0.)),hgt(p+vec2(0.,e))-hgt(p-vec2(0.,e)))/(2.*e);',
-    '  vec2 w=vec2(sin(p.y*2.3+t*.9)+.5*sin(p.x*3.1-t*.7),cos(p.x*2.1-t*.8)+.5*cos(p.y*3.7+t*.6));',
-    '  g+=w*mix(.42,.3,uMorph);',
-    '  vec3 n=normalize(vec3(-g*.55+uLook*.25,1.));',
-    '  vec3 v=vec3(0.,0.,-1.);float k=.018*length(g)+.004;',
-    '  vec3 col=vec3(env(reflect(v,normalize(n+vec3(g*k,0.))),t).r,env(reflect(v,n),t).g,env(reflect(v,normalize(n-vec3(g*k,0.))),t).b);',
-    '  float rim=1.-n.z;',
-    '  col+=vec3(1.,.5,.12)*smoothstep(.3,.95,rim)*.3*(.5+.5*sin(p.x*4.+t));',
-    '  col+=vec3(.15,.45,1.)*smoothstep(.3,.95,rim)*.3*(.5+.5*cos(p.y*4.-t));',
-    // as a window (morph 0) the inside is a dark glass screen, so the terminal text always reads; it clears as Cue forms
-    '  float scr=(1.-smoothstep(0.,.6,uMorph))*smoothstep(.1,.16,-s);',
-    '  col=mix(col,min(col,1.)*.1+vec3(.04,.04,.045),scr);',
-    '  gl_FragColor=vec4(clamp(col,0.,1.)*al,al);}'
+    '  float t=uTime,aa=1.5/uR,k=D/sqrt(D*D-1.);',
+    '  gA=vec4(0.);if(uSkin>3.5&&uSkin<4.5)gA=aura(p,t);',
+    '  vec3 ro=vec3(0.,0.,D),rd=normalize(vec3(p*k,-D)),lo=ro*uRot,ld=rd*uRot;',
+    // where the head is: the whole orb, or the top of the ghost. The face and outfits live in the head's own space.
+    '  vec3 hc=uForm>.5?vec3(0.,.3,0.):vec3(0.);float hr=uForm>.5?.76:1.;',
+    '  float ts=1e5,al=0.,out0=1e5;vec3 col=vec3(0.),pw=vec3(0.),n=vec3(0.,0.,1.);',
+    '  if(uForm<.5){',
+    '    float b=dot(ro,rd),h=b*b-(D*D-1.);out0=length(p)-1.;',
+    '    al=1.-smoothstep(1.-aa,1.+aa,length(p));',
+    '    if(al>0.){ts=-b-sqrt(max(h,0.));pw=ro+rd*ts;n=normalize(pw);}',
+    '  }else{',
+    '    float bb=dot(lo,ld),hh=bb*bb-(dot(lo,lo)-2.9);',
+    '    if(hh>0.){',
+    '      float sq=sqrt(hh),tt=-bb-sq,te=-bb+sq,md=1e5,tm=tt;bool got=false;',
+    '      for(int i=0;i<60;i++){',
+    '        if(tt>te)break;',
+    '        float d=ghost(lo+ld*tt);',
+    '        if(d<md){md=d;tm=tt;}',
+    '        if(d<.0015){got=true;break;}',
+    '        tt+=d*.9;}',
+    '      out0=md;al=got?1.:1.-smoothstep(0.,aa*1.6,md);',
+    '      if(al>0.){ts=tm;vec3 pl=lo+ld*tm;pw=uRot*pl;n=uRot*ghostN(pl);}',
+    '    }',
+    '  }',
+    '  if(al>0.){',
+    '    vec3 ql=pw*uRot,qh=(ql-hc)/hr;',
+    '    col=skin(n,pw,rd,p,t);',
+    // goggle lenses: a faint blue glass over the eyes
+    '    if(uWear>4.5&&uWear<5.5&&qh.z>0.){',
+    '      float ld2=length(vec2(abs(qh.x)-.215*uWearS,qh.y-.06*uWearS))/max(uWearS,.02);',
+    '      float lens=1.-smoothstep(.17,.185,ld2);',
+    '      col=mix(col,col*vec3(.72,.86,1.)+.06,lens*.7);',
+    '      col+=lens*.35*smoothstep(.03,0.,abs(qh.x*.7+qh.y-.12-.1*sign(qh.x)));}',
+    // the face is painted on the front of the head, so it turns with it. On the dark and coloured fills it glows white.
+    '    vec2 fu=qh.xy/1.25+.5;',
+    '    if(uForm<.5&&uSkin>3.5){',
+    '      if(qh.z>0.)col=face(col,qh.xy,qh.z,aa);',
+    '    }else if(uForm<.5&&uSkin>.5&&uSkin<1.5){',
+    '      vec2 ep=vec2(abs(qh.x)-.2,qh.y-.06);float hh=.105*mix(1.,.12,uBlink);',
+    '      float pd=length(vec2(ep.x,max(abs(ep.y)-hh,0.)))-.052;',
+    '      col=mix(col,vec3(1.),(1.-smoothstep(-.008,.012,pd))*step(0.,qh.z)*uFace);',
+    '      col+=vec3(.5,1.,.85)*exp(-max(pd,0.)*26.)*.22*step(0.,qh.z)*uFace;',
+    '    }else if(uForm<.5&&qh.z>0.&&fu.x>0.&&fu.x<1.&&fu.y>0.&&fu.y<1.){',
+    '      vec4 f=texture2D(uTex,vec2((fu.x+uBlink)*.5,1.-fu.y));',
+    '      vec3 fc=uSkin<.5?f.rgb:mix(vec3(1.),f.rgb,step(.5,dot(f.rgb,vec3(.33))));',
+    '      col=mix(col,fc,f.a*uFace*smoothstep(0.,.3,qh.z));}',
+    // the ghost's eyes are hollows: dark and glossy inside, with a little light caught on the lower lip
+    '    if(uForm>.5){',
+    '      vec3 e=eyeP(ql);float s=sdEll(e,vec3(.165,.25*uEye+.004,.2));',
+    '      float m=(1.-smoothstep(-.012,.02,s))*uFace;',
+    '      vec3 dk=mix(vec3(.02,.03,.1),vec3(.05,.16,.42),smoothstep(.2,-.22,e.y));',
+    '      dk+=vec3(.5,.7,1.)*smoothstep(.07,0.,length(e.xy-vec2(-.05,.1)))*.5;',
+    '      col=mix(col,dk,m);',
+    '      col+=vec3(1.,.8,.75)*smoothstep(.03,0.,abs(s))*smoothstep(0.,-.15,e.y)*.35*uFace;}',
+    // whatever it wears casts a soft contact shadow
+    '    if(uWear>.5){float o=wear(qh).x*hr;col*=mix(.5,1.,clamp(o*7.+.25,0.,1.));}',
+    '    col=clamp(col,0.,1.);',
+    '  }',
+    // the aura: its dark heart fades out under the ring, and the ring lies over it and past it
+    '  if(uSkin>3.5&&uSkin<4.5){',
+    '    al*=1.-smoothstep(.82,.97,length(p));',
+    '    float a2=gA.a+al*(1.-gA.a);',
+    '    col=(gA.rgb*gA.a+col*al*(1.-gA.a))/max(a2,1e-4);al=a2;}',
+    // the bubble: a faint halo of its rim colour (the pearl: a soft shadow), and glass you can almost see through
+    '  if(uSkin>4.5){',
+    '    vec3 hc=uVar>.5?vec3(.5,.5,.66):pal(atan(p.y,p.x)/6.2832-.06+t*.016);',
+    '    float g=exp(-max(out0,0.)*(uVar>.5?13.:9.))*(uVar>.5?.2:.42);',
+    '    col=mix(hc,col,al);al=al+(1.-al)*g;',
+    '    if(uVar<.5)al*=mix(.94,1.,smoothstep(.2,.95,length(p)));}',
+    // the ribbons spill a little past the edge as light trails
+    '  if(uSkin>.5&&uSkin<1.5&&al<1.){',
+    '    float th=atan(p.y,p.x),g=exp(-max(out0,0.)*24.)*(.55+.45*sin(th*2.+t*1.3))*.8;',
+    '    vec3 hcol=hue(th/6.2832+.62+t*.11);',
+    '    col=mix(hcol,col,al);al=al+(1.-al)*clamp(g,0.,1.);}',
+    // the outfit: marched in the head's space, in front of or behind the body
+    '  if(uWear>.5){',
+    '    vec3 loH=(lo-hc)/hr;',
+    '    float bb=dot(loH,ld),hh=bb*bb-(dot(loH,loH)-3.2);',
+    '    if(hh>0.){',
+    '      float sq=sqrt(hh),tt=-bb-sq,te=min(-bb+sq,ts/hr),md=1e5,tm=tt,mm=0.;bool got=false;',
+    '      for(int i=0;i<56;i++){',
+    '        if(tt>te)break;',
+    '        vec2 d=wear(loH+ld*tt);',
+    '        if(d.x<md){md=d.x;tm=tt;mm=d.y;}',
+    '        if(d.x<.0015){got=true;break;}',
+    '        tt+=d.x*.85;}',
+    '      float cov=got?1.:1.-smoothstep(0.,aa*1.6/hr,md);',     // near misses soften the outfit's edge
+    '      if(cov>0.){',
+    '        vec3 c=clamp(shadeWear(loH+ld*tm,mm,rd),0.,1.);',
+    '        col=mix(col,c,cov);al=al+(1.-al)*cov;}',
+    '    }',
+    '  }',
+    '  gl_FragColor=vec4(col*al,al);}'
   ].join('\n');
 
   function initGL() {
@@ -57,15 +390,23 @@
     function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(s)); return s; }
     prog = gl.createProgram();
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
-    gl.linkProgram(prog); gl.useProgram(prog);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(prog)); return false; }
+    gl.useProgram(prog);
     var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     var a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    ['uRes', 'uTime', 'uMorph', 'uR', 'uLook', 'uMelt'].forEach(function (n) { uni[n] = gl.getUniformLocation(prog, n); });
+    ['uRes', 'uTime', 'uR', 'uFace', 'uBlink', 'uWear', 'uWearS', 'uForm', 'uSkin', 'uEye', 'uVar', 'uRot', 'uTex', 'uF', 'uInk'].forEach(function (n) { uni[n] = gl.getUniformLocation(prog, n); });
+    tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.uniform1i(uni.uTex, 0);
     return true;
   }
 
-  /* ---------- Face ---------- */
+  /* ---------- Face: drawn as SVG, then painted onto the sphere as a texture (open eyes on the left, a blink on the right) ---------- */
+  var blinkDraw = false;
   var LOOKS = {
     normal: function () { return eye(-1) + eye(1) + '<ellipse cx="50" cy="66" rx="3.2" ry="2.6" fill="#111"/>'; },
     wink: function () { return '<path d="M26 46 q8 -7 16 0" stroke="#111" stroke-width="4" fill="none" stroke-linecap="round"/>' + eye(1) + '<path d="M44 64 q6 5 12 0" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/>'; },
@@ -79,7 +420,7 @@
   };
   function eye(side, lid) {
     var cx = 50 + side * 16, ry = 11 * (lid || 1);
-    return '<g class="lid"><ellipse cx="' + cx + '" cy="' + (46 + (11 - ry) * .6) + '" rx="8.5" ry="' + ry + '" fill="#0b0b0b"/>' +
+    return '<g' + (blinkDraw ? ' transform="translate(0 46) scale(1 .1) translate(0 -46)"' : '') + '><ellipse cx="' + cx + '" cy="' + (46 + (11 - ry) * .6) + '" rx="8.5" ry="' + ry + '" fill="#0b0b0b"/>' +
       '<circle cx="' + (cx + 2.6) + '" cy="' + (41 + (11 - ry) * .9) + '" r="3.2" fill="#fff"/><circle cx="' + (cx - 2.6) + '" cy="' + (51) + '" r="1.4" fill="#fff" opacity=".85"/></g>';
   }
   function star(cx, cy) {
@@ -92,12 +433,453 @@
     for (i = 1; i < 40; i++) { a = i * .45; r = i * .28; d += ' L' + (cx + Math.cos(a) * r).toFixed(1) + ' ' + (cy + Math.sin(a) * r).toFixed(1); }
     return '<path d="' + d + '" stroke="#111" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
   }
-  var curLook = '';
+  var curLook = '', faces = {};
+  function paint(name) {
+    if (!gl || name !== curLook || !faces[name] || !faces[name].ready) return;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, faces[name].cv);
+  }
+  // Cue.look(name) takes any of the expressions, or one of the older names the pages still use; anything else is neutral
   function look(name) {
+    var ex = FACES.aura.hasOwnProperty(name) ? name : OLD_NAMES.hasOwnProperty(name) ? OLD_NAMES[name] : 'neutral';
+    if (ex !== expr) { expr = ex; exprChanged(); }
+    texLook(LOOKS[name] ? name : TEX_NAMES[ex]);
+  }
+  function texLook(name) {
     name = LOOKS[name] ? name : 'normal';
     if (name === curLook) return;
     curLook = name;
-    face.querySelector('.feat').innerHTML = LOOKS[name]();
+    if (!gl) return;
+    if (faces[name]) { paint(name); return; }
+    var S = 256, f = faces[name] = { cv: document.createElement('canvas'), ready: false, n: 0 };
+    f.cv.width = S * 2; f.cv.height = S;
+    [false, true].forEach(function (bl, i) {
+      blinkDraw = bl;
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="' + S + '" height="' + S + '">' + LOOKS[name]() + '</svg>';
+      blinkDraw = false;
+      var img = new Image();
+      img.onload = function () { f.cv.getContext('2d').drawImage(img, i * S, 0, S, S); if (++f.n === 2) { f.ready = true; paint(name); } };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
+  }
+
+  /* ---------- The drawn face (the Aura and Bubble looks): the expressions, each a short list of numbers.
+     Lengths are in orb radii, measured on the front of the head. An eye is [half-width, half-height, bend, turn, lid,
+     dx, dy, pupil, chevron]: bend lifts the middle into an arc (negative: a closed, smiling U), lid cuts the top off
+     (0.5 leaves the lower half), chevron sharpens the bend into a "<". A brow is [half-width, height above its eye,
+     bend, turn]. The mouth is [half-width, half-height, bend, turn, lid, x, y]. `acc` is the small mark that pops up
+     beside the orb, `mood` is [hue shift, warmth, grey] for the ring or rim. `heart`, `star` and `spiral` turn the eyes
+     into that shape (the numbers still give their place, their size and the line they blink down to), `glint` into
+     four-pointed twinkles that swell in turn, `slow` makes every blink a slow one. ---------- */
+  var EXPRESSIONS = ['neutral', 'welcome', 'amused', 'skeptical', 'contemplative', 'delighted', 'deadpan', 'surprised', 'proud', 'affectionate', 'confused', 'playful',
+    'smitten', 'starstruck', 'dizzy', 'sleepy', 'sparkle', 'wink', 'cool', 'awake'];
+  var OLD_NAMES = { normal: 'neutral', wink: 'playful', smug: 'amused', happy: 'welcome', skeptic: 'skeptical', starry: 'delighted', dizzy: 'confused', surprised: 'surprised', shy: 'affectionate' };
+  // the older looks keep their painted faces: each expression borrows the nearest one
+  var TEX_NAMES = { neutral: 'normal', welcome: 'happy', amused: 'smug', skeptical: 'skeptic', contemplative: 'normal', delighted: 'happy', deadpan: 'smug', surprised: 'surprised', proud: 'starry', affectionate: 'shy', confused: 'dizzy', playful: 'wink',
+    smitten: 'shy', starstruck: 'starry', dizzy: 'dizzy', sleepy: 'smug', sparkle: 'starry', wink: 'wink', cool: 'smug', awake: 'normal', startled: 'surprised' };
+  var EX = .26, EY = .08, NF = 48;
+  function E(w, h, bend, rot, lid, dx, dy, pupil, chev) { return [w, h, bend || 0, rot || 0, lid || 0, dx || 0, dy || 0, pupil || 0, chev || 0]; }
+  function M(w, h, bend, rot, lid, x, y) { return [w, h, bend || 0, rot || 0, lid || 0, x || 0, y == null ? -.22 : y, 1]; }
+  var NO_MOUTH = [.04, .018, 0, 0, 0, 0, -.22, 0], NO_BROW = [0, .2, 0, 0];
+  var MOODS = {
+    neutral: [0, 0, 0], welcome: [.04, .22, 0], amused: [.07, .12, 0], skeptical: [-.03, 0, .3], contemplative: [-.09, 0, .12], delighted: [.05, .34, 0],
+    deadpan: [0, 0, .62], surprised: [.16, .16, 0], proud: [.03, .28, 0], affectionate: [0, .82, 0], confused: [-.12, 0, .28], playful: [.2, .1, 0],
+    smitten: [0, .7, 0], starstruck: [.05, .3, 0], dizzy: [-.12, 0, .2], sleepy: [-.07, 0, .4], sparkle: [.1, .18, 0], wink: [.2, .1, 0], cool: [-.05, 0, .1], awake: [.03, .1, 0], startled: [.16, .16, 0]
+  };
+  var FACES = {
+    aura: {
+      neutral: { l: E(.064, .165), r: E(.064, .165) },
+      welcome: { l: E(.135, .04, .085, .06), r: E(.135, .04, .085, -.06) },
+      amused: { l: E(.125, .095, 0, -.1, .5, 0, .05), r: E(.125, .095, 0, .16, .5, 0, .065), m: M(.07, .026, -.04, .3, 0, .04, -.22) },
+      skeptical: { l: E(.125, .09, 0, -.04, .5, 0, .04), r: E(.105, .105, 0, .06, .5, 0, .06), br: [.11, .22, .055, .16] },
+      contemplative: { l: E(.07, .1, 0, 0, 0, .05, .08, .05), r: E(.07, .1, 0, 0, 0, .05, .09, .05), m: M(.026, .026, 0, 0, 0, .1, -.16), acc: 'dots' },
+      delighted: { l: E(.13, .042, .085, .05), r: E(.13, .042, .085, .14), m: M(.105, .105, -.015, .04, .5, 0, -.15), acc: 'spark' },
+      deadpan: { l: E(.105, .03), r: E(.105, .03) },
+      surprised: { l: E(.058, .175, 0, .07, 0, 0, .03), r: E(.058, .175, 0, -.07, 0, 0, .03), m: M(.032, .032, 0, 0, 0, .01, -.25), acc: 'spark' },
+      proud: { l: E(.13, .038, -.075), r: E(.13, .038, -.075) },
+      affectionate: { l: E(.125, .042, .085), r: E(.125, .042, .085), acc: 'heart' },
+      confused: { l: E(.058, .125, 0, .36, 0, 0, -.035), r: E(.058, .125, 0, .36, 0, 0, .035), acc: 'question' },
+      playful: { l: E(.064, .165), r: E(.125, .04, .08, .12, 0, 0, .02), acc: 'spark' },
+      smitten: { l: E(.12, .12, 0, 0, 0, -.025), r: E(.12, .12, 0, 0, 0, .025), m: M(.05, .022, -.04, 0, 0, 0, -.28), heart: 1 },
+      starstruck: { l: E(.12, .12, 0, 0, 0, -.025), r: E(.12, .12, 0, 0, 0, .025), m: M(.036, .042, 0, 0, 0, 0, -.29), star: 1 },
+      dizzy: { l: E(.12, .12, 0, 0, 0, -.025), r: E(.12, .12, 0, 0, 0, .025), m: M(.09, .017, 0, 0, 0, 0, -.28), spiral: 1 },
+      sleepy: { l: E(.125, .11, 0, .14, .52, 0, -.01), r: E(.125, .11, 0, -.14, .52, 0, -.01), m: M(.03, .024, 0, 0, 0, .015, -.27), acc: 'zzz', slow: 1 },
+      sparkle: { l: E(.105, .105, 0, 0, 0, -.02), r: E(.105, .105, 0, 0, 0, .02), m: M(.046, .02, -.035, 0, 0, 0, -.28), glint: 1 },
+      cool: { l: E(.175, .165, 0, 0, .45, 0, .06), r: E(.175, .165, 0, 0, .45, 0, .06), bl: [.275, .012, 0, 0], br: [.275, .012, 0, 0], m: M(.06, .022, -.035, .22, 0, .03, -.3) },
+      wink: { l: E(.09, .034, .105, -1.5708, 0, 0, 0, 0, 1), r: E(.075, .15), m: M(.062, .024, -.045, -.15, 0, -.02, -.25), acc: 'spark' },
+      awake: { l: E(.082, .15), r: E(.082, .15), m: M(.045, .02, -.03, 0, 0, 0, -.27) },
+      startled: { l: E(.07, .17, 0, .05, 0, 0, .03), r: E(.07, .17, 0, -.05, 0, 0, .03), bl: [.085, .26, .04, .22], br: [.085, .26, .04, -.22], m: M(.034, .036, 0, 0, 0, 0, -.28) }
+    },
+    bubble: {
+      neutral: { l: E(.054, .135), r: E(.054, .135), m: M(.045, .02) },
+      welcome: { l: E(.14, .036, .1), r: E(.14, .036, .1), m: M(.06, .024, -.05), acc: 'spark' },
+      amused: { l: E(.14, .09, 0, -.05, .5, 0, .05), r: E(.14, .09, 0, .14, .5, 0, .065), m: M(.062, .024, -.045, .32, 0, .02, -.22) },
+      skeptical: { l: E(.14, .095, 0, -.03, .5, 0, .05), r: E(.058, .135), br: [.115, .28, .06, .26] },
+      contemplative: { l: E(.12, .036, -.075, -.1, 0, -.02, -.02), r: E(.1, .036, -.065, .2, 0, -.02, 0), m: M(.05, .02, 0, .4, 0, .11, -.2), acc: 'dots' },
+      delighted: { l: E(.145, .038, .11), r: E(.145, .038, .11), m: M(.095, .095, -.01, 0, .5, 0, -.15), acc: 'spark' },
+      deadpan: { l: E(.13, .025), r: E(.13, .025), m: M(.04, .019) },
+      surprised: { l: E(.06, .15), r: E(.06, .15), bl: [.085, .27, .045, .2], br: [.085, .27, .045, -.2], m: M(.038, .058, 0, 0, 0, 0, -.26), acc: 'spark' },
+      proud: { l: E(.135, .036, -.08), r: E(.135, .036, -.08), m: M(.05, .023, -.04), acc: 'sparkle' },
+      affectionate: { l: E(.135, .036, .1), r: E(.135, .036, .1), m: M(.054, .024, -.045), blush: 1, acc: 'heart' },
+      confused: { l: E(.054, .115, 0, 0, 0, 0, -.03), r: E(.054, .125, 0, 0, 0, 0, 0), bl: [.095, .26, .03, .34], br: [.1, .29, .06, .16], m: M(.046, .02, 0, .35, 0, .06, -.22), acc: 'question' },
+      playful: { l: E(.054, .135), r: E(.085, .032, .115, 1.5708, 0, 0, 0, 0, 1), m: M(.054, .024, -.045, 0, 0, .02, -.22), acc: 'spark' },
+      smitten: { l: E(.115, .115, 0, 0, 0, -.025), r: E(.115, .115, 0, 0, 0, .025), m: M(.054, .024, -.045, 0, 0, 0, -.27), blush: 1, heart: 1 },
+      starstruck: { l: E(.115, .115, 0, 0, 0, -.025), r: E(.115, .115, 0, 0, 0, .025), m: M(.038, .05, 0, 0, 0, 0, -.29), star: 1 },
+      dizzy: { l: E(.115, .115, 0, 0, 0, -.025), r: E(.115, .115, 0, 0, 0, .025), m: M(.09, .017, 0, 0, 0, 0, -.28), spiral: 1 },
+      sleepy: { l: E(.125, .105, 0, .13, .52, 0, -.01), r: E(.125, .105, 0, -.13, .52, 0, -.01), m: M(.032, .026, 0, 0, 0, .015, -.26), acc: 'zzz', slow: 1 },
+      sparkle: { l: E(.1, .1, 0, 0, 0, -.02), r: E(.1, .1, 0, 0, 0, .02), m: M(.05, .022, -.04, 0, 0, 0, -.27), glint: 1 },
+      cool: { l: E(.17, .16, 0, 0, .45, 0, .06), r: E(.17, .16, 0, 0, .45, 0, .06), bl: [.275, .012, 0, 0], br: [.275, .012, 0, 0], m: M(.06, .022, -.04, .22, 0, .03, -.29) },
+      wink: { l: E(.085, .032, .115, -1.5708, 0, 0, 0, 0, 1), r: E(.06, .135), m: M(.058, .024, -.045, -.15, 0, -.02, -.24), acc: 'spark' },
+      awake: { l: E(.07, .135), r: E(.07, .135), m: M(.05, .022, -.035, 0, 0, 0, -.25) },
+      startled: { l: E(.06, .15), r: E(.06, .15), bl: [.085, .27, .045, .2], br: [.085, .27, .045, -.2], m: M(.038, .05, 0, 0, 0, 0, -.27) }
+    }
+  };
+  // flatten each face into the forty numbers the shader reads, so morphing is a plain blend of two lists
+  Object.keys(FACES).forEach(function (kind) {
+    Object.keys(FACES[kind]).forEach(function (name) {
+      var f = FACES[kind][name], v = f.v = new Float32Array(NF), m = f.m || NO_MOUTH, bl = f.bl || NO_BROW, br = f.br || NO_BROW, mood = MOODS[name] || MOODS.neutral, i;
+      for (i = 0; i < 8; i++) { v[i] = f.l[i]; v[8 + i] = f.r[i]; v[24 + i] = m[i]; }
+      v[5] -= EX; v[13] += EX; v[6] += EY; v[14] += EY;
+      for (i = 0; i < 4; i++) { v[16 + i] = bl[i]; v[20 + i] = br[i]; }
+      v[32] = f.blush || 0; v[33] = f.l[8]; v[34] = f.r[8]; v[35] = mood[0]; v[36] = mood[1]; v[38] = mood[2];
+      v[40] = f.heart || 0; v[41] = f.star || 0; v[42] = f.spiral || 0; v[43] = f.glint || 0;
+    });
+  });
+  var expr = 'neutral', F = new Float32Array(FACES.aura.neutral.v), U = new Float32Array(NF);
+  var nextBlink = 1800, blink = { t0: -1e9, c: 65, h: 35, o: 130 }, popAt = -1e9, landAt = -1e9, nodAt = -1e9;
+  var eyeAt = [0, 0], talking = false, talkAmt = 0, wordAt = -1e9, tilt = 0;
+  var idle = { next: 3200, type: '', t0: 0, dur: 0, x: 0, y: 0 };
+  // the waiting routine (Cue.fidget): the face it wears meanwhile, where its eyes are, what it does next and when
+  var fid = { on: false, face: 'awake', faceUntil: 0, gx: 0, gy: 0, gz: null, glanceAt: 0, beatAt: 0, lastG: 3, bag: [], q: [], raysUntil: -1e9 };
+  function ease2(t) { return t * t * (3 - 2 * t); }
+  function blinkNow(now, slow) { blink.t0 = now; blink.c = slow ? 170 : 65; blink.h = slow ? 230 : 35; blink.o = slow ? 300 : 130; }
+  function blinkVal(now) {
+    var e = now - blink.t0;
+    if (e < 0) return 0;
+    if (e < blink.c) return ease2(e / blink.c);
+    e -= blink.c; if (e < blink.h) return 1;
+    e -= blink.h; return e < blink.o ? 1 - ease2(e / blink.o) : 0;
+  }
+  function faceNow() { var set = FACES[faceKind] || FACES.aura; return set[fid.on ? fid.face : expr] || set.neutral; }
+  // a new expression: the eyes close for an instant on the way, and its mark pops up (once Cue has landed, if it is flying)
+  function exprChanged() {
+    var now = performance.now();
+    if (!reduce) { blinkNow(now); nextBlink = now + 1400 + Math.random() * 2600; popAt = now + 120; }
+    accWant = true;
+    if (!trav) showAccent();
+  }
+  // small things Cue does on its own while it sits: a glance, a slow blink, a little squash, a tilt of the head
+  function idleStep(now) {
+    if (idle.type && now > idle.t0 + idle.dur) idle.type = '';
+    if (reduce || now < idle.next) return;
+    idle.next = now + 2400 + Math.random() * 4200;
+    if (trav || spin || shown < .5 || fid.on) return;        // while it fidgets, the fidgeting decides what happens
+    var r = Math.random(), a = faceNow().acc;
+    idle.t0 = now; idle.dur = 0;
+    if (r < .36 || talking) { idle.type = 'glance'; idle.dur = 650 + Math.random() * 900; idle.x = (Math.random() < .5 ? -1 : 1) * (.045 + Math.random() * .035); idle.y = (Math.random() - .35) * .05; }
+    else if (r < .54) { blinkNow(now, true); nextBlink = now + 1600 + Math.random() * 2400; }
+    else if (r < .72) nodAt = now;
+    else if (r < .88 || !a) { idle.type = 'tilt'; idle.dur = 1000 + Math.random() * 900; idle.x = (Math.random() < .5 ? -1 : 1) * (3 + Math.random() * 3.5); }
+    else showAccent();
+  }
+  // this frame's face: ease toward the expression, then lay the living things over it (blink, gaze, speech, surprise)
+  function faceStep(now, dt, lx, ly) {
+    var T = faceNow().v, k = reduce ? 1 : 1 - Math.exp(-dt * 11), i, e;
+    for (i = 0; i < NF; i++) F[i] += (T[i] - F[i]) * k;
+    U.set(F);
+    if (!reduce && now > nextBlink) { blinkNow(now, !!faceNow().slow); nextBlink = now + (Math.random() < (fid.on ? .26 : .16) ? 250 : fid.on ? 1500 + Math.random() * 2200 : 1900 + Math.random() * 3600); }
+    var b = blinkVal(now), pe = (now - popAt) / 420, pop = pe > 0 && pe < 1 ? Math.sin(Math.PI * Math.min(1, pe * 1.6)) * (1 - pe) : 0;
+    talkAmt += ((talking ? 1 : 0) - talkAmt) * Math.min(1, dt * 10);
+    var wp = Math.exp(-Math.max(0, now - wordAt - 50) / 150), open = talkAmt * (.22 + .78 * wp * (.6 + .4 * Math.sin(now * .026)));
+    // the eyes lead the head: they dart toward where Cue is looking, and toward where it is flying
+    var gx = lx * .05, gy = -ly * .036;
+    if (idle.type === 'glance') { gx += idle.x; gy += idle.y; }
+    if (fid.on) { gx += fid.gx; gy += fid.gy; }
+    if (trav) { gx += Math.max(-1, Math.min(1, st.vx / 12)) * .04; gy -= Math.max(-1, Math.min(1, st.vy / 12)) * .028; }
+    e = reduce ? 1 : 1 - Math.exp(-dt * 20);
+    eyeAt[0] += (gx - eyeAt[0]) * e; eyeAt[1] += (gy - eyeAt[1]) * e;
+    for (i = 0; i < 16; i += 8) {
+      var h = U[i + 1] * (1 + .2 * pop + .05 * talkAmt * wp), shut = Math.min(h, .02);
+      U[i] *= 1 + .1 * b + .06 * pop;
+      U[i + 1] = h + (shut - h) * b;
+      U[i + 2] *= 1 - .5 * b;
+      U[i + 5] += eyeAt[0]; U[i + 6] += eyeAt[1] - .012 * b;
+      U[i + 7] *= 1 - b;
+    }
+    U[17] += .035 * pop; U[21] += .035 * pop;
+    // shaped eyes close like any others: they melt back to a line for the blink. Hearts beat a little, stars twinkle
+    // (a small turn and swell), spirals turn slowly; still when motion is reduced.
+    var tm = now / 1000;
+    U[40] *= 1 - b; U[41] *= 1 - b; U[42] *= 1 - b; U[43] *= 1 - b;
+    U[39] = reduce ? 1 : 1 + .05 * Math.sin(tm * 2.3 + 1);
+    U[44] = reduce ? 1 : 1 + .045 * Math.sin(tm * 3.7) + .12 * pop;
+    U[45] = reduce ? 0 : .16 * Math.sin(tm * 1.25);
+    U[46] = reduce ? .6 : (tm * 1.4) % 6.28318;
+    U[47] = F[40] - F[41];
+    // speaking: the mouth opens on each word and flutters between them; a face with no mouth grows a small one to talk with
+    U[31] = Math.max(U[31], Math.min(1, talkAmt * 1.4));
+    U[25] += open * .042; U[24] += (Math.max(U[24] * .82, .04) - U[24]) * open * .6;
+    U[29] += eyeAt[0] * .5; U[30] += eyeAt[1] * .5 - open * .012;
+    U[37] = glowAmt;
+    return b;
+  }
+
+  /* ---------- The marks beside the orb: spark lines, a heart, a question mark, thought dots, a sparkle. They pop in,
+     stay a moment and fade. Plain SVG over the canvas, coloured to read on a white page. ---------- */
+  var acc = null, accTimer = 0, accOn = false, accWant = false, accPos = '';
+  var ACCENTS = {
+    spark: '<g fill="none" stroke="#ff9d1c" stroke-width="3.6" stroke-linecap="round"><path class="s" d="M10 22 L14 7"/><path class="s" d="M18 27 L31 16"/><path class="s" d="M22 34 L35 32"/></g>',
+    heart: '<path class="s" fill="#ff5277" transform="rotate(12 20 20)" d="M20 33 C8 24 4 17 7 11.5 C10 6.5 17 7 20 13 C23 7 30 6.5 33 11.5 C36 17 32 24 20 33 Z"/>',
+    question: '<g class="s"><path fill="none" stroke="#7a5cff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" d="M13 13 C13 4.5 28 4.5 28 13 C28 19 20.5 19 20.5 26.500"/><circle cx="20.5" cy="35" r="2.8" fill="#7a5cff"/></g>',
+    dots: '<g fill="#8a8fa8"><circle class="s" cx="8" cy="32" r="2.8"/><circle class="s" cx="18" cy="23" r="3.7"/><circle class="s" cx="31" cy="12" r="4.8"/></g>',
+    zzz: '<g fill="none" stroke="#8a7cf0" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path class="s" d="M5 27 h8.5 l-8.5 9 h8.5"/><path class="s" d="M18 9 h13 l-13 13.5 h13"/></g>',
+    sparkle: '<g fill="#ffb21c"><path class="s" d="M16 8 Q17.5 21.5 30 23 Q17.5 24.5 16 38 Q14.5 24.5 2 23 Q14.5 21.5 16 8 Z"/><path class="s" d="M32 2 Q32.8 8.2 39 9 Q32.8 9.8 32 16 Q31.2 9.8 25 9 Q31.2 8.2 32 2 Z"/></g>'
+  };
+  var ACC_CSS = '.buddy-acc{position:absolute;left:0;top:0;pointer-events:none;opacity:0;visibility:hidden}' +
+    '.buddy-acc svg{display:block;width:100%;height:100%;overflow:visible}' +
+    '.buddy-acc.on{opacity:1;visibility:visible}' +
+    '.buddy-acc.on .s{transform-box:fill-box;transform-origin:0% 100%;animation:cue-acc-pop .48s cubic-bezier(.3,1.7,.45,1) both}' +
+    '.buddy-acc.on .s:nth-child(2){animation-delay:.08s}.buddy-acc.on .s:nth-child(3){animation-delay:.16s}' +
+    '.buddy-acc.k-heart.on .s,.buddy-acc.k-question.on .s,.buddy-acc.k-sparkle.on .s{transform-origin:50% 60%}' +
+    '.buddy-acc.k-heart.on .s{animation:cue-acc-pop .48s cubic-bezier(.3,1.7,.45,1) both,cue-acc-beat 1.1s ease-in-out .5s 2}' +
+    '.buddy-acc.k-question.on .s{animation:cue-acc-pop .48s cubic-bezier(.3,1.7,.45,1) both,cue-acc-wag 1s ease-in-out .5s 2}' +
+    '.buddy-acc.out{opacity:0;visibility:visible;transform:translate(6%,-12%);transition:opacity .45s ease,transform .45s ease}' +
+    '@keyframes cue-acc-pop{0%{opacity:0;transform:scale(.1)}50%{opacity:1}100%{opacity:1;transform:scale(1)}}' +
+    '@keyframes cue-acc-beat{0%,100%{transform:scale(1)}40%{transform:scale(1.16)}}' +
+    '@keyframes cue-acc-wag{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}70%{transform:rotate(9deg)}}' +
+    '@media (prefers-reduced-motion:reduce){.buddy-acc.on .s{animation:none!important}.buddy-acc.out{transition:none}}';
+  function showAccent(kind, hold) {
+    kind = ACCENTS[kind] ? kind : faceNow().acc;
+    accWant = false;
+    if (!acc) return;
+    clearTimeout(accTimer);
+    if (!kind) { if (accOn) hideAccent(); return; }
+    acc.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true">' + ACCENTS[kind] + '</svg>';
+    acc.className = 'buddy-acc k-' + kind;
+    void acc.offsetWidth;                                 // start the pop again from the top
+    acc.className += ' on'; accOn = true; accPos = '';
+    accTimer = setTimeout(hideAccent, hold || 2600);
+  }
+  function hideAccent() {
+    clearTimeout(accTimer);
+    if (!acc || !accOn) return;
+    acc.className = acc.className.replace(' on', '') + ' out';
+    accTimer = setTimeout(function () { accOn = false; acc.className = 'buddy-acc'; }, 500);
+  }
+
+  /* ---------- Rays: a ring of small pen marks round the orb, outside its glow, in the page's two pen colours. Each kind
+     is a short list of marks worked out once; a frame only nudges them (a few degrees of drift, a little breathing in
+     length, a wobble) and strokes them on a 2D canvas that sits under the orb and moves with it. A seat picks its kind
+     with data-rays; they fade out when Cue sets off or shows one of its marks, and unfold again when it has landed. ---------- */
+  var RAY_KINDS = ['none', 'sun', 'burst', 'wiggle', 'dots', 'crown', 'zigzag', 'confetti', 'hearts'];
+  var TAU = Math.PI * 2, RTOP = 2.55;                    // the rays' canvas is as wide as the orb's, and taller: hearts float up
+  var rays = { cv: null, ctx: null, kind: 'none', cur: 'none', a: 0, bloom: 1, t: 0, calm: 0, col: ['#f2c230', '#8b5cf6'], css: 0, top: 0, inked: false, sig: '', set: {} };
+  function rayInk() {
+    try {
+      var cs = getComputedStyle(document.documentElement);
+      rays.col = [cs.getPropertyValue('--mark').trim() || '#f2c230', cs.getPropertyValue('--mark-2').trim() || '#8b5cf6'];
+    } catch (e) {}
+  }
+  function setRays(kind) {
+    kind = RAY_KINDS.indexOf(kind) > 0 ? kind : 'none';
+    if (kind !== rays.kind) { rays.kind = kind; if (kind !== 'none') rayInk(); }
+    return kind;
+  }
+  // a mark: t its type, a its angle (0 is to the right, a quarter turn is down), d how far out it starts and len how
+  // long it is (both in orb radii), c which pen, ph its own phase. The same every time: the "random" is seeded.
+  function rayMarks(kind) {
+    if (rays.set[kind]) return rays.set[kind];
+    var m = rays.set[kind] = [], seed = RAY_KINDS.indexOf(kind) * 7919 + 13, i, n;
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    if (kind === 'sun') for (n = 16, i = 0; i < n; i++) m.push({ t: 'line', a: i / n * TAU + (rnd() - .5) * .07, d: 1.27, len: (i % 2 ? .14 : .29) * (.9 + rnd() * .2), c: i % 2, ph: rnd() * TAU });
+    else if (kind === 'burst') for (n = 9, i = 0; i < n; i++) m.push({ t: 'taper', a: (i + .35) / n * TAU + (rnd() - .5) * .3, d: 1.25, len: .24 + rnd() * .18, w: .045 + rnd() * .02, c: i % 3 === 1 ? 1 : 0, ph: rnd() * TAU });
+    else if (kind === 'wiggle') for (n = 10, i = 0; i < n; i++) m.push({ t: 'wave', a: (i + .5) / n * TAU + (rnd() - .5) * .1, d: 1.26, len: .3 + rnd() * .08, amp: .05, fq: 8 + rnd() * 2, c: i % 2, ph: rnd() * TAU });
+    else if (kind === 'dots') {
+      for (n = 9, i = 0; i < n; i++) m.push({ t: 'dot', a: i / n * TAU + (rnd() - .5) * .12, d: 1.31, len: 0, rad: .042 + rnd() * .018, orb: .06, dr: 0, c: 0, ph: rnd() * TAU });
+      for (n = 7, i = 0; i < n; i++) m.push({ t: 'dot', a: (i + .5) / n * TAU + (rnd() - .5) * .2, d: 1.56, len: 0, rad: .03 + rnd() * .016, orb: -.045, dr: 0, c: 1, ph: rnd() * TAU });
+    } else if (kind === 'crown') for (i = -2; i <= 2; i++) m.push({ t: 'pin', a: -Math.PI / 2 + i * .5, d: 1.26, len: [.32, .21, .13][Math.abs(i)], rad: .058, c: 0, ph: rnd() * TAU });
+    else if (kind === 'zigzag') for (n = 9, i = 0; i < n; i++) m.push({ t: 'zig', a: (i + .2) / n * TAU + (rnd() - .5) * .14, d: 1.27, len: .27 + rnd() * .07, amp: .06, sg: i % 2 ? 1 : -1, c: i % 2, ph: rnd() * TAU });
+    else if (kind === 'confetti') for (n = 15, i = 0; i < n; i++) m.push({ t: ['dash', 'dot', 'dash', 'tri', 'dot'][i % 5], a: (i + .5) / n * TAU + (rnd() - .5) * .22, d: 1.3 + rnd() * .3, len: .11 + rnd() * .04, rad: .034 + rnd() * .014, rot: rnd() * TAU, c: (i * 7 + (i % 3 ? 0 : 1)) % 2, ph: rnd() * TAU });
+    else if (kind === 'hearts') for (i = 0; i < 4; i++) m.push({ t: 'heart', i: i, c: i % 2, ph: rnd() * TAU });
+    return m;
+  }
+  function raysSize() {
+    var top = Math.ceil(cssSize / 2 * RTOP / PAD), h = Math.ceil(cssSize / 2) + top, cv = rays.cv;
+    rays.css = cssSize; rays.top = top;
+    cv.width = Math.round(cssSize * dpr); cv.height = Math.round(h * dpr);
+    cv.style.width = cssSize + 'px'; cv.style.height = h + 'px'; cv.style.top = (cssSize / 2 - top) + 'px';
+  }
+  function heartPath(c) { c.moveTo(0, .36); c.bezierCurveTo(-.66, -.06, -.34, -.6, 0, -.24); c.bezierCurveTo(.34, -.6, .66, -.06, 0, .36); }
+  // draw this frame's marks: R is the orb's radius in CSS pixels, g how far they have unfolded, tt their own slow clock
+  function raysDraw(R, g, tt, alpha) {
+    var c = rays.ctx, m = rayMarks(rays.cur), lw = Math.max(1.25, R * .06), drift = Math.sin(tt * .42) * .07, pass, fillRun, i, j, k, a, D, L, ca, sa, x, y, u, o, q, n;
+    c.lineWidth = lw; c.lineCap = c.lineJoin = 'round'; c.globalAlpha = alpha;
+    if (rays.cur === 'hearts') {
+      // small hearts leave the top right one after another, sway as they rise, and fade
+      for (i = 0; i < m.length; i++) {
+        u = (tt / 6.4 + i / m.length) % 1;
+        o = Math.min(1, u * 7) * (1 - ease2(Math.max(0, (u - .62) / .38)));
+        q = R * (.3 + .07 * (i % 2)) * (.5 + .5 * ease2(Math.min(1, u * 3.5))) * g;
+        x = R * (.84 + .14 * Math.sin(u * 4.4 + i * 1.9) + u * (.08 + .12 * (i % 2))); y = -R * (1.04 + u * 1.1);
+        c.save(); c.translate(x, y); c.rotate(.28 * Math.sin(u * 5 + i * 2.1)); c.scale(q, q);
+        c.globalAlpha = alpha * o; c.fillStyle = rays.col[m[i].c];
+        c.beginPath(); heartPath(c); c.fill(); c.restore();
+      }
+      return;
+    }
+    // one stroked path and one filled path for each pen
+    for (pass = 0; pass < 4; pass++) {
+      fillRun = pass > 1;
+      c.strokeStyle = c.fillStyle = rays.col[pass % 2];
+      c.beginPath(); n = 0;
+      for (i = 0; i < m.length; i++) {
+        k = m[i];
+        // a crown's spike is stroked in one pen and its bead filled in the other
+        if (k.t === 'pin' ? (fillRun ? k.c === pass % 2 : k.c !== pass % 2) : (k.c !== pass % 2 || fillRun !== (k.t === 'dot' || k.t === 'taper'))) continue;
+        n++;
+        a = k.a + drift * (k.dr == null ? 1 : k.dr) + Math.sin(tt * .9 + k.ph) * .024 + (k.orb || 0) * tt;
+        D = (k.d + Math.sin(tt * .7 + k.ph * 1.3) * .014) * R;
+        L = k.len * (1 + .13 * Math.sin(tt * 1.2 + k.ph)) * g * R;
+        ca = Math.cos(a); sa = Math.sin(a);
+        if (k.t === 'line') { c.moveTo(ca * D, sa * D); c.lineTo(ca * (D + L), sa * (D + L)); }
+        else if (k.t === 'pin') {
+          if (!fillRun) { c.moveTo(ca * D, sa * D); c.lineTo(ca * (D + L), sa * (D + L)); }
+          else { q = k.rad * R * g; o = D + L + q * 2.1; c.moveTo(ca * o + q, sa * o); c.arc(ca * o, sa * o, q, 0, TAU); }
+        }
+        else if (k.t === 'taper') {
+          q = k.w * R * g; o = D + q;
+          c.moveTo(ca * o - sa * q, sa * o + ca * q); c.arc(ca * o, sa * o, q, a + Math.PI / 2, a + Math.PI * 1.5);
+          c.lineTo(ca * (D + L), sa * (D + L)); c.closePath();
+        }
+        else if (k.t === 'wave') {
+          for (j = 0; j <= 8; j++) {
+            u = j / 8; o = D + L * u; q = k.amp * R * (.35 + .65 * u) * Math.sin(u * k.fq + tt * 1.5 + k.ph);
+            x = ca * o - sa * q; y = sa * o + ca * q;
+            if (j) c.lineTo(x, y); else c.moveTo(x, y);
+          }
+        }
+        else if (k.t === 'zig') {
+          q = k.amp * R * k.sg * (1 + .18 * Math.sin(tt * 1.3 + k.ph));
+          for (j = 0; j < 4; j++) {
+            o = D + L * j / 3; u = j % 2 ? q : -q;
+            x = ca * o - sa * u; y = sa * o + ca * u;
+            if (j) c.lineTo(x, y); else c.moveTo(x, y);
+          }
+        }
+        else if (k.t === 'dot') { q = k.rad * R * g * (1 + .1 * Math.sin(tt * 1.1 + k.ph)); c.moveTo(ca * D + q, sa * D); c.arc(ca * D, sa * D, q, 0, TAU); }
+        else {
+          // confetti: a dash or a tiny triangle, each turning a little about its own middle
+          o = k.rot + .3 * Math.sin(tt * .6 + k.ph); q = k.len * R * g * (k.t === 'tri' ? .62 : .5); x = ca * D; y = sa * D;
+          if (k.t === 'dash') { c.moveTo(x - Math.cos(o) * q, y - Math.sin(o) * q); c.lineTo(x + Math.cos(o) * q, y + Math.sin(o) * q); }
+          else { for (j = 0; j < 3; j++) { u = o + j * TAU / 3; if (j) c.lineTo(x + Math.cos(u) * q, y + Math.sin(u) * q); else c.moveTo(x + Math.cos(u) * q, y + Math.sin(u) * q); } c.closePath(); }
+        }
+      }
+      if (n) { if (fillRun) c.fill(); else c.stroke(); }
+    }
+  }
+  function raysStep(now, dt) {
+    if (!rays.ctx) return;
+    var want = now < fid.raysUntil ? 'sun' : curKey === 'park' ? 'none' : rays.kind;
+    if (want !== rays.cur && (reduce || rays.a < .02)) { rays.cur = want; rays.bloom = 0; }
+    // out of the way while Cue travels and while one of its marks (a spark, a question mark) is showing in the same place
+    var show = rays.cur !== 'none' && rays.cur === want && !trav && !accOn && shown > .5 ? 1 : 0;
+    if (reduce) { rays.a = show; rays.bloom = 1; }
+    else {
+      rays.a += (show - rays.a) * Math.min(1, dt * (show ? 6.5 : 12));
+      if (show) rays.bloom = Math.min(1, rays.bloom + dt / .6);
+      // a line being spoken has the floor: they slow down and step back a little
+      rays.calm += ((talking ? 1 : 0) - rays.calm) * Math.min(1, dt * 3);
+      rays.t += dt * (1 - .6 * rays.calm);
+    }
+    var c = rays.ctx;
+    if (rays.a < .012) {
+      if (rays.inked) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, rays.cv.width, rays.cv.height); rays.inked = false; }
+      return;
+    }
+    if (rays.css !== cssSize) { raysSize(); rays.inked = false; }
+    if (reduce) {
+      // still: drawn once, and again only if the kind or the size changes
+      var sig = rays.cur + '|' + cssSize + '|' + st.r.toFixed(1) + '|' + rays.col[0];
+      if (rays.inked && sig === rays.sig) return;
+      rays.sig = sig;
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, rays.cv.width, rays.cv.height);
+    c.setTransform(dpr, 0, 0, dpr, cssSize / 2 * dpr, rays.top * dpr);
+    var b = rays.bloom, g = reduce ? 1 : 1 + 2.3 * Math.pow(b - 1, 3) + 1.3 * Math.pow(b - 1, 2);
+    raysDraw(st.r, g, reduce ? 1.7 : rays.t, rays.a * (1 - .3 * rays.calm));
+    rays.inked = true;
+  }
+
+  /* ---------- Waiting (Cue.fidget): while Cue has nothing to say and someone has to choose, it keeps its eyes open and
+     looks alive. A glance every second or so (left, right, down at the buttons, back at you), blinks, and every few
+     seconds one small extra beat. All of it runs off the frame loop, so switching it off simply stops it. ---------- */
+  var FID_LOOKS = [[-.8, -.1], [.8, -.05], [0, .78], [0, 0], [-.5, .55], [.55, .5], [-.6, -.42], [.65, -.36]];
+  var FID_BEATS = ['brows', 'wink'];                 // only the face plays: the orb itself holds still while it waits
+  var ptr = { x: 0, y: 0, at: -1e9 };
+  addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' || e.pointerType === 'pen') { ptr.x = e.clientX; ptr.y = e.clientY; ptr.at = performance.now(); } }, { passive: true });
+  function fidLook(x, y, ms, now) {
+    fid.gz = gaze = { x: x, y: y, ms: ms || 360, until: now + 2600 };
+    fid.gx = x * .07; fid.gy = -y * .055;             // the eyes go further than the head, and get there first
+  }
+  function fidFace(name, ms, now) { fid.face = name; fid.faceUntil = now + ms; nextBlink = now + ms + 500 + Math.random() * 1200; popAt = now + 60; }
+  function fidLater(ms, fn, now) { fid.q.push({ at: now + ms, fn: fn }); }
+  function fidget(on) {
+    on = !!on;
+    if (on === fid.on) return on;
+    var now = performance.now();
+    fid.on = on; fid.face = 'awake'; fid.faceUntil = 0; fid.q.length = 0; fid.gx = fid.gy = 0;
+    if (on) { fid.glanceAt = now + 450; fid.beatAt = now + 2400 + Math.random() * 1200; }
+    else {
+      // back to whatever look was set, looking wherever it was looking before
+      if (gaze && gaze === fid.gz) gaze = null;
+      fid.gz = null; fid.raysUntil = -1e9; idle.type = ''; idle.next = now + 2200 + Math.random() * 2000;
+    }
+    if (!reduce && on) { blinkNow(now); nextBlink = now + 1300 + Math.random() * 1500; }
+    return on;
+  }
+  function fidgetStep(now) {
+    if (!fid.on || reduce) return;
+    var i, g, beat;
+    if (fid.faceUntil && now > fid.faceUntil) { fid.face = 'awake'; fid.faceUntil = 0; }
+    while (fid.q.length && now >= fid.q[0].at) fid.q.shift().fn(now);
+    if (trav || spin || shown < .5) return;
+    if (now >= fid.beatAt) {
+      // one extra beat, never the same twice running: each comes round once before any repeats
+      if (!fid.bag.length) { fid.bag = FID_BEATS.slice().sort(function () { return Math.random() - .5; }); if (fid.bag[0] === fid.lastBeat) fid.bag.push(fid.bag.shift()); }
+      beat = fid.lastBeat = fid.bag.shift();
+      fid.beatAt = now + 4000 + Math.random() * 2000; fid.glanceAt = now + 1300;
+      if (beat === 'brows') { fidLook(0, 0, 240, now); fidFace('startled', 780, now); }
+      else if (beat === 'tilt') { idle.type = 'tilt'; idle.t0 = now; idle.dur = 1250; idle.x = (Math.random() < .5 ? -1 : 1) * (6 + Math.random() * 3); fidLook(idle.x > 0 ? .35 : -.35, -.1, 420, now); }
+      else if (beat === 'hop') { hopAt = now; popAt = now + 60; fidLook(0, -.25, 260, now); }
+      else if (beat === 'rays') { fid.raysUntil = now + 2100; popAt = now + 200; fidLook(0, -.3, 300, now); fid.glanceAt = now + 1700; }
+      else if (beat === 'peek') {
+        fidLook(0, .95, 300, now); fid.glanceAt = now + 1900;
+        fidLater(640, function (t) { blinkNow(t); fidLook(0, -.7, 300, t); }, now);
+        fidLater(1280, function (t) { fidLook(0, 0, 340, t); }, now);
+      }
+      else if (beat === 'wink') { fidLook(0, 0, 260, now); fidFace('wink', 720, now); }
+      else { nodAt = now; fidLook(0, .2, 260, now); fidLater(300, function (t) { blinkNow(t); }, now); fidLater(560, function (t) { blinkNow(t); }, now); }
+      return;
+    }
+    if (now - ptr.at < 3500) {
+      // a pointer is about: the eyes follow it
+      var fx = (ptr.x - st.x) / Math.max(200, innerWidth * .42), fy = (ptr.y - st.y) / Math.max(200, innerHeight * .42);
+      fx = Math.max(-1, Math.min(1, fx)); fy = Math.max(-1, Math.min(1, fy));
+      fid.gz = gaze = { x: fx, y: fy, ms: 140, until: now + 600 };
+      fid.gx = fx * .07; fid.gy = -fy * .055;
+      fid.glanceAt = now + 1200;
+      return;
+    }
+    if (now >= fid.glanceAt) {
+      // back to the viewer about one time in three, otherwise somewhere new
+      if (fid.lastG !== 3 && Math.random() < .34) i = 3;
+      else do { i = Math.floor(Math.random() * FID_LOOKS.length); } while (i === fid.lastG || i === 3);
+      fid.lastG = i; g = FID_LOOKS[i];
+      fidLook(g[0], g[1], 300 + Math.random() * 140, now);
+      if (Math.random() < .3) { blinkNow(now); nextBlink = now + 1200 + Math.random() * 2000; }
+      fid.glanceAt = now + 1000 + Math.random() * 600;
+    }
   }
 
   /* ---------- Sound: everything is synthesised live (noise bursts + sine/triangle tones), like the reference ---------- */
@@ -120,10 +902,10 @@
     function hiss(c, type, f, q, dest, t, len) { var s = c.createBufferSource(); s.buffer = noise; s.playbackRate.value = .8 + Math.random() * .4; var b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; s.connect(b).connect(dest); s.start(t, Math.random() * .5, len); }
     function tone(c, type, f, dest, t, len, f2) { var o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len); o.connect(dest); o.start(t); o.stop(t + len + .02); }
     var S = {
-      on: (function () { try { return localStorage.getItem('cue-sound') !== 'off'; } catch (e) { return true; } })(),
+      on: (function () { try { return localStorage.getItem('cue-voice-on') !== 'off'; } catch (e) { return true; } })(),
       unlock: function () { var c = make(); if (c && c.state === 'suspended') c.resume().catch(function () {}); },
       set: function (v) {
-        this.on = v; try { localStorage.setItem('cue-sound', v ? 'on' : 'off'); } catch (e) {}
+        this.on = v; try { localStorage.setItem('cue-voice-on', v ? 'on' : 'off'); } catch (e) {}
         document.querySelectorAll('[data-sound-toggle]').forEach(function (b) { b.setAttribute('aria-pressed', String(v)); });
         if (v) { this.unlock(); setTimeout(function () { S.ting(); }, 60); }
         document.dispatchEvent(new CustomEvent('sound-change', { detail: v }));
@@ -170,17 +952,17 @@
     var a = new Audio(), timers = [], done = null;
     a.preload = 'auto';
     function clear() { timers.forEach(clearTimeout); timers = []; }
-    function stop() { clear(); if (!a.paused) a.pause(); if (done) { var d = done; done = null; d(false); } }
+    function stop() { clear(); talking = false; if (!a.paused) a.pause(); if (done) { var d = done; done = null; d(false); } }
     function say(text, onWord) {
       stop();
-      var key = String(text).replace(/\s+/g, ' ').trim(), v = window.VOICE && window.VOICE[key], n = key.split(' ').length;
+      var key = String(text).replace(/\s+/g, ' ').trim(), set = window.VOICE && window.VOICE.lines && window.VOICE.lines[Voice.id], v = set && set[key], n = key.split(' ').length;
       return new Promise(function (res) {
-        done = res;
-        function finish(ok) { if (done === res) { done = null; clear(); res(ok); } }
+        done = res; talking = true;                         // Cue's mouth moves for as long as this is true
+        function finish(ok) { if (done === res) { done = null; clear(); talking = false; res(ok); } }
         // no recording, sound off, or the browser blocked playback: show the words at reading pace with the chatter blips
         function fallback() {
           clear();
-          for (var i = 0; i < n; i++) (function (i) { timers.push(setTimeout(function () { if (onWord) onWord(i); if (i % 2 === 0) Sound.word(); }, i * 70)); })(i);
+          for (var i = 0; i < n; i++) (function (i) { timers.push(setTimeout(function () { if (onWord) onWord(i); wordAt = performance.now(); if (i % 2 === 0) Sound.word(); }, i * 70)); })(i);
           timers.push(setTimeout(function () { finish(true); }, n * 70 + 300));
         }
         if (!v || !Sound.on || reduce) { fallback(); return; }
@@ -188,23 +970,49 @@
         a.onplaying = function () {
           if (started || done !== res) return; started = true;
           var t0 = performance.now() - a.currentTime * 1000;
-          v.words.forEach(function (ms, i) { timers.push(setTimeout(function () { if (onWord) onWord(i); talkAt = performance.now(); }, Math.max(0, t0 + ms - performance.now()))); });
+          v.words.forEach(function (ms, i) { timers.push(setTimeout(function () { if (onWord) onWord(i); talkAt = wordAt = performance.now(); }, Math.max(0, t0 + ms - performance.now()))); });
         };
         a.onended = function () { if (done === res) { for (var i = 0; i < n; i++) if (onWord) onWord(i); finish(true); } };
-        a.src = v.src; a.volume = .95;
+        a.src = ROOT + v.src; a.volume = .95;
         var p = a.play();
-        if (p && p.catch) p.catch(function () { if (done === res) fallback(); });
+        if (p && p.catch) p.catch(function (err) { if (err && err.name === 'NotAllowedError') held(); if (done === res) fallback(); });
       });
     }
     document.addEventListener('sound-change', function (e) { if (!e.detail) stop(); });
-    return { say: say, stop: stop };
+    // Browsers keep a page quiet until the visitor has touched it. When that happens the line shows as text, a small
+    // "tap to hear Cue" pill appears, and the first tap or key anywhere unlocks the voice and says the line again.
+    var waiting = false, EVS = ['pointerdown', 'keydown', 'touchend'];
+    function held() {
+      if (waiting) return; waiting = true;
+      document.documentElement.classList.add('voice-held');
+      EVS.forEach(function (ev) { addEventListener(ev, unlock, true); });
+      // the pill is an offer, not a fixture: it goes after a while or once the visitor has scrolled on (a tap still unlocks the voice)
+      var y0 = scrollY, hide = function () { document.documentElement.classList.remove('voice-held'); removeEventListener('scroll', onScroll); };
+      function onScroll() { if (Math.abs(scrollY - y0) > 500) hide(); }
+      addEventListener('scroll', onScroll, { passive: true }); setTimeout(hide, 9000);
+    }
+    function unlock() {
+      if (!waiting) return; waiting = false;
+      EVS.forEach(function (ev) { removeEventListener(ev, unlock, true); });
+      document.documentElement.classList.remove('voice-held');
+      Sound.unlock();
+      // play the audio element once, silently, inside the tap: Safari only lets an element play after that
+      try { a.muted = true; var q = a.play(); if (q && q.then) q.then(function () { a.pause(); a.muted = false; }, function () { a.muted = false; }); else a.muted = false; } catch (e) { a.muted = false; }
+      setTimeout(function () { document.dispatchEvent(new CustomEvent('voice-unlocked')); }, 30);
+    }
+    var list = (window.VOICE && window.VOICE.voices) || [], saved = null;
+    try { saved = localStorage.getItem('cue-voice'); } catch (e) {}
+    var pick = list.filter(function (x) { return x.id === saved; })[0] || list[0] || { id: '' };
+    return { say: say, stop: stop, id: pick.id, list: list, use: function (id) { this.id = id; try { localStorage.setItem('cue-voice', id); } catch (e) {} } };
   })();
 
   /* ---------- Seats & speech ---------- */
-  // a line is one span per word, so words can appear as they are spoken; its first sentence is the lead
+  // a line is one span per word: the whole line shows in grey and each word turns dark as it is spoken
   function setLine(say, text) {
     var m = text.match(/^(.+?[.!?])(\s|$)/), lead = (m ? m[1] : text).split(/\s+/).length;
-    say.innerHTML = text.split(/\s+/).map(function (w, i) { return '<span class="w' + (i < lead ? ' lead' : '') + '">' + w + '</span>'; }).join(' ');
+    // data-split on a line puts its second sentence on a line of its own
+    var cut = say.dataset.split != null && m && m[1].length < text.length ? lead - 1 : -1;
+    say.innerHTML = text.split(/\s+/).map(function (w, i) { return '<span class="w' + (i < lead ? ' lead' : '') + '">' + w + '</span>' + (i === cut ? '<br>' : ''); }).join(' ');
   }
   function showAll(say) { say.querySelectorAll('.w').forEach(function (w) { w.classList.add('on'); }); }
   // say the line out loud, showing each word as it comes; a newer line cuts this one short (its words all show at once)
@@ -213,6 +1021,14 @@
     var ws = say.querySelectorAll('.w');
     return Voice.say(say.textContent, function (i) { if (ws[i]) ws[i].classList.add('on'); }).then(function () { showAll(say); });
   }
+  function tell(say, text) {
+    Voice.stop();
+    return new Promise(function (res) {
+      var had = !reduce && say.textContent.trim();
+      say.classList.add('swap');
+      setTimeout(function () { say.dataset.line = text; setLine(say, text); say.classList.remove('swap'); sayLine(say).then(res); }, had ? 140 : 0);
+    });
+  }
   function prepSeat(seat) {
     var say = seat.querySelector('.seat-say');
     if (!say || say.dataset.line) return;
@@ -220,23 +1036,84 @@
   }
   function speak(seat) {
     look(seat.dataset.look || 'normal');
+    setRays(seat.dataset.rays);
+    if (!seat.hasAttribute('data-hero-seat')) don(seat.dataset.wear || 'none');      // each section, something new to wear
+    seat.classList.add('said');                         // a line only shows once Cue is there to say it
     if (seat.dataset.spoken) return; seat.dataset.spoken = '1';
-    sayLine(seat.querySelector('.seat-say'));
+    var say = seat.querySelector('.seat-say'); if (!say) return;
+    // a line is said once: not again on the way back up the page, nor after a reload or a visit to another page in the
+    // same sitting. Then it simply stands there, complete.
+    var line = say.dataset.line || say.textContent.trim();
+    if (heard(line)) { showAll(say); return; }
+    heard(line, true); sayLine(say);
   }
+  function heard(line, mark) {
+    try {
+      var a = JSON.parse(sessionStorage.getItem('cue-said') || '[]');
+      if (!mark) return a.indexOf(line) > -1;
+      if (a.indexOf(line) < 0) { a.push(line); sessionStorage.setItem('cue-said', JSON.stringify(a)); }
+    } catch (e) {}
+    return false;
+  }
+  /* A click also gets a quip: one short line from CONTENT.buddy.quips, said in the caption of the seat Cue is at (and
+     out loud when the voice has a clip for it). Afterwards the seat's own line comes back, complete and unspoken.
+     A seat with no caption just hears it. Never the same quip twice running. */
+  var quipNow = null, quipTimer = 0, lastQuip = -1, quipAt = -1e9;
+  function endQuip(quiet) {
+    var q = quipNow; if (!q) return;
+    quipNow = null; clearTimeout(quipTimer);
+    if (quiet) Voice.stop();
+    if (q.say) { setLine(q.say, q.own); showAll(q.say); q.say.classList.remove('swap'); }
+  }
+  function quip() {
+    var list = window.CONTENT && window.CONTENT.buddy && window.CONTENT.buddy.quips, now = performance.now();
+    if (!list || !list.length || !active || now - quipAt < 320) return false;
+    if (active.hasAttribute('data-intro') || document.documentElement.classList.contains('intro-on')) return false;   // the hello has the floor
+    var n = Math.floor(Math.random() * list.length);
+    if (list.length > 1 && n === lastQuip) n = (n + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
+    var text = String(list[n] == null ? '' : list[n]).replace(/\s+/g, ' ').trim();
+    if (!text) return false;
+    lastQuip = n; quipAt = now;
+    var say = active.querySelector('.seat-say'), own = quipNow && quipNow.say === say ? quipNow.own : say ? (say.dataset.line || say.textContent.replace(/\s+/g, ' ').trim()) : '';
+    if (quipNow && quipNow.say !== say) endQuip();
+    clearTimeout(quipTimer); Voice.stop();
+    var q = quipNow = { seat: active, say: say, own: own };
+    // long enough to read even when nothing is spoken
+    function rest() { if (quipNow === q) quipTimer = setTimeout(function () { if (quipNow === q) back(); }, Math.max(900, 1300 + text.length * 45 - (performance.now() - now))); }
+    function back() {
+      if (!q.say || reduce) { endQuip(); return; }
+      q.say.classList.add('swap');
+      quipTimer = setTimeout(function () { if (quipNow === q) endQuip(); }, 140);
+    }
+    if (!say) { if (reduce) { quipNow = null; return true; } Voice.say(text).then(function () { if (quipNow === q) quipNow = null; }); return true; }
+    active.classList.add('said');
+    say.classList.add('swap');
+    quipTimer = setTimeout(function () {
+      if (quipNow !== q) return;
+      setLine(say, text); say.classList.remove('swap');
+      sayLine(say).then(rest);
+    }, reduce ? 0 : 140);
+    return true;
+  }
+  // turning the voice on says the line Cue is sitting next to, out loud
+  document.addEventListener('sound-change', function (e) { if (e.detail) setTimeout(replay, 350); });
   function pickSeat() {
     var vh = innerHeight, best = null, bd = 1e9;
+    // at the very foot of the page nothing below can ever reach the middle of the screen: the lowest seat in view has it
+    var foot = innerHeight + scrollY >= document.documentElement.scrollHeight - 4, low = null, lowY = -1;
     seats.forEach(function (s) {
       var r = s.querySelector('.seat-slot').getBoundingClientRect();
       if (!r.width) return;
       var c = r.top + r.height / 2;
-      if (c > vh * 0.06 && c < vh * 0.92) { var d = Math.abs(c - vh * 0.45); if (d < bd) { bd = d; best = s; } }
+      if (foot && c > vh * 0.08 && c < vh && c > lowY) { lowY = c; low = s; }
+      if (c > vh * 0.035 && c < vh * 0.94) { var d = Math.abs(c - vh * 0.45); if (d < bd) { bd = d; best = s; } }
     });
-    return best;
+    return (foot && low) || best;
   }
 
   /* ---------- Loop ---------- */
   function sizeCanvas(r) {
-    var css = Math.ceil(r * 2 + 18), settled = Math.abs(r - lastR) < .01; lastR = r;
+    var css = Math.ceil(r * 2 * PAD), settled = Math.abs(r - lastR) < .01; lastR = r;
     // grow at once, but shrink only when the size has stopped changing: resizing a canvas every frame stutters
     if (Math.abs(css - cssSize) < 2 || (css < cssSize && !settled)) return;
     cssSize = css;
@@ -244,145 +1121,198 @@
     canvas.style.width = css + 'px'; canvas.style.height = css + 'px';
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
-  var lastBlink = 0, blinkAt = 2500;
+  var rotM = new Float32Array(9);
   function frame(now) {
     requestAnimationFrame(frame);
-    var t = (now - t0) / 1000;
-    if (mode === 'seats') {
-      var s = pickSeat();
-      if (s && s !== active) { active = s; speak(s); }
-      var key = null;
-      if (active) {
-        var r = active.querySelector('.seat-slot').getBoundingClientRect();
-        tg.x = r.left + r.width / 2; tg.y = r.top + r.height / 2; tg.r = r.width * 0.46; tg.morph = 1; key = active;
-        if (tg.y < tg.r + 60 || tg.y > innerHeight - tg.r - 10) { tg.r = 26; tg.x = innerWidth - 26 - 22; tg.y = innerHeight - 26 - 22; key = 'park'; }
-        tg.x = Math.max(tg.r + 10, Math.min(innerWidth - tg.r - 10, tg.x));
-        // A seated Cue rides the page itself, so the browser scrolls it in step with its seat and it cannot shake.
-        // It stays fixed to the screen when parked in the corner, or when its seat is pinned (a sticky section):
-        // a pinned seat is one whose place in the document moves while its place on screen does not.
-        var docY = r.top + scrollY;
-        if (key === 'park') ride = false;
-        else if (key !== lastKey) ride = true;
-        else if (Math.abs(docY - lastDocY) > .5) ride = false;
-        else if (scrollY !== lastScroll) ride = true;
-        lastKey = key; lastDocY = docY; lastScroll = scrollY;
+    var t = (now - t0) / 1000, small = innerWidth < 700, dt = Math.min(.05, (now - (lastNow || now)) / 1000);
+    var s = pickSeat();
+    if (s && s !== active) { endQuip(true); active = s; speak(s); }
+    var key = null, want = 0;
+    if (active) {
+      var r = active.querySelector('.seat-slot').getBoundingClientRect();
+      tg.x = r.left + r.width / 2; tg.y = r.top + r.height / 2; tg.r = r.width * 0.46; key = active; want = 1;
+      var docked = false;
+      if (tg.y < tg.r + 72 && r.bottom > 8) { tg.y = tg.r + 72; docked = true; }      // its seat is going up under the nav: Cue waits just below it until the seat has gone
+      else if (tg.y < tg.r + 64 || tg.y > innerHeight - tg.r - 10) {
+        // its seat has scrolled away: on a wide screen Cue waits small in the corner, on a phone it leaves the page clear
+        tg.r = 22; tg.x = innerWidth - 22 - 20; tg.y = innerHeight - 22 - 20; key = 'park'; want = small ? 0 : 1;
       }
-      if (key && key !== curKey) {
-        // a new destination: glide there along a soft arc, easing in and out
-        var dx = st.x - tg.x, dy = st.y - tg.y, dist = Math.hypot(dx, dy), moving = trav && now - trav.t0 < trav.dur;
-        trav = reduce || dist < 2 ? null : { fx: dx, fy: dy, fr: st.r - tg.r, t0: now, dur: Math.max(850, Math.min(1500, 700 + dist * .55)), arc: Math.min(90, dist * .14), ease: moving ? outExpo : inOut };
-        curKey = key;
-      }
-      if (trav) {
-        var p = Math.min(1, (now - trav.t0) / trav.dur), e = trav.ease(p), k = 1 - e;
-        st.x = tg.x + trav.fx * k; st.y = tg.y + trav.fy * k - trav.arc * Math.sin(Math.PI * p); st.r = tg.r + trav.fr * k;
-        if (p >= 1) trav = null;
-      } else { st.x = tg.x; st.y = tg.y; st.r = tg.r; }
-      st.vx = st.x - prevX; st.vy = st.y - prevY;
-      st.morph += (tg.morph - st.morph) * 0.12;
+      // keep the whole canvas (it reaches PAD radii out, for the hats) on screen, or it widens the page on a phone
+      var reach = Math.ceil(tg.r * PAD) + 1;
+      tg.x = Math.max(reach, Math.min(document.documentElement.clientWidth - reach, tg.x));
+      // A seated Cue rides the page itself, so the browser scrolls it in step with its seat and it cannot shake.
+      var docY = r.top + scrollY;
+      if (key === 'park' || docked) ride = false;
+      else if (key !== lastKey) ride = true;
+      else if (Math.abs(docY - lastDocY) > .5) ride = false;
+      else if (scrollY !== lastScroll) ride = true;
+      lastKey = key; lastDocY = docY; lastScroll = scrollY;
     }
+    if (key && key !== curKey) {
+      // a new destination: glide there along a soft arc, easing in and out
+      var dx = st.x - tg.x, dy = st.y - tg.y, dist = Math.hypot(dx, dy), moving = trav && now - trav.t0 < trav.dur;
+      trav = reduce || dist < 2 || shown < .05 ? null : { fx: dx, fy: dy, fr: st.r - tg.r, t0: now, dur: Math.max(850, Math.min(1500, 700 + dist * .55)), arc: Math.min(90, dist * .14), ease: moving ? outExpo : inOut };
+      curKey = key;
+    }
+    if (trav) {
+      var p = Math.min(1, (now - trav.t0) / trav.dur), e = trav.ease(p), k = 1 - e;
+      st.x = tg.x + trav.fx * k; st.y = tg.y + trav.fy * k - trav.arc * Math.sin(Math.PI * p); st.r = tg.r + trav.fr * k;
+      if (p >= 1) {
+        // landed: it settles with a small squash, blinks, opens its eyes wide for a moment, and its mark pops up
+        trav = null; landAt = now; popAt = now + 90; blinkNow(now); nextBlink = now + 1500 + Math.random() * 2500; idle.next = now + 2200 + Math.random() * 2500;
+        if (curKey !== 'park' && (accWant || faceNow().acc)) showAccent(); else accWant = false;
+      }
+    } else { st.x = tg.x; st.y = tg.y; st.r = tg.r; }
+    st.vx = st.x - prevX; st.vy = st.y - prevY;
     prevX = st.x; prevY = st.y;
+    shown += (want - shown) * (reduce ? 1 : .14);
     // gentle bob
-    var bob = reduce || mode !== 'seats' || trav ? 0 : Math.sin(t * 1.3) * 2;
+    var bob = reduce || trav ? 0 : form ? Math.sin(t * 1.1) * Math.max(3, st.r * .1) : Math.sin(t * 1.3) * 2;
+    var roll = form && !reduce ? 4 + Math.sin(t * .7) * 5 + lean * 10 : 0;
     var hp = (now - hopAt) / 480; if (hp >= 0 && hp < 1) bob -= Math.sin(Math.PI * hp) * (1 - hp * .35) * st.r * .32;
+    // life: it breathes, settles when it lands, and now and then nods or tilts its head
+    idleStep(now); fidgetStep(now);
+    var ld = (now - landAt) / 620, nd = (now - nodAt) / 700, press = 0;
+    if (!reduce) {
+      if (ld >= 0 && ld < 1) press += Math.sin(ld * Math.PI * 2.6) * Math.exp(-ld * 4.4) * .15;
+      if (nd >= 0 && nd < 1) press += Math.sin(nd * Math.PI * 2) * (1 - nd) * .05;
+      press += Math.sin(t * 1.9) * .01;
+      tilt += ((idle.type === 'tilt' ? idle.x : 0) - tilt) * Math.min(1, dt * 7);
+      if (!form) roll = tilt;
+    }
+    bob += press * st.r * .85;
     sizeCanvas(st.r);
     var x = st.x - cssSize / 2, y = st.y - cssSize / 2 + bob;
-    if (mode !== 'seats') ride = false;
     if (ride !== riding) { riding = ride; root.style.position = ride ? 'absolute' : 'fixed'; }
     if (ride) { x += scrollX; y += scrollY; }
     // a small squash on every spoken word, so Cue looks like it's talking
     var tk = (now - talkAt) / 170, sq = !reduce && tk >= 0 && tk < 1 ? Math.sin(Math.PI * tk) * .045 : 0;
     root.style.transformOrigin = cssSize / 2 + 'px ' + cssSize / 2 + 'px';
-    var turn = 1;
-    if (spin) {
-      var sp = Math.min(1, (now - spin.t0) / SPIN_MS); turn = Math.cos(inOut(sp) * 2 * Math.PI);
-      if (sp >= .5 && outfit !== spin.to) { wear(spin.to); spin.then(); }
-      face.style.visibility = turn > .05 ? '' : 'hidden';
-      if (sp >= 1) spin = null;
-    }
-    root.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)' + (sq || turn !== 1 ? ' scale(' + (turn * (1 + sq * .6)).toFixed(3) + ',' + (1 - sq).toFixed(3) + ')' : '');
-    // look toward pointer
+    var sc = fx.s * (.6 + .4 * shown);
+    root.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + (sc * (1 + sq * .6 + press * .7)).toFixed(3) + ',' + (sc * (1 - sq - press)).toFixed(3) + ')' + (Math.abs(roll) > .02 ? ' rotate(' + roll.toFixed(2) + 'deg)' : '');
+    root.style.opacity = (fx.a * shown).toFixed(3);
+    root.style.visibility = fx.a * shown < .01 ? 'hidden' : '';
+    canvas.style.filter = fx.b > .05 ? 'blur(' + fx.b.toFixed(1) + 'px)' : '';
+    // the head turns toward the pointer, sways a little on its own, and leans into a glide
     var lx = Math.max(-1, Math.min(1, (mouse[0] - st.x) / 400)), ly = Math.max(-1, Math.min(1, (mouse[1] - st.y) / 400));
     if (gaze && now < gaze.until) { lx = gaze.x; ly = gaze.y; } else gaze = null;
     var lk = gaze ? 1 - Math.pow(.001, 1 / Math.max(1, gaze.ms / 16.7)) : .08;
     lookMouse[0] += (lx - lookMouse[0]) * lk; lookMouse[1] += (ly - lookMouse[1]) * lk;
+    lean += ((trav ? Math.max(-1, Math.min(1, st.vx / 14)) : 0) - lean) * .1;
+    // on the drawn-face looks the head turns less and the eyes do more of the looking, so the face stays clear of the ring
+    var drawn = skinId > 3.5, turn = drawn ? .62 : 1;
+    var yaw = (lookMouse[0] * .5 + lean * .55) * turn + (reduce ? 0 : Math.sin(t * .55) * .14 * turn);
+    var pitch = lookMouse[1] * .32 * turn + (reduce ? 0 : Math.sin(t * .8 + 1) * .04);
+    var shut = faceStep(now, dt, lx, ly) > .5;
+    // a poke: one full turn in 3D; the old outfit sinks into the orb on the way round and the new one grows out
+    if (spin) {
+      var sp = Math.min(1, (now - spin.t0) / (spin.swap ? SWAP_MS : SPIN_MS));
+      if (!spin.swap) { yaw += inOut(sp) * 2 * Math.PI; pitch += Math.sin(Math.PI * sp) * -.18; }
+      if (sp < .5) wearS = 1 - inOut(Math.min(1, sp / .42));
+      else {
+        if (outfit !== spin.to) { outfit = spin.to; spin.then(); }
+        wearS = outBack(Math.min(1, (sp - .5) / .5));
+      }
+      if (sp >= 1) { spin = null; wearS = 1; if (wantWear != null && wantWear !== outfit) don(wantWear); }
+    }
+    var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), spp = Math.sin(pitch);
+    rotM[0] = cy; rotM[1] = 0; rotM[2] = -sy; rotM[3] = sy * spp; rotM[4] = cp; rotM[5] = cy * spp; rotM[6] = sy * cp; rotM[7] = -spp; rotM[8] = cy * cp;
     var speed = trav ? Math.min(1, Math.hypot(st.vx, st.vy) / 30) : 0;
     flowSpeed += (speed - flowSpeed) * .08;
     flow += Math.min(.1, (now - (lastNow || now)) / 1000) * (1 + flowSpeed * 2); lastNow = now;
-    canvas.style.opacity = fx.a; canvas.style.transform = fx.s === 1 ? '' : 'scale(' + fx.s + ')'; canvas.style.filter = fx.b > .05 ? 'blur(' + fx.b.toFixed(1) + 'px)' : '';
-    gl.uniform2f(uni.uRes, canvas.width, canvas.height);
-    gl.uniform1f(uni.uTime, reduce ? 1.0 : flow);
-    gl.uniform1f(uni.uMorph, st.morph);
-    gl.uniform1f(uni.uMelt, st.melt);
-    gl.uniform1f(uni.uR, st.r * dpr);
-    gl.uniform2f(uni.uLook, lookMouse[0], -lookMouse[1]);
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    // face
-    var fs = st.r * 1.25, fa = Math.max(0, (st.morph - .85) / .15) * faceAlpha;
-    var gx = lookMouse[0] * st.r * .12, gy = lookMouse[1] * st.r * .1;   // the face drifts toward the pointer
-    face.style.width = face.style.height = fs + 'px';
-    face.style.transform = 'translate(' + (cssSize / 2 - fs / 2 + gx) + 'px,' + (cssSize / 2 - fs / 2 + gy) + 'px)';
-    face.style.opacity = fa;
-    // hats and headphones stay on the body while the face drifts (the face box is 100 units across fs pixels)
-    if (wearBody.firstChild) {
-      var at = 'translate(' + (-gx * 100 / fs).toFixed(2) + ',' + (-gy * 100 / fs).toFixed(2) + ')';
-      if (at !== wearAt) wearBody.setAttribute('transform', wearAt = at);
+    if (accOn) {
+      // the mark sits up and to the right of the orb, a little further out when Cue is wearing something
+      var as = Math.max(15, st.r * .8), ao = outfit === 'none' ? 0 : .2, pos = Math.round(cssSize / 2 + st.r * (.6 + ao)) + '|' + Math.round(cssSize / 2 - st.r * (1.42 + ao)) + '|' + Math.round(as);
+      if (pos !== accPos) { accPos = pos; pos = pos.split('|'); acc.style.left = pos[0] + 'px'; acc.style.top = pos[1] + 'px'; acc.style.width = acc.style.height = pos[2] + 'px'; }
     }
     hit.style.width = hit.style.height = st.r * 2 + 'px'; hit.style.left = hit.style.top = (cssSize / 2 - st.r) + 'px';
-    if (!reduce && now - lastBlink > blinkAt) { lastBlink = now; blinkAt = 2200 + Math.random() * 3200; root.classList.add('blink'); setTimeout(function () { root.classList.remove('blink'); }, 130); }
+    hit.style.pointerEvents = shown > .5 ? 'auto' : 'none';
+    if (fx.a * shown < .01) return;
+    raysStep(now, dt);
+    gl.uniform2f(uni.uRes, canvas.width, canvas.height);
+    gl.uniform1f(uni.uTime, reduce ? 1.0 : flow);
+    gl.uniform1f(uni.uR, st.r * dpr);
+    gl.uniform1f(uni.uFace, faceAlpha);
+    gl.uniform1f(uni.uBlink, shut ? 1 : 0);
+    gl.uniform1f(uni.uWear, WEAR_ID[outfit] || 0);
+    gl.uniform1f(uni.uWearS, wearS);
+    gl.uniform1f(uni.uForm, form);
+    gl.uniform1f(uni.uSkin, skinId);
+    gl.uniform1f(uni.uEye, shut ? .1 : 1);
+    gl.uniform1f(uni.uVar, skinVar);
+    gl.uniform3f(uni.uInk, inkCol[0], inkCol[1], inkCol[2]);
+    gl.uniform4fv(uni.uF, U);
+    gl.uniformMatrix3fv(uni.uRot, false, rotM);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
-  /* ---------- Outfits: click Cue and it spins round into the next one, then says a line about it ---------- */
-  // drawn in the face's 100-unit box, where Cue's body is a circle of radius 80 around (50,50)
-  var SPIN_MS = 950, OUTFITS = (window.CONTENT && window.CONTENT.buddy.outfits) || [];
-  var WEAR = {
-    phones: { body: '<path d="M-34 50 A84 84 0 0 1 134 50" stroke="#111" stroke-width="8" fill="none"/>' +
-      '<rect x="-47" y="26" width="26" height="52" rx="12" fill="#111"/><rect x="121" y="26" width="26" height="52" rx="12" fill="#111"/>' +
-      '<rect x="-42" y="35" width="5" height="34" rx="2.5" fill="#fff" opacity=".28"/><rect x="137" y="35" width="5" height="34" rx="2.5" fill="#fff" opacity=".28"/>' },
-    shades: { face: '<path d="M20 41 L-27 35 M80 41 L127 35" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>' +
-      '<rect x="18" y="33" width="30" height="25" rx="10" fill="#111"/><rect x="52" y="33" width="30" height="25" rx="10" fill="#111"/>' +
-      '<path d="M47 41 Q50 38 53 41" stroke="#111" stroke-width="3.5" fill="none"/>' +
-      '<path d="M24 41 l8 -3 M58 41 l8 -3" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>' },
-    beret: { body: '<path d="M52 -47 l5 -12" stroke="#111" stroke-width="5" stroke-linecap="round"/>' +
-      '<ellipse cx="40" cy="-20" rx="68" ry="27" transform="rotate(-9 40 -20)" fill="#111"/>' +
-      '<path d="M-14 -6 Q46 12 104 -14" stroke="#fff" stroke-width="2.5" fill="none" opacity=".22" stroke-linecap="round"/>' }
-  };
-  function wear(id) {
-    outfit = id; var w = WEAR[id] || {};
-    wearFace.innerHTML = w.face || '';
-    wearBody.innerHTML = w.body || '';
+  /* ---------- Outfits: click Cue and it turns right round in 3D into the next one, then says a line about it ---------- */
+  var SPIN_MS = 1250, SWAP_MS = 520, OUTFITS = (window.CONTENT && window.CONTENT.buddy.outfits) || [];
+  var WEAR_ID = { none: 0, phones: 1, beret: 2, headset: 3, hardhat: 4, goggles: 5, gradcap: 6 };
+  var wantWear = null;
+  function don(id) {
+    if (WEAR_ID[id] == null) id = 'none';
+    wantWear = id;
+    if (spin || id === outfit) return;
+    if (reduce) { outfit = id; return; }
+    spin = { t0: performance.now(), to: id, then: function () {}, swap: true };        // arriving at a seat: a quick swap, the face stays on you
   }
   function poke() {
-    if (mode !== 'seats' || spin || !active || !OUTFITS.length) return;
+    if (spin || !active || !OUTFITS.length) return;
+    wantWear = null;
     var next = OUTFITS[(OUTFITS.map(function (o) { return o.id; }).indexOf(outfit) + 1) % OUTFITS.length];
-    var say = active.querySelector('.seat-say'), turn = say.turn = (say.turn || 0) + 1;
-    // Cue says the outfit's line where it sits, then the seat's own line comes back (unless it was poked again meanwhile)
-    function talk() {
-      look(next.look); Sound.pop(); setLine(say, next.say);
-      sayLine(say).then(function () {
-        setTimeout(function () {
-          if (say.turn !== turn) return;
-          setLine(say, say.dataset.line); showAll(say); look(active ? active.dataset.look : 'normal');
-        }, 2600);
-      });
-    }
-    if (reduce) { wear(next.id); talk(); return; }
-    spin = { t0: performance.now(), to: next.id, then: talk }; hopAt = spin.t0; Sound.whoosh(SPIN_MS / 1000);
+    // Cue only ever says its section's line, so an outfit change is silent: a new face for a moment, then back
+    function settle() { look(next.look); Sound.pop(); setTimeout(function () { if (!spin) look(active ? active.dataset.look : 'normal'); }, 2200); }
+    if (reduce) { outfit = next.id; settle(); return; }
+    spin = { t0: performance.now(), to: next.id, then: settle }; hopAt = spin.t0; Sound.whoosh(SPIN_MS / 1000);
   }
+  // say the line Cue is sitting next to again (used when the voice is switched on or changed)
+  function replay() {
+    if (quipNow && performance.now() - quipAt < 700) return;   // the tap that unlocked the voice was a click on Cue: its quip keeps the floor
+    endQuip();
+    if (!active) return;
+    var say = active.querySelector('.seat-say');
+    if (say) { setLine(say, say.dataset.line); sayLine(say); }
+  }
+  // Cue's looks: a shape (orb or ghost) and a fill. The first four have the drawn face: a dark heart inside a slowly
+  // turning ring of colour (Aura, and a quieter blue one), and a glass bubble (dark, and a pale pearl with ink eyes).
+  var LOOKSETS = [
+    { id: 'aura', label: 'Aura', form: 0, skin: 4, v: 0, face: 'aura' },
+    { id: 'bubble', label: 'Bubble', form: 0, skin: 5, v: 0, face: 'bubble', ink: [1, .985, .93] }
+  ], styleId = '';
+  function style(id, keep) {
+    var s = LOOKSETS.filter(function (x) { return x.id === id; })[0] || LOOKSETS[0];
+    styleId = s.id; form = s.form; skinId = s.skin; skinVar = s.v || 0;
+    faceKind = s.face || 'aura'; inkCol = s.ink || [1, 1, 1]; glowAmt = s.glow == null ? 1 : s.glow;
+    if (keep !== false) try { localStorage.setItem('cue-look', s.id); } catch (e) {}
+    return s.id;
+  }
+  // someone with no saved choice gets the first look (Aura); nothing is stored until they pick one
+  style(LOOKSETS[0].id, false);
+  (function () {
+    var q = /[?&]cue=([\w-]+)/.exec(location.search), saved = null;
+    try { saved = localStorage.getItem('cue-look'); } catch (e) {}
+    if (q || saved) style(q ? q[1] : saved);
+  })();
   window.Cue = {
     init: function () {
       root = document.createElement('div'); root.className = 'buddy'; root.setAttribute('aria-hidden', 'true');
       if (!initGL()) return false;
+      // the rays lie under the orb, so its glow (and anything it wears) covers their inner ends
+      rays.cv = document.createElement('canvas'); rays.ctx = rays.cv.getContext('2d');
+      if (rays.ctx) { rays.cv.className = 'buddy-rays'; root.appendChild(rays.cv); rayInk(); }
       root.appendChild(canvas);
-      face = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      face.setAttribute('viewBox', '0 0 100 100'); face.setAttribute('class', 'buddy-face'); face.style.opacity = 0;   // no face until the first frame says so
-      face.innerHTML = '<g class="feat"></g><g class="wear-face"></g><g class="wear-body"></g>';
-      wearFace = face.querySelector('.wear-face'); wearBody = face.querySelector('.wear-body');
-      root.appendChild(face);
       hit = document.createElement('div'); hit.className = 'buddy-hit'; root.appendChild(hit);
-      hit.setAttribute('title', 'Click me'); hit.addEventListener('click', poke);
-      document.body.appendChild(root);
+      hit.setAttribute('aria-label', 'Cue. Click for a new outfit and a line.'); hit.addEventListener('click', function () { poke(); quip(); });
+      acc = document.createElement('div'); acc.className = 'buddy-acc'; root.appendChild(acc);
+      var css = document.createElement('style'); css.textContent = ACC_CSS; document.head.appendChild(css);
+      (function () { var layer = document.createElement('div'); layer.className = 'buddy-layer'; layer.appendChild(root); document.body.appendChild(layer); })();
+      var pill = document.createElement('button');
+      pill.type = 'button'; pill.className = 'voice-pill';
+      pill.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>' +
+        (matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click') + ' to turn on Cue\'s voice';
+      document.body.appendChild(pill);
       look('normal');
       seats = [].slice.call(document.querySelectorAll('.seat'));
       seats.forEach(prepSeat);
@@ -392,10 +1322,18 @@
     },
     set: function (o) { Object.assign(st, o); Object.assign(tg, o); },
     fx: function (o) { Object.assign(fx, o); },
+    rescan: function () { seats = [].slice.call(document.querySelectorAll('.seat')); seats.forEach(prepSeat); },
+    blink: function (slow) { blinkNow(performance.now(), !!slow); },
     gaze: function (x, y, ms, hold) { gaze = { x: x, y: y, ms: ms || 380, until: performance.now() + (hold || 4000) }; },
-    hop: function () { if (!reduce) hopAt = performance.now(); },
-    mode: function (m) { mode = m; root.style.zIndex = m === 'intro' ? 71 : ''; if (m === 'seats') { active = null; curKey = 'intro'; } },
-    look: look,
+    hop: function () { if (!reduce) { hopAt = performance.now(); popAt = hopAt + 60; } },
+    wear: function (id) { outfit = WEAR_ID[id] != null ? id : 'none'; },
+    poke: poke, don: don, tell: tell, at: function () { return active; }, replay: replay, style: style, styles: LOOKSETS, currentStyle: function () { return styleId; },
+    look: look, expression: function () { return expr; }, expressions: EXPRESSIONS,
+    accent: function (kind, hold) { showAccent(kind, hold); }, quip: quip,
+    // rays('sun') sets the marks round the orb until Cue moves to another seat (which brings its own); rays() reads them
+    rays: function (kind) { return arguments.length ? setRays(kind) : rays.kind; }, raysKinds: RAY_KINDS,
+    // fidget(true): eyes open, looking about, until fidget(false). Safe before init, and to call twice.
+    fidget: fidget,
     setLine: setLine, sayLine: sayLine,
     faceAlpha: function (v) { faceAlpha = v; },
     state: st

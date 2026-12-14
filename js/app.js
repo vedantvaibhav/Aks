@@ -20,43 +20,206 @@
   }
   function progress(el) { var r = el.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight), 0, 1); }
 
+
   /* ---------- Fill text ---------- */
+  var ROOT = d.body.dataset.root || '';                       // '' at the top level, '../' inside case-studies/ and lab/
   $$('[data-c]').forEach(function (el) { var v = get(el.dataset.c); if (v != null) el.textContent = v; });
   if (page === 'home') { d.title = C.meta.title; $('meta[name=description]').setAttribute('content', C.meta.description); }
-  $$('[data-mail]').forEach(function (a) { a.href = 'mailto:' + C.person.email; });
+  var mail = 'mailto:' + C.person.email;
+  var cvHref = C.person.cv ? ROOT + C.person.cv : mail + '?subject=' + encodeURIComponent('Could you send me your CV?');
+  $$('[data-mail]').forEach(function (a) { a.href = mail; });
   $$('[data-linkedin]').forEach(function (a) { a.href = C.person.linkedin; });
+  $$('[data-cv]').forEach(function (a) { a.href = cvHref; a.title = C.tips.cv; if (C.person.cv) a.setAttribute('download', ''); });
+  $$('[data-tip]').forEach(function (a) { if (C.tips[a.dataset.tip]) a.title = C.tips[a.dataset.tip]; });
+
+  $$('[data-portrait]').forEach(function (img) { if (M && M.portrait) img.src = ROOT + M.portrait; });
+  // the hero's tenure line (each figure set in ink, its words in grey) and its row of credentials
+  var hhY = $('[data-hh-years]'), HH = C.heroHead;
+  if (HH && hhY) hhY.innerHTML = HH.years.map(function (y) { return '<span>' + esc(y[0]) + '</span>' + esc(y[1]); }).join(' ');
+  var netEl = $('[data-edu-net]'), NET = C.education && C.education.internet;
+  if (netEl && NET) netEl.innerHTML = '<h3>' + esc(NET.title) + '</h3><div><p>' + esc(NET.text) + '</p><ul>' + NET.tags.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+  else if (netEl) netEl.hidden = true;
+
+  /* ---------- Nav: on hover each button's icon rolls away and a second one rolls in ---------- */
+  var ALT = {
+    home: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2.1 1.7 7.3V13a.8.8 0 0 0 .8.8h3.7V10h3.6v3.8h3.7a.8.8 0 0 0 .8-.8V7.3z"/></svg>',
+    sound: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 6.6v2.8M6.3 4v8M9.7 5.6v4.8M13 7v2"/></svg>',
+    menu: '<svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.6" cy="8" r="1.35"/><circle cx="8" cy="8" r="1.35"/><circle cx="12.4" cy="8" r="1.35"/></svg>'
+  };
+  $$('.nav-btn').forEach(function (b) {
+    var k = b.hasAttribute('data-menu') ? 'menu' : b.hasAttribute('data-sound-toggle') ? 'sound' : 'home';
+    b.innerHTML = '<span class="ico"><span class="a">' + b.innerHTML + '</span><span class="b">' + ALT[k] + '</span></span>';
+  });
+
+  // the CV, always one tap away at the top right
+  if (C.person.cv && $('.nav')) {
+    var cvTop = d.createElement('a');
+    cvTop.className = 'nav-cv'; cvTop.href = cvHref; cvTop.title = C.tips.cv; cvTop.setAttribute('download', '');
+    cvTop.innerHTML = '<span class="long">Download </span>CV<span class="ico"><span class="a">&darr;</span><span class="b">&darr;</span></span>';
+    d.body.appendChild(cvTop);
+  }
 
   /* ---------- Menu ---------- */
-  var menuItems = [['Home', 'index.html'], ['Work', 'index.html#work'], ['Films', 'films.html'], ['Chapters', 'index.html#about'], ['Explore', 'index.html#explore'], ['Contact', 'mailto:' + C.person.email]];
+  function href(h) { return page === 'home' ? h.replace(/^index\.html(?=#)/, '') : ROOT + h; }
+  var here = location.pathname;
   var sheet = $('[data-menu-sheet]');
-  sheet.innerHTML = '<div><ol>' + menuItems.map(function (m, i) {
-    var cur = (page === 'films' && m[0] === 'Films') || (page === 'home' && m[0] === 'Home');
-    return '<li><a href="' + m[1] + '"' + (cur ? ' aria-current="page"' : '') + ' style="transition-delay:' + (i * 40) + 'ms"><span>0' + (i + 1) + '</span>' + m[0] + '</a></li>';
-  }).join('') + '</ol><div class="socials"><a href="' + C.person.linkedin + '" target="_blank" rel="noopener">LinkedIn &#8599;</a><a href="mailto:' + C.person.email + '">Email &#8599;</a><span>' + esc(C.person.location) + '</span></div></div>';
+  sheet.innerHTML = '<div><ol>' + C.nav.map(function (m, i) {
+    var cur = (page === 'home' && i === 0) || (/case-studies/.test(here) && m.href === 'case-studies.html') || (/\/lab/.test(here) && m.href === 'lab.html');
+    var at = m.cv ? 'href="' + esc(cvHref) + '"' + (C.person.cv ? ' download' : '') + ' title="' + esc(C.tips.cv) + '"' : 'href="' + href(m.href) + '"';
+    return '<li><a ' + at + (cur ? ' aria-current="page"' : '') + ' style="transition-delay:' + (i * 40) + 'ms"><span>0' + (i + 1) + '</span>' + esc(m.label) + '</a></li>';
+  }).join('') + '</ol><div class="socials"><a href="' + C.person.linkedin + '" target="_blank" rel="noopener">LinkedIn &#8599;</a><a href="' + mail + '">Email &#8599;</a><span>' + esc(C.person.location) + '</span></div></div>';
   var menuBtn = $('[data-menu]');
-  function menu(open) { sheet.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', String(open)); if (open) Sound.pop(); else Sound.tick(); }
+  function menu(open) { sheet.classList.toggle('open', open); html.classList.toggle('menu-open', open); menuBtn.setAttribute('aria-expanded', String(open)); if (open) Sound.pop(); else Sound.tick(); }
   menuBtn.addEventListener('click', function () { menu(!sheet.classList.contains('open')); });
   sheet.addEventListener('click', function (e) { if (e.target.closest('a')) menu(false); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheet.classList.contains('open')) menu(false); });
 
-  /* ---------- Sound toggles ---------- */
-  $$('.nav [data-sound-toggle]').forEach(function (b) { b.setAttribute('aria-pressed', String(Sound.on)); b.addEventListener('click', function () { Sound.set(!Sound.on); }); });
+  /* ---------- How the phrases that matter are marked in the introduction, while it is being chosen ---------- */
+  var MARKS = [['mix', 'Yellow and violet']];
+  function markSet(id) {
+    if (!MARKS.some(function (m) { return m[0] === id; })) id = MARKS[0][0];
+    html.dataset.mark = id;
+    try { localStorage.setItem('aks-mark', id); } catch (e) {}
+  }
+  (function () {
+    var q = /[?&]mark=(\w+)/.exec(location.search), saved = null;
+    try { saved = localStorage.getItem('aks-mark'); } catch (e) {}
+    markSet(q ? q[1] : saved || MARKS[0][0]);
+  })();
+
+  /* ---------- Sound: off until the visitor turns it on; captions always show.
+     While Cue's voice and look are still being chosen, the sound button opens a short list of the candidates. ---------- */
+  var sndBtn = $('.nav [data-sound-toggle]'), pop = $('[data-voice-pop]');
+  if (pop && Voice.list.length < 2 && (!window.Cue || Cue.styles.length < 2)) pop = null;
+  function soundLabel() {
+    sndBtn.setAttribute('aria-pressed', String(Sound.on));
+    if (!pop) return;
+    $$('[data-voice]', pop).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.voice ? Sound.on && b.dataset.voice === Voice.id : !Sound.on)); });
+    $$('[data-style]', pop).forEach(function (b) { b.setAttribute('aria-pressed', String(window.Cue && b.dataset.style === Cue.currentStyle())); });
+    $$('[data-mark]', pop).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mark === html.dataset.mark)); });
+  }
+  function popOpen(open) { pop.hidden = !open; sndBtn.setAttribute('aria-expanded', String(open)); }
+  if (pop) {
+    pop.innerHTML = '<p>Cue\'s voice</p><button type="button" data-voice="">Off</button>' +
+      Voice.list.map(function (v, i) { return '<button type="button" data-voice="' + esc(v.id) + '"><b>' + (i + 1) + '</b>' + esc(v.label) + '</button>'; }).join('') +
+      (window.Cue ? '<p>Cue\'s look</p>' + Cue.styles.map(function (s) { return '<button type="button" data-style="' + s.id + '">' + esc(s.label) + '</button>'; }).join('') : '') +
+      '<small>Here while the voice and look are being chosen.</small>';
+    sndBtn.addEventListener('click', function (e) { e.stopPropagation(); popOpen(pop.hidden); });
+    pop.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.mark) { markSet(b.dataset.mark); Sound.tick(); }
+      else if (b.dataset.style) { Cue.style(b.dataset.style); Sound.pop(); }
+      else if (!b.dataset.voice) Sound.set(false);
+      else { Voice.use(b.dataset.voice); if (Sound.on) Cue.replay(); else Sound.set(true); }
+      soundLabel();
+    });
+    d.addEventListener('click', function () { if (!pop.hidden) popOpen(false); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { popOpen(false); sndBtn.focus(); } });
+  } else sndBtn.addEventListener('click', function () { Sound.set(!Sound.on); });
+  d.addEventListener('sound-change', soundLabel);
+
+  // Cue says hello from the middle of the page on every load, and it always introduces him. Someone back for a new visit
+  // then hears "you're back" at the first screen, in place of the Aristotle line.
+  var stage = $('[data-intro]'), back = false;
+  try {
+    back = !!localStorage.getItem('akshaanVisited') && !sessionStorage.getItem('aks-visit');
+    localStorage.setItem('akshaanVisited', '1'); sessionStorage.setItem('aks-visit', '1');
+  } catch (e) {}
+  if (back) { var headSay = $('.hero-head .seat-say'); if (headSay && C.buddy.lines.heroBack) headSay.textContent = C.buddy.lines.heroBack; }
+  var introOn = !!stage && html.classList.contains('intro-on');
+  if (introOn) html.classList.add('hello');           // the page's script is up: the head's 30-second safety stands down
+  if (stage && !introOn) { stage.parentNode.removeChild(stage); stage = null; }
 
   /* ---------- Cue ---------- */
   var cueOk = window.Cue && Cue.init();
+  if (stage && !cueOk) { stage.parentNode.removeChild(stage); stage = null; introOn = false; }
+  soundLabel();
 
   /* ---------- Reveal ---------- */
   function revealAll() { $$('.reveal').forEach(function (el, i) { setTimeout(function () { el.classList.add('in'); }, i * 50); }); }
 
   /* ---------- Smooth scroll: wheel input eases toward its target (lerp .085, like the reference) ---------- */
+  var glideTo = function (y) { scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); };
+  var wheelGuards = [], pinStops = [];         // pinStops: where each screen-holding section starts and ends, so free scrolling stops at its edge                                // sections that take the wheel while they are being read: each returns true when it used the event
+  // A detent: one step per scroll gesture. It swallows the rest of that gesture (its momentum decays); a fresh, stronger
+  // swipe starts a new step. Returns 0 while swallowing, or +1 / -1 for a step.
+  function Detent(flow) {
+    var acc = 0, lockUntil = 0, stepAt = 0, lastAbs = 0, lastAt = 0, liveUntil = 0, heldUntil = 0;
+    function step(dy, e) {
+      // timed by when the wheel moved, not when the page got round to hearing about it, so a slow frame cannot split one
+      // swipe into two
+      var real = performance.now(), now = e && e.timeStamp > 0 && Math.abs(e.timeStamp - real) < 4000 ? e.timeStamp : real, a = Math.abs(dy);
+      if (flow) {
+        // `flow`: keep scrolling and it keeps stepping, about four stops a second. A hand that is still on the wheel
+        // or the trackpad shows as movement that starts, grows or arrives in notches; a flick dying away only shrinks,
+        // so its tail never turns the thing a second time.
+        var gap = now - lastAt, fresh = gap > 180;
+        if (fresh || (a > lastAbs && a >= 4) || (gap > 70 && a >= 30 && a >= lastAbs)) liveUntil = now + 160;
+        if (fresh) acc = 0;
+        lastAt = now; lastAbs = a;
+        if (now < lockUntil || now > liveUntil) return 0;
+        acc += dy;
+        if (Math.abs(acc) < (now - stepAt < 700 ? 44 : 18)) return 0;
+        var sg = acc > 0 ? 1 : -1; acc = 0; stepAt = now; lockUntil = now + 450;
+        return sg;
+      }
+      var gapN = now - lastAt; lastAt = now;
+      if (now < lockUntil) {
+        var surge = (Math.abs(dy) > lastAbs * 1.6 + 4 && now - stepAt > 380) || (Math.abs(dy) >= 50 && Math.abs(dy) >= lastAbs && gapN > 45 && now - stepAt > 620);
+        lastAbs = Math.abs(dy);
+        // heldUntil is the same hold on the page's own clock: when frames run slow the wheel's timestamps fall behind, and
+        // the tail of a swipe must still count as that swipe
+        if (!surge) { lockUntil = Math.max(lockUntil, now + 140); heldUntil = real + 160; return 0; }
+        acc = 0;
+      }
+      lastAbs = Math.abs(dy); acc += dy;
+      if (Math.abs(acc) < 18) return 0;
+      var sgn = acc > 0 ? 1 : -1; acc = 0; stepAt = now; lockUntil = now + 620;
+      return sgn;
+    }
+    // still settling the last step (or, with `flow`, still inside the tail of the flick that made it)
+    step.busy = function () { var now = performance.now(); return now < lockUntil || now < heldUntil || (!!flow && now > liveUntil && now - lastAt < 140); };
+    step.hold = function () { acc = 0; stepAt = performance.now(); lockUntil = stepAt + 620; };   // swallow the rest of the gesture that brought us here
+    return step;
+  }
+  // One stop per swipe through a section that holds the screen: `count` stops, `cur()` the one showing, `go(n)` moves to
+  // stop n. Arriving in the section ends the swipe that brought you there; past the last stop, or above the first, the
+  // page carries on.
+  function stepThrough(sec, count, cur, enabled, go, flow) {
+    var det = Detent(flow), inside = false, outAt = -1e9, fromBelow = false;
+    pinStops.push(function () { if (!enabled()) return null; var t = sec.getBoundingClientRect().top + scrollY; return [t, t + sec.offsetHeight - innerHeight]; });
+    wheelGuards.push(function (dy, e) {
+      if (!enabled()) return false;
+      var top = sec.getBoundingClientRect().top + scrollY, span = sec.offsetHeight - innerHeight, y = scrollY - top;
+      if (y < -2 || y > span + 2) { inside = false; outAt = performance.now(); fromBelow = y > span + 2; return false; }
+      if (!inside) { inside = true; if (performance.now() - outAt < 250 && (y < span * .5 ? dy > 0 : dy < 0)) { det.hold(); glideTo(top + (dy > 0 ? 0 : span)); return true; } }
+      var i = cur();
+      // at either end, heading out: the swipe that brought it here is still swallowed; a fresh one lets the page go on
+      if ((dy > 0 && i === count - 1 && y >= span - 2) || (dy < 0 && i === 0 && y <= 2)) return det.busy() ? !det(dy, e) : false;
+      var st = det(dy, e);
+      if (st < 0 && fromBelow) { fromBelow = false; go(0, top, span); }          // on the way back up it is not read again stop by stop: one swipe takes it to its start
+      else if (st) { if (st > 0) fromBelow = false; go(Math.max(0, Math.min(count - 1, i + st)), top, span); }
+      return true;
+    });
+  }
+  // the feel of landing somewhere: a tick (with sound on), a short buzz where the device allows it, a small give
+  var landAt = 0;
+  function landed(el) {
+    var now = performance.now(); if (now - landAt < 140) return; landAt = now;      // one arrival at a time: a long jump across the page is not a drum roll
+    Sound.tick();
+    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
+    if (el) { el.classList.remove('settle'); void el.offsetWidth; el.classList.add('settle'); }
+  }
   function smoothScroll() {
     if (reduce || matchMedia('(pointer: coarse)').matches) return;
     var target = scrollY, cur = scrollY, running = false, last = 0;
     function maxY() { return d.documentElement.scrollHeight - innerHeight; }
     function kick() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); } }
+    glideTo = function (y) { if (!running) cur = scrollY; target = clamp(y, 0, maxY()); kick(); };
     function step(now) {
-      var dt = Math.min(.05, (now - last) / 1000); last = now;
-      cur += (target - cur) * (1 - Math.exp(-.085 * 60 * dt));
+      var dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
+      cur += (target - cur) * (1 - Math.exp(-.13 * 60 * dt));
       if (Math.abs(target - cur) < .4) { cur = target; running = false; }
       scrollTo(0, cur);
       if (running) requestAnimationFrame(step);
@@ -67,8 +230,11 @@
       var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
       if (Math.abs(e.deltaX) > Math.abs(dy)) return;
       e.preventDefault();
+      for (var gi = 0; gi < wheelGuards.length; gi++) if (wheelGuards[gi](dy, e)) return;
       if (!running) cur = target = scrollY;
-      target = clamp(target + dy * .9, 0, maxY());
+      var nt = clamp(target + dy * .9, 0, maxY());
+      for (var pi = 0; pi < pinStops.length; pi++) { var pb = pinStops[pi](); if (!pb) continue; if (cur < pb[0] - 2 && nt > pb[0]) nt = pb[0]; else if (cur > pb[1] + 2 && nt < pb[1]) nt = pb[1]; }
+      target = nt;
       kick();
     }, { passive: false });
     addEventListener('scroll', function () { if (!running) cur = target = scrollY; }, { passive: true });
@@ -106,29 +272,155 @@
 
   smoothScroll();
 
+
   /* ---------- Hover ticks on things you can press (mouse only) ---------- */
   d.addEventListener('pointerover', function (e) {
     if (e.pointerType !== 'mouse') return;
-    var el = e.target.closest && e.target.closest('.nav-btn, .btn-chrome, .card, .film, .ring-ctrl button, .chap-ctrl button, .menu li a, .article-card, .link-arrow');
+    var el = e.target.closest && e.target.closest('.nav-btn, .nav-cv, .btn-chrome, .card, .film, .helix-open, .menu li a, .article-card, .link-arrow, .pill-link, a.cs-card, .scard, .show-dots button, .cx-arrows button, .cx-ticks button, .rl-view, .lb-open');
     if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
     Sound.tick();
   });
+
+  /* ---------- Cue's hello: it pops up in the middle of the page and says nothing yet. It asks first: "Unlock voice" or
+     "Continue without it". With the voice, it says who it is and who Akshaan is, out loud, then heads for its seat.
+     Without, it goes straight to its last line ("This is Akshaan...") in writing only, and the site stays quiet.
+     Scrolling cuts the whole thing short. ---------- */
+  function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+  function hello() {
+    return new Promise(function (res) {
+      var say = $('.seat-say', stage), who = $('.who'), lines = C.buddy.intro, over = false;
+      var token = 0, at = -1, safety, box = null, picked = false;
+      function skipKey(e) {
+        if (e.target && e.target.closest && e.target.closest('.intro-ask') && e.key !== 'Escape') return;   // Space and Enter press the buttons
+        if (/^(ArrowDown|ArrowUp|PageDown|PageUp|Space| |End|Home|Escape)$/.test(e.key)) end();
+      }
+      function end() {
+        if (over) return; over = true;
+        try { localStorage.setItem('aks-hello', '1'); } catch (e) {}          // the hello is for the first visit only
+        removeEventListener('wheel', end); removeEventListener('touchmove', end); removeEventListener('keydown', skipKey);
+        d.removeEventListener('voice-unlocked', again);
+        clearTimeout(safety);
+        Voice.stop();
+        html.classList.remove('asking');
+        stage.classList.add('leave');                    // its seat closes, so Cue sets off for the one in the hero
+        setTimeout(function () { if (stage.parentNode) stage.parentNode.removeChild(stage); }, 600);
+        res();
+      }
+      function arm(ms) { clearTimeout(safety); safety = setTimeout(end, ms); }
+      // say the lines from `from` on; starting again (a newer token) quietly drops the older run
+      function play(from) {
+        var tok = ++token;
+        (function next(i) {
+          if (over || tok !== token) return;
+          if (i >= lines.length) { wait(html.classList.contains('voice-held') ? 4500 : Sound.on ? 1100 : 1900).then(function () { if (tok === token) end(); }); return; }
+          at = i;
+          if (i === lines.length - 1) {                    // "this is Akshaan": he appears, Cue looks his way
+            if (who) who.classList.add('in'); Cue.gaze(-.9, -.55, 420, 2600); Cue.look('proud');
+            // and what he is fades in under his name as Cue gets to saying it (the second sentence)
+            var roleAt = setInterval(function () {
+              var on = say.querySelectorAll('.w.on').length;
+              if (over || tok !== token || on >= 4) { clearInterval(roleAt); if (who && !over && tok === token) who.classList.add('role-in'); }
+            }, 60);
+          }
+          Cue.tell(say, lines[i]).then(function () { if (tok === token) wait(90).then(function () { next(i + 1); }); });
+        })(from);
+      }
+      function again() { if (!over && at >= 0) { arm(20000); play(0); } }
+      // a label whose letters roll up and round, one after another, when the button is pointed at
+      function roll(text) {
+        var row = text.split('').map(function (ch, i) { return '<i style="--i:' + i + '">' + (ch === ' ' ? '&nbsp;' : esc(ch)) + '</i>'; }).join('');
+        return '<span class="roll" aria-hidden="true"><span>' + row + '</span><span>' + row + '</span></span>';
+      }
+      // the question, under Cue, once it has appeared: nothing is said or written until one of the two is chosen
+      function ask() {
+        box = d.createElement('div'); box.className = 'intro-ask';
+        box.innerHTML = '<button type="button" class="ask-yes"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>' + roll('Unlock voice') + '</button>' +
+          '<button type="button" class="ask-no">' + roll('Continue without it') + '</button>';
+        box.firstChild.setAttribute('aria-label', 'Unlock voice'); box.lastChild.setAttribute('aria-label', 'Continue without it');
+        stage.appendChild(box); stage.classList.add('asking'); html.classList.add('asking');
+        requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('in'); }); });
+        // while it waits Cue is awake: eyes open, looking about, blinking, a small something now and then (Cue.fidget)
+        if (Cue.fidget) { Cue.look('awake'); Cue.fidget(true); }
+        else {
+          Cue.look('neutral');
+          var looks = [[-.7, -.15], [.7, -.1], [0, .6], [0, 0], [.5, .35], [-.45, .3], [0, 0]], li = 0;
+          (function lookAbout() {
+            if (over || picked) return;
+            var g = looks[li++ % looks.length];
+            Cue.gaze(g[0], g[1], 420, 1500);
+            if (li % 2 && Cue.blink) setTimeout(function () { if (!over && !picked) Cue.blink(li % 4 === 1); }, 620);
+            setTimeout(lookAbout, 1250);
+          })();
+        }
+        box.firstChild.addEventListener('click', function () { pick(true); });
+        box.lastChild.addEventListener('click', function () { pick(false); });
+      }
+      function pick(voice) {
+        if (over || picked) return; picked = true;
+        if (Cue.fidget) Cue.fidget(false);
+        box.classList.remove('in');
+        setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); stage.classList.remove('asking'); html.classList.remove('asking'); }, 220);
+        if (voice) { if (Sound.on) Sound.unlock(); else Sound.set(true); }      // the click is what lets the browser play it
+        else if (Sound.on) Sound.set(false);
+        arm(20000);
+        wait(260).then(function () { if (!over) play(voice ? 0 : lines.length - 1); });
+      }
+      addEventListener('wheel', end, { passive: true }); addEventListener('touchmove', end, { passive: true }); addEventListener('keydown', skipKey);
+      d.addEventListener('voice-unlocked', again);
+      scrollTo(0, 0);
+      Cue.fx({ a: 0, s: .4 });
+      var set = window.VOICE && VOICE.lines && VOICE.lines[Voice.id];
+      lines.forEach(function (l) { var v = set && set[l]; if (v) { var a = new Audio(); a.preload = 'auto'; a.src = ROOT + v.src; } });
+      wait(120).then(function () {
+        if (over) return;
+        Cue.hop(); Sound.sparkle();
+        tween(800, outExpo, function (e) { Cue.fx({ a: e, s: .4 + .6 * e }); });
+        return wait(520);
+      }).then(function () {
+        if (over) return;
+        // the question is asked once in a sitting: on a reload Cue introduces him straight away, aloud if the voice is on
+        var asked = false; try { asked = !!localStorage.getItem('aks-hello'); } catch (e) {}
+        if (asked) { picked = true; arm(20000); wait(260).then(function () { if (!over) play(Sound.on ? 0 : lines.length - 1); }); }
+        else ask();
+      });
+    });
+  }
+  // once the browser lets the voice play, Cue says the line it is sitting next to (the hello handles its own)
+  d.addEventListener('voice-unlocked', function () { if (cueOk && !html.classList.contains('intro-on')) Cue.replay(); });
+  var started = (introOn ? hello() : Promise.resolve()).then(function () {
+    var hadHello = introOn;
+    html.classList.remove('intro-on'); html.classList.add('ready');
+    if (hadHello || !cueOk || reduce) return;
+    // no hello this time: Cue just pops in at its seat
+    Cue.fx({ a: 0, s: .5 });
+    setTimeout(function () { Cue.hop(); Sound.pop(); tween(700, outExpo, function (e) { Cue.fx({ a: e, s: .5 + .5 * e }); }); }, 350);
+  });
+
   if (page === 'home') home();
+  // Back (or Forward) returns to where the page was left, without the hello: remember the place on the way out
+  addEventListener('pagehide', function () { try { sessionStorage.setItem('aks-y:' + location.pathname, String(Math.round(scrollY))); } catch (e) {} });
+  (function () {
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (!nav || nav.type !== 'back_forward') return;
+    var y = 0; try { y = +sessionStorage.getItem('aks-y:' + location.pathname) || 0; } catch (e) {}
+    if (y) requestAnimationFrame(function () { requestAnimationFrame(function () { scrollTo(0, y); }); });
+  })();
   if (page === 'films') films();
-  html.classList.add('ready');
+  if (page === 'sub') started.then(revealAll);
   groupReveal(page === 'home'
-    ? '.launched .kicker, .ring-ctrl, .launched-foot, .statement .article-card, .clients h4, .chapters .kicker, .chap-text, .chap-ctrl, .reel-cap, .explore .kicker, .explore .head, .cards > .card, .closing > h2, .closing > p, .foot'
-    : '.fsec-head, .fgrid > .film, .series > h3, .series > p, .closing > h2, .closing > p, .foot');
+    ? '.show-stage, .show-cap, .grid-note, .sec-head > div:first-child, .work-brands, .series-grid > .scard, .series-sec .more, .sf-main, .sf-side'
+    : page === 'films' ? '.fsec-head, .fgrid > .film, .series > h3, .series > p, .closing > h2, .closing > p, .foot'
+      : '.cs-hero > *:not(.seat), .cs-section > *:not(.seat), .cs-foot > *, .foot');
 
   /* =================================================================== HOME */
   function home() {
-    /* Stats */
-    $('[data-stats]').innerHTML = C.hero.stats.map(function (s) { return '<li><span>' + esc(s.label) + '</span><b data-count="' + esc(s.value) + '">' + esc(s.value) + '</b></li>'; }).join('');
-    function countUp() {
-      $$('[data-count]').forEach(function (b, k) {
+    function mod(a, n) { return ((a % n) + n) % n; }
+    /* Numbers count up as they arrive */
+    function countUp(els) {
+      els.forEach(function (b, k) {
         var raw = b.dataset.count, m = raw.match(/^([^\d]*)([\d,.]+)(.*)$/);
         if (!m || reduce) return;
-        var n = parseFloat(m[2].replace(/,/g, '')), comma = m[2].indexOf(',') > -1, t0 = performance.now() + k * 120, dur = 1500;
+        var n = parseFloat(m[2].replace(/,/g, '')), comma = m[2].indexOf(',') > -1, t0 = performance.now() + k * 120, dur = 1300;
         (function tick(now) {
           var p = clamp((now - t0) / dur, 0, 1), v = Math.round(n * ease(p));
           var s = comma ? v.toLocaleString('en-US') : String(v);
@@ -139,329 +431,476 @@
       });
     }
 
-    /* Intro */
-    var introOn = html.classList.contains('intro-on') && cueOk;
-    if (!introOn) { html.classList.remove('intro-on'); html.classList.add('intro-skip'); revealAll(); setTimeout(countUp, 300); }
-    else intro();
+    /* The identity under the name keeps changing: the old one rolls up and out, the next rolls in from below */
+    var roleEl = $('[data-role]'), roles = C.hero.roles, ri = 0;
+    function roleSpan(t) { var s = d.createElement('span'); s.textContent = t; return s; }
+    var roleNow = roleSpan(roles[0]); roleEl.appendChild(roleNow);
+    if (!reduce) setInterval(function () {
+      if (scrollY > innerHeight * 1.5 || d.hidden) return;
+      if (d.hidden || html.classList.contains('intro-on')) return;
+      ri = (ri + 1) % roles.length;
+      var next = roleSpan(roles[ri]), old = roleNow;
+      next.className = 'below'; roleEl.appendChild(next);
+      roleEl.style.width = old.offsetWidth + 'px'; next.offsetWidth;
+      roleEl.style.width = next.offsetWidth + 'px';
+      next.className = ''; old.className = 'above'; roleNow = next;
+      setTimeout(function () { if (old.parentNode) roleEl.removeChild(old); }, 700);
+    }, 2400);
 
-    function intro() {
-      var term = $('.term'), text = $('[data-term-text]'), lines = $('[data-term-lines]'), hint = $('[data-hint]'), hello = $('[data-intro-hello]'), gate = $('.intro');
-      var I = C.intro, state = 'typing', timers = [], win = {};
-      function later(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
-      function wait(ms) { return new Promise(function (res) { later(function () { res(state !== 'done'); }, ms); }); }
-
-      // The chrome window: a squircle sized like the reference, with the terminal inset inside it
-      function layout() {
-        var S = Math.min(innerWidth * .86, 460, innerHeight * .5);
-        win = { S: S, x: innerWidth / 2, y: innerHeight * .47 };
-        var L = win.x - S / 2, T = win.y - S / 2;
-        Object.assign(term.style, { left: L + S * .075 + 'px', top: T + S * .07 + 'px', width: S * .85 + 'px', height: S * .875 + 'px' });
-        Object.assign(hint.style, { left: L + S * .045 + 'px', width: S * .91 + 'px', top: T + S - S * .045 - 48 + 'px' });
-        var f = 14; text.style.fontSize = f + 'px';
-        for (var k = 0; k < 8 && text.scrollHeight > S * .875 - 56 && f > 9; k++) { f -= .75; text.style.fontSize = f + 'px'; }
-        if (state === 'typing' || state === 'ready' || state === 'running') Cue.set({ x: win.x, y: win.y, r: S / 2, morph: 0 });
-      }
-
-      var rows = [
-        '<div class="ln o6">' + esc(I.handle) + '</div>',
-        '<div class="ln o6" style="margin-top:4px">' + esc(I.hint) + '</div>',
-        '<div class="ln" style="margin-top:4px"><span class="o5">~ $ </span><span data-type></span><span class="caret"></span></div>',
-        '<div class="ln out o6">Need to install the following packages:</div>',
-        '<div class="ln out o6">  ' + esc(I.pkg) + '</div>',
-        '<div class="ln out o6">Ok to proceed? (y) y</div>',
-        '<div class="ln out"> </div>'
-      ];
-      I.rows.forEach(function (r) {
-        var sym = r.k === 'guide' ? '+ ' : r.k === 'ready' ? '&#10140; ' : '&#10004; ';
-        rows.push('<div class="ln out">' + sym + '<span class="k">' + esc(r.k) + '</span>' + esc(r.v) + '</div>');
+    /* 01 Hero. The first screen stays put while the introduction is read, and everything in it moves with the scroll
+       itself. Each stretch of scroll reads a paragraph: its words light up, then the text glides up to the next one.
+       Photos sit one below the other beside it and glide up with it. What has been read, and what is still to come,
+       stays faint. Where the screen is too small to hold still (phones), the paragraphs simply light as they pass. */
+    var heroEl = $('[data-hero]'), track = $('[data-story]'), view = track.parentNode, story = C.hero.story, SN = story.length;
+    track.innerHTML = story.map(function (s) {
+      var out = '';
+      s.text.split(/\s+/).forEach(function (w) {
+        if (w[0] === '*') { out += '<em>'; w = w.slice(1); }
+        else if (w[0] === '~') { out += '<em class="u">'; w = w.slice(1); }
+        var m = /[*~]([.,;:!?]*)$/.exec(w);
+        out += '<span>' + esc(m ? w.slice(0, m.index) : w) + '</span>' + (m ? '</em>' + (m[1] ? '<span>' + esc(m[1]) + '</span>' : '') : '') + ' ';
       });
-      lines.innerHTML = rows.join('');
-      var outs = $$('.ln.out', lines), typed = $('[data-type]', lines), cmd = I.cmd, n = 0;
-
-      Cue.mode('intro'); Cue.faceAlpha(0); layout();
-      addEventListener('resize', layout);
-      // 1. The window surfaces out of a blur, then the text settles in
-      Cue.fx({ a: 0, s: .94, b: 16 });
-      tween(1400, outExpo, function (e) { Cue.fx({ a: e, s: .94 + .06 * e, b: 16 * (1 - e) }); });
-      later(function () { tween(900, outExpo, function (e) { text.style.opacity = e; text.style.transform = 'translateY(' + (8 * (1 - e)).toFixed(2) + 'px)'; }); }, 500);
-      // 2. The command types itself out, one key at a time
-      function type() {
-        if (state !== 'typing') return;
-        typed.textContent = cmd.slice(0, ++n); Sound.key();
-        if (n < cmd.length) later(type, 45 + Math.random() * 70); else ready();
-      }
-      later(type, 1000);
-      // 3. Then it waits for you
-      function ready(quiet) {
-        typed.textContent = cmd; state = 'ready';
-        if (quiet) return;
-        hint.style.visibility = 'visible';
-        later(function () {
-          tween(1100, outExpo, function (e) { hint.style.opacity = e; hint.style.transform = 'translateY(' + (12 * (1 - e)).toFixed(2) + 'px)'; hint.style.filter = 'blur(' + (6 * (1 - e)).toFixed(2) + 'px)'; });
-          hint.classList.add('pulse');
-        }, 150);
-      }
-      // 4. Run: the output prints line by line, then the window melts into Cue
-      function run() {
-        if (state === 'typing') { timers.forEach(clearTimeout); text.style.opacity = 1; text.style.transform = ''; ready(true); }
-        if (state !== 'ready') return;
-        state = 'running'; hint.classList.remove('pulse');
-        var c = $('.caret', lines); if (c) c.parentNode.removeChild(c);
-        var h0 = parseFloat(hint.style.opacity) || 0;
-        tween(250, inQuad, function (e) { hint.style.opacity = h0 * (1 - e); hint.style.transform = 'translateY(' + 8 * e + 'px)'; hint.style.filter = 'blur(' + 4 * e + 'px)'; });
-        Sound.enter();
-        var last = 0;
-        outs.forEach(function (el, i) {
-          var at = i < 4 ? i * 120 : 600 + (i - 4) * 220; last = at;
-          later(function () { el.classList.add('on'); var tx = el.textContent.trim(); if (!tx) return; if (tx[0] === '\u2714') Sound.check(i); else if (tx[0] === '+') Sound.sparkle(); else Sound.note(i); }, at);
-        });
-        later(melt, last + 600);
-      }
-      function melt() {
-        if (state === 'done') return;
-        state = 'melting';
-        [text, hint].forEach(function (el, i) {
-          var o = parseFloat(getComputedStyle(el).opacity);
-          later(function () { tween(280, inQuad, function (e) { el.style.opacity = o * (1 - e); el.style.transform = 'translateY(' + (-6 * e) + 'px)'; el.style.filter = 'blur(' + 6 * e + 'px)'; }); }, i * 40);
-        });
-        var st = Cue.state, r0 = st.r, r1 = 50;
-        later(function () { term.style.display = 'none'; hint.style.display = 'none'; }, 400);
-        // the window rounds off and shrinks in one slow, even move, with only a light liquid wobble on the way
-        Sound.whoosh(1.9);
-        tween(reduce ? 1 : 1900, sineInOut, function (e, p) {
-          if (state === 'done') return;
-          Cue.set({ r: r0 + (r1 - r0) * e, morph: e, melt: Math.pow(Math.sin(Math.PI * p), 2) * .5 });
-        }).then(greet);
-      }
-      // 5. Cue wakes up, looks around and says hello
-      async function greet() {
-        if (state === 'done') return;
-        state = 'greeting'; Cue.set({ melt: 0 });
-        Cue.look('surprised'); Cue.faceAlpha(1); Cue.hop(); Sound.pop();
-        if (!(await wait(450))) return;
-        Cue.gaze(-.85, .05, 380); if (!(await wait(380))) return;
-        Cue.gaze(.85, .05, 380); if (!(await wait(380))) return;
-        Cue.gaze(0, 0, 400); if (!(await wait(200))) return;
-        Cue.look('happy');
-        if (!(await say(C.buddy.helloLines[0]))) return;
-        if (!(await wait(250))) return;
-        Cue.look('wink'); Cue.gaze(-.6, -.95, 1600, 5000);
-        if (!(await say(C.buddy.helloLines[1]))) return;
-        if (!(await wait(450))) return;
-        finish();
-      }
-      function say(line) {
-        var st = Cue.state;
-        hello.style.left = (st.x - 160) + 'px'; hello.style.top = (st.y + st.r + 18) + 'px';
-        hello.classList.remove('out');
-        Cue.setLine(hello, line);
-        return Cue.sayLine(hello).then(function () { return wait(650); })
-          .then(function (ok) { if (!ok) return false; hello.classList.add('out'); return wait(300); });
-      }
-      function finish() {
-        if (state === 'done') return;
-        state = 'done'; timers.forEach(clearTimeout); Voice.stop();
-        removeEventListener('resize', layout); removeEventListener('wheel', nudge); removeEventListener('touchmove', nudge);
-        Cue.set({ melt: 0, morph: 1 }); Cue.faceAlpha(1); Cue.fx({ a: 1, s: 1, b: 0 });
-        gate.style.transition = 'opacity .9s cubic-bezier(.55,.085,.68,.53)'; gate.style.opacity = 0;
-        hello.classList.add('out');
-        Cue.mode('seats');
-        // The nav drops in while Cue glides to its seat, then the hero rises
-        html.classList.remove('intro-on'); html.classList.add('intro-skip', 'intro-leaving');
-        setTimeout(function () { html.classList.remove('intro-leaving'); }, 950);
-        setTimeout(function () { revealAll(); setTimeout(countUp, 200); }, 700);
-      }
-      function skip() {
-        if (state === 'done') return;
-        timers.forEach(clearTimeout);
-        term.style.display = 'none'; hint.style.display = 'none';
-        Cue.set({ r: 50, morph: 1, melt: 0 }); Cue.look('happy');
-        finish();
-      }
-      $('[data-run]').addEventListener('click', function (e) { e.stopPropagation(); run(); });
-      term.addEventListener('click', run);
-      $('[data-skip]').addEventListener('click', skip);
-      addEventListener('keydown', function (e) { if (state === 'done') return; if (e.key === 'Enter') run(); else if (e.key === 'Escape') skip(); else if (e.key === ' ' || e.key === 'ArrowDown' || e.key === 'PageDown') nudge(); });
-      // scrolling or swiping starts it too; once Cue is saying hello, it skips ahead to the page (as the reference does)
-      function nudge() { if (state === 'greeting') finish(); else run(); }
-      addEventListener('wheel', nudge, { passive: true }); addEventListener('touchmove', nudge, { passive: true });
-      $$('.sound-q button').forEach(function (b) {
-        b.addEventListener('click', function () { var on = b.dataset.v === 'on'; Sound.set(on); $$('.sound-q button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
-      });
-      $$('.sound-q button').forEach(function (x) { x.setAttribute('aria-pressed', String((x.dataset.v === 'on') === Sound.on)); });
-    }
-
-    /* 01 Ring carousel */
-    var ring = $('[data-ring]'), items = C.carousel.items, N = items.length, pos = 0, idx = 0;
-    ring.innerHTML = items.map(function (it, i) {
-      var ic = M.icons[it.id] || {}, inner;
-      if (ic.img) inner = '<img src="' + ic.img + '" alt="" loading="lazy">';
-      else if (ic.svg === 'cube') inner = '<div class="glyph ' + ic.glyph + '"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.3"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg><small>' + ic.small + '</small></div>';
-      else if (ic.svg === 'vr') inner = '<div class="glyph ' + ic.glyph + '"><svg width="62" height="40" viewBox="0 0 32 20" fill="none" stroke="#fff" stroke-width="1.4"><rect x="1" y="3" width="30" height="14" rx="5"/><circle cx="9.5" cy="10" r="3"/><circle cx="22.5" cy="10" r="3"/><path d="M14 15q2-2.5 4 0"/></svg><small>' + ic.small + '</small></div>';
-      else inner = '<div class="glyph ' + (ic.glyph || 'g-os') + '">' + esc(ic.text || it.name[0]) + (ic.small ? '<small>' + ic.small + '</small>' : '') + '</div>';
-      return '<button class="ring-item" data-i="' + i + '" aria-label="' + esc(it.name) + '">' + inner + '</button>';
+      return '<p>' + out + '</p>';
     }).join('');
-    var ringEls = $$('.ring-item', ring), meta = $('[data-ring-meta]');
-    function setMeta() {
-      var it = items[((idx % N) + N) % N];
-      meta.innerHTML = '<h3>' + esc(it.name) + '<em>' + esc(it.status) + '</em></h3><p>' + esc(it.blurb) + '</p><p style="font-size:11px">' + esc(it.meta) + '</p>';
+    var ps = $$('p', track), words = ps.map(function (p) { return $$('span', p); }), ems = ps.map(function (p) { return $$('em', p); }), litN = ps.map(function () { return -1; });
+    // Hand-drawn marks, as on atulkhola.com: a loose loop drawn round a short phrase, a drawn line under a longer one
+    // (or under any phrase written ~like this~). They draw themselves as the words are read.
+    var NS = 'http://www.w3.org/2000/svg', marksSvg = document.createElementNS(NS, 'svg'), allEms = [];
+    marksSvg.setAttribute('class', 'marks'); marksSvg.setAttribute('aria-hidden', 'true');
+    track.appendChild(marksSvg);
+    ems.forEach(function (list, pi) { list.forEach(function (em) { em._pi = pi; allEms.push(em); }); });
+    function rnd(seed) { var x = Math.sin(seed * 999.13) * 43758.5453; return x - Math.floor(x); }
+    function smoothPath(pts) {                          // Catmull-Rom through the points, as cubic Béziers
+      var d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+      for (var i = 0; i < pts.length - 1; i++) {
+        var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+        d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' +
+          (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+      }
+      return d;
     }
-    function go(n) { idx = n; setMeta(); Sound.note(((idx % 8) + 8) % 8); }
-    setMeta();
-    $('[data-ring-prev]').addEventListener('click', function () { go(idx - 1); });
-    $('[data-ring-next]').addEventListener('click', function () { go(idx + 1); });
-    $('[data-ring-open]').addEventListener('click', function () { location.href = 'films.html'; });
-    ringEls.forEach(function (el) { el.addEventListener('click', function () { if (drag.moved) return; var i = +el.dataset.i, o = ((i - idx) % N + N + N / 2) % N - N / 2; if (Math.abs(o) < .5) location.href = 'films.html'; else go(idx + Math.round(o)); }); });
-    var drag = { on: false, x: 0, start: 0, moved: false };
-    ring.addEventListener('pointerdown', function (e) { drag.on = true; drag.x = e.clientX; drag.start = pos; drag.moved = false; });
-    addEventListener('pointermove', function (e) { if (!drag.on) return; var dx = e.clientX - drag.x; if (Math.abs(dx) > 5) drag.moved = true; pos = drag.start - dx / 180; });
-    addEventListener('pointerup', function () { if (!drag.on) return; drag.on = false; if (drag.moved) go(Math.round(pos)); });
-    function ringFrame() {
-      if (!drag.on) pos += (idx - pos) * (reduce ? 1 : .1);
-      var R = Math.min(560, innerWidth * .4);
-      ringEls.forEach(function (el, i) {
-        var o = ((i - pos) % N + N + N / 2) % N - N / 2, a = o * 2 * Math.PI / N;
-        var x = Math.sin(a) * R, z = (Math.cos(a) - 1) * R * .9, y = Math.sin(o * 1.9 + 1) * 60 * Math.min(1, Math.abs(o)) - Math.abs(o) * 10;
-        var ao = Math.abs(o);
-        el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + z.toFixed(1) + 'px) scale(' + (ao < .5 ? 1 + (.5 - ao) * .3 : 1) + ')';
-        el.style.filter = ao > .4 ? 'blur(' + Math.min(6, (ao - .4) * 2).toFixed(1) + 'px)' : 'none';
-        el.style.opacity = clamp(1.4 - ao * .28, 0, 1);
-        el.style.zIndex = String(100 - Math.round(ao * 10));
+    function loop(x, y, w, h, s) {                      // a little more than one turn, starting top left, never quite round
+      var cx = x + w / 2, cy = y + h / 2, rx = w / 2 + 6, ry = h / 2 + 5, pts = [], n = 22, a0 = Math.PI * 1.08;
+      for (var i = 0; i <= n; i++) {
+        var t = i / n, a = a0 + t * Math.PI * 2.18, wob = 1 + (rnd(s + i) - .5) * .07 + t * .04;
+        pts.push([cx + Math.cos(a) * rx * wob, cy + Math.sin(a) * ry * wob - t * 3]);
+      }
+      return smoothPath(pts);
+    }
+    function under(x, y, w, s) {                         // a quick pen line, a slight wave, lifting at the end
+      var pts = [], n = 8;
+      for (var i = 0; i <= n; i++) { var t = i / n; pts.push([x - 3 + t * (w + 8), y + Math.sin(t * Math.PI * 1.4 + s) * 1.6 + (rnd(s + i) - .5) * 1.4 - (t > .9 ? (t - .9) * 30 : 0)]); }
+      return smoothPath(pts);
+    }
+    function drawMarks() {
+      var base = track.getBoundingClientRect();
+      marksSvg.innerHTML = '';
+      marksSvg.setAttribute('width', track.offsetWidth); marksSvg.setAttribute('height', track.offsetHeight);
+      allEms.forEach(function (em, k) {
+        // the browser gives a box per word; join them into one box per line
+        var rects = [], g = document.createElementNS(NS, 'g'), html = '';
+        [].forEach.call(em.getClientRects(), function (r) {
+          if (!r.width) return;
+          var line = rects.filter(function (q) { return Math.abs(q.top - r.top) < 4; })[0];
+          if (line) { line.left = Math.min(line.left, r.left); line.right = Math.max(line.right, r.right); line.width = line.right - line.left; }
+          else rects.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height });
+        });
+        if (!rects.length) return;
+        var r0 = rects[0], short = !em.classList.contains('u') && rects.length === 1 && em.textContent.length <= 20;
+        if (k % 2) g.setAttribute('class', 'v');           // every other mark is in the violet pen, the rest in yellow
+        if (short) {
+          var x = r0.left - base.left, y = r0.top - base.top, w = r0.width, h = r0.height;
+          html += '<path class="pen" d="' + loop(x, y + 2, w, h - 4, k * 7) + '"/>';
+        } else {
+          rects.forEach(function (r, j) { html += '<path class="pen" style="--pd:' + (j * .35) + 's" d="' + under(r.left - base.left, r.bottom - base.top + 1, r.width, k * 7 + j) + '"/>'; });
+        }
+        g.innerHTML = html;
+        g.dataset.p = em._pi;
+        if (opP && opP[em._pi] != null) g.style.opacity = opP[em._pi];
+        marksSvg.appendChild(g);
+        [].forEach.call(g.querySelectorAll('.pen'), function (p) { var L = Math.ceil(p.getTotalLength()) + 2; p.style.strokeDasharray = L; p.style.setProperty('--len', L); });
+        em._mark = g;
+        if (em.classList.contains('lit')) g.classList.add('on');
       });
-      requestAnimationFrame(ringFrame);
     }
-    ringFrame();
-
-    /* Statement word reveal */
-    var stEl = $('[data-statement]');
-    stEl.innerHTML = C.statement.lines.map(function (l) { return l.split(' ').map(function (w) { return '<span>' + esc(w) + '</span>'; }).join(' '); }).join('<br>');
-    var stWords = $$('span', stEl);
-
-    /* Reel wall */
-    var bento = $('[data-bento]'), tiles = '', list = M.reel.slice(), k = 0;
-    var statTiles = [['15,000', 'individualised ads'], ['2,000', 'assets a day, at peak'], ['40', 'episodes a series'], ['75%', 'shorter timelines']];
-    var playIdx = { 1: 1, 4: 1, 9: 1, 13: 1 };
-    for (var i = 0; i < 18; i++) {
-      if (i === 7) tiles += '<div class="tile hero-tile"><video src="' + M.reelHero.video + '" poster="' + M.reelHero.poster + '" muted loop playsinline preload="metadata" data-autoplay></video></div>';
-      var it = list[i % list.length];
-      if (!it) { var stt = statTiles[k++ % statTiles.length]; tiles += '<div class="tile" style="display:grid;place-items:center;text-align:center;background:#fff"><div><div style="font-size:30px;font-weight:600;letter-spacing:-.04em">' + stt[0] + '</div><div class="muted" style="font-size:11px">' + stt[1] + '</div></div></div>'; continue; }
-      var c = it[0];
-      tiles += '<div class="tile">' + (playIdx[i] ? '<video src="' + c.video + '" poster="' + c.poster + '" muted loop playsinline preload="none" data-autoplay></video>' : '<img src="' + c.poster + '" alt="" loading="lazy">') + '<span class="tag">' + esc(it[1]) + '</span></div>';
+    drawMarks();
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(drawMarks);
+    addEventListener('resize', function () { clearTimeout(drawMarks.t); drawMarks.t = setTimeout(drawMarks, 150); });
+    var statsEl = $('[data-stats]'), rowsHTML = '';
+    var STAT_AT = [[18, 14], [18, 28], [73.5, 17], [73.5, 35], [73.5, 49], [18, 56], [18, 70], [73.5, 65]], sti = 0;
+    story.forEach(function (s, i) { (s.record || []).forEach(function (r) { var at = STAT_AT[sti++ % STAT_AT.length]; rowsHTML += '<li data-b="' + i + '" style="--x:' + at[0] + ';--y:' + at[1] + '"><span>' + esc(r.label) + '</span><b data-count="' + esc(r.value) + '">' + esc(r.value) + '</b></li>'; }); });
+    statsEl.innerHTML = rowsHTML;
+    var rowEls = $$('li', statsEl);
+    // the photographs: each has its own place, left and right of the words in turn, and stays once it has landed
+    var SHOTS = M.shots || {}, shotsEl = $('[data-shots]'), SHAPE = { tall: '4 / 5', wide: '4 / 3', square: '1 / 1' };
+    var SHOT_AT = [{ x: 5, y: 13, w: 10, r: -4 }, { x: 85, y: 15, w: 10, r: 3 }, { x: 5.5, y: 38, w: 10, r: 3 }, { x: 85, y: 34, w: 10, r: -3 },
+      { x: 5, y: 55, w: 10, r: -2.5 }, { x: 85, y: 62, w: 10, r: 2.5 }, { x: 5.5, y: 76, w: 10, r: 3 }];
+    shotsEl.innerHTML = Object.keys(SHOTS).map(function (k) {
+      var sh = SHOTS[k][0], sl = SHOT_AT[k % SHOT_AT.length];
+      return '<figure data-b="' + k + '" style="--x:' + sl.x + ';--y:' + sl.y + ';--w:' + sl.w + ';--r:' + sl.r + 'deg;--d:0ms;aspect-ratio:' + (SHAPE[sh[1]] || '1 / 1') + '"><div class="print"><img src="' + sh[0] + '" alt="" decoding="async" loading="lazy"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></div></figure>';
+    }).join('');
+    var shotEls = $$('figure', shotsEl);
+    var stepEl = $('[data-story-step]'), heroSeat = $('[data-hero-seat]'), beat = -1, beatDue = false, pinned = false, heroLive = false;
+    // the opening paragraph is already read when the page arrives, so it takes only a short stretch of scroll
+    var W = story.map(function (s, i) { return i ? 1 : .4; }), CUM = [0], TOTAL = 0;
+    W.forEach(function (w) { TOTAL += w; CUM.push(TOTAL); });
+    var READ = .6;                                       // share of a paragraph's stretch spent reading it; the rest glides on
+    var heroOffs = null;
+    addEventListener('resize', function () { heroOffs = null; });
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { heroOffs = null; });
+    var tY = null, opP = [], wideHero = window.matchMedia ? matchMedia('(min-width: 1101px)') : { matches: true };
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    function smooth(t) { return t * t * (3 - 2 * t); }
+    // Words darken one after another at a reading pace, however fast the scroll gets there (a snap jumps straight to the
+    // end of a paragraph; the words still follow on one by one). Going back, they fade faster.
+    var shownN = ps.map(function () { return 0; }), lastLT = performance.now(), LDT = 0, PACE = 16, BACK = 45;
+    function light(i, k, instant) {
+      var ws = words[i], target = k * ws.length, cur = shownN[i];
+      cur = instant ? target : cur < target ? Math.min(target, cur + PACE * LDT) : Math.max(target, cur - BACK * LDT);
+      shownN[i] = cur;
+      var n = Math.ceil(cur - 1e-6);
+      if (litN[i] === n) return; litN[i] = n;
+      ws.forEach(function (w, j) { w.classList.toggle('lit', j < n); });
+      ems[i].forEach(function (em) { var on = em.lastElementChild.classList.contains('lit'); em.classList.toggle('lit', on); if (em._mark) em._mark.classList.toggle('on', on); });
     }
-    bento.innerHTML = tiles;
-    var reelSec = $('[data-reel]');
-    var vids = $$('video[data-autoplay]', bento);
-    new IntersectionObserver(function (es) { es.forEach(function (e) { vids.forEach(function (v) { if (e.isIntersecting && !reduce) v.play().catch(function () {}); else v.pause(); }); }); }, { threshold: .05 }).observe(reelSec);
+    function at(list, x) {                               // a position between two items' offsets
+      var i = Math.max(0, Math.min(list.length - 1, Math.floor(x))), j = Math.min(list.length - 1, i + 1);
+      return list[i] + (list[j] - list[i]) * (x - i);
+    }
+    function fade(els, store, x, behind, ahead, grey) {
+      els.forEach(function (el, i) {
+        var d = i - x, o = d < 0 ? Math.max(behind, 1 + d * 1.7) : Math.max(ahead, 1 - d * 1.1);
+        if (store[i] == null || Math.abs(store[i] - o) > .005) {
+          store[i] = o; el.style.opacity = o.toFixed(3);
+          if (grey) el.style.filter = 'grayscale(' + Math.min(1, Math.abs(d) * 1.6).toFixed(2) + ')';   // only the photo being read is in colour
+        }
+      });
+    }
+    function dress() {
+      if (!cueOk || reduce || !heroLive || Cue.at() !== heroSeat) return;
+      Cue.don(story[beat].wear || 'none');
+      if (story[beat].look) Cue.look(story[beat].look);
+    }
+    function setBeat(b) {
+      if (b === beat) return;
+      var first = beat < 0; beat = b;
+      rowEls.forEach(function (li) {
+        var rb = +li.dataset.b, on = rb <= b;
+        if (on && !li.classList.contains('on') && heroLive) countUp([li.lastElementChild]);
+        li.classList.toggle('on', on); li.classList.toggle('now', rb === b);
+      });
+      stepEl.innerHTML = '<b>' + two(b + 1) + '</b> / ' + two(SN);
+      shotEls.forEach(function (f) { f.classList.toggle('on', heroLive && +f.dataset.b <= b); f.classList.toggle('now', +f.dataset.b === b); });
+      if (!first && heroLive) {
+        dress(); beatDue = pinned;
+      }
+    }
+    function heroFrame(vh) {
+      if (reduce) return;
+      var b = 0, i;
+      if (!pinned) {
+        ps.forEach(function (p, j) {
+          var r = p.getBoundingClientRect(), k = j ? clamp((vh * .92 - r.top) / (r.height + vh * .08), 0, 1) : 1;
+          light(j, k, true); if (k > 0) b = j;
+        });
+        setBeat(b);
+        return;
+      }
+      var pos = progress(heroEl) * TOTAL;
+      while (b < SN - 1 && pos >= CUM[b + 1]) b++;
+      var frac = clamp((pos - CUM[b]) / W[b], 0, 1);
+      setBeat(b);
+      var lnow = performance.now(); LDT = Math.min(.1, (lnow - lastLT) / 1000); lastLT = lnow;
+      for (i = 0; i < SN; i++) light(i, i <= b ? 1 : 0, true);   // the paragraph being read is at full strength the moment it arrives
+      // where the reading is: on paragraph b, gliding towards the next one in the last part of its stretch
+      var g = b + (b < SN - 1 ? smooth(clamp((frac - READ) / (1 - READ), 0, 1)) : 0);
+      var offs = heroOffs || (heroOffs = ps.map(function (p) { return p.offsetTop; }));
+      var target = view.clientHeight * (wideHero.matches ? .13 : .1) - at(offs, g);
+      tY = tY == null ? target : tY + (target - tY) * .16;
+      if (Math.abs(target - tY) < .2) tY = target;
+      track.style.transform = 'translate3d(0,' + tY.toFixed(2) + 'px,0)';
+      fade(ps, opP, g, 0, .28);   // read ones are gone, upcoming ones stay faint
+      [].forEach.call(marksSvg.children, function (mg) { var o = opP[+mg.dataset.p]; if (o != null) mg.style.opacity = o; });   // and their marks with them
+      if (beatDue && Math.abs(target - tY) < 1.5) {              // it has come to rest: now it lands (if the hero is what is on screen)
+        beatDue = false;
+        var hr = heroEl.getBoundingClientRect();
+        if (hr.top < vh * .5 && hr.bottom > vh * .5) landed(ps[beat]);
+      }
+    }
+    function heroMode() {
+      // the screen holds still on anything wider than a phone and tall enough to fit both columns
+      pinned = !reduce && innerWidth > 640 && innerHeight >= 600;
+      heroEl.classList.toggle('pinned', pinned);
+      heroEl.style.height = pinned ? 'calc(100svh + ' + Math.round(TOTAL * 52) + 'vh)' : '';
+      if (!pinned) { track.style.transform = ''; ps.forEach(function (el) { el.style.opacity = ''; }); opP = []; tY = null; }
+    }
+    heroMode(); addEventListener('resize', heroMode);
+    // When the scroll stops inside the first screen it settles on a paragraph, fully read: the next one if the scroll went
+    // down, the one before if it went up. A big flick carries past several and settles on the next one after where it
+    // stopped; once past the last paragraph the page is free to leave.
+    // The wheel inside the first screen moves exactly one paragraph per gesture, then holds still until the gesture's
+    // momentum has died away, so each paragraph locks into place. Past the last paragraph (or above the first) the
+    // page scrolls on as normal. Keys and the scrollbar still settle through snapHero below.
+    pinStops.push(function () {
+      if (!pinned || reduce) return null;
+      var t = heroEl.getBoundingClientRect().top + scrollY, sp = heroEl.offsetHeight - innerHeight;
+      return [t, t + (CUM[SN - 1] + READ * W[SN - 1]) / TOTAL * sp];
+    });
+    var acc = 0, lockUntil = 0, stepAt = 0, lastWheel = 0, lastAbs = 0, heroBelow = false, heroIn = false, heroOutAt = -1e9;
+    wheelGuards.push(function (dy) {
+      if (!pinned || reduce || html.classList.contains('intro-on')) return false;
+      var top = heroEl.getBoundingClientRect().top + scrollY, span = heroEl.offsetHeight - innerHeight, y = scrollY - top;
+      var rests = story.map(function (s, b) { return (CUM[b] + (b ? READ * W[b] : 0)) / TOTAL * span; });
+      var now = performance.now(), last = rests.length - 1;
+      if (y < -2 || y > rests[last] + 6) { if (y > rests[last] + 6) heroBelow = true; heroIn = false; heroOutAt = now; return false; }
+      if (!heroIn) {
+        heroIn = true;
+        // the swipe that carried the page in is spent on arriving: it settles on the first paragraph (or the last, from below)
+        if (now - heroOutAt < 250 && (y < rests[last] * .5 ? dy > 0 : dy < 0)) { acc = 0; stepAt = now; lockUntil = now + 620; lastAbs = Math.abs(dy); lastWheel = now; glideTo(top + (dy > 0 ? 0 : rests[last])); return true; }
+      }
+      var ci = 0; rests.forEach(function (r, i) { if (Math.abs(r - y) < Math.abs(rests[ci] - y)) ci = i; });
+      if (now < lockUntil) {
+        // the same gesture still running (its momentum decays): swallow it. A fresh, stronger swipe starts a new step.
+        var surge = (Math.abs(dy) > lastAbs * 1.6 + 4 && now - stepAt > 380) || (Math.abs(dy) >= 50 && Math.abs(dy) >= lastAbs && now - lastWheel > 45 && now - stepAt > 620);
+        lastAbs = Math.abs(dy); lastWheel = now;
+        if (!surge) { lockUntil = Math.max(lockUntil, now + 140); return true; }
+        acc = 0;
+      }
+      lastWheel = now; lastAbs = Math.abs(dy);
+      if (dy > 0 && ci === last && y >= rests[last] - 2) return false;   // reading done: let the page go on
+      if (dy < 0 && ci === 0 && y <= 2) return false;
+      acc += dy;
+      if (Math.abs(acc) < 18) return true;               // a nudge too small to count yet
+      var to = clamp(ci + (acc > 0 ? 1 : -1), 0, last);
+      if (acc < 0 && heroBelow && ci < last) to = 0;       // back up from below: one swipe returns to the top rather than through every paragraph (after a look at the last one)
+      if (acc > 0 || to === 0) heroBelow = false;
+      acc = 0; stepAt = now; lockUntil = now + 620;
+      glideTo(top + rests[to]);
+      return true;
+    });
+    var snapT = 0, snapFrom = null, touching = false;
+    addEventListener('touchstart', function () { touching = true; }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(function (ev) { addEventListener(ev, function () { touching = false; clearTimeout(snapT); snapT = setTimeout(function () { snapHero(); lastRestY = scrollY; }, 140); clearTimeout(dialIdle); dialIdle = setTimeout(dialRest, 170); }, { passive: true }); });
+    function snapHero() {
+      if (touching) return;
+      var from = snapFrom; snapFrom = null;
+      if (!pinned || reduce || html.classList.contains('intro-on')) return;
+      var top = heroEl.getBoundingClientRect().top + scrollY, span = heroEl.offsetHeight - innerHeight, y = scrollY - top;
+      if (y < 2 || y > span - 2) return;
+      var rests = story.map(function (s, b) { return (CUM[b] + (b ? READ * W[b] : 0)) / TOTAL * span; });
+      if (y > rests[rests.length - 1] + 4) return;
+      var moved = from == null ? 0 : y - (from - top), to = null, i;
+      if (moved > 3) { for (i = 0; i < rests.length; i++) if (rests[i] >= y - 2) { to = rests[i]; break; } }
+      else if (moved < -3) { for (i = rests.length - 1; i >= 0; i--) if (rests[i] <= y + 2) { to = rests[i]; break; } }
+      else { to = rests.reduce(function (a, r) { return Math.abs(r - y) < Math.abs(a - y) ? r : a; }, rests[0]); }
+      if (to != null && Math.abs(to - y) > 2) glideTo(top + to);
+    }
+    addEventListener('scroll', function () {
+      if (snapFrom == null) snapFrom = lastRestY;
+      clearTimeout(snapT); snapT = setTimeout(function () { snapHero(); lastRestY = scrollY; }, 140);
+    }, { passive: true });
+    var lastRestY = scrollY;
+    if (reduce) { beat = 0; ps.forEach(function (p, i) { light(i, 1, true); }); rowEls.forEach(function (li) { li.classList.add('on'); }); stepEl.hidden = true; }
+    else setBeat(0);
+
+    /* Cue's hello ends, then the hero rises and its first numbers count up */
+    started.then(function () {
+      revealAll(); heroLive = true;
+      shotEls.forEach(function (f) { f.classList.toggle('on', +f.dataset.b <= beat); f.classList.toggle('now', +f.dataset.b === beat); });
+      setTimeout(function () { countUp(rowEls.filter(function (li) { return li.classList.contains('on'); }).map(function (li) { return li.lastElementChild; })); }, 300);
+    });
+
+    /* 02 ShopOS: a slideshow of the work. The picture on show is large; the one before it stays in view, smaller, at the
+       left; the next comes in from the right every few seconds (it holds while the pointer is on it). Under it: the
+       name or logo and one line, the link to the case study on the right, then the count and the dots. */
+    var hxItems = C.carousel.items, HXN = hxItems.length, HW = M.work || {}, showEl = $('[data-show]'), frameEl = $('[data-show-frame]'), dotsEl = $('[data-show-dots]');
+    var hxName = $('[data-hx-name]'), hxLogo = $('[data-hx-logo]'), hxBlurb = $('[data-hx-blurb]'), hxOpen = $('[data-hx-open]'), hxInfo = $('.show-info'), hxCount = $('[data-hx-count]');
+    frameEl.innerHTML = hxItems.map(function (it) {
+      var w = HW[it.id] || {};
+      return '<a class="slide" href="' + ROOT + it.href + '" tabindex="-1" aria-label="' + esc(it.name) + '">' + (w.clip ? '<span class="slide-pic"><img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async"' + (w.clip.zoom ? ' style="scale:' + w.clip.zoom + '"' : '') + '></span>' : '<span class="show-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span>') + '</a>';
+    }).join('');
+    dotsEl.innerHTML = hxItems.map(function (it, i) { return '<button type="button" aria-label="' + esc(it.name) + '" data-show-go="' + i + '"></button>'; }).join('');
+    hxCount.innerHTML = '<span class="num"><b></b></span> / ' + (HXN < 10 ? '0' : '') + HXN;
+    var shows = [].slice.call(frameEl.children), dots = $$('button', dotsEl), numEl = $('.num', hxCount), showAt = -1, showHold = false, showT = 0;
+    function hxShow(i) {
+      i = mod(i, HXN); if (i === showAt) return;
+      var first = showAt < 0, showAt0 = showAt; showAt = i;
+      var it = hxItems[i], w = HW[it.id] || {};
+      var back = !first && mod(showAt0 - i, HXN) === 1;                  // going to the one before: it comes in from the left
+      shows.forEach(function (el, j) { el.className = 'slide ' + (j === i ? 'on' : j === showAt0 ? (back ? 'gone-r' : 'gone-l') : (back ? 'wait-l' : 'wait-r')); });
+      dots.forEach(function (el, j) { el.classList.toggle('on', j === i); });
+      // the count rolls: the old number leaves upward as the new one comes up from below
+      var nb = d.createElement('b'), ob = numEl.lastChild; nb.textContent = (i < 9 ? '0' : '') + (i + 1);
+      if (first || reduce) { numEl.innerHTML = ''; numEl.appendChild(nb); }
+      else { nb.className = 'in'; numEl.appendChild(nb); if (ob) { ob.className = 'out'; setTimeout(function () { if (ob.parentNode) ob.parentNode.removeChild(ob); }, 500); } requestAnimationFrame(function () { requestAnimationFrame(function () { nb.className = ''; }); }); }
+      hxOpen.href = ROOT + it.href;
+      hxInfo.classList.add('swap'); hxOpen.classList.add('swap');
+      setTimeout(function () {
+        hxOpen.innerHTML = /^films\.html/.test(it.href) ? esc(C.showreel.linkLabel) : 'Open case study &rarr;';     // the two that are films, not cases, say so
+        hxOpen.classList.remove('swap');
+        hxLogo.innerHTML = w.logo ? '<img src="' + ROOT + w.logo + '" alt="' + esc(it.name) + '">' : '';
+        hxLogo.hidden = !w.logo;
+        hxName.innerHTML = (w.mark ? '<img class="mark" src="' + ROOT + 'assets/brands/shopos-dark.svg" alt="">' : '') + esc(it.name);   // the ShopOS mark sits beside the name
+        hxName.hidden = !!w.logo;
+        hxBlurb.textContent = it.blurb;
+        hxInfo.classList.remove('swap');
+      }, 200);
+    }
+    var showSeen = true;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { showSeen = es[0].isIntersecting; }, { threshold: .1 }).observe(showEl);
+    function showNext() { if (!showHold && showSeen && !d.hidden && !reduce) hxShow(showAt + 1); }
+    function showRestart() { clearInterval(showT); showT = setInterval(showNext, 3800); }
+    showEl.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') showHold = true; });
+    showEl.addEventListener('pointerleave', function () { showHold = false; });
+    showEl.addEventListener('focusin', function () { showHold = true; });
+    showEl.addEventListener('focusout', function () { showHold = false; });
+    dotsEl.addEventListener('click', function (e) { var b = e.target.closest('[data-show-go]'); if (b) { hxShow(+b.dataset.showGo); landed(hxCount); showRestart(); } });
+    $$('[data-show-step]', showEl).forEach(function (b) { b.addEventListener('click', function () { hxShow(showAt + (+b.dataset.showStep)); landed(hxCount); showRestart(); }); });
+    hxShow(0); showRestart();
+
+    $('[data-shop-paras]').innerHTML = C.carousel.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+    var shopStats = $('[data-shop-stats]'), okStats = (C.carousel.metrics || []).filter(function (m) { return m.approved; });
+    if (shopStats) { shopStats.innerHTML = okStats.map(function (m) { return '<li><b>' + esc(m.value) + '</b><span>' + esc(m.label) + '</span></li>'; }).join(''); shopStats.hidden = !okStats.length; }
+
+    var pool = [];
+    Object.keys(M.films).forEach(function (k) { var f = M.films[k]; [f.final].concat((f.eps || []).slice(0, 1)).forEach(function (c) { if (c && pool.indexOf(c) < 0) pool.push(c); }); });
+    // the showreel plays in the film player
+    var player = $('[data-player]'), pv = $('video', player), playerBack = null;
+    function closePlayer() { pv.pause(); pv.removeAttribute('src'); pv.load(); player.classList.remove('open'); var mn = $('main'); if (mn) mn.inert = false; if (playerBack) playerBack.focus(); }
+    function playFilm(src, poster, from) { playerBack = from || null; pv.src = src; if (poster) pv.poster = poster; player.classList.add('open'); var mn = $('main'); if (mn) mn.inert = true; pv.muted = false; pv.play().catch(function () {}); $('button', player).focus(); }
+    $('button', player).addEventListener('click', closePlayer);
+    player.addEventListener('click', function (e) { if (e.target === player) closePlayer(); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape' && player.classList.contains('open')) closePlayer(); });
 
     /* Brand dial */
-    var dItems = C.dial.items, nD = dItems.length, step = 9, face = $('[data-dial-face]'), fh = '';
-    for (var t = -120; t < 120; t++) fh += '<i class="tick' + (t % 6 === 0 ? ' major' : '') + '" style="transform:rotate(' + (t * 1.5) + 'deg)"></i>';
-    dItems.forEach(function (b, i) { fh += '<div class="lab" data-lab="' + i + '" style="transform:rotate(' + (i * step) + 'deg)"><span>' + esc(b.brand) + '</span></div>'; });
+    var dItems = C.dial.items, nD = dItems.length, step = 12, face = $('[data-dial-face]'), fh = '';
+    for (var t = -120; t < 120; t++) fh += '<i class="tick' + (t % 8 === 0 ? ' major' : '') + '" style="transform:rotate(' + (t * 1.5) + 'deg)"></i>';
+    var LOGOS = M.logos || {};
+    function brandMark(name, cls) {                      // the brand's logo where we have it, its name in type where we do not
+      var src = LOGOS[name];
+      return src ? '<img class="blogo ' + (cls || '') + '" src="' + ROOT + src + '" alt="' + esc(name) + '" data-brand="' + esc(name.toLowerCase().replace(/[^a-z]+/g, '-')) + '" loading="lazy">' : esc(name);
+    }
+    dItems.forEach(function (b, i) { fh += '<div class="lab" data-lab="' + i + '" style="--a:' + (i * step) + 'deg;transform:rotate(' + (i * step) + 'deg)"><span>' + brandMark(b.brand) + '</span></div>'; });
     face.innerHTML = fh;
     var card = $('[data-dial-card]');
-    card.innerHTML = dItems.map(function (b) { var m = M.dial[b.brand]; return m && m.poster ? '<img src="' + m.poster + '" alt="" loading="lazy">' : '<div class="wordcard">' + esc(b.brand) + '</div>'; }).join('');
-    var cards = [].slice.call(card.children), labs = $$('[data-lab]', face), dialSec = $('[data-dial-sec]'), brandEl = $('[data-dial-brand]'), lineEl = $('[data-dial-line]'), curD = -1, rot = 0;
+    card.innerHTML = dItems.map(function (b) { var m = M.dial[b.brand]; return m && m.poster ? '<img src="' + m.poster + '"' + (m.zoom ? ' style="scale:' + m.zoom + '"' : '') + ' alt="" loading="lazy">' : '<div class="wordcard">' + brandMark(b.brand, 'big') + '</div>'; }).join('');
+    var cards = [].slice.call(card.children), labs = $$('[data-lab]', face), dialSec = $('[data-dial-sec]'), lineEl = $('[data-dial-line]'), curD = -1, rot = 0;
     function setDial(i) {
-      if (i === curD) return; curD = i;
+      if (i === curD) return;
+      var firstD = curD < 0; curD = i;
       cards.forEach(function (c, j) { c.classList.toggle('on', j === i); });
-      labs.forEach(function (l, j) { l.classList.toggle('on', j === i); });
-      brandEl.textContent = dItems[i].brand; lineEl.textContent = dItems[i].line;
-      Sound.tick();
+      labs.forEach(function (l, j) { l.classList.toggle('on', j === i); l.style.opacity = Math.abs(j - i) > 3 ? '0' : ''; });
+      lineEl.textContent = dItems[i].line;
+      if (!firstD) dialDue = true;
+    }
+    var dialDue = false, dialKnob = $('.dial-knob'), dialPick = 0, shownRot = 1e9;
+    if (reduce) {
+      var pickEl = d.createElement('div'); pickEl.className = 'dial-pick';
+      pickEl.innerHTML = '<button type="button" aria-label="Previous brand">&larr;</button><button type="button" aria-label="Next brand">&rarr;</button>';
+      $('.dial-stage').appendChild(pickEl);
+      pickEl.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) dialPick = clamp(dialPick + (b === pickEl.firstChild ? -1 : 1), 0, nD - 1); });
     }
     setDial(0);
-
-    /* Train */
-    var names = C.clients.names.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('');
-    $('[data-train]').innerHTML = names + names;
-
-    /* 02 Chapters */
-    var ch = C.chapters.items, cur = 0, stage = $('[data-chap-stage]');
-    stage.innerHTML = ch.map(function (c, i) { return '<div class="chap-card"><img src="' + M.chapters[i % M.chapters.length] + '" alt="' + esc(c.place) + '"></div>'; }).join('');
-    var chEls = [].slice.call(stage.children);
-    // each card takes its photo's own shape, fitted inside one box, so nothing gets cropped
-    function fitChap(el) {
-      var img = el.firstChild, ar = img.naturalWidth / img.naturalHeight || 1;
-      var mob = innerWidth < 640, bw = mob ? 270 : 440, bh = mob ? 230 : 340, W, H;
-      if (ar >= bw / bh) { W = bw; H = bw / ar; } else { H = bh; W = bh * ar; }
-      el.style.width = W + 'px'; el.style.height = H + 'px'; el.style.marginLeft = -W / 2 + 'px'; el.style.top = (bh - H) / 2 + 'px';
+    stepThrough(dialSec, nD, function () { return curD; }, function () { return !reduce && getComputedStyle($('.dial-sticky')).position === 'sticky'; },
+      function (n, top, span) { glideTo(top + n / (nD - 1) * span); }, true);   // keep scrolling and the dial keeps turning
+    // however the page was scrolled (keys, the scrollbar, a finger), the dial never rests between two brands
+    var dialIdle;
+    function dialRest() {
+        if (touching || reduce || getComputedStyle($('.dial-sticky')).position !== 'sticky') return;
+        var top = dialSec.getBoundingClientRect().top + scrollY, span = dialSec.offsetHeight - innerHeight, y = scrollY - top;
+        if (y < 2 || y > span - 2) return;
+        var to = Math.round(y / span * (nD - 1)) / (nD - 1) * span;
+        if (Math.abs(to - y) > 2) glideTo(top + to);
     }
-    chEls.forEach(function (el) { var img = el.firstChild; fitChap(el); if (!img.complete) img.addEventListener('load', function () { fitChap(el); }); });
-    addEventListener('resize', function () { chEls.forEach(fitChap); setChap(cur); });
-    function setChap(n) {
-      cur = (n + ch.length) % ch.length;
-      var w = innerWidth < 640 ? 260 : Math.min(500, innerWidth * .34);
-      chEls.forEach(function (el, i) {
-        var o = ((i - cur) % ch.length + ch.length + ch.length / 2) % ch.length - ch.length / 2;
-        el.className = 'chap-card' + (o === 0 ? '' : Math.abs(o) === 1 ? ' side' : ' gone');
-        el.style.transform = 'translateX(' + (o * w) + 'px) scale(' + (o === 0 ? 1 : .82) + ')';
-        el.style.zIndex = 10 - Math.abs(o);
-      });
-      var c = ch[cur];
-      $('[data-chap-text]').innerHTML = '<blockquote>&ldquo;' + esc(c.quote) + '&rdquo;</blockquote><cite>' + esc(c.n + ' · ' + c.discipline + ' · ' + c.place + ', ' + c.years) + '</cite><cite style="margin-top:4px">' + esc(c.caption) + '</cite>';
-      $('[data-chap-count]').textContent = (cur + 1) + ' / ' + ch.length;
+    addEventListener('scroll', function () { clearTimeout(dialIdle); dialIdle = setTimeout(dialRest, 170); }, { passive: true });
+
+
+    /* 04 Work, the brands: a grid of squares, after mysa.io. Twelve names show at a time; every couple of seconds one
+       square lets its name go and takes one that is not on show, so all of them come round. Cue looks at the square
+       that changes. */
+    var gridEl = $('[data-logo-grid]'), allBrands = [].concat.apply([], C.clients.rows), CELLS = 12;
+    // logos first in the opening set, then the rest wait their turn
+    allBrands.sort(function (a, b) { return (LOGOS[b] ? 1 : 0) - (LOGOS[a] ? 1 : 0); });
+    var shown = allBrands.slice(0, CELLS), waiting = allBrands.slice(CELLS), lastCell = -1, gridSeen = false;
+    function mark(name) { return '<span class="lmark">' + brandMark(name) + '</span>'; }
+    gridEl.innerHTML = shown.map(function (n) { return '<div class="lcell">' + mark(n).replace('lmark', 'lmark in') + '</div>'; }).join('');
+    var lcells = [].slice.call(gridEl.children);
+    function swapLogo() {
+      if (d.hidden || !gridSeen || !waiting.length) return;
+      var open = []; lcells.forEach(function (c, i) { if (i !== lastCell && c.offsetParent) open.push(i); });
+      if (!open.length) return;
+      var i = open[Math.floor(Math.random() * open.length)], cell = lcells[i], old = cell.querySelector('.lmark.in');
+      var next = waiting.shift(); waiting.push(shown[i]); shown[i] = next; lastCell = i;
+      cell.insertAdjacentHTML('beforeend', mark(next));
+      var neu = cell.lastChild;
+      requestAnimationFrame(function () { requestAnimationFrame(function () { if (old) { old.classList.remove('in'); old.classList.add('out'); } neu.classList.add('in'); }); });
+      setTimeout(function () { if (old && old.parentNode) old.parentNode.removeChild(old); }, 700);
+      // Cue glances at it, if it is sitting here
+      var seat = $('#films .seat');
+      if (cueOk && Cue.at() === seat) {
+        var a = seat.querySelector('.seat-slot').getBoundingClientRect(), b2 = cell.getBoundingClientRect();
+        var dx = b2.left + b2.width / 2 - (a.left + a.width / 2), dy = b2.top + b2.height / 2 - (a.top + a.height / 2), len = Math.sqrt(dx * dx + dy * dy) || 1;
+        Cue.gaze(dx / len * .9, dy / len * .7, 320, 1300);
+      }
     }
-    setChap(0);
-    $('[data-chap-prev]').addEventListener('click', function () { setChap(cur - 1); Sound.note(cur); });
-    $('[data-chap-next]').addEventListener('click', function () { setChap(cur + 1); Sound.note(cur); });
-    var sx = null;
-    stage.addEventListener('pointerdown', function (e) { sx = e.clientX; });
-    stage.addEventListener('pointerup', function (e) { if (sx == null) return; var dx = e.clientX - sx; if (Math.abs(dx) > 40) setChap(cur + (dx < 0 ? 1 : -1)); sx = null; });
-    addEventListener('resize', function () { setChap(cur); });
+    new IntersectionObserver(function (es) { gridSeen = es[0].isIntersecting; }, { threshold: .15 }).observe(gridEl);
+    if (!reduce) setInterval(swapLogo, 1700);
 
-    /* Showreel */
-    var sr = $('[data-showreel]'), loaded = false, bleed = 0, srIn = false;
-    // the showreel is a music video: with sound on, its track fades up while it's on screen and fades away when you scroll off
-    new IntersectionObserver(function (es) { srIn = es[0].isIntersecting; }, { threshold: .35 }).observe(sr);
-    var vol = 0;
-    setInterval(function () {
-      var v = sr.querySelector('video'); if (!v) return;
-      var activated = !navigator.userActivation || navigator.userActivation.hasBeenActive;
-      var want = Sound.on && srIn && !document.hidden && activated && !reduce ? .7 : 0;
-      vol += (want - vol) * (want > vol ? .12 : .25);
-      if (vol < .01 && want === 0) { vol = 0; if (!v.muted) v.muted = true; return; }
-      if (v.muted) { v.muted = false; if (v.paused) v.play().catch(function () {}); }
-      v.volume = Math.max(0, Math.min(1, vol));
-    }, 100);
-    $('[data-showreel-link]').href = 'https://vimeo.com/' + M.showreelVimeo;
-    new IntersectionObserver(function (es) { if (es[0].isIntersecting && !loaded) { loaded = true; sr.innerHTML = '<video src="' + M.showreel.video + '" poster="' + M.showreel.poster + '" muted loop playsinline autoplay></video>'; var v = sr.querySelector('video'); if (reduce) v.pause(); } }, { rootMargin: '400px' }).observe(sr);
-
-    /* 03 Explore */
-    var thumbs = {
-      work: '<img src="' + M.films.footwear.final.poster + '" alt="" loading="lazy">',
-      films: '<img src="' + M.films.witch.eps[0].poster + '" alt="" loading="lazy" style="object-position:50% 30%">',
-      lab: '<div class="lab-thumb" style="width:100%;height:100%"><div>intent &rarr; brief</div><div>brief &rarr; pods</div><div>pods &rarr; tokens</div><div>tokens &rarr; brand memory</div></div>',
-      about: '<img src="' + M.photos.museum + '" alt="" loading="lazy">'
-    };
-    var hrefs = { work: '#work', films: 'films.html', lab: '#work', about: '#about' };
-    $('[data-cards]').innerHTML = C.explore.cards.map(function (c) {
-      return '<a class="card" href="' + hrefs[c.id] + '"><div class="thumb">' + thumbs[c.id] + '</div><h3>' + esc(c.title) + ' <em>· ' + esc(c.meta) + '</em></h3><p>' + esc(c.blurb) + '</p><div class="chips">' + c.chips.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div><span class="go">' + esc(c.cta) + '</span></a>';
+    /* 05 Cases: a numbered series, edge to edge. Until a case has a picture (media.js, cases) its frame shows the brand's
+       logo, or its name in type, on a soft ground. */
+    var CASE_TINTS = ['#eef0f4', '#f4efe7', '#ecf2ee', '#f5eeee', '#efeef6', '#f4f2e6'];
+    $('[data-series]').innerHTML = C.cases.cards.map(function (c, i) {
+      var lg = /^BMW/.test(c.brand) ? M.logos.BMW : M.logos[c.brand], pic = (M.cases || {})[c.id];
+      return '<a class="scard" href="case-studies/' + c.id + '.html"><div class="scard-art" style="--tint:' + CASE_TINTS[i % CASE_TINTS.length] + '"><i>' + (i < 9 ? '0' : '') + (i + 1) + '</i>' +
+        (pic ? '<img class="scard-pic" src="' + pic + '" alt="" loading="lazy" decoding="async">' : lg ? '<img class="scard-logo" src="' + ROOT + lg + '" alt="">' : '<b>' + esc(c.brand.replace(/ India$/, '')) + '</b>') +
+        '</div><p class="scard-brand">' + esc(c.brand) + '</p>' +
+        '<h3>' + esc(c.title) + '</h3><p>' + esc(c.meta) + '</p><span class="go">' + esc(C.cases.cta) + '</span></a>';
     }).join('');
+
+    /* The sections that live in their own files (js/sec/<name>.js, css/sec/<name>.css): each registers a function on
+       window.AKS.sections and is handed its slot in the page and the helpers below. */
+    var frameFns = [], AKS = window.AKS = window.AKS || { sections: {} };
+    AKS.api = {
+      C: C, M: M, ROOT: ROOT, reduce: reduce, $: $, $$: $$, esc: esc, clamp: clamp, mod: mod, pool: pool,
+      landed: landed,                                         // landed(el): the tick, the small buzz and the little give when something arrives
+      glideTo: function (y) { glideTo(y); },                  // ease the page to a scroll position
+      stepThrough: stepThrough,                               // one stop per swipe through a section that holds the screen
+      progress: progress,                                     // progress(el): 0..1 through a tall section with a sticky child
+      onFrame: function (fn) { frameFns.push(fn); },          // fn(now) every animation frame
+      reveal: groupReveal,                                    // reveal(selector): rise in out of a blur when scrolled to
+      playFilm: playFilm,                                     // playFilm(videoUrl, posterUrl, buttonToReturnTo): the full-screen player
+      Cue: cueOk ? window.Cue : null, Sound: Sound
+    };
+    $$('[data-sec]').forEach(function (el) {
+      var fn = AKS.sections[el.dataset.sec];
+      if (fn) { try { fn(el, AKS.api); } catch (err) { if (window.console) console.error('section ' + el.dataset.sec, err); } }
+    });
+    if (cueOk && Cue.rescan) Cue.rescan();
 
     /* Scroll-driven frame */
     function onFrame() {
       var vh = innerHeight;
-      // statement
-      var r = stEl.getBoundingClientRect(), p = clamp((vh * .85 - r.top) / (vh * .55), 0, 1), lit = Math.round(p * stWords.length);
-      stWords.forEach(function (w, i) { w.classList.toggle('lit', i < lit); });
-      // showreel bleeds out to the edges as it rises (inset 4% 5% round 20px to nothing)
-      if (!reduce) {
-        var fr = sr.getBoundingClientRect(), bp = clamp((vh - fr.top) / (vh * .8), 0, 1);
-        bleed += (bp - bleed) * .1; var q = 1 - bleed;
-        sr.style.clipPath = 'inset(' + (4 * q).toFixed(2) + '% ' + (5 * q).toFixed(2) + '% round ' + (20 * q).toFixed(1) + 'px)';
-      }
-      // reel zoom out
-      var rp = reduce ? 1 : ease(progress(reelSec));
-      bento.style.transform = 'scale(' + (2.6 - 1.6 * rp).toFixed(3) + ')';
+      heroFrame(vh);
+      for (var fi = 0; fi < frameFns.length; fi++) frameFns[fi](performance.now());
       // dial
-      var dp = reduce ? 0 : progress(dialSec), f = dp * (nD - 1);
-      rot += (-f * step - rot) * .18;
-      face.style.transform = 'rotate(' + rot.toFixed(2) + 'deg)';
+      var f = reduce ? dialPick : progress(dialSec) * (nD - 1);
+      if (reduce) rot = -f * step; else rot += (-f * step - rot) * .22;
+      if (Math.abs(rot - shownRot) > .005) {
+        shownRot = rot;
+        var rs = rot.toFixed(2) + 'deg';
+        face.style.transform = 'rotate(' + rs + ')';
+        for (var li = 0; li < labs.length; li++) labs[li].style.setProperty('--rot', rs);     // the names turn back by the same amount, so they stay level
+      }
       setDial(clamp(Math.round(f), 0, nD - 1));
+      if (dialDue && Math.abs(-curD * step - rot) < 1) {
+        dialDue = false;
+        var dr = dialSec.getBoundingClientRect();
+        if (dr.top < vh * .5 && dr.bottom > vh * .5) landed(dialKnob);
+      }
       requestAnimationFrame(onFrame);
     }
     onFrame();
   }
-
   /* =================================================================== FILMS */
   function films() {
     var F = C.films, out = '';
@@ -506,6 +945,6 @@
     $('button', player).addEventListener('click', closePlayer);
     player.addEventListener('click', function (e) { if (e.target === player) closePlayer(); });
     addEventListener('keydown', function (e) { if (e.key === 'Escape') closePlayer(); });
-    revealAll();
+    started.then(revealAll);
   }
 })();

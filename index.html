@@ -2,161 +2,226 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
   (function () {
     var d = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     d.classList.add('js');
     if (!reduce) d.classList.add('motion');
-    var home = !location.hash && !/[?&]nointro/.test(location.search);
-    d.classList.add(!reduce && home ? 'intro-on' : 'intro-skip');
-    setTimeout(function () { if (!d.classList.contains('ready')) { d.classList.remove('motion', 'intro-on'); d.classList.add('intro-skip'); } }, 4000);
+    // Cue says hello from the middle of the page on the first visit only (after that the page opens on its first screen);
+    // never when a link points straight at a section, and never on Back (the page comes back where it was left)
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0], back = nav && nav.type === 'back_forward';
+    var seen = false; try { seen = !!localStorage.getItem('aks-hello'); } catch (e) {}
+    if (!reduce && !back && !seen && !location.hash && !/[?&]nointro/.test(location.search)) {
+      d.classList.add('intro-on');
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    }
+    setTimeout(function () { if (!d.classList.contains('ready') && !d.classList.contains('hello')) d.classList.remove('motion', 'intro-on'); }, 30000);   // only if the page's script never ran
   })();
 </script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%239a9a9f%27/%3E%3Cstop offset=%271%27 stop-color=%27%23222%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2729%27 fill=%27url(%23g)%27/%3E%3Ccircle cx=%2723%27 cy=%2730%27 r=%274%27 fill=%27%23111%27/%3E%3Ccircle cx=%2741%27 cy=%2730%27 r=%274%27 fill=%27%23111%27/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%2338c6ff%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%238a5cff%27/%3E%3Cstop offset=%271%27 stop-color=%27%23ff5c8a%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2729%27 fill=%27url(%23g)%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27%230b0b0d%27/%3E%3Cpath d=%27M21 31q4-5 8 0M35 31q4-5 8 0%27 stroke=%27%23fff%27 stroke-width=%273%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3C/svg%3E">
 <title>Imagined by Akshaan</title>
 <meta name="description" content="">
 <meta name="theme-color" content="#ffffff">
-<link rel="stylesheet" href="css/site.css?v=1210m">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap">
+<link rel="stylesheet" href="css/site.css?v=1214t">
+<link rel="stylesheet" href="css/sec/reel.css?v=1214t">
+<link rel="stylesheet" href="css/sec/career.css?v=1214t">
+<link rel="stylesheet" href="css/sec/education.css?v=1214t">
+<link rel="stylesheet" href="css/sec/lab.css?v=1214t">
+<link rel="stylesheet" href="css/sec/about.css?v=1214t">
 </head>
 <body data-page="home">
 
-<!-- Intro gate: a chrome window that installs Akshaan, then melts into Cue -->
-<div class="intro" aria-hidden="true">
-  <div class="sound-q"><span>&#128264; Sound</span><button data-v="on" aria-pressed="true">On</button><button data-v="off" aria-pressed="false">Off</button></div>
-  <button class="skip" data-skip>Skip intro</button>
-</div>
-<div class="term" aria-hidden="true">
-  <div class="term-text" data-term-text>
-    <div class="dots"><i></i><i></i><i></i></div>
-    <div data-term-lines></div>
-  </div>
-</div>
-<div class="term-hint" data-hint aria-hidden="true">
-  <span><span class="fine">Press <kbd>return &#9166;</kbd> or scroll</span><span class="coarse">Tap or swipe to start</span></span>
-  <button class="btn-chrome sm" data-run>Run &#9166;</button>
-</div>
-<p class="intro-hello" data-intro-hello aria-live="polite"></p>
+<!-- Cue's hello: it arrives here, in the middle of the page, says who it is and who Akshaan is, then goes to its seat -->
+<div class="intro-stage seat said" data-intro data-look="welcome" data-spoken="1" aria-hidden="true"><div class="seat-slot"></div><p class="seat-say"></p></div>
 
 <nav class="nav" aria-label="Site">
   <a class="nav-btn" href="index.html" aria-label="Home"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H10V10H6v3.5H3a.5.5 0 0 1-.5-.5z"/></svg></a>
-  <button class="nav-btn" data-sound-toggle aria-pressed="true" aria-label="Sound"><svg class="snd-on" viewBox="0 0 16 16" fill="currentColor"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg><svg class="snd-off" viewBox="0 0 16 16" fill="currentColor"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="m10.5 6 4 4m0-4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+  <button class="nav-btn" data-sound-toggle aria-pressed="false" aria-label="Cue's voice and look"><svg class="snd-on" viewBox="0 0 16 16" fill="currentColor"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg><svg class="snd-off" viewBox="0 0 16 16" fill="currentColor"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="m10.5 6 4 4m0-4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
   <button class="nav-btn wide" data-menu aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 6h10M3 10h10"/></svg></button>
+  <div class="voice-pop" data-voice-pop hidden></div>
 </nav>
 <div class="menu" data-menu-sheet></div>
 
 <main>
-  <!-- Hero -->
-  <section class="hero wrap" id="top">
+  <!-- 01 Hello. The first screen stays put while the introduction is read: each scroll reads the next paragraph,
+       lights its words, underlines what matters, adds what it earned to the record and brings up its photo. -->
+  <!-- 01 Hero: the first screen as it was (his picture and name, Cue across from him), with the line at the foot -->
+  <section class="hero-head wrap" id="top">
     <div class="hero-top">
       <div class="who reveal">
-        <div class="avatar" aria-hidden="true"><span>A</span><span>K</span></div>
-        <div><h1 data-c="hero.hello"></h1><p data-c="hero.tagline"></p></div>
+        <img class="avatar" data-portrait alt="Akshaan Kumar" width="56" height="56">
+        <svg class="who-arrow" viewBox="0 0 120 70" fill="none" aria-hidden="true"><path pathLength="1" d="M112 40c-10 12-26 20-43 21-19 1-33-7-38-23-2-6-2-11-1-17"/><path pathLength="1" d="M17 35c5-5 9-10 12-17 4 6 9 10 16 13"/></svg>
+        <div><h1 data-c="hero.hello"></h1><p><span data-c="hero.rolePrefix"></span> <span class="role" data-role aria-live="polite"></span></p></div>
       </div>
-      <div class="seat" data-look="wink"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.intro"></p></div>
+      <div class="seat" data-look="welcome"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.hero"></p></div>
     </div>
-    <div class="hero-mid"></div>
-    <div class="hero-bottom">
-      <div class="lede reveal">
-        <strong data-c="hero.strong"></strong>
-        <p data-c="hero.soft"></p>
-        <div class="ctas"><a class="btn-chrome" data-mail data-c="hero.ctaPrimary"></a><a class="link-arrow" href="films.html" data-c="hero.ctaSecondary"></a></div>
+    <div class="hh-copy reveal">
+      <h2 class="hh-title" data-c="heroHead.title"></h2>
+      <p class="hh-roles" data-c="heroHead.roles"></p>
+      <p class="hh-years" data-hh-years></p>
+      <p class="hh-now" data-c="heroHead.now"></p>
+      <div class="hh-acts"><a class="btn-chrome" href="#films" data-c="heroHead.work"></a><a class="link-arrow" data-cv download data-c="heroHead.cv"></a></div>
+    </div>
+  </section>
+
+  <!-- 02 The journey, after the first scroll: the words in the middle, read a paragraph at a time; his photographs and
+       the figures land around them as each paragraph is read -->
+  <section class="hero" id="about-intro" data-hero>
+    <div class="hero-pin wrap">
+      <div class="shots" data-shots aria-hidden="true"></div>
+      <ul class="stats record reveal" data-stats></ul>
+      <div class="hero-main">
+        <div class="story">
+          <div class="reveal">
+            <div class="seat hero-cue" data-hero-seat data-look="welcome"><div class="seat-slot"></div></div>
+            <p class="story-step" data-story-step></p>
+            <div class="story-view"><div class="story-track" data-story></div></div>
+          </div>
+        </div>
       </div>
-      <ul class="stats reveal" data-stats></ul>
     </div>
   </section>
 
-  <!-- 01 Shipped & ongoing -->
-  <section class="launched" id="work">
-    <div class="seat center" data-look="smug"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.carousel"></p></div>
-    <div class="center" style="margin-top:70px"><span class="kicker"><b>01</b><span data-c="carousel.kicker"></span></span></div>
-    <div class="ring" data-ring></div>
-    <div class="ring-meta" data-ring-meta></div>
-    <div class="ring-ctrl"><button data-ring-prev aria-label="Previous">&larr;</button><button class="dot" data-ring-open aria-label="Open"></button><button data-ring-next aria-label="Next">&rarr;</button></div>
-    <div class="launched-foot">
-      <p><strong data-c="carousel.footStrong"></strong><br><span data-c="carousel.footSoft"></span></p>
-      <p><a href="films.html" data-c="carousel.footCta"></a></p>
-      <span class="pill" data-c="carousel.pill"></span>
+  <!-- 02 ShopOS: on the left what Akshaan does there; on the right one picture of the work that keeps changing -->
+  <section class="launched" id="shopos" aria-label="ShopOS">
+    <div class="wrap launched-grid">
+      <div class="seat" data-look="proud" data-wear="headset"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.shopos"></p></div>
+      <div class="launched-copy">
+        <div class="kicker-line"><span class="kicker"><img class="kicker-logo" src="assets/brands/shopos-dark.svg" alt="" width="15" height="16"><span data-c="carousel.kicker"></span></span><span class="pill" data-c="carousel.pill"></span></div>
+        <h2 class="launched-title" data-c="carousel.title"></h2>
+        <p class="launched-soft" data-c="carousel.footSoft"></p>
+        <div class="launched-more" data-shop-paras></div>
+      </div>
+      <ul class="launched-stats" data-shop-stats></ul>
+      <div class="grid-note"><div class="gn"><i class="tape"></i><i class="pin"></i><svg class="doodle" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 4c-9 0-16 7-15.500 16.500C5 30 12 36 21 35.500 30 35 36 28 35.500 19 35 11 29 4 19 4.500"/><path d="M14 16v3M26 15v3M12 24c4 6 13 6 17-.500"/></svg><p data-c="carousel.aside"></p></div></div>
+      <div class="show" data-show>
+        <div class="show-stage" data-show-frame></div>
+        <div class="show-cap">
+          <div class="show-info" aria-live="polite">
+            <div class="helix-logo" data-hx-logo></div>
+            <h3 data-hx-name></h3>
+            <p class="helix-blurb" data-hx-blurb></p>
+          </div>
+          <a class="helix-open" data-hx-open>Open case study &rarr;</a>
+        </div>
+        <div class="show-bar"><span class="show-count" data-hx-count></span><button type="button" class="show-arrow" data-show-step="-1" aria-label="Previous">&larr;</button><div class="show-dots" data-show-dots></div><button type="button" class="show-arrow" data-show-step="1" aria-label="Next">&rarr;</button></div>
+      </div>
     </div>
   </section>
 
-  <!-- Statement -->
-  <section class="statement wrap">
-    <p class="lines" data-statement></p>
-    <a class="article-card" href="#about"><span class="thumb">&#8734;</span><span><b data-c="statement.cardTitle"></b><small data-c="statement.cardSub"></small></span><span class="muted">&#8599;</span></a>
-    <div class="seat" data-look="dizzy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.statement"></p></div>
-  </section>
-
-  <!-- Reel wall -->
-  <section class="reel" data-reel>
-    <div class="reel-sticky">
-      <div class="bento" data-bento></div>
-      <div class="seat bubble" data-look="starry"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.reel"></p></div>
-    </div>
-  </section>
-
-  <!-- Brand dial -->
-  <section class="dial-sec" data-dial-sec>
+  <!-- 03 Brands: the dial, then the grid of names -->
+  <section class="dial-sec" id="brands" data-dial-sec>
     <div class="dial-sticky">
       <div class="dial"><div class="dial-face" data-dial-face></div></div>
       <div class="dial-knob"><i></i><b></b></div>
-      <div class="seat" data-look="dizzy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.dial"></p></div>
+      <div class="seat" data-look="starstruck" data-wear="phones"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.brands"></p></div>
       <div class="dial-stage">
         <div class="dial-card" data-dial-card></div>
-        <small data-c="dial.kicker"></small>
-        <div class="dial-brand" data-dial-brand></div>
         <div class="dial-line" data-dial-line></div>
       </div>
     </div>
   </section>
-
-  <!-- Brands train -->
-  <section class="clients">
-    <div class="seat center" data-look="skeptic"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.clients"></p></div>
-    <h4 data-c="clients.label"></h4>
-    <div class="train"><div class="train-track" data-train></div></div>
+  <!-- 04 Work: a title, then every brand on one side and the films on a turning reel on the other -->
+  <section class="work" id="films">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><h2 class="sec-title" data-c="work.title"></h2><p class="sec-sub" data-c="work.sub"></p></div>
+        <div class="seat" data-look="delighted" data-wear="beret"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.films"></p></div>
+      </div>
+      <div class="work-grid">
+        <div class="work-brands">
+          <div class="logo-grid" data-logo-grid aria-label="Brands, agencies and collaborators"></div>
+          <p class="clients-note" data-c="clients.caption"></p>
+        </div>
+        <div class="reel-side" data-sec="reel"></div>
+      </div>
+    </div>
   </section>
 
-  <!-- 02 Eight chapters -->
-  <section class="chapters" id="about">
-    <div class="seat center" data-look="shy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.chapters"></p></div>
-    <div class="center"><span class="kicker"><b>02</b><span data-c="chapters.kicker"></span></span></div>
-    <div class="chap-stage" data-chap-stage></div>
-    <div class="chap-text" data-chap-text></div>
-    <div class="chap-ctrl"><button data-chap-prev aria-label="Previous chapter">&larr;</button><span data-chap-count></span><button data-chap-next aria-label="Next chapter">&rarr;</button></div>
+  <!-- 05 Cases: the ones the ShopOS spiral above does not already hold, as a numbered series -->
+  <section class="series-sec wrap" id="cases">
+    <div class="sec-head">
+      <div><h2 class="sec-title" data-c="cases.title"></h2><p class="sec-sub" data-c="cases.sub"></p></div>
+      <div class="seat" data-look="surprised" data-wear="hardhat"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.cases"></p></div>
+    </div>
+    <div class="series-grid" data-series></div>
+    <p class="more"><a class="link-arrow" href="case-studies.html" data-tip="cases" data-c="cases.allCta"></a></p>
   </section>
 
-  <!-- Showreel -->
-  <section class="showreel">
-    <div class="reel-frame" data-showreel></div>
-    <div class="reel-cap"><span data-c="showreel.caption"></span><a data-showreel-link target="_blank" rel="noopener" data-c="showreel.linkLabel"></a></div>
+  <!-- 06 Career: the whole section is drawn by js/sec/career.js -->
+  <section class="career" id="career" data-sec="career"></section>
+
+  <!-- Education: books (js/sec/education.js) -->
+  <section class="edu-sec wrap" id="education">
+    <div class="sec-head">
+      <div><h2 class="sec-title" data-c="education.title"></h2><p class="sec-sub" data-c="education.closing"></p></div>
+      <div class="seat" data-look="contemplative" data-wear="gradcap"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.education"></p></div>
+    </div>
+    <div data-sec="education"></div>
+    <aside class="edu-net" data-edu-net></aside>
   </section>
 
-  <!-- 03 Explore -->
-  <section class="explore wrap" id="explore">
-    <div class="seat center" data-look="happy"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.explore"></p></div>
-    <div class="center" style="margin-top:40px"><span class="kicker"><b>03</b><span data-c="explore.kicker"></span></span></div>
-    <div class="head"><strong data-c="explore.title"></strong><p data-c="explore.sub"></p></div>
-    <div class="cards" data-cards></div>
+  <!-- 07 Lab: folders (js/sec/lab.js) -->
+  <section class="lab-sec wrap" id="lab">
+    <div class="sec-head">
+      <div><h2 class="sec-title" data-c="lab.title"></h2><p class="sec-sub" data-c="lab.sub"></p></div>
+      <div class="seat" data-look="dizzy" data-wear="goggles"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.lab"></p></div>
+    </div>
+    <div data-sec="lab"></div>
   </section>
 
-  <!-- Closing -->
-  <section class="closing wrap" id="contact">
-    <div class="seat" data-look="wink"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.outro"></p></div>
-    <h2 data-c="closing.title"></h2>
-    <p data-c="closing.sub"></p>
-    <a class="btn-chrome" data-mail data-c="closing.cta"></a>
-    <footer class="foot">
-      <span>&copy; 2026 <span data-c="person.name"></span> &middot; <a data-linkedin target="_blank" rel="noopener">LinkedIn</a> &middot; <a href="films.html">Films</a> &middot; <span data-c="footer.line"></span></span>
-      <span class="npx"><b>$</b> <span data-c="intro.cmd"></span></span>
-    </footer>
+  <!-- 08 About: a scrapbook page, then the people who shaped his thinking (js/sec/about.js) -->
+  <section class="about-sec wrap" id="about">
+    <div class="sec-head">
+      <div><h2 class="sec-title" data-c="about.title"></h2></div>
+      <div class="seat" data-look="smitten"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.about"></p></div>
+    </div>
+    <div data-sec="about"></div>
   </section>
 </main>
 
-<script src="content.js?v=1210m"></script>
-<script src="media.js?v=1210m"></script>
-<script src="voice/manifest.js?v=1210m"></script>
-<script src="js/cue.js?v=1210m"></script>
-<script src="js/app.js?v=1210m"></script>
+<!-- 09 Contact, as the footer -->
+<footer class="site-foot" id="contact">
+  <div class="wrap">
+    <div class="sf-top">
+      <div class="sf-main">
+        <p class="sf-kicker" data-c="closing.line"></p>
+        <h2 data-c="closing.title"></h2>
+        <p class="sf-sub" data-c="closing.sub"></p>
+        <div class="ctas"><a class="btn-chrome" data-mail data-tip="contact" data-c="closing.cta"></a><a class="link-arrow" data-linkedin target="_blank" rel="noopener noreferrer">LinkedIn &#8599;</a><a class="link-arrow" data-cv data-c="closing.cv"></a></div>
+      </div>
+      <div class="sf-side">
+        <div class="seat" data-look="playful" data-wear="headset"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.contact"></p></div>
+        <nav class="sf-links" aria-label="More"><a href="films.html">Films</a><a href="case-studies.html">Case studies</a><a href="lab.html">Lab</a><a href="#top">Back to top &uarr;</a></nav>
+      </div>
+    </div>
+    <div class="sf-outro">
+      <div class="seat" data-look="deadpan"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.outro"></p></div>
+      <p><span data-c="closing.outro"></span> <a data-mail data-tip="contact">Get in touch &#8599;</a></p>
+    </div>
+    <div class="sf-base">
+      <span>&copy; 2026 <span data-c="person.name"></span> &middot; <span data-c="footer.line"></span></span>
+      <span class="sf-callback" data-c="buddy.callback"></span>
+    </div>
+  </div>
+</footer>
+
+
+<div class="player" data-player role="dialog" aria-label="Film player"><button>Close &times;</button><video controls playsinline></video></div>
+
+<script src="content.js?v=1214t"></script>
+<script src="media.js?v=1214t"></script>
+<script src="voice/manifest.js?v=1214t"></script>
+<script src="js/cue.js?v=1214t"></script>
+<script src="js/sec/reel.js?v=1214t"></script>
+<script src="js/sec/career.js?v=1214t"></script>
+<script src="js/sec/education.js?v=1214t"></script>
+<script src="js/sec/lab.js?v=1214t"></script>
+<script src="js/sec/about.js?v=1214t"></script>
+<script src="js/app.js?v=1214t"></script>
 </body>
 </html>
