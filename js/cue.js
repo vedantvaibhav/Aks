@@ -1150,21 +1150,15 @@
     // Browsers keep a page quiet until the visitor has touched it. When that happens the line shows as text, a small
     // "tap to hear Cue" pill appears, and the first tap or key anywhere unlocks the voice and says the line again.
     var waiting = false, EVS = ['pointerdown', 'keydown', 'touchend'];
-    var pillT = 0, pillScroll = null;
     function held() {
       if (!waiting) { waiting = true; EVS.forEach(function (ev) { addEventListener(ev, unlock, true); }); }
-      // The pill is an offer, not a fixture: it goes after a while or once the visitor has scrolled on (a tap still
-      // unlocks the voice), and it comes back with the next line the browser holds back, so the quiet is never a mystery.
+      // The pill stays, pinned at the bottom centre, until the voice is unlocked: the visitor can scroll on without the
+      // voice (the lines still show as text), but the way to turn it on is always in sight.
       document.documentElement.classList.add('voice-held');
-      clearTimeout(pillT); if (pillScroll) removeEventListener('scroll', pillScroll);
-      var y0 = scrollY, hide = function () { document.documentElement.classList.remove('voice-held'); removeEventListener('scroll', pillScroll); clearTimeout(pillT); };
-      pillScroll = function () { if (Math.abs(scrollY - y0) > 500) hide(); };
-      addEventListener('scroll', pillScroll, { passive: true }); pillT = setTimeout(hide, 9000);
     }
     function unlock() {
       if (!waiting) return; waiting = false;
       EVS.forEach(function (ev) { removeEventListener(ev, unlock, true); });
-      clearTimeout(pillT); if (pillScroll) removeEventListener('scroll', pillScroll);
       document.documentElement.classList.remove('voice-held');
       Sound.unlock();
       // play the audio element once, silently, inside the tap: Safari only lets an element play after that
