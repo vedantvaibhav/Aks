@@ -653,13 +653,10 @@ html:not(.motion) .marks .pen { stroke-dashoffset: 0; }
   .story-track p { font-size: clamp(21px, 1.75vw, 25px); text-wrap: balance; }
   .shots, .stats.record { position: absolute; left: calc(50% - 50vw); top: 0; width: 100vw; height: 100%; margin: 0; pointer-events: none; z-index: 1; }
   .shots figure { left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1vw); }
-  .shots figure.on:not(.now) .print { opacity: .5; }
-  .shots .print { transition: opacity .6s var(--ease); }
   .record li { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); display: flex; flex-direction: column-reverse; align-items: flex-start; width: 8vw; max-width: 140px; max-height: none; padding: 0; text-align: left; }
   .record li.on { max-height: none; padding: 0; }
   .record li b { font-size: clamp(24px, 2.2vw, 32px); line-height: 1.1; letter-spacing: -.035em; }
   .record li span { margin-top: 5px; padding: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
-  .record li.on:not(.now) { opacity: .5; }
 }
 .hero-cue { width: auto; display: flex; justify-content: center; margin: 0 0 14px; }
 .hero-cue .seat-slot { margin: 0 auto; }
