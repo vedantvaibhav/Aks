@@ -1,5 +1,5 @@
 {
-  "offer": ["gemini"],
+  "offer": ["gemini", "ananya", "alice", "seed"],
   "voices": [
     {
       "id": "ananya",

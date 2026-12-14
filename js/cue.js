@@ -1,6 +1,10 @@
 /* Cue: the guide. A real 3D orb: the sphere, its face and everything it wears are ray-traced in one small
    WebGL shader, so they turn together in 3D. Plus seat-following, sound and voice.
    Its looks ("Aura", "Bubble" and their quieter cousins, then the older chrome ones) are fills of that one shader.
+   Three more are bodies of their own in the same shader: "Pearl" (a milky see-through orb with two soft lights for
+   eyes), "Ghost" (a sheet of cloth whose folds and hem keep moving) , "Sprout" (a small sage-green clay bunny)
+   and "Bot" (an orange toy robot whose eyes are lights on a dark screen).
+   These three have no mouth until they speak, and wear their outfits in their own soft materials (the pearl wears none).
    On the new looks the face is drawn from a handful of numbers (two eyes, two brows, a mouth), so one expression
    melts into the next, the eyes blink and glance about, and the mouth moves while a line is spoken.
    Some expressions swap the eyes for a shape (hearts, stars, spirals). Round the orb it can wear "rays": a ring of
@@ -19,7 +23,7 @@
   var t0 = performance.now(), cssSize = 0, faceAlpha = 1, fx = { a: 1, s: 1, b: 0 }, gaze = null, hopAt = -1e9;
   var curKey, trav = null, prevX = st.x, prevY = st.y, spin = null, outfit = 'none', wearS = 1, lean = 0;
   var ride = false, riding = false, lastKey, lastDocY = 0, lastScroll = 0, flow = 0, flowSpeed = 0, lastNow = 0, lastR = 0;
-  var shown = 0, form = 0, skinId = 0, skinVar = 0, faceKind = 'aura', inkCol = [1, 1, 1], glowAmt = 1;
+  var shown = 0, form = 0, skinId = 0, skinVar = 0, faceKind = 'aura', inkCol = [1, 1, 1], glowAmt = 1, mouthless = false, wearOk = true, tone = 0;
   var ROOT = (document.body && document.body.dataset.root) || '';
   function inOut(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function outExpo(t) { return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); }
@@ -29,12 +33,12 @@
   var VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   var FS = [
     'precision highp float;',
-    'uniform vec2 uRes;uniform float uTime,uR,uFace,uBlink,uWear,uWearS,uForm,uSkin,uEye,uVar;uniform mat3 uRot;uniform sampler2D uTex;',
+    'uniform vec2 uRes;uniform float uTime,uR,uFace,uBlink,uWear,uWearS,uForm,uSkin,uEye,uVar;uniform vec2 uDrape;uniform float uTone;uniform mat3 uRot;uniform sampler2D uTex;',
     // the drawn face: [0..3] left and right eye, [4,5] brows, [6,7] mouth, [8] blush, chevron eyes, hue, [9] warmth, glow, grey,
     // star size, [10] how much the eyes are hearts, stars, spirals, four-pointed glints, [11] heart beat, star turn,
     // spiral turn, eye tint (towards pink, or below zero towards yellow)
     'uniform vec4 uF[12];uniform vec3 uInk;',
-    'vec4 gA;',
+    'vec4 gA;vec3 gQ;',
     'const float D=7.;',
     // the room the chrome reflects: a bright ceiling, a dark floor, two soft lights
     'vec3 env(vec3 r,float t){',
@@ -59,6 +63,11 @@
     'vec2 wearMap(vec3 q){',
     '  vec2 d=vec2(9.,0.);',
     '  if(uWear<.5)return d;',
+    // the bunny's head is narrower and its eyes sit higher: hats ride up between its ears, eyewear moves up to its eyes
+    '  float sc=1.;',
+    '  if(uForm>1.5&&uForm<2.5){',
+    '    if(uWear>1.5&&uWear<2.5||uWear>3.5&&uWear<4.5||uWear>5.5&&uWear<6.5){sc=.8;q=(q-vec3(0.,.24,0.))/sc;}',
+    '    else if(uWear>2.5&&uWear<3.5||uWear>4.5&&uWear<5.5){sc=.83;q=(q-vec3(0.,.317,-.09))/sc;}}',
     '  if(uWear<1.5){',                                            // headphones (music)
     '    d=un(d,vec2(max(sdTorusZ(q,1.14,.055),.02-q.y),1.));',
     '    vec3 c=vec3(abs(q.x)-1.1,q.y+.02,q.z);',
@@ -84,6 +93,21 @@
     '    d=un(d,vec2(sdTorusZ(e,.185,.04),8.));',
     '    d=un(d,vec2(sdCap(q,vec3(-.04,.09,1.01),vec3(.04,.09,1.01),.03),8.));',
     '    d=un(d,vec2(max(sdRing(q-vec3(0.,.06,0.),1.02,vec2(.006,.06),.018),q.z-.92),2.));',
+    '  }else if(uWear>6.5){',                                      // black sunglasses, fitted to each face
+    // eye x, eye y, how far forward the lenses sit, how much they wrap round; then lens size and the width of the head
+    '    vec4 g=uForm>2.5?vec4(.31,.09,.71,0.):uForm>1.5?vec4(.19,.37,.76,.6):uForm>.5?vec4(.27,.08,1.02,.5):vec4(.26,.07,1.03,.5);',
+    '    float s=uForm>2.5?1.4:uForm>1.5?1.05:uForm>.5?1.4:1.35,W=uForm>2.5?.93:uForm>1.5?.72:.99,ht=uForm>.5&&uForm<1.5?1.55:1.;',
+    '    vec3 p=q-vec3(0.,g.y,g.z);p.z+=g.w*p.x*p.x;',
+    '    vec3 l=vec3(abs(p.x)-g.x,p.y,p.z);l.x-=l.y*.18;',                       // a little wider at the top
+    '    float le=sdRBox(l,vec3(.15,.105*ht,.014)*s,.085*s);',            // the ghost's eyes are tall: so are its lenses
+    '    float fr=max(abs(sdRBox(vec3(l.xy,0.),vec3(.15,.105*ht,0.)*s,.085*s))-.024*s,abs(l.z)-.03*s);',
+    '    fr=min(fr,sdCap(l,vec3(-.15,.1*ht,0.)*s,vec3(.15,.1*ht,0.)*s,.035*s));',      // the heavier brow of the frame
+    '    fr=min(fr,sdCap(p,vec3(-g.x+.12*s,.07*s,.01),vec3(g.x-.12*s,.07*s,.01),.026*s));',
+    // the arms run back along the sides of the head to the ears
+    '    vec3 a=vec3(abs(q.x),q.y-g.y-.07*s*ht,q.z*(uForm>1.5&&uForm<2.5?1.12:1.));',
+    '    float ar=uForm>2.5?sdCap(a,vec3(g.x+.2*s,0.,g.z-.04),vec3(W,0.,.25),.022):',
+    '      max(max(length(vec2(length(a.xz)-W,a.y))-.02,a.z-(g.z-.12)),-a.z-.15);',
+    '    d=un(d,vec2(le,9.));d=un(d,vec2(min(fr,ar),10.));',
     '  }else{',                                                    // mortarboard (IIM Ahmedabad)
     '    vec3 p=q;p.xy=rot2(p.xy,.1);',
     '    d=un(d,vec2(max(length(p)-1.06,.6-p.y),3.));',
@@ -94,7 +118,7 @@
     '    d=un(d,vec2(sdCap(p,vec3(.54,1.15,.54),vec3(.57,.74,.57),.018),7.));',
     '    d=un(d,vec2(sdCap(p,vec3(.57,.74,.57),vec3(.57,.56,.57),.05),7.));',
     '  }',
-    '  return d;}',
+    '  return vec2(d.x*sc,d.y);}',
     // outfits grow out of the orb and sink back into it when they change
     'vec2 wear(vec3 q){float s=max(uWearS,.02);vec2 d=wearMap(q/s);d.x*=s;return d;}',
     'vec3 wearN(vec3 q){vec2 e=vec2(.004,-.004);return normalize(e.xyy*wear(q+e.xyy).x+e.yyx*wear(q+e.yyx).x+e.yxy*wear(q+e.yxy).x+e.xxx*wear(q+e.xxx).x);}',
@@ -107,7 +131,20 @@
     '    float g=smoothstep(.55,.8,nl.z);base=mix(base,vec3(.03,.03,.05),g);gloss=mix(gloss,1.,g);}',
     '  else if(m>5.5&&m<6.5){base=vec3(.98,.76,.06);gloss=.6;}',                             // hard-hat yellow
     '  else if(m>6.5&&m<7.5){base=vec3(.85,.62,.16);gloss=.5;}',                             // gold tassel
-    '  else if(m>7.5){base=vec3(.1,.1,.12);gloss=.85;}',                                     // goggle rims
+    '  else if(m>7.5&&m<8.5){base=vec3(.1,.1,.12);gloss=.85;}',                              // goggle rims
+    '  else if(m>8.5&&m<9.5){base=vec3(.012);gloss=1.;}',                                    // sunglass lenses: black glass
+    '  else if(m>9.5){base=vec3(.03,.03,.035);gloss=.6;}',                                    // and their frames
+    // on the ghost and the clay character the same things are soft and matte, in a few muted colours of their own
+    '  if(uTone>.5&&m<8.5){',
+    '    base=vec3(.4,.42,.54);',
+    '    if(m>1.5&&m<2.5)base=vec3(.58,.62,.95);',
+    '    else if(m>2.5&&m<3.5)base=vec3(.86,.5,.4);',
+    '    else if(m>3.5&&m<4.5)base=mix(vec3(.74,.84,.76),vec3(.32,.38,.36),smoothstep(.55,.8,nl.z));',
+    '    else if(m>5.5&&m<6.5)base=vec3(.96,.8,.42);',
+    '    else if(m>6.5&&m<7.5)base=vec3(.95,.82,.5);',
+    '    else if(m>7.5)base=vec3(.66,.62,.88);',
+    '    if(uTone<1.5)base=mix(base,vec3(.97),.3);',
+    '    gloss=.06;}',
     '  vec3 L=normalize(vec3(-.45,.75,.55));',
     '  float dif=clamp(dot(n,L)*.6+.4,0.,1.);',
     '  float sp=pow(max(dot(n,normalize(L-rd)),0.),mix(14.,80.,gloss));',
@@ -116,22 +153,69 @@
     '  return base*(.28+.9*dif)+rf*gloss*(.1+.4*fr)+vec3(sp)*gloss*.7;}',
     'vec3 hue(float h){return .5+.5*cos(6.2832*(h+vec3(0.,.33,.67)));}',
     'float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}',
-    // the ghost: a tall dome over a gently flaring column of cloth, two deep oval eye sockets, and a hem of five drips
-    // of different lengths that trail and sway as it floats
+    // the ghost: a sheet of cloth over a round head. It flares towards the hem, its folds deepen on the way down and
+    // travel slowly round, the hem rises and falls in waves and the whole skirt trails a little behind as it floats.
+    // Two tall oval eye sockets. The distance is scaled down because the folds make it steeper than a true one.
     'float smax(float a,float b,float k){return -smin(-a,-b,k);}',
-    'vec3 eyeP(vec3 q){return vec3(abs(q.x)-.285,q.y-.2,q.z-.64);}',
     'float ghost(vec3 q){',
-    '  float sw=smoothstep(.05,-1.3,q.y);',
-    '  q.x+=sw*.14*sin(uTime*1.1);q.z+=sw*.09*cos(uTime*.9);',
-    '  float rad=.72+.2*smoothstep(.25,-.85,q.y);',
-    '  float d=length(vec3(q.x,max(q.y-.3,0.),q.z))-rad;',
-    '  d=smax(d,-(q.y+.74),.16);',
-    '  float seg=1.2566,a0=atan(q.x,q.z)+.35,id=floor(a0/seg+.5),a=a0-id*seg,r=length(q.xz);',
-    '  float len=.2+.15*sin(id*2.4+1.)+.04*sin(uTime*1.7+id*2.);',
-    '  d=smin(d,sdCap(vec3(r*sin(a),q.y,r*cos(a)-.6),vec3(0.,-.5,0.),vec3(0.,-.7-len,0.),.26),.28);',
-    '  d=smax(d,-sdEll(eyeP(q),vec3(.165,.25*uEye+.004,.2)),.03);',
-    '  return d;}',
-    'vec3 ghostN(vec3 q){vec2 e=vec2(.004,-.004);return normalize(e.xyy*ghost(q+e.xyy)+e.yyx*ghost(q+e.yyx)+e.yxy*ghost(q+e.yxy)+e.xxx*ghost(q+e.xxx));}',
+    // the skirt swings like a pendulum, later the further down it hangs, and trails behind when the ghost flies (uDrape.y)
+    '  float sw=smoothstep(.2,-1.2,q.y);sw*=sw*(3.-2.*sw)*.5+.5;',
+    '  q.x+=sw*(.11*sin(uTime*1.05+q.y*1.3)+.34*uDrape.y);q.z+=sw*.08*cos(uTime*.8+q.y*1.1);',
+    '  float a=atan(q.x,q.z),dn=smoothstep(.4,-1.25,q.y),fa=dn*sqrt(dn);',
+    // the folds stay where they hang: they breathe, lean a little from side to side, and ripples run down them to the hem
+    '  float f=.6*sin(a*8.+1.3+.45*sin(uTime*.7+q.y*2.2)+.25*sin(q.y*5.+uTime*1.9))*(.82+.18*sin(uTime*1.15+a*2.))',
+    '    +.4*sin(a*5.+q.y*1.6+.7*sin(uTime*.5+1.));',
+    // as it sinks the skirt fills with air and lifts; as it rises it hangs long and narrow (uDrape.x)
+    '  float rad=(.63+.1*dn+.21*dn*dn)*(1.+fa*(.17*f+.07*uDrape.x))+.07*smoothstep(-.75,-1.2,q.y)*max(f,0.);',
+    '  float d=length(vec3(q.x,max(q.y-.34,0.),q.z))-rad;',
+    '  float hem=-1.16+.05*uDrape.x+.07*sin(a*8.+1.3+.45*sin(uTime*.7-2.4)+uTime*.9)+.05*sin(a*3.-uTime*.7);',
+    '  d=smax(d,hem-q.y,.05);',
+    // hollow under the skirt, so the hem is a lip of cloth and not a flat base
+    '  d=smax(d,-max(d+.07,q.y+.6),.03);',
+    '  return d*.5;}',
+    // the character: a little sage-green clay bunny, a soft pebble of a body with a cream belly and no arms or legs.
+    // One ear stands up and the other leans out; both sway a little.
+    'float chara(vec3 q){',
+    '  q/=1.2;',
+    '  float d=sdEll(q-vec3(0.,-.1,0.),vec3(.66,.8,.58));',
+    '  d=smin(d,sdEll(q-vec3(0.,-.45,.02),vec3(.72,.46,.6)),.3);',
+    '  float wg=.07*sin(uTime*1.3),wg2=.07*sin(uTime*1.1+1.7);',
+    '  vec3 e1=q-vec3(-.25,.88,0.);e1.xy=rot2(e1.xy,-.12-wg);',
+    '  vec3 e2=q-vec3(.38,.8,0.);e2.xy=rot2(e2.xy,.62+wg2);',
+    '  d=smin(d,sdEll(e1,vec3(.15,.36,.12)),.14);',
+    '  d=smin(d,sdEll(e2,vec3(.14,.33,.11)),.14);',
+    '  return d*.96;}',
+    // the bot: a rounded orange head with a dark glass screen set into its front, black ear pucks, an antenna with a
+    // yellow ball that sways a little, and a small body floating just under the head, with two arms: a metal upper arm,
+    // a black cuff, a yellow knuckle and a two-fingered metal claw, swinging a little out of step.
+    // Returns distance and part: 0 shell, 1 screen, 2 dark trim, 3 yellow, 4 metal
+    'vec2 botP(vec3 q){',
+    '  q/=1.15;',
+    '  vec3 h=q-vec3(0.,.28,0.);',
+    '  vec2 d=vec2(sdRBox(h,vec3(.8,.54,.56),.3),0.);',
+    '  float sc=sdRBox(h-vec3(0.,0.,.6),vec3(.58,.34,.1),.17);',
+    '  d.x=smax(d.x,-sc,.025);if(sc<.012&&h.z>.3)d.y=1.;',
+    '  vec3 m=vec3(abs(h.x)-.82,h.y-.02,h.z);',
+    '  d=un(d,vec2(sdCylX(m,.21,.09,.05),2.));',
+    '  float sw=.05*sin(uTime*1.3);',
+    '  d=un(d,vec2(sdCylY(h-vec3(0.,.58,0.),.15,.05,.03),2.));',
+    '  d=un(d,vec2(sdCap(h,vec3(0.,.6,0.),vec3(sw,.92,0.),.035),2.));',
+    '  d=un(d,vec2(length(h-vec3(sw*1.1,1.,0.))-.13,3.));',
+    '  vec3 b=q-vec3(0.,-.62,0.);b.xz*=1.+.25*smoothstep(.25,-.3,b.y);',
+    '  d=un(d,vec2(sdRBox(b,vec3(.36,.26,.3),.2),0.));',
+    '  float sd=q.x<0.?-1.:1.,aw=.06*sin(uTime*1.5+sd*1.1),ap=.04*cos(uTime*1.2+sd);',
+    '  vec3 a=vec3(abs(q.x),q.y-aw,q.z-ap);',
+    '  d=un(d,vec2(sdCap(a,vec3(.36,-.52,0.),vec3(.76,-.66,.08),.065),4.));',
+    '  d=un(d,vec2(sdCap(a,vec3(.76,-.68,.09),vec3(.88,-.78,.15),.115),2.));',
+    '  d=un(d,vec2(length(a-vec3(.95,-.86,.19))-.095,3.));',
+    '  vec3 c=a-vec3(.98,-.94,.2);',
+    '  float cl=min(sdCap(c,vec3(-.04,0.,0.),vec3(-.12,-.14,.02),.048),sdCap(c,vec3(-.12,-.14,.02),vec3(-.05,-.23,.03),.042));',
+    '  cl=min(cl,min(sdCap(c,vec3(.04,0.,0.),vec3(.12,-.13,.0),.048),sdCap(c,vec3(.12,-.13,0.),vec3(.06,-.23,.0),.042)));',
+    '  d=un(d,vec2(cl,4.));',
+    '  return vec2(d.x*1.15,d.y);}',
+    'float bot(vec3 q){return botP(q).x;}',
+    'float body(vec3 q){return uForm<1.5?ghost(q):uForm<2.5?chara(q):bot(q);}',
+    'vec3 ghostN(vec3 q){vec2 e=vec2(.004,-.004);return normalize(e.xyy*body(q+e.xyy)+e.yyx*body(q+e.yyx)+e.yxy*body(q+e.yxy)+e.xxx*body(q+e.xxx));}',
     // the colours of the aura, round the ring: orange, pink, violet, blue, cyan, teal, azure, violet, magenta and back.
     // Neighbours always mix cleanly, so no stretch of it turns muddy on a white page. A mood warms or greys it.
     'vec3 pal(float h){',
@@ -221,7 +305,9 @@
     // a dizzy mouth is a wavy line
     '  vec2 qm=q;qm.y+=uF[10].z*.021*sin((q.x-uF[7].y)*40.+uF[11].z*2.);',
     '  float ma=uF[7].w,dm=feat(qm,uF[6],vec4(uF[7].xyz,0.),0.),k=smoothstep(0.,.3,z)*uFace;',
-    '  float fe=1.-smoothstep(-aa,aa,d),fo=max(1.-smoothstep(-aa,aa,db),(1.-smoothstep(-aa,aa,dm))*ma);',
+    // on the pearl the eyes are soft lights: larger, with no hard edge
+    '  float sf=uSkin>5.5&&uSkin<6.5?1.:0.;d-=.06*sf;float e0=aa+.085*sf,e1=aa+.04*sf;',
+    '  float fe=1.-smoothstep(-e0,e1,d),fo=max(1.-smoothstep(-e0*.6,e1,db),(1.-smoothstep(-e0*.6,e1,dm))*ma);',
     '  float gl=max(exp(-max(min(d,db),0.)*20.),exp(-max(dm,0.)*20.)*ma)*uF[9].y;',
     '  vec2 bq=vec2(abs(q.x)-.47,q.y+.11);',
     '  col=mix(col,vec3(1.,.38,.52),uF[8].x*exp(-bq.x*bq.x*90.-bq.y*bq.y*260.)*.6*k);',
@@ -229,9 +315,53 @@
     '  col+=mix(ink,vec3(.5,.85,1.),.4)*gl*.3*k;',
     '  col=mix(col,uInk,fo*k);',
     '  return mix(col,ink,fe*k);}',
+    'vec3 glint(vec3 col,vec2 q){',
+    '  float sh=min(uF[10].x+uF[10].y+uF[10].z+uF[10].w,1.),h=0.;',
+    '  for(int i=0;i<2;i++){vec4 a=i==0?uF[0]:uF[2];vec4 b=i==0?uF[1]:uF[3];',
+    '    float r=.32*min(a.x,a.y);vec2 c=b.yz+vec2(.3*a.x,.36*a.y);',
+    '    h=max(h,(1.-smoothstep(r*.55,r,length(q-c)))*step(.06,a.y)*step(.05,a.x)*(1.-step(.01,abs(a.z))));}',
+    '  return mix(col,vec3(1.),h*.92*uFace*(1.-sh));}',
     // fills: 0 liquid chrome, 1 dark glass with spectral ribbons circling the rim, 2 indigo glass, 3 iridescent,
     // 4 the aura's dark heart (its ring is laid over it in main), 5 a glass bubble (uVar 1: a pearl)
+    //        6 the pearl: milky glass, 7 the ghost's cloth, 8 the character's clay
     'vec3 skin(vec3 n,vec3 pw,vec3 rd,vec2 p,float t){',
+    '  if(uSkin>8.5){',
+    '    float m=botP(gQ).y;',
+    '    vec3 L=normalize(vec3(-.45,.75,.55));float dif=dot(n,L)*.5+.5,fr=pow(1.-max(dot(n,-rd),0.),3.);',
+    '    float sp=pow(max(dot(n,normalize(L-rd)),0.),40.);',
+    '    vec3 c=mix(vec3(.93,.42,.02),vec3(1.,.68,.16),smoothstep(.15,.95,dif));',     // glossy orange plastic
+    '    if(m>3.5){c=mix(vec3(.3,.31,.34),vec3(.7,.71,.74),smoothstep(.15,.95,dif));',  // brushed metal
+    '      return c+env(reflect(rd,n),t)*.08+vec3(1.)*sp*.5;}',
+    '    if(m>2.5)c=mix(vec3(.9,.66,.02),vec3(1.,.9,.3),smoothstep(.15,.95,dif));',    // the yellow ball and knuckles
+    '    else if(m>1.5)c=mix(vec3(.03),vec3(.16,.16,.18),smoothstep(.2,1.,dif));',     // black trim
+    '    else if(m>.5){c=vec3(.015,.02,.045)+vec3(.05,.08,.2)*smoothstep(.5,-.4,gQ.y/1.15-.28)*.6;',   // dark glass
+    '      return c+env(reflect(rd,n),t)*.08*(.3+fr)+vec3(1.)*sp*.5;}',
+    '    return c*(.9+.1*fr)+vec3(1.)*sp*.35;}',
+    '  if(uSkin>7.5){',
+    '    vec3 L=normalize(vec3(-.45,.75,.55));float dif=dot(n,L)*.5+.5,fr=pow(1.-max(dot(n,-rd),0.),2.2);',
+    '    vec2 be=(gQ.xy-vec2(0.,-.3))/vec2(.4,.42);float bm=(1.-smoothstep(.86,1.,length(be)))*smoothstep(.1,.3,gQ.z);',
+    '    vec3 c=mix(vec3(.4,.53,.37),vec3(.73,.83,.62),smoothstep(.1,.95,dif));',
+    '    c=mix(c,mix(vec3(.8,.78,.69),vec3(.99,.97,.91),smoothstep(.1,.95,dif)),bm);',  // the belly
+    '    c=mix(c,c*.6+vec3(.42),fr*.35);',                                         // a soft clay bloom at the edges
+    '    return c+vec3(1.)*pow(max(dot(n,normalize(L-rd)),0.),14.)*.06;}',
+    '  if(uSkin>6.5){',
+    '    vec3 L=normalize(vec3(-.4,.72,.56));float dif=dot(n,L)*.5+.5;',
+    '    vec3 c=mix(vec3(.78,.79,.85),vec3(1.),smoothstep(.2,.9,dif));',
+    '    c=mix(c,vec3(1.,.93,.85),smoothstep(.1,-.9,n.y)*.3);',                     // a warm bounce from underneath
+    '    return mix(c,vec3(.86,.87,.91),pow(1.-max(dot(n,-rd),0.),3.)*.3);}',
+    '  if(uSkin>5.5){',
+    '    float r=length(p),fr=1.-max(n.z,0.);vec2 pn=normalize(p+1e-4);',
+    '    float cl=.5+.5*sin(p.x*2.6+t*.35+sin(p.y*2.3-t*.27)*1.3);',
+    '    vec3 c=vec3(.925,.94,.925);',
+    '    c=mix(c,vec3(.72,.85,.78),smoothstep(.95,.3,r)*(.6+.3*cl));',             // mint, gathered towards the middle
+    '    vec2 g=p-vec2(.03*sin(t*.4),.2+.04*sin(t*.5));',
+    '    c=mix(c,vec3(.74,.77,.97),exp(-dot(g,g)*6.)*.9);',                         // a lilac heart behind the eyes
+    '    c=mix(c,vec3(.97,.975,.97),smoothstep(.5,.92,fr));',                       // the milky shell
+    '    c*=1.-.1*smoothstep(.88,1.,r)*smoothstep(-.2,.9,dot(pn,vec2(-.8,-.45)));',
+    '    c=mix(c,vec3(.72,.74,.73),smoothstep(.965,.995,r)*.4);', // the rim darkens away from the light
+    '    float ring=exp(-pow((length(p-vec2(-.04,-.04))-.84)/.06,2.));',
+    '    c+=vec3(1.)*ring*smoothstep(.2,.95,dot(pn,vec2(.75,.55)))*.16;',
+    '    return c+vec3(1.)*pow(max(dot(n,normalize(vec3(.35,.55,.75))),0.),40.)*.12;}',
     '  if(uSkin>4.5){',
     '    float fr=1.-max(n.z,0.),th=atan(p.y,p.x)/6.2832-.06;',
     '    vec3 ir=pal(th+t*.016+.07*sin(t*.3+p.y*2.4));',
@@ -293,38 +423,56 @@
     '  gA=vec4(0.);if(uSkin>3.5&&uSkin<4.5)gA=aura(p,t);',
     '  vec3 ro=vec3(0.,0.,D),rd=normalize(vec3(p*k,-D)),lo=ro*uRot,ld=rd*uRot;',
     // where the head is: the whole orb, or the top of the ghost. The face and outfits live in the head's own space.
-    '  vec3 hc=uForm>.5?vec3(0.,.3,0.):vec3(0.);float hr=uForm>.5?.76:1.;',
+    '  vec3 hc=uForm>2.5?vec3(0.,.345,0.):uForm>1.5?vec3(0.,-.02,0.):uForm>.5?vec3(0.,.34,0.):vec3(0.);float hr=uForm>2.5?.99:uForm>1.5?.9:uForm>.5?.68:1.,ao=1.;',
     '  float ts=1e5,al=0.,out0=1e5;vec3 col=vec3(0.),pw=vec3(0.),n=vec3(0.,0.,1.);',
     '  if(uForm<.5){',
     '    float b=dot(ro,rd),h=b*b-(D*D-1.);out0=length(p)-1.;',
     '    al=1.-smoothstep(1.-aa,1.+aa,length(p));',
     '    if(al>0.){ts=-b-sqrt(max(h,0.));pw=ro+rd*ts;n=normalize(pw);}',
     '  }else{',
-    '    float bb=dot(lo,ld),hh=bb*bb-(dot(lo,lo)-2.9);',
+    '    float bb=dot(lo,ld),hh=bb*bb-(dot(lo,lo)-(uForm>2.5?3.6:3.1));',
     '    if(hh>0.){',
     '      float sq=sqrt(hh),tt=-bb-sq,te=-bb+sq,md=1e5,tm=tt;bool got=false;',
-    '      for(int i=0;i<60;i++){',
+    '      for(int i=0;i<110;i++){',
     '        if(tt>te)break;',
-    '        float d=ghost(lo+ld*tt);',
+    '        float d=body(lo+ld*tt);',
     '        if(d<md){md=d;tm=tt;}',
     '        if(d<.0015){got=true;break;}',
-    '        tt+=d*.9;}',
-    '      out0=md;al=got?1.:1.-smoothstep(0.,aa*1.6,md);',
-    '      if(al>0.){ts=tm;vec3 pl=lo+ld*tm;pw=uRot*pl;n=uRot*ghostN(pl);}',
+    '        tt+=d;}',
+    '      out0=md*1.4;al=got?1.:1.-smoothstep(0.,aa,md);',
+    // creases (between folds, under an arm) are a little darker
+    '      if(al>0.){ts=tm;vec3 pl=lo+ld*tm,nl=ghostN(pl);pw=uRot*pl;n=uRot*nl;ao=clamp(body(pl+nl*.14)/(uForm<1.5?.06:.11),0.,1.);',
+    // the inside of the ghost's skirt, seen under the hem, is in shade
+    '        if(uForm<1.5)ao*=1.-.35*smoothstep(.1,-.3,dot(normalize(nl.xz+1e-4),normalize(pl.xz+1e-4)))*smoothstep(-.5,-.7,pl.y);',
+    '        if(uForm<1.5)ao*=1.-.3*smoothstep(-.3,-.9,nl.y)*smoothstep(-.6,-.9,pl.y);}',
     '    }',
     '  }',
     '  if(al>0.){',
-    '    vec3 ql=pw*uRot,qh=(ql-hc)/hr;',
-    '    col=skin(n,pw,rd,p,t);',
+    '    vec3 ql=pw*uRot,qh=(ql-hc)/hr;gQ=uForm>1.5&&uForm<2.5?ql/1.2:ql;',
+    '    col=skin(n,pw,rd,p,t)*mix(.84,1.,ao);',
     // goggle lenses: a faint blue glass over the eyes
     '    if(uWear>4.5&&uWear<5.5&&qh.z>0.){',
-    '      float ld2=length(vec2(abs(qh.x)-.215*uWearS,qh.y-.06*uWearS))/max(uWearS,.02);',
+    '      vec3 gq=qh;if(uForm>1.5&&uForm<2.5)gq=(qh-vec3(0.,.317,0.))/.83;',
+    '      float ld2=length(vec2(abs(gq.x)-.215*uWearS,gq.y-.06*uWearS))/max(uWearS,.02);',
     '      float lens=1.-smoothstep(.17,.185,ld2);',
     '      col=mix(col,col*vec3(.72,.86,1.)+.06,lens*.7);',
-    '      col+=lens*.35*smoothstep(.03,0.,abs(qh.x*.7+qh.y-.12-.1*sign(qh.x)));}',
+    '      col+=lens*.35*smoothstep(.03,0.,abs(gq.x*.7+gq.y-.12-.1*sign(gq.x)));}',
     // the face is painted on the front of the head, so it turns with it. On the dark and coloured fills it glows white.
     '    vec2 fu=qh.xy/1.25+.5;',
-    '    if(uForm<.5&&uSkin>3.5){',
+    // the bot's eyes are lights on its screen: they glow, blink and change with the expression
+    '    if(uForm>2.5){',
+    '      if(ql.z>0.){vec2 fq=(ql.xy-vec2(0.,.345))*.7;col=face(col,fq,.3+ql.z,aa*.7);}',
+    '    }else if(uForm>1.5){',
+    // the character's face is small and sits high on its front: two dots with a catch of light, pink cheeks
+    '      vec2 fq=(ql.xy-vec2(0.,.26))*1.25;',
+    '      if(ql.z>0.){',
+    '        vec2 bq=vec2(abs(fq.x)-.5,fq.y+.1);',
+    '        col=mix(col,vec3(1.,.5,.55),exp(-bq.x*bq.x*70.-bq.y*bq.y*190.)*.38*uFace);',
+    '        col=glint(face(col,fq,.3+ql.z,aa*1.5),fq);}',
+    // the ghost's face: big black eyes painted on the cloth, so they can smile, narrow, turn to hearts or stars
+    '    }else if(uForm>.5){',
+    '      if(qh.z>0.){vec2 fq=qh.xy*.8;col=glint(face(col,fq,qh.z,aa*.8),fq);}',
+    '    }else if(uForm<.5&&uSkin>3.5){',
     '      if(qh.z>0.)col=face(col,qh.xy,qh.z,aa);',
     '    }else if(uForm<.5&&uSkin>.5&&uSkin<1.5){',
     '      vec2 ep=vec2(abs(qh.x)-.2,qh.y-.06);float hh=.105*mix(1.,.12,uBlink);',
@@ -335,16 +483,8 @@
     '      vec4 f=texture2D(uTex,vec2((fu.x+uBlink)*.5,1.-fu.y));',
     '      vec3 fc=uSkin<.5?f.rgb:mix(vec3(1.),f.rgb,step(.5,dot(f.rgb,vec3(.33))));',
     '      col=mix(col,fc,f.a*uFace*smoothstep(0.,.3,qh.z));}',
-    // the ghost's eyes are hollows: dark and glossy inside, with a little light caught on the lower lip
-    '    if(uForm>.5){',
-    '      vec3 e=eyeP(ql);float s=sdEll(e,vec3(.165,.25*uEye+.004,.2));',
-    '      float m=(1.-smoothstep(-.012,.02,s))*uFace;',
-    '      vec3 dk=mix(vec3(.02,.03,.1),vec3(.05,.16,.42),smoothstep(.2,-.22,e.y));',
-    '      dk+=vec3(.5,.7,1.)*smoothstep(.07,0.,length(e.xy-vec2(-.05,.1)))*.5;',
-    '      col=mix(col,dk,m);',
-    '      col+=vec3(1.,.8,.75)*smoothstep(.03,0.,abs(s))*smoothstep(0.,-.15,e.y)*.35*uFace;}',
     // whatever it wears casts a soft contact shadow
-    '    if(uWear>.5){float o=wear(qh).x*hr;col*=mix(.5,1.,clamp(o*7.+.25,0.,1.));}',
+    '    if(uWear>.5){float o=wear(qh).x*hr;col*=mix(uWear>6.5&&uWear<7.5?.85:.5,1.,clamp(o*7.+.25,0.,1.));}',
     '    col=clamp(col,0.,1.);',
     '  }',
     // the aura: its dark heart fades out under the ring, and the ring lies over it and past it
@@ -353,7 +493,13 @@
     '    float a2=gA.a+al*(1.-gA.a);',
     '    col=(gA.rgb*gA.a+col*al*(1.-gA.a))/max(a2,1e-4);al=a2;}',
     // the bubble: a faint halo of its rim colour (the pearl: a soft shadow), and glass you can almost see through
-    '  if(uSkin>4.5){',
+    // the pearl, the ghost and the character: a soft shadow round the edge so a pale body still reads on a white page;
+    // the pearl is glass you can partly see through
+    '  if(uSkin>5.5){',
+    '    float g=exp(-max(out0,0.)*22.)*.06;',
+    '    if(uSkin<6.5)al*=mix(.84,1.,smoothstep(.35,.97,length(p)));',
+    '    col=mix(vec3(.62,.64,.7),col,min(al*1.4,1.));al=al+(1.-al)*g;}',
+    '  if(uSkin>4.5&&uSkin<5.5){',
     '    vec3 hc=uVar>.5?vec3(.5,.5,.66):pal(atan(p.y,p.x)/6.2832-.06+t*.016);',
     '    float g=exp(-max(out0,0.)*(uVar>.5?13.:9.))*(uVar>.5?.2:.42);',
     '    col=mix(hc,col,al);al=al+(1.-al)*g;',
@@ -397,7 +543,7 @@
     var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     var a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    ['uRes', 'uTime', 'uR', 'uFace', 'uBlink', 'uWear', 'uWearS', 'uForm', 'uSkin', 'uEye', 'uVar', 'uRot', 'uTex', 'uF', 'uInk'].forEach(function (n) { uni[n] = gl.getUniformLocation(prog, n); });
+    ['uRes', 'uTime', 'uR', 'uFace', 'uBlink', 'uWear', 'uWearS', 'uForm', 'uSkin', 'uEye', 'uVar', 'uDrape', 'uTone', 'uRot', 'uTex', 'uF', 'uInk'].forEach(function (n) { uni[n] = gl.getUniformLocation(prog, n); });
     tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -536,6 +682,20 @@
       startled: { l: E(.06, .15), r: E(.06, .15), bl: [.085, .27, .045, .2], br: [.085, .27, .045, -.2], m: M(.038, .05, 0, 0, 0, 0, -.27) }
     }
   };
+  // the character's face is the bubble's with its tall oval eyes made into round dots
+  FACES.dot = {};
+  Object.keys(FACES.bubble).forEach(function (name) {
+    var f = FACES.bubble[name], o = FACES.dot[name] = {}, k;
+    for (k in f) o[k] = f[k];
+    ['l', 'r'].forEach(function (side) { var e = f[side]; if (!e[2] && !e[4] && e[1] > e[0] * 1.5) { e = e.slice(); e[0] = .078; e[1] = Math.min(.1, e[1] * .7); o[side] = e; } });
+  });
+  // the ghost's face is the aura's with its plain tall eyes made into big black ovals
+  FACES.ghost = {};
+  Object.keys(FACES.aura).forEach(function (name) {
+    var f = FACES.aura[name], o = FACES.ghost[name] = {}, k;
+    for (k in f) o[k] = f[k];
+    ['l', 'r'].forEach(function (side) { var e = f[side]; if (!e[2] && !e[4] && e[1] > e[0] * 1.5) { e = e.slice(); e[0] = .13; e[1] = .2 * e[1] / .165; o[side] = e; } });
+  });
   // flatten each face into the forty numbers the shader reads, so morphing is a plain blend of two lists
   Object.keys(FACES).forEach(function (kind) {
     Object.keys(FACES[kind]).forEach(function (name) {
@@ -622,6 +782,11 @@
     U[31] = Math.max(U[31], Math.min(1, talkAmt * 1.4));
     U[25] += open * .042; U[24] += (Math.max(U[24] * .82, .04) - U[24]) * open * .6;
     U[29] += eyeAt[0] * .5; U[30] += eyeAt[1] * .5 - open * .012;
+    if (mouthless) {
+      var oo = Math.min(1, open * 1.25);
+      U[24] = .042 + .026 * oo; U[25] = .012 + .066 * oo; U[26] = U[27] = U[28] = 0;
+      U[29] = eyeAt[0] * .5; U[30] = -.25 + eyeAt[1] * .5 - oo * .02; U[31] = Math.min(1, talkAmt * 1.6);
+    }
     U[37] = glowAmt;
     return b;
   }
@@ -740,7 +905,7 @@
         if (k.t === 'pin' ? (fillRun ? k.c === pass % 2 : k.c !== pass % 2) : (k.c !== pass % 2 || fillRun !== (k.t === 'dot' || k.t === 'taper'))) continue;
         n++;
         a = k.a + drift * (k.dr == null ? 1 : k.dr) + Math.sin(tt * .9 + k.ph) * .024 + (k.orb || 0) * tt;
-        D = (k.d + Math.sin(tt * .7 + k.ph * 1.3) * .014) * R;
+        D = (k.d * (form ? 1.13 : 1) + Math.sin(tt * .7 + k.ph * 1.3) * .014) * R;
         L = k.len * (1 + .13 * Math.sin(tt * 1.2 + k.ph)) * g * R;
         ca = Math.cos(a); sa = Math.sin(a);
         if (k.t === 'line') { c.moveTo(ca * D, sa * D); c.lineTo(ca * (D + L), sa * (D + L)); }
@@ -1129,7 +1294,7 @@
     canvas.style.width = css + 'px'; canvas.style.height = css + 'px';
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
-  var rotM = new Float32Array(9);
+  var rotM = new Float32Array(9), drape = [0, 0];
   function frame(now) {
     requestAnimationFrame(frame);
     var t = (now - t0) / 1000, small = innerWidth < 700, dt = Math.min(.05, (now - (lastNow || now)) / 1000);
@@ -1175,8 +1340,12 @@
     prevX = st.x; prevY = st.y;
     shown += (want - shown) * (reduce ? 1 : .14);
     // gentle bob
-    var bob = reduce || trav ? 0 : form ? Math.sin(t * 1.1) * Math.max(3, st.r * .1) : Math.sin(t * 1.3) * 2;
-    var roll = form && !reduce ? 4 + Math.sin(t * .7) * 5 + lean * 10 : 0;
+    // the ghost floats in a slow, uneven rise and fall; the clay character bounces a little on its feet
+    var bob = reduce || trav ? 0 : form === 1 ? (Math.sin(t * 1.1) + .22 * Math.sin(t * 2.3 + 1)) * Math.max(2.5, st.r * .085) : form === 2 ? -Math.abs(Math.sin(t * 1.6)) * Math.max(1.5, st.r * .045) : form === 3 ? Math.sin(t * 1.4) * Math.max(2, st.r * .07) : Math.sin(t * 1.3) * 2;
+    // the ghost's skirt follows its float a beat late: full as it sinks, long as it rises, and trailing when it flies
+    drape[0] += ((reduce || trav ? 0 : Math.cos(t * 1.1 - .7)) - drape[0]) * Math.min(1, dt * 6);
+    drape[1] += ((trav ? Math.max(-1, Math.min(1, st.vx / 10)) : 0) - drape[1]) * Math.min(1, dt * 5);
+    var roll = form && !reduce ? (form === 2 ? Math.sin(t * 1.6) * 3 : 0) + lean * 10 : 0;   // the ghost's head holds still: the cloth does the moving
     var hp = (now - hopAt) / 480; if (hp >= 0 && hp < 1) bob -= Math.sin(Math.PI * hp) * (1 - hp * .35) * st.r * .32;
     // life: it breathes, settles when it lands, and now and then nods or tilts its head
     idleStep(now); fidgetStep(now);
@@ -1186,7 +1355,7 @@
       if (nd >= 0 && nd < 1) press += Math.sin(nd * Math.PI * 2) * (1 - nd) * .05;
       press += Math.sin(t * 1.9) * .01;
       tilt += ((idle.type === 'tilt' ? idle.x : 0) - tilt) * Math.min(1, dt * 7);
-      if (!form) roll = tilt;
+      if (!form) roll = tilt; else roll += tilt;
     }
     bob += press * st.r * .85;
     sizeCanvas(st.r);
@@ -1250,6 +1419,8 @@
     gl.uniform1f(uni.uSkin, skinId);
     gl.uniform1f(uni.uEye, shut ? .1 : 1);
     gl.uniform1f(uni.uVar, skinVar);
+    gl.uniform2f(uni.uDrape, drape[0], drape[1]);
+    gl.uniform1f(uni.uTone, tone);
     gl.uniform3f(uni.uInk, inkCol[0], inkCol[1], inkCol[2]);
     gl.uniform4fv(uni.uF, U);
     gl.uniformMatrix3fv(uni.uRot, false, rotM);
@@ -1259,10 +1430,10 @@
 
   /* ---------- Outfits: click Cue and it turns right round in 3D into the next one, then says a line about it ---------- */
   var SPIN_MS = 1250, SWAP_MS = 860, OUTFITS = (window.CONTENT && window.CONTENT.buddy.outfits) || [];
-  var WEAR_ID = { none: 0, phones: 1, beret: 2, headset: 3, hardhat: 4, goggles: 5, gradcap: 6 };
-  var wantWear = null;
+  var WEAR_ID = { none: 0, phones: 1, beret: 2, headset: 3, hardhat: 4, goggles: 5, gradcap: 6, shades: 7 };
+  var wantWear = null, wearOnly = null;
   function don(id) {
-    if (WEAR_ID[id] == null) id = 'none';
+    if (WEAR_ID[id] == null || !wearOk || (wearOnly && wearOnly.indexOf(id) < 0)) id = 'none';
     wantWear = id;
     if (spin || id === outfit) return;
     if (reduce) { outfit = id; return; }
@@ -1270,9 +1441,11 @@
     if (outfit === 'none') spin.t0 -= SWAP_MS * .5;                                   // nothing to take off: the new one starts growing at once
   }
   function poke() {
+    if (!wearOk) { if (!reduce) { hopAt = performance.now(); popAt = hopAt + 60; Sound.pop(); } return; }   // nothing to put on: a little hop
     if (spin || !active || !OUTFITS.length) return;
     wantWear = null;
-    var next = OUTFITS[(OUTFITS.map(function (o) { return o.id; }).indexOf(outfit) + 1) % OUTFITS.length];
+    var list = OUTFITS.filter(function (o) { return !wearOnly || o.id === 'none' || wearOnly.indexOf(o.id) >= 0; });
+    var next = list[(list.map(function (o) { return o.id; }).indexOf(outfit) + 1) % list.length];
     // Cue only ever says its section's line, so an outfit change is silent: a new face for a moment, then back
     function settle() { look(next.look); Sound.pop(); setTimeout(function () { if (!spin) look(active ? active.dataset.look : 'normal'); }, 2200); }
     if (reduce) { outfit = next.id; settle(); return; }
@@ -1289,12 +1462,21 @@
   // Cue's looks: a shape (orb or ghost) and a fill. The first four have the drawn face: a dark heart inside a slowly
   // turning ring of colour (Aura, and a quieter blue one), and a glass bubble (dark, and a pale pearl with ink eyes).
   var LOOKSETS = [
-    { id: 'aura', label: 'Aura', form: 0, skin: 4, v: 0, face: 'aura' }      // the one look on offer (a second, 'bubble', was tried and shelved: skin 5, face 'bubble')
+    { id: 'aura', label: 'Aura', form: 0, skin: 4, v: 0, face: 'aura' },     // the look everyone gets (a second, 'bubble', was tried and shelved: skin 5, face 'bubble')
+    // three variations to try beside it, from the sound button's list or with ?cue=pearl, ?cue=ghost, ?cue=sprout, ?cue=bot.
+    // No mouth until they speak. The pearl wears only black sunglasses; the ghost and the bunny wear their outfits soft
+    // and matte (tone), but their sunglasses stay black
+    { id: 'pearl', label: 'Pearl', form: 0, skin: 6, face: 'aura', mouth: false, wear: ['shades'] },
+    { id: 'ghost', label: 'Ghost', form: 1, skin: 7, face: 'ghost', ink: [.02, .022, .04], glow: 0, mouth: false, tone: 1 },
+    { id: 'sprout', label: 'Sprout', form: 2, skin: 8, face: 'dot', ink: [.05, .06, .05], glow: 0, mouth: false, tone: 2 },
+    { id: 'bot', label: 'Bot', form: 3, skin: 9, face: 'dot', ink: [.84, .93, 1], glow: 1, mouth: false }
   ], styleId = '';
   function style(id, keep) {
     var s = LOOKSETS.filter(function (x) { return x.id === id; })[0] || LOOKSETS[0];
     styleId = s.id; form = s.form; skinId = s.skin; skinVar = s.v || 0;
     faceKind = s.face || 'aura'; inkCol = s.ink || [1, 1, 1]; glowAmt = s.glow == null ? 1 : s.glow;
+    mouthless = s.mouth === false; tone = s.tone || 0; wearOk = s.wear !== false; wearOnly = Array.isArray(s.wear) ? s.wear : null;
+    if (!wearOk || (wearOnly && wearOnly.indexOf(outfit) < 0)) { outfit = 'none'; wantWear = null; spin = null; wearS = 1; }
     if (keep !== false) try { localStorage.setItem('cue-look', s.id); } catch (e) {}
     return s.id;
   }
@@ -1337,6 +1519,15 @@
     gaze: function (x, y, ms, hold) { gaze = { x: x, y: y, ms: ms || 380, until: performance.now() + (hold || 4000) }; },
     hop: function () { if (!reduce) { hopAt = performance.now(); popAt = hopAt + 60; } },
     wear: function (id) { outfit = WEAR_ID[id] != null ? id : 'none'; },
+    // for the prototype ("Start over" in the sound menu): forget everything the site remembers and open the home page
+    // from the very beginning, hello and all
+    startOver: function () {
+      try { Object.keys(localStorage).forEach(function (k) { if (/^(aks|cue)-|^akshaanVisited$/.test(k)) localStorage.removeItem(k); }); sessionStorage.clear(); } catch (e) {}
+      Voice.stop();
+      try { history.scrollRestoration = 'manual'; } catch (e) {}
+      scrollTo(0, 0);
+      location.href = ROOT + 'index.html';
+    },
     poke: poke, don: don, tell: tell, at: function () { return active; }, replay: replay, style: style, styles: LOOKSETS, currentStyle: function () { return styleId; },
     look: look, expression: function () { return expr; }, expressions: EXPRESSIONS,
     accent: function (kind, hold) { showAccent(kind, hold); }, quip: quip,
