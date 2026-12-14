@@ -164,8 +164,9 @@
     '  d=smin(d,sdEll(e2,vec3(.14,.33,.11)),.14);',
     '  return d*.96;}',
     // the bot: a rounded orange head with a dark glass screen set into its front, black ear pucks, an antenna with a
-    // yellow ball that sways a little, and a small body floating just under the head. Returns distance and part:
-    // 0 shell, 1 screen, 2 dark trim, 3 the ball
+    // yellow ball that sways a little, and a small body floating just under the head, with two arms: a metal upper arm,
+    // a black cuff, a yellow knuckle and a two-fingered metal claw, swinging a little out of step.
+    // Returns distance and part: 0 shell, 1 screen, 2 dark trim, 3 yellow, 4 metal
     'vec2 botP(vec3 q){',
     '  vec3 h=q-vec3(0.,.28,0.);',
     '  vec2 d=vec2(sdRBox(h,vec3(.8,.54,.56),.3),0.);',
@@ -179,6 +180,15 @@
     '  d=un(d,vec2(length(h-vec3(sw*1.1,1.,0.))-.13,3.));',
     '  vec3 b=q-vec3(0.,-.62,0.);b.xz*=1.+.25*smoothstep(.25,-.3,b.y);',
     '  d=un(d,vec2(sdRBox(b,vec3(.36,.26,.3),.2),0.));',
+    '  float sd=q.x<0.?-1.:1.,aw=.06*sin(uTime*1.5+sd*1.1),ap=.04*cos(uTime*1.2+sd);',
+    '  vec3 a=vec3(abs(q.x),q.y-aw,q.z-ap);',
+    '  d=un(d,vec2(sdCap(a,vec3(.36,-.52,0.),vec3(.76,-.66,.08),.065),4.));',
+    '  d=un(d,vec2(sdCap(a,vec3(.76,-.68,.09),vec3(.88,-.78,.15),.115),2.));',
+    '  d=un(d,vec2(length(a-vec3(.95,-.86,.19))-.095,3.));',
+    '  vec3 c=a-vec3(.98,-.94,.2);',
+    '  float cl=min(sdCap(c,vec3(-.04,0.,0.),vec3(-.12,-.14,.02),.048),sdCap(c,vec3(-.12,-.14,.02),vec3(-.05,-.23,.03),.042));',
+    '  cl=min(cl,min(sdCap(c,vec3(.04,0.,0.),vec3(.12,-.13,.0),.048),sdCap(c,vec3(.12,-.13,0.),vec3(.06,-.23,.0),.042)));',
+    '  d=un(d,vec2(cl,4.));',
     '  return d;}',
     'float bot(vec3 q){return botP(q).x;}',
     'float body(vec3 q){return uForm<1.5?ghost(q):uForm<2.5?chara(q):bot(q);}',
@@ -297,7 +307,9 @@
     '    vec3 L=normalize(vec3(-.45,.75,.55));float dif=dot(n,L)*.5+.5,fr=pow(1.-max(dot(n,-rd),0.),3.);',
     '    float sp=pow(max(dot(n,normalize(L-rd)),0.),40.);',
     '    vec3 c=mix(vec3(.93,.42,.02),vec3(1.,.68,.16),smoothstep(.15,.95,dif));',     // glossy orange plastic
-    '    if(m>2.5)c=mix(vec3(.9,.66,.02),vec3(1.,.9,.3),smoothstep(.15,.95,dif));',    // the yellow ball
+    '    if(m>3.5){c=mix(vec3(.3,.31,.34),vec3(.7,.71,.74),smoothstep(.15,.95,dif));',  // brushed metal
+    '      return c+env(reflect(rd,n),t)*.08+vec3(1.)*sp*.5;}',
+    '    if(m>2.5)c=mix(vec3(.9,.66,.02),vec3(1.,.9,.3),smoothstep(.15,.95,dif));',    // the yellow ball and knuckles
     '    else if(m>1.5)c=mix(vec3(.03),vec3(.16,.16,.18),smoothstep(.2,1.,dif));',     // black trim
     '    else if(m>.5){c=vec3(.015,.02,.045)+vec3(.05,.08,.2)*smoothstep(.5,-.4,gQ.y-.28)*.6;',   // dark glass
     '      return c+env(reflect(rd,n),t)*.08*(.3+fr)+vec3(1.)*sp*.5;}',

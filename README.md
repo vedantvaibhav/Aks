@@ -50,7 +50,7 @@ This rewrites the case study, Lab and 404 pages. The home page is not generated:
 
 Cue's look is Aura. Three more looks are being tried beside it: Pearl (a milky see-through orb with two soft lights
 for eyes, which wears nothing), Ghost (a sheet of cloth whose folds and hem keep moving) Sprout (a small sage-green
-clay bunny with no arms or legs) and Bot (an orange toy robot whose eyes are lights on a dark screen). Those three have no mouth until they speak, and Ghost and Sprout wear the section outfits in soft, matte
+clay bunny with no arms or legs) and Bot (an orange toy robot whose eyes are lights on a dark screen, with metal arms and claw hands). Those three have no mouth until they speak, and Ghost and Sprout wear the section outfits in soft, matte
 colours of their own. The sound button in the navigation lists the voices and the looks, and `?cue=pearl`, `?cue=ghost`
 `?cue=sprout` or `?cue=bot` on the address opens the page in that look. Everyone still gets Aura and Callirrhoe unless they pick
 another. To drop a look, delete its line from `LOOKSETS` in `js/cue.js`. For the prototype a "Start over" button
