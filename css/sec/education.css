@@ -55,6 +55,7 @@
 .ed-yr { margin: 0; font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .ed-place { margin: 6px 0 4px; font-size: 20px; line-height: 1.25; font-weight: 400; letter-spacing: -.02em; }
 .ed-course { margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
+.ed-notes { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; line-height: 1.55; color: var(--faint); }
 .ed-gave { position: relative; width: fit-content; margin: 9px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
 .ed-gave svg { position: absolute; left: -3px; right: -3px; bottom: -5px; width: calc(100% + 6px); height: 7px; overflow: visible; }
 .ed-eng .ed-gave .ed-pen { stroke: var(--mark-2, rgba(132, 76, 238, .62)); }

@@ -1,6 +1,6 @@
 /* The lab section. Registers itself on window.AKS.sections; js/app.js calls it with its slot and the helpers.
-   Words on the left: the four disciplines, to read (a number, the name with its tags beside it, a line on what it is,
-   a line on what it involves). On the right, one big file folder that runs off the edge of the screen, so only about
+   Words on the left: the lab's two projects, to read (a number, the name with its tags beside it, its status, and what
+   it is). On the right, one big file folder that runs off the edge of the screen, so only about
    half of it shows: a tab, two sheets behind its front, and a few stickers. Below both, end to end, the open problems
    as a strip of paper under a clip, which is the way into the lab. */
 (function () {

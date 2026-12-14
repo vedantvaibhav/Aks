@@ -1293,7 +1293,7 @@
       hit.setAttribute('aria-label', 'Cue. Click for a new outfit and a line.'); hit.addEventListener('click', function () { poke(); quip(); });
       acc = document.createElement('div'); acc.className = 'buddy-acc'; root.appendChild(acc);
       var css = document.createElement('style'); css.textContent = ACC_CSS; document.head.appendChild(css);
-      document.body.appendChild(root);
+      (function () { var layer = document.createElement('div'); layer.className = 'buddy-layer'; layer.appendChild(root); document.body.appendChild(layer); })();
       var pill = document.createElement('button');
       pill.type = 'button'; pill.className = 'voice-pill';
       pill.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>' +

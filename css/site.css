@@ -88,8 +88,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .menu .socials a:hover { color: var(--ink); }
 
 /* ---------- Buddy (chrome guide) ---------- */
+/* Cue flies in a layer the size of the screen that clips it, so near an edge it never widens the page */
+.buddy-layer { position: fixed; inset: 0; z-index: 50; overflow: hidden; pointer-events: none; }
+html.menu-open .buddy-layer { display: none; }
 .buddy {
-  position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none;
+  position: absolute; left: 0; top: 0; z-index: 50; pointer-events: none;
   will-change: transform;
 }
 .buddy canvas { display: block; position: absolute; left: 0; top: 0; }
@@ -191,6 +194,25 @@ section { position: relative; }
 .center { text-align: center; }
 
 /* ---------- Hero ---------- */
+/* 01 the hero, at a glance: name, the line, what he is, how long, where now, two ways on, and his credentials */
+.hero-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 40px; align-items: start; min-height: 100svh; padding: 18vh 0 10vh; }
+.hh-name { margin: 0 0 22px; font-size: 15px; color: var(--muted); }
+.hh-title { margin: 0; font-size: clamp(42px, 6.4vw, 96px); line-height: 1; font-weight: 400; letter-spacing: -.05em; max-width: 9.5em; text-wrap: balance; }
+.hh-roles { margin: 28px 0 0; font-size: clamp(18px, 1.7vw, 22px); line-height: 1.4; letter-spacing: -.02em; color: var(--ink); }
+.hh-years { margin: 10px 0 0; font-size: 17px; line-height: 1.5; color: var(--muted); }
+.hh-years span { color: var(--ink); }
+.hh-now { margin: 4px 0 0; font-size: 17px; line-height: 1.5; color: var(--muted); }
+.hh-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 34px; }
+.hh-acts .link-arrow { font-size: 15px; color: var(--ink); border-bottom: 1px solid currentColor; }
+.hh-creds { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 0; margin: 44px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.5; color: var(--faint); }
+.hh-creds li + li::before { content: "·"; margin: 0 12px; }
+.hero-head .seat { align-self: start; margin-top: 6px; }
+@media (max-width: 900px) {
+  .hero-head { grid-template-columns: 1fr; gap: 28px; min-height: 0; padding: 120px 0 64px; }
+  .hero-head .seat { order: -1; }
+  .hh-creds { flex-direction: column; }
+  .hh-creds li + li::before { content: none; }
+}
 .hero { position: relative; }
 .hero-pin { min-height: 100svh; padding: 100px 0 36px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 28px; }
 .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
@@ -205,7 +227,7 @@ section { position: relative; }
 .avatar span:first-child { align-self: end; padding-bottom: 3px; }
 .avatar span:last-child { align-self: start; padding-top: 3px; }
 img.avatar { display: block; width: 52px; height: 52px; object-fit: cover; background: var(--well); box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
-.who h1 { font-size: 15px; font-weight: 400; margin: 0; }
+.who h1, .who h2 { font-size: 15px; font-weight: 400; margin: 0; }
 .who p { margin: 0; color: var(--muted); transition: opacity .5s var(--ease) .35s, translate .6s cubic-bezier(.34,1.56,.64,1) .35s; }
 html.intro-on .who p { opacity: 0; translate: 0 6px; transition: none; }
 .who { position: relative; }
@@ -240,6 +262,10 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .kicker-line .kicker { font-size: 17px; gap: 9px; }
 .kicker-line .pill { margin: 0; padding: 5px 12px; font-size: 11.5px; line-height: 1.3; }
 .launched-soft, .launched-more p { margin: 0 0 1.25em; font-size: 22px; line-height: 1.55; letter-spacing: -.02em; color: var(--ink); }   /* set like the introduction above */
+.launched-title { margin: 18px 0 22px; font-size: clamp(26px, 3vw, 38px); line-height: 1.14; font-weight: 400; letter-spacing: -.035em; text-wrap: balance; max-width: 14em; }
+.launched-stats { list-style: none; margin: 8px 0 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 28px; }
+.launched-stats b { display: block; font-weight: 400; font-size: 32px; line-height: 1.1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.launched-stats span { display: block; margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--muted); }
 .launched-copy .aside { margin: 22px 0 0; font-size: 13px; color: var(--faint); }
 .helix { position: sticky; top: 96px; height: min(calc(100svh - 180px), 640px); min-height: 420px; margin-right: calc(-1 * max(28px, (100vw - 1200px) / 2)); }   /* runs out to the edge of the screen */
 .helix-canvas { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--paper); color: var(--ink); outline: none; touch-action: pan-y; cursor: grab; }
@@ -843,6 +869,13 @@ main { overflow-x: clip; }
 
 /* ---------- Education, lab, about: their insides are in css/sec/ ---------- */
 .edu-sec, .lab-sec, .about-sec { padding: 14vh 0 12vh; }
+/* after the books: the learning that is not a qualification, as one compact card */
+.edu-net { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px 48px; margin-top: 72px; padding: 32px 36px; border-radius: 18px; background: var(--well); }
+.edu-net h3 { margin: 0; font-size: 22px; line-height: 1.3; font-weight: 400; letter-spacing: -.02em; text-wrap: balance; }
+.edu-net p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
+.edu-net ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; padding: 0; }
+.edu-net li { padding: 3px 10px; border-radius: 999px; background: #fff; font-size: 12px; line-height: 1.5; color: var(--muted); }
+@media (max-width: 760px) { .edu-net { grid-template-columns: 1fr; padding: 26px 22px; margin-top: 52px; } }
 
 /* ---------- 09 Contact, as the footer ---------- */
 .site-foot { margin-top: 4vh; padding: 11vh 0 0; border-radius: 40px 40px 0 0; background: var(--well-2); }

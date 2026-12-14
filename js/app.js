@@ -33,6 +33,13 @@
   $$('[data-tip]').forEach(function (a) { if (C.tips[a.dataset.tip]) a.title = C.tips[a.dataset.tip]; });
 
   $$('[data-portrait]').forEach(function (img) { if (M && M.portrait) img.src = ROOT + M.portrait; });
+  // the hero's tenure line (each figure set in ink, its words in grey) and its row of credentials
+  var hhY = $('[data-hh-years]'), hhC = $('[data-hh-creds]'), HH = C.heroHead;
+  if (HH && hhY) hhY.innerHTML = HH.years.map(function (y) { return '<span>' + esc(y[0]) + '</span>' + esc(y[1]); }).join(' ');
+  var netEl = $('[data-edu-net]'), NET = C.education && C.education.internet;
+  if (netEl && NET) netEl.innerHTML = '<h3>' + esc(NET.title) + '</h3><div><p>' + esc(NET.text) + '</p><ul>' + NET.tags.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+  else if (netEl) netEl.hidden = true;
+  if (HH && hhC) hhC.innerHTML = HH.creds.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('');
 
   /* ---------- Nav: on hover each button's icon rolls away and a second one rolls in ---------- */
   var ALT = {
@@ -737,6 +744,8 @@
     hxShow(0); showRestart();
 
     $('[data-shop-paras]').innerHTML = C.carousel.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+    var shopStats = $('[data-shop-stats]'), okStats = (C.carousel.metrics || []).filter(function (m) { return m.approved; });
+    if (shopStats) { shopStats.innerHTML = okStats.map(function (m) { return '<li><b>' + esc(m.value) + '</b><span>' + esc(m.label) + '</span></li>'; }).join(''); shopStats.hidden = !okStats.length; }
 
     var pool = [];
     Object.keys(M.films).forEach(function (k) { var f = M.films[k]; [f.final].concat((f.eps || []).slice(0, 1)).forEach(function (c) { if (c && pool.indexOf(c) < 0) pool.push(c); }); });

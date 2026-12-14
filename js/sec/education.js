@@ -16,7 +16,7 @@
     ];
     var data = items.map(function (e, i) {
       var parts = String(e.detail || '').split(' · ');
-      return { place: e.place, course: parts[0] || '', gave: parts[1] || '', years: String(e.years || '').replace(/\s*[–—-]\s*/, ' to '),
+      return { place: e.place, full: e.full || e.place, cred: e.credential || parts[0] || '', notes: e.notes || [], course: parts[0] || '', gave: parts[1] || '', years: String(e.years || '').replace(/\s*[–—-]\s*/, ' to '),
         kind: KIND[e.place] || SPARE[i % SPARE.length], art: (M.sleeves || {})[e.place] };
     });
     // the front board: the publisher's line, the title, the picture
@@ -37,7 +37,8 @@
             '<span class="ed-back"></span><span class="ed-pages"></span><span class="ed-ribbon"></span>' +
             '<span class="ed-cover" aria-hidden="true">' + front(d) + '</span>' +
           '</button></div>' +
-          '<div class="ed-cap"><p class="ed-yr">' + esc(d.years) + '</p><h3 class="ed-place">' + esc(d.place) + '</h3><p class="ed-course">' + esc(d.course) + '</p>' +
+          '<div class="ed-cap"><p class="ed-yr">' + esc(d.years) + '</p><h3 class="ed-place">' + esc(d.full) + '</h3><p class="ed-course">' + esc(d.cred) + '</p>' +
+            (d.notes.length ? '<ul class="ed-notes">' + d.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
             (d.gave ? '<p class="ed-gave">' + esc(d.gave) + '<svg viewBox="0 0 200 8" preserveAspectRatio="none" fill="none" aria-hidden="true"><path class="ed-pen" pathLength="1" d="M2 5c32-3 64-4 98-3 34 1 66 1 98-1"/></svg></p>' : '') + '</div>' +
         '</li>';
     }).join('') + '</ul>';

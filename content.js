@@ -78,6 +78,19 @@ window.CONTENT = {
   },
 
   // 01 Hello
+  // 01 The hero, at a glance. "Weaving humanity into technology." is borrowed from Everett Katigbak's portfolio at
+  // Akshaan's request: confirm permission (or choose another line) before launch. "30 years of creative living" is a
+  // personal tagline, not work experience: confirm the age before launch.
+  heroHead: {
+    title: "Weaving humanity into technology.",
+    roles: "Artist. Engineer. Entrepreneur. Creative Technologist.",
+    years: [["8+ years", " of professional experience."], ["30 years", " of creative living."]],
+    now: "Senior Creative Lead at ShopOS · Bengaluru, India",
+    work: "Selected work",
+    cv: "Download CV ↓",
+    creds: ["Mechanical Engineering, Thapar", "Creative Business Management, IIM Ahmedabad", "Hindustani Classical Music"]
+  },
+
   hero: {
     hello: "Hello, I'm Akshaan.",
     rolePrefix: "I'm",
@@ -123,15 +136,24 @@ window.CONTENT = {
       { id: "amazon-basics", name: "Amazon Basics", status: "In progress",
         blurb: "One operating system. Ten thousand products.", meta: "BrandOS", href: "case-studies/amazon-basics.html" }
     ],
-footSoft: "A $20M-funded AI-native creative and commerce startup, backed by Binny Bansal's 3STATE Ventures.",
+title: "Building a creative business inside an AI company.",
+    footSoft: "A $20M-funded AI-native creative and commerce startup, backed by Binny Bansal's 3STATE Ventures.",
+    // the mandate (designer brief v2.6): no money figures, no P&L claim, no growth percentage until one is approved
     paragraphs: [
-      "I work with enterprise brands to figure out what AI can actually do for their business, and I own the commercial conversation from the first problem to the proposal.",
+      "I was brought in to build a commercially viable creative business. I originate and sell enterprise projects, lead production and follow through commercially, while building the teams and AI-enabled infrastructure to deliver at scale.",
       "I direct generative and hybrid films, build multimodal and agentic workflows, and explore how to codify taste without losing the human touch.",
       "I help teams move from one-off campaigns to scalable creative systems, hyper-personalisation and BrandOS."
     ],
     aside: "AI has made production faster. Getting everyone to agree on the brief remains a human problem.",
     footCta: "Explore selected engagements →",
-    pill: "Senior Creative Lead · 2026 to present"
+    pill: "Senior Creative Lead · 2026 to present",
+    // figures under the copy. Each shows only once `approved` is true: Akshaan confirms scope, as-of date and permission.
+    metrics: [
+      { value: "29", label: "Creative professionals across Bengaluru and Chennai", approved: true },
+      { value: "15,000", label: "Individual ads for a distributor network", approved: true },
+      { value: "~67%", label: "Selected production budget reduction", approved: false },
+      { value: "75%", label: "Shorter microdrama turnaround", approved: false }
+    ]
   },
 
   // 03 Brands: the dial, then the train of names
@@ -196,15 +218,15 @@ footSoft: "A $20M-funded AI-native creative and commerce startup, backed by Binn
     kicker: "Career",
     title: "A career with a few plot twists.",
     items: [
-      { n: "01", poster: "The Future Is Now", place: "ShopOS", role: "Senior Creative Lead", years: "2026–Present",
+      { n: "01", poster: "The Second Renaissance", place: "ShopOS", role: "Senior Creative Lead", years: "2026–Present",
         quote: "The future arrived. It needed a pitch deck.", caption: "Enterprise AI, 29-member team, BrandOS." },
       { n: "02", poster: "The Founder", place: "Creatiwe Global", role: "Co-Founder & Creative Marketing Head", years: "2022–2025",
-        quote: "Seventeen departments. One phone number.", caption: "25 core team members; 250+ specialists; 120+ programmes; 150M+ cumulative views." },
-      { n: "03", poster: "A World Beyond", place: "Metabloqs", role: "Creative Head", years: "2021–2022",
+        quote: "The business plan was beautifully optimistic.", caption: "25 core team members; 250+ specialists; 120+ programmes; 150M+ cumulative views." },
+      { n: "03", poster: "World 2.0", place: "Metabloqs", role: "Creative Head", years: "2021–2022",
         quote: "Explaining imaginary worlds to very real investors.", caption: "Product narratives and investor communication supporting CHF 1.25M fundraising." },
       { n: "04", poster: "Reality, Extended", place: "Immersio Labs", role: "Experiential Marketing Lead", years: "2020",
         quote: "Reality was apparently not enough.", caption: "AR/VR for Samsung and Indian Oil." },
-      { n: "05", poster: "Lights. Camera. Deadline.", place: "Fork Media", role: "Head of Fiction Content", years: "2018–2020",
+      { n: "05", poster: "The Fiction Department", place: "Fork Media", role: "Head of Fiction Content", years: "2018–2020",
         quote: "Plot twists were easier than production schedules.", caption: "100+ fiction and branded films across digital media brands." },
       { n: "06", poster: "On Air", place: "Radio Mirchi", role: "Content Creator / Digital Intern", years: "2018",
         quote: "It started with a microphone.", caption: "Early digital content and storytelling." }
@@ -215,26 +237,38 @@ footSoft: "A $20M-funded AI-native creative and commerce startup, backed by Binn
     title: "An unusual education.",
     closing: "Apparently, it all connects.",
     items: [
-      { place: "IIM Ahmedabad", detail: "Management in Creative Businesses · Strategy & scale", years: "2026" },
-      { place: "Thapar Institute", detail: "Mechanical Engineering · Logic & systems", years: "2014–2018" },
-      { place: "Prayag Sangeet Samiti", detail: "B.A. Hindustani Classical Music · Emotion & expression", years: "2012" }
-    ]
+      // place: the short name on the book; full / credential / notes: the full wording under it (designer brief v2.6;
+      // Akshaan to confirm against the certificates, and Prof. Karna's permission, before launch)
+      { place: "IIM Ahmedabad", detail: "Management in Creative Businesses · Strategy & scale", years: "2026",
+        full: "Indian Institute of Management Ahmedabad", credential: "Management in Creative Businesses, Creative & Cultural Business Programme (CCBP)",
+        notes: ["Mentored by Prof. Amit Karna", "CreativeOS concept selected by IIMA Ventures"] },
+      { place: "Thapar Institute", detail: "Mechanical Engineering · Logic & systems", years: "2014–2018",
+        full: "Thapar Institute of Engineering & Technology", credential: "Bachelor of Technology, Mechanical Engineering", notes: [] },
+      { place: "Prayag Sangeet Samiti", detail: "B.A. Hindustani Classical Music · Emotion & expression", years: "2012",
+        full: "Prayag Sangeet Samiti", credential: "Bachelor of Arts, Hindustani Classical Music",
+        notes: ["Five-year programme", "First Division with Distinction"] }
+    ],
+    // learning that is not a qualification: a card after the books
+    internet: {
+      title: "The internet was my other university.",
+      text: "Some of my best teachers never knew they were teaching me. From Unreal Engine and interface design to cinematography and AI, I owe much of my practical education to the people who shared what they knew online. Thank you, YouTube, Discord, Substack and the countless independent creators who made learning accessible.",
+      tags: ["Unreal Engine", "UI/UX", "Filmmaking", "Cinematography", "Prompt design"]
+    }
   },
 
   // 07 Lab
   lab: {
     kicker: "Lab",
-    title: "Different disciplines. Connected thinking.",
+    title: "The Lab.",
     sub: "Good taste. Better systems. Human intelligence.",
+    // exactly two projects (designer brief v2.6), both planned: never shown as shipped or delivered until they are
     cards: [
-      { id: "creativeos", title: "CreativeOS", meta: "Operating model innovation",
-        blurb: "Concept: brand memory, creative pods and tokenised capacity.", chips: ["Concept"], cta: "Lab →" },
-      { id: "workflows", title: "AI workflows", meta: "Applied creative intelligence",
-        blurb: "ComfyUI graphs, Python, APIs and agentic demos.", chips: ["ComfyUI", "Python"], cta: "Lab →" },
-      { id: "taste", title: "Codifying taste", meta: "Human judgment in machine systems",
-        blurb: "Human-in-the-loop evaluation and standards.", chips: ["Evaluation"], cta: "Lab →" },
-      { id: "culture", title: "Creative culture", meta: "High-performing human teams",
-        blurb: "Team sessions, experimentation and flow.", chips: ["Teams", "Flow"], cta: "Lab →" }
+      { id: "campaign-engine", title: "Multi-Agent Campaign Production", meta: "Planned · independent demo",
+        blurb: "An agentic production pipeline designed to transform a single hero product image into a coordinated library of advertising assets.",
+        chips: ["Agentic workflow", "Generative production"] },
+      { id: "enterprise-pitch", title: "Interactive Enterprise Pitch", meta: "Planned · independent demo",
+        blurb: "An enterprise proposal, built as an experience: research, film, interactive storytelling, commercial modelling and working technology demonstrations.",
+        chips: ["Film", "Interactive", "Commercial model"] }
     ],
     openTitle: "Problems I'm currently losing sleep over.",
     openSub: "Open Lab. First up: computational geometry for handmade rugs."
@@ -253,7 +287,7 @@ footSoft: "A $20M-funded AI-native creative and commerce startup, backed by Binn
     title: "Curious about what comes next.",
     sub: "I'm interested in ambitious problems, meaningful stories and organisations that believe creativity and technology can change how businesses work.",
     line: "Let's make something interesting.",
-    cta: "Get in touch",
+    cta: "Connect the dots",      // opens his email (designer brief v2.6)
     cv: "Download CV ↓",
     outro: "The next chapter might be with you. Shall we talk?"
   },
