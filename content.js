@@ -156,7 +156,7 @@ footSoft: "A $20M-funded AI-native creative and commerce startup, backed by Binn
     caption: "Selected engagements and collaborations across my career.",
     rows: [
       ["Van Heusen", "Kookaburra", "BMW", "Porsche", "Samsung", "SHEIN", "Mothercare", "Dabur", "Rediffusion", "WLDD", "One Hand Clap", "Amazon Basics"],
-      ["Indian Oil", "Coca-Cola", "CRED", "L'Oréal", "PwC", "Accenture", "Saudi Ministry of Investment", "Emami", "Schbang", "RX Global", "Swarovski"]
+      ["Indian Oil", "CRED", "L'Oréal", "PwC", "Saudi Ministry of Investment", "Emami", "Schbang", "RX Global", "Swarovski"]
     ]
   },
 
@@ -199,7 +199,7 @@ footSoft: "A $20M-funded AI-native creative and commerce startup, backed by Binn
       { n: "01", poster: "The Future Is Now", place: "ShopOS", role: "Senior Creative Lead", years: "2026–Present",
         quote: "The future arrived. It needed a pitch deck.", caption: "Enterprise AI, 29-member team, BrandOS." },
       { n: "02", poster: "The Founder", place: "Creatiwe Global", role: "Co-Founder & Creative Marketing Head", years: "2022–2025",
-        quote: "Seventeen departments. One phone number.", caption: "₹2 Cr annual revenue; 25 core team members; 250+ specialists; 120+ programmes; 150M+ cumulative views." },
+        quote: "Seventeen departments. One phone number.", caption: "25 core team members; 250+ specialists; 120+ programmes; 150M+ cumulative views." },
       { n: "03", poster: "A World Beyond", place: "Metabloqs", role: "Creative Head", years: "2021–2022",
         quote: "Explaining imaginary worlds to very real investors.", caption: "Product narratives and investor communication supporting CHF 1.25M fundraising." },
       { n: "04", poster: "Reality, Extended", place: "Immersio Labs", role: "Experiential Marketing Lead", years: "2020",
@@ -237,7 +237,7 @@ footSoft: "A $20M-funded AI-native creative and commerce startup, backed by Binn
         blurb: "Team sessions, experimentation and flow.", chips: ["Teams", "Flow"], cta: "Lab →" }
     ],
     openTitle: "Problems I'm currently losing sleep over.",
-    openSub: "Open Lab. First up: computational geometry for Jaipur Rugs."
+    openSub: "Open Lab. First up: computational geometry for handmade rugs."
   },
 
   // 08 About
