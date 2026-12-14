@@ -168,6 +168,7 @@
     // a black cuff, a yellow knuckle and a two-fingered metal claw, swinging a little out of step.
     // Returns distance and part: 0 shell, 1 screen, 2 dark trim, 3 yellow, 4 metal
     'vec2 botP(vec3 q){',
+    '  q/=1.15;',
     '  vec3 h=q-vec3(0.,.28,0.);',
     '  vec2 d=vec2(sdRBox(h,vec3(.8,.54,.56),.3),0.);',
     '  float sc=sdRBox(h-vec3(0.,0.,.6),vec3(.58,.34,.1),.17);',
@@ -189,7 +190,7 @@
     '  float cl=min(sdCap(c,vec3(-.04,0.,0.),vec3(-.12,-.14,.02),.048),sdCap(c,vec3(-.12,-.14,.02),vec3(-.05,-.23,.03),.042));',
     '  cl=min(cl,min(sdCap(c,vec3(.04,0.,0.),vec3(.12,-.13,.0),.048),sdCap(c,vec3(.12,-.13,0.),vec3(.06,-.23,.0),.042)));',
     '  d=un(d,vec2(cl,4.));',
-    '  return d;}',
+    '  return vec2(d.x*1.15,d.y);}',
     'float bot(vec3 q){return botP(q).x;}',
     'float body(vec3 q){return uForm<1.5?ghost(q):uForm<2.5?chara(q):bot(q);}',
     'vec3 ghostN(vec3 q){vec2 e=vec2(.004,-.004);return normalize(e.xyy*body(q+e.xyy)+e.yyx*body(q+e.yyx)+e.yxy*body(q+e.yxy)+e.xxx*body(q+e.xxx));}',
@@ -311,7 +312,7 @@
     '      return c+env(reflect(rd,n),t)*.08+vec3(1.)*sp*.5;}',
     '    if(m>2.5)c=mix(vec3(.9,.66,.02),vec3(1.,.9,.3),smoothstep(.15,.95,dif));',    // the yellow ball and knuckles
     '    else if(m>1.5)c=mix(vec3(.03),vec3(.16,.16,.18),smoothstep(.2,1.,dif));',     // black trim
-    '    else if(m>.5){c=vec3(.015,.02,.045)+vec3(.05,.08,.2)*smoothstep(.5,-.4,gQ.y-.28)*.6;',   // dark glass
+    '    else if(m>.5){c=vec3(.015,.02,.045)+vec3(.05,.08,.2)*smoothstep(.5,-.4,gQ.y/1.15-.28)*.6;',   // dark glass
     '      return c+env(reflect(rd,n),t)*.08*(.3+fr)+vec3(1.)*sp*.5;}',
     '    return c*(.9+.1*fr)+vec3(1.)*sp*.35;}',
     '  if(uSkin>7.5){',
@@ -400,14 +401,14 @@
     '  gA=vec4(0.);if(uSkin>3.5&&uSkin<4.5)gA=aura(p,t);',
     '  vec3 ro=vec3(0.,0.,D),rd=normalize(vec3(p*k,-D)),lo=ro*uRot,ld=rd*uRot;',
     // where the head is: the whole orb, or the top of the ghost. The face and outfits live in the head's own space.
-    '  vec3 hc=uForm>2.5?vec3(0.,.3,0.):uForm>1.5?vec3(0.,-.02,0.):uForm>.5?vec3(0.,.34,0.):vec3(0.);float hr=uForm>2.5?.86:uForm>1.5?.9:uForm>.5?.68:1.,ao=1.;',
+    '  vec3 hc=uForm>2.5?vec3(0.,.345,0.):uForm>1.5?vec3(0.,-.02,0.):uForm>.5?vec3(0.,.34,0.):vec3(0.);float hr=uForm>2.5?.99:uForm>1.5?.9:uForm>.5?.68:1.,ao=1.;',
     '  float ts=1e5,al=0.,out0=1e5;vec3 col=vec3(0.),pw=vec3(0.),n=vec3(0.,0.,1.);',
     '  if(uForm<.5){',
     '    float b=dot(ro,rd),h=b*b-(D*D-1.);out0=length(p)-1.;',
     '    al=1.-smoothstep(1.-aa,1.+aa,length(p));',
     '    if(al>0.){ts=-b-sqrt(max(h,0.));pw=ro+rd*ts;n=normalize(pw);}',
     '  }else{',
-    '    float bb=dot(lo,ld),hh=bb*bb-(dot(lo,lo)-3.1);',
+    '    float bb=dot(lo,ld),hh=bb*bb-(dot(lo,lo)-(uForm>2.5?3.6:3.1));',
     '    if(hh>0.){',
     '      float sq=sqrt(hh),tt=-bb-sq,te=-bb+sq,md=1e5,tm=tt;bool got=false;',
     '      for(int i=0;i<110;i++){',
@@ -437,7 +438,7 @@
     '    vec2 fu=qh.xy/1.25+.5;',
     // the bot's eyes are lights on its screen: they glow, blink and change with the expression
     '    if(uForm>2.5){',
-    '      if(ql.z>0.){vec2 fq=(ql.xy-vec2(0.,.3))*.8;col=face(col,fq,.3+ql.z,aa*.8);}',
+    '      if(ql.z>0.){vec2 fq=(ql.xy-vec2(0.,.345))*.7;col=face(col,fq,.3+ql.z,aa*.7);}',
     '    }else if(uForm>1.5){',
     // the character's face is small and sits high on its front: two dots with a catch of light, pink cheeks
     '      vec2 fq=(ql.xy-vec2(0.,.26))*1.25;',
