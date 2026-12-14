@@ -589,6 +589,8 @@ html.menu-open .buddy { display: none; }
 .voice-pop button:hover { background: var(--well); }
 .voice-pop button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .voice-pop button b { font-family: var(--font-mono); font-size: 11px; font-weight: 400; opacity: .6; }
+.voice-pop button[data-restart] { justify-content: center; margin: 6px 0 2px; background: var(--ink); color: #fff; font-weight: 500; }
+.voice-pop button[data-restart]:hover { background: #000; color: #fff; opacity: .88; }
 .voice-pop small { padding: 6px 10px 6px; font-size: 11px; color: var(--faint); }
 
 /* 01 Hero: the identity under the name keeps changing. The old one rolls up and out, the next rolls in from below. */
