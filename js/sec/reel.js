@@ -169,7 +169,7 @@
         v = d.createElement('video');
         v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'none'; v.setAttribute('loop', ''); v.tabIndex = -1; v.setAttribute('aria-hidden', 'true');
         v.addEventListener('playing', function () { v.classList.add('on'); });
-        v.src = srcOf(c); if (c.zoom) v.style.scale = c.zoom;
+        v.src = c.preview || srcOf(c); if (c.zoom) v.style.scale = c.zoom;      // the short silent preview loops here; a click plays the whole film
         s.appendChild(v);
       }
       var p = v.play(); if (p && p.catch) p.catch(function () {});
