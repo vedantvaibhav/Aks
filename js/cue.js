@@ -1519,10 +1519,10 @@
     gaze: function (x, y, ms, hold) { gaze = { x: x, y: y, ms: ms || 380, until: performance.now() + (hold || 4000) }; },
     hop: function () { if (!reduce) { hopAt = performance.now(); popAt = hopAt + 60; } },
     wear: function (id) { outfit = WEAR_ID[id] != null ? id : 'none'; },
-    // for the prototype ("Start over" in the sound menu): forget everything the site remembers and open the home page
-    // from the very beginning, hello and all
+    // for the prototype ("Start over" in the sound menu): forget everything the site remembers, except the look and the
+    // voice picked, and open the home page from the very beginning, hello and all
     startOver: function () {
-      try { Object.keys(localStorage).forEach(function (k) { if (/^(aks|cue)-|^akshaanVisited$/.test(k)) localStorage.removeItem(k); }); sessionStorage.clear(); } catch (e) {}
+      try { Object.keys(localStorage).forEach(function (k) { if (/^(aks|cue)-|^akshaanVisited$/.test(k) && !/^cue-(look|voice|voice-on)$/.test(k)) localStorage.removeItem(k); }); sessionStorage.clear(); } catch (e) {}
       Voice.stop();
       try { history.scrollRestoration = 'manual'; } catch (e) {}
       scrollTo(0, 0);
