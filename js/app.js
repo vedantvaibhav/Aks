@@ -641,14 +641,15 @@
     // The wheel inside the first screen moves exactly one paragraph per gesture, then holds still until the gesture's
     // momentum has died away, so each paragraph locks into place. Past the last paragraph (or above the first) the
     // page scrolls on as normal. Keys and the scrollbar still settle through snapHero below.
+    var HERO_STEPS = false;                           // one paragraph per swipe: off, the words simply follow the scroll on into the next section
     pinStops.push(function () {
-      if (!pinned || reduce) return null;
+      if (!HERO_STEPS || !pinned || reduce) return null;
       var t = heroEl.getBoundingClientRect().top + scrollY, sp = heroEl.offsetHeight - innerHeight;
       return [t, t + (CUM[SN - 1] + READ * W[SN - 1]) / TOTAL * sp];
     });
     var acc = 0, lockUntil = 0, stepAt = 0, lastWheel = 0, lastAbs = 0, heroBelow = false, heroIn = false, heroOutAt = -1e9;
     wheelGuards.push(function (dy) {
-      if (!pinned || reduce || html.classList.contains('intro-on')) return false;
+      if (!HERO_STEPS || !pinned || reduce || html.classList.contains('intro-on')) return false;
       var top = heroEl.getBoundingClientRect().top + scrollY, span = heroEl.offsetHeight - innerHeight, y = scrollY - top;
       var rests = story.map(function (s, b) { return (CUM[b] + (b ? READ * W[b] : 0)) / TOTAL * span; });
       var now = performance.now(), last = rests.length - 1;
@@ -682,7 +683,7 @@
     addEventListener('touchstart', function () { touching = true; }, { passive: true });
     ['touchend', 'touchcancel'].forEach(function (ev) { addEventListener(ev, function () { touching = false; clearTimeout(snapT); snapT = setTimeout(function () { snapHero(); lastRestY = scrollY; }, 140); clearTimeout(dialIdle); dialIdle = setTimeout(dialRest, 170); }, { passive: true }); });
     function snapHero() {
-      if (touching) return;
+      if (touching || !HERO_STEPS) return;
       var from = snapFrom; snapFrom = null;
       if (!pinned || reduce || html.classList.contains('intro-on')) return;
       var top = heroEl.getBoundingClientRect().top + scrollY, span = heroEl.offsetHeight - innerHeight, y = scrollY - top;

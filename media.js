@@ -45,8 +45,7 @@
       2: [[photos.summit, 'wide', null, 16]],
       3: [[photos.monitor, 'tall']],
       4: [[photos.vr, 'square', '70% 50%']],
-      5: [[photos.team, 'wide', '50% 60%']],
-      6: [[photos.techsparks, 'square', '60% 40%']]
+      5: [[photos.team, 'wide', '50% 60%']]
     },
     showreelVimeo: '1149425273',
     showreel: films.music.final,
