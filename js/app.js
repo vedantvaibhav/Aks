@@ -194,7 +194,9 @@
     });
   }
   // the feel of landing somewhere: a tick (with sound on), a short buzz where the device allows it, a small give
+  var landAt = 0;
   function landed(el) {
+    var now = performance.now(); if (now - landAt < 140) return; landAt = now;      // one arrival at a time: a long jump across the page is not a drum roll
     Sound.tick();
     if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
     if (el) { el.classList.remove('settle'); void el.offsetWidth; el.classList.add('settle'); }
@@ -262,7 +264,7 @@
   /* ---------- Hover ticks on things you can press (mouse only) ---------- */
   d.addEventListener('pointerover', function (e) {
     if (e.pointerType !== 'mouse') return;
-    var el = e.target.closest && e.target.closest('.nav-btn, .btn-chrome, .card, .film, .helix-nav button, .helix-open, .chap-ctrl button, .menu li a, .article-card, .link-arrow, .pill-link, a.cs-card');
+    var el = e.target.closest && e.target.closest('.nav-btn, .nav-cv, .btn-chrome, .card, .film, .helix-open, .menu li a, .article-card, .link-arrow, .pill-link, a.cs-card, .scard, .show-dots button, .cx-arrows button, .cx-ticks button, .rl-view, .lb-open');
     if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
     Sound.tick();
   });
@@ -518,7 +520,7 @@
       }).join('');
     }).join('');
     var shotEls = $$('figure', shotsEl);
-    var stepEl = $('[data-story-step]'), heroSeat = $('[data-hero-seat]'), beat = -1, pinned = false, heroLive = false;
+    var stepEl = $('[data-story-step]'), heroSeat = $('[data-hero-seat]'), beat = -1, beatDue = false, pinned = false, heroLive = false;
     // the opening paragraph is already read when the page arrives, so it takes only a short stretch of scroll
     var W = story.map(function (s, i) { return i ? 1 : .4; }), CUM = [0], TOTAL = 0;
     W.forEach(function (w) { TOTAL += w; CUM.push(TOTAL); });
@@ -567,7 +569,7 @@
       stepEl.innerHTML = '<b>' + two(b + 1) + '</b> / ' + two(SN);
       shotEls.forEach(function (f) { f.classList.toggle('on', heroLive && +f.dataset.b === b); });
       if (!first && heroLive) {
-        dress(); landed(ps[b]);
+        dress(); beatDue = pinned;
       }
     }
     function heroFrame(vh) {
@@ -596,6 +598,11 @@
       track.style.transform = 'translate3d(0,' + tY.toFixed(2) + 'px,0)';
       fade(ps, opP, g, 0, .28);   // read ones are gone, upcoming ones stay faint
       [].forEach.call(marksSvg.children, function (mg) { var o = opP[+mg.dataset.p]; if (o != null) mg.style.opacity = o; });   // and their marks with them
+      if (beatDue && Math.abs(target - tY) < 1.5) {              // it has come to rest: now it lands (if the hero is what is on screen)
+        beatDue = false;
+        var hr = heroEl.getBoundingClientRect();
+        if (hr.top < vh * .5 && hr.bottom > vh * .5) landed(ps[beat]);
+      }
     }
     function heroMode() {
       // the screen holds still on anything wider than a phone and tall enough to fit both columns
@@ -636,8 +643,11 @@
       glideTo(top + rests[to]);
       return true;
     });
-    var snapT = 0, snapFrom = null;
+    var snapT = 0, snapFrom = null, touching = false;
+    addEventListener('touchstart', function () { touching = true; }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(function (ev) { addEventListener(ev, function () { touching = false; clearTimeout(snapT); snapT = setTimeout(function () { snapHero(); lastRestY = scrollY; }, 140); clearTimeout(dialIdle); dialIdle = setTimeout(dialRest, 170); }, { passive: true }); });
     function snapHero() {
+      if (touching) return;
       var from = snapFrom; snapFrom = null;
       if (!pinned || reduce || html.classList.contains('intro-on')) return;
       var top = heroEl.getBoundingClientRect().top + scrollY, span = heroEl.offsetHeight - innerHeight, y = scrollY - top;
@@ -702,8 +712,10 @@
     function showRestart() { clearInterval(showT); showT = setInterval(showNext, 3800); }
     showEl.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') showHold = true; });
     showEl.addEventListener('pointerleave', function () { showHold = false; });
-    dotsEl.addEventListener('click', function (e) { var b = e.target.closest('[data-show-go]'); if (b) { hxShow(+b.dataset.showGo); landed(null); showRestart(); } });
-    frameEl.addEventListener('click', function (e) { var sl = e.target.closest('.slide'); if (sl && !sl.classList.contains('on')) { e.preventDefault(); hxShow(shows.indexOf(sl)); landed(null); showRestart(); } });
+    showEl.addEventListener('focusin', function () { showHold = true; });
+    showEl.addEventListener('focusout', function () { showHold = false; });
+    dotsEl.addEventListener('click', function (e) { var b = e.target.closest('[data-show-go]'); if (b) { hxShow(+b.dataset.showGo); landed(hxCount); showRestart(); } });
+    frameEl.addEventListener('click', function (e) { var sl = e.target.closest('.slide'); if (sl && !sl.classList.contains('on')) { e.preventDefault(); hxShow(shows.indexOf(sl)); landed(hxCount); showRestart(); } });
     hxShow(0); showRestart();
 
     $('[data-shop-paras]').innerHTML = C.carousel.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
@@ -712,8 +724,8 @@
     Object.keys(M.films).forEach(function (k) { var f = M.films[k]; [f.final].concat((f.eps || []).slice(0, 1)).forEach(function (c) { if (c && pool.indexOf(c) < 0) pool.push(c); }); });
     // the showreel plays in the film player
     var player = $('[data-player]'), pv = $('video', player), playerBack = null;
-    function closePlayer() { pv.pause(); pv.removeAttribute('src'); pv.load(); player.classList.remove('open'); if (playerBack) playerBack.focus(); }
-    function playFilm(src, poster, from) { playerBack = from || null; pv.src = src; if (poster) pv.poster = poster; player.classList.add('open'); pv.muted = false; pv.play().catch(function () {}); $('button', player).focus(); }
+    function closePlayer() { pv.pause(); pv.removeAttribute('src'); pv.load(); player.classList.remove('open'); var mn = $('main'); if (mn) mn.inert = false; if (playerBack) playerBack.focus(); }
+    function playFilm(src, poster, from) { playerBack = from || null; pv.src = src; if (poster) pv.poster = poster; player.classList.add('open'); var mn = $('main'); if (mn) mn.inert = true; pv.muted = false; pv.play().catch(function () {}); $('button', player).focus(); }
     $('button', player).addEventListener('click', closePlayer);
     player.addEventListener('click', function (e) { if (e.target === player) closePlayer(); });
     addEventListener('keydown', function (e) { if (e.key === 'Escape' && player.classList.contains('open')) closePlayer(); });
@@ -737,23 +749,22 @@
       cards.forEach(function (c, j) { c.classList.toggle('on', j === i); });
       labs.forEach(function (l, j) { l.classList.toggle('on', j === i); l.style.opacity = Math.abs(j - i) > 3 ? '0' : ''; });
       lineEl.textContent = dItems[i].line;
-      if (!firstD) landed(null);
+      if (!firstD) dialDue = true;
     }
+    var dialDue = false, dialKnob = $('.dial-knob');
     setDial(0);
     stepThrough(dialSec, nD, function () { return curD; }, function () { return !reduce && getComputedStyle($('.dial-sticky')).position === 'sticky'; },
       function (n, top, span) { glideTo(top + n / (nD - 1) * span); }, true);   // keep scrolling and the dial keeps turning
     // however the page was scrolled (keys, the scrollbar, a finger), the dial never rests between two brands
     var dialIdle;
-    addEventListener('scroll', function () {
-      clearTimeout(dialIdle);
-      dialIdle = setTimeout(function () {
-        if (reduce || getComputedStyle($('.dial-sticky')).position !== 'sticky') return;
+    function dialRest() {
+        if (touching || reduce || getComputedStyle($('.dial-sticky')).position !== 'sticky') return;
         var top = dialSec.getBoundingClientRect().top + scrollY, span = dialSec.offsetHeight - innerHeight, y = scrollY - top;
         if (y < 2 || y > span - 2) return;
         var to = Math.round(y / span * (nD - 1)) / (nD - 1) * span;
         if (Math.abs(to - y) > 2) glideTo(top + to);
-      }, 170);
-    }, { passive: true });
+    }
+    addEventListener('scroll', function () { clearTimeout(dialIdle); dialIdle = setTimeout(dialRest, 170); }, { passive: true });
 
 
     /* 04 Work, the brands: a grid of squares, after mysa.io. Twelve names show at a time; every couple of seconds one
@@ -823,6 +834,11 @@
       rot += (-f * step - rot) * .22;
       face.style.transform = 'rotate(' + rot.toFixed(2) + 'deg)'; face.style.setProperty('--rot', rot.toFixed(2) + 'deg');   // the names turn back by the same amount, so they stay level
       setDial(clamp(Math.round(f), 0, nD - 1));
+      if (dialDue && Math.abs(-curD * step - rot) < 1) {
+        dialDue = false;
+        var dr = dialSec.getBoundingClientRect();
+        if (dr.top < vh * .5 && dr.bottom > vh * .5) landed(dialKnob);
+      }
       requestAnimationFrame(onFrame);
     }
     onFrame();

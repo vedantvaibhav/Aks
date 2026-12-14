@@ -47,7 +47,7 @@
 .cx-num b.cx-out { translate: 0 -100%; opacity: 0; }
 .cx-ticks { position: relative; flex: 1 1 auto; max-width: min(400px, 50% - 224px); display: grid; grid-template-columns: repeat(var(--cx-n, 6), minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
 .cx-ticks::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line); }
-.cx-ticks button { position: relative; display: block; width: 100%; padding: 13px 0 3px; text-align: left; font-size: 13px; line-height: 1.3; letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--faint); transition: color .3s var(--ease); }
+.cx-ticks button { position: relative; display: block; width: 100%; padding: 15px 0 9px; text-align: left; font-size: 13px; line-height: 1.3; letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--faint); transition: color .3s var(--ease); }
 .cx-ticks button::before { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 6px; background: currentColor; opacity: .7; }
 .cx-ticks li.cx-on button { color: var(--ink); }
 .cx-ticks .cx-at { position: absolute; left: 0; top: -.5px; width: calc(100% / var(--cx-n, 6)); height: 2px; border-radius: 2px; background: var(--ink); translate: calc(var(--cx-at, 0) * 100%) 0; pointer-events: none; }
@@ -68,8 +68,7 @@
 @supports (overflow: clip) { .cx-pinned .cx-view { overflow-x: clip; overflow-y: visible; } }
 .cx-pinned .cx-track { padding-left: var(--cx-left); will-change: transform; }
 .cx-pinned .cx-panel { width: var(--cx-w, 80vw); margin-right: var(--cx-gap, 60px); }
-.cx-pinned .cx-panel:not(.cx-cur) { cursor: e-resize; }
-.cx-pinned .cx-panel.cx-past { cursor: w-resize; }
+.cx-pinned .cx-panel:not(.cx-cur) { cursor: pointer; }
 .cx-pinned .cx-shot { width: min(100%, (var(--cx-vh, 600px) - 80px) * 1.3333); }
 /* the words trail the panel a little and the picture a little more; when the job lands they rise into place: the title,
    then the line, then the picture */

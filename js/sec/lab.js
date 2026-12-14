@@ -89,17 +89,19 @@
       while (!shows()) { if (lean < 42) lean += 2; else if (rise < 20) rise += 2; else if (lean < 50) lean += 2; else break; }
       f.style.setProperty('--lb-lean', -lean + 'deg'); f.style.setProperty('--lb-rise', rise);
     }
+    var fineHover = window.matchMedia ? matchMedia('(hover: hover) and (pointer: fine)') : { matches: true };
     function open1(f, feel) {
       if (f.classList.contains('lb-on')) return;
       if (!api.reduce) fit(f);
       f.classList.add('lb-on');
-      if (feel) api.landed(f.querySelector('.lb-folder'));
+      if (feel) setTimeout(function () { if (f.classList.contains('lb-on')) api.landed(f.querySelector('.lb-folder')); }, api.reduce ? 0 : 420);   // the tick meets the front as it comes to rest
     }
     function shut(f) { f.classList.remove('lb-on'); }
     files.forEach(function (f) {
       var wasOpen = false, byTouch = false;
-      f.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') open1(f, true); });
-      f.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && document.activeElement !== f) shut(f); });
+      var hoverT = 0;
+      f.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && fineHover.matches) { clearTimeout(hoverT); hoverT = setTimeout(function () { open1(f, true); }, 90); } });   // a pointer only passing over does not open it
+      f.addEventListener('pointerleave', function (e) { clearTimeout(hoverT); if (e.pointerType === 'mouse' && document.activeElement !== f) shut(f); });
       f.addEventListener('pointerdown', function (e) {
         byTouch = e.pointerType !== 'mouse'; wasOpen = f.classList.contains('lb-on');
         if (byTouch) touchAt = Date.now();

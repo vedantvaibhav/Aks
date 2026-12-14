@@ -252,7 +252,10 @@
       var dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
       if (!pinned) return;
       var rr = root.getBoundingClientRect();
-      if (rr.bottom < -innerHeight * .5 || rr.top > innerHeight * 1.5) { fresh = true; return; }      // nowhere near: nothing to move
+      if (rr.bottom < -innerHeight * .5 || rr.top > innerHeight * 1.5) {                                 // nowhere near: nothing to move
+        fresh = true; if (landDue) { landDue = false; panels[Math.max(0, active)].classList.add('cx-drawn'); }
+        return;
+      }
       var f = api.progress(root) * (N - 1), idx = Math.round(f), lo = Math.floor(f), t = f - lo;
       // between two jobs the row leans toward the nearer one, so it is slow to leave a job and quick to settle on the next
       var target = (lo + (t < .5 ? .5 * Math.pow(2 * t, 2.2) : 1 - .5 * Math.pow(2 * (1 - t), 2.2))) * step;
@@ -273,7 +276,10 @@
       }
       if (want != null && (idx === want || now > wantUntil)) want = null;
       if (idx !== active) setActive(idx);
-      if (landDue && Math.abs(target - x) < step * .02 && Math.abs(f - active) < .12) land();
+      if (landDue && Math.abs(target - x) < 2 && Math.abs(f - active) < .03) {
+        // it has come to rest: it lands if the section is what holds the screen; otherwise its marks are simply there
+        if (rr.top <= 2 && rr.bottom >= innerHeight - 2) land(); else { landDue = false; panels[Math.max(0, active)].classList.add('cx-drawn'); }
+      }
     });
     api.stepThrough(root, N, function () { return want != null ? want : Math.max(0, active); }, function () { return pinned; }, function (n) { goTo(n); });
 

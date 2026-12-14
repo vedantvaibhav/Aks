@@ -70,6 +70,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   display: grid; place-items: center; opacity: 0; pointer-events: none;
   transition: opacity .34s var(--p2in) .06s;
 }
+.menu:not(.open) { visibility: hidden; transition: opacity .34s var(--p2in) .06s, visibility 0s .4s; }       /* shut: out of the tab order too */
 .menu.open { opacity: 1; pointer-events: auto; transition: opacity .4s cubic-bezier(.25, .46, .45, .94); }
 .menu > div { transform: translateY(-8px) scale(.96); opacity: 0; transition: transform .32s cubic-bezier(.55, .055, .675, .19), opacity .32s cubic-bezier(.55, .055, .675, .19); }
 .menu.open > div { transform: none; opacity: 1; transition: transform .65s var(--p4), opacity .65s var(--p4); }
@@ -475,9 +476,10 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 
 /* Lightbox player */
 .player { position: fixed; inset: 0; z-index: 80; background: rgba(8,8,8,.92); display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.player:not(.open) { visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
 .player.open { opacity: 1; pointer-events: auto; }
 .player video { max-width: 92vw; max-height: 84vh; border-radius: 14px; background: #000; }
-.player button { position: absolute; top: 20px; right: 24px; color: #fff; font-size: 13px; background: rgba(255,255,255,.12); border-radius: 999px; padding: 8px 14px; }
+.player button { position: absolute; top: 20px; right: 24px; color: #fff; font-size: 13px; background: rgba(255,255,255,.12); border-radius: 999px; padding: 12px 16px; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
@@ -568,7 +570,9 @@ button:focus-visible > .roll > span + span i { translate: 0 0; }
 /* landing on a paragraph: it settles into place with a small give, like a detent */
 /* (the give is on `translate`, so it adds to whatever transform the element already has) */
 .settle { animation: settle .5s cubic-bezier(.3, 1.6, .5, 1); }
-@keyframes settle { 0% { translate: 0 7px; } 100% { translate: 0 0; } }
+@keyframes settle { 0% { translate: 0 var(--give, 7px); } 100% { translate: 0 0; } }
+.rl-disc, .ed-book, .lb-folder, .dial-knob, .show-count { --give: 4px; }      /* bigger things give less */
+.ab-sheet { --give: 3px; }
 .story-track span.lit { color: var(--ink); }
 /* what matters gets a hand-drawn mark as it is read (drawn by app.js into .marks): a loop round a short phrase, a pen
    line under a longer one */
@@ -643,6 +647,7 @@ html.menu-open .nav-cv { opacity: 0; pointer-events: none; }
   transition: opacity .4s var(--ease), transform .4s var(--ease);
 }
 .voice-pill svg { width: 14px; height: 14px; }
+html:not(.voice-held) .voice-pill { visibility: hidden; }
 html.voice-held .voice-pill { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
 
@@ -882,7 +887,7 @@ main { overflow-x: clip; }
 .slide > * { display: block; width: 100%; height: 100%; border-radius: 13px; overflow: hidden; }
 .slide-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .slide.on { z-index: 3; transform: none; opacity: 1; }
-.slide.prev { z-index: 2; transform: translateX(-13.6%) scale(.84); opacity: .6; cursor: w-resize; }     /* smaller, a strip of it showing at the left */
+.slide.prev { z-index: 2; transform: translateX(-13.6%) scale(.84); opacity: .6; cursor: pointer; }     /* smaller, a strip of it showing at the left */
 .slide.next { z-index: 1; transform: translateX(26%) scale(.94); opacity: 0; pointer-events: none; }
 .slide.off { z-index: 0; transform: translateX(-13.6%) scale(.7); opacity: 0; pointer-events: none; }
 .show-plate { display: grid !important; place-items: center; background: #f1f0ec; color: var(--ink); font-size: 28px; }
@@ -894,15 +899,18 @@ main { overflow-x: clip; }
 .show-info .helix-logo { margin-bottom: 8px; }
 .show-info .helix-blurb { margin: 0; color: var(--muted); font-size: 15px; max-width: 320px; }
 .show-cap .helix-open { flex: none; margin-top: 4px; }
-.show-bar { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 18px 0 0 12%; }
+.show-bar { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 2px 0 0 12%; }
 .show-count { font-size: 14px; color: var(--faint); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 4px; }
 .show-count .num { position: relative; display: inline-block; width: 1.3em; height: 1.4em; overflow: hidden; }
 .show-count .num b { position: absolute; left: 0; top: 0; font-weight: 400; color: var(--ink); line-height: 1.4; transition: translate .45s var(--ease), opacity .3s var(--ease); }
 .show-count .num b.in { translate: 0 100%; opacity: 0; }
 .show-count .num b.out { translate: 0 -100%; opacity: 0; }
-.show-dots { display: flex; gap: 6px; }
-.show-dots button { width: 7px; height: 7px; padding: 0; border-radius: 999px; background: rgba(0,0,0,.16); transition: width .4s var(--ease), background .3s; }
-.show-dots button.on { width: 22px; background: var(--ink); }
+.show-dots { display: flex; }
+.show-dots button { display: grid; place-items: center; width: 19px; height: 40px; padding: 0; background: none; transition: width .4s var(--ease); }     /* the button is the place to press; the dot is drawn inside it */
+.show-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 999px; background: rgba(0,0,0,.16); transition: width .4s var(--ease), background .3s; }
+.show-dots button.on { width: 34px; }
+.show-dots button.on::before { width: 22px; background: var(--ink); }
+.show-dots button:focus-visible { outline: 2px solid var(--ink); outline-offset: -8px; border-radius: 999px; }
 @media (max-width: 900px) { .show { position: relative; top: 0; margin: 40px 0 0; } .slide.next { transform: translateX(3%) scale(.94); } }   /* on a phone the next one waits inside the screen, so the page never grows sideways */
 
 /* ---------- The aside, on a page torn from a squared pad: taped up, pinned, handwritten ---------- */

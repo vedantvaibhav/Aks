@@ -101,19 +101,20 @@
         Cue.gaze(dx / len * .9, dy / len * .7, 320, 1100);
       } catch (err) {}
     }
+    var landT = 0, hoverT = 0, fineHover = window.matchMedia ? matchMedia('(hover: hover) and (pointer: fine)') : { matches: true };
     function set(k) {
       if (k === open) return;
       open = k;
       arrange(k);
       lis.forEach(function (li, i) { li.classList.toggle('is-open', i === k); books[i].setAttribute('aria-expanded', i === k ? 'true' : 'false'); });
       row.classList.toggle('has-open', k >= 0);
-      if (k >= 0) { api.landed(books[k]); glance(k); }
+      if (k >= 0) { glance(k); clearTimeout(landT); landT = setTimeout(function () { if (open === k) api.landed(books[k]); }, api.reduce ? 0 : 420); }   // the tick meets the cover as it comes to rest
     }
 
     lis.forEach(function (li, i) {
       // a mouse opens by resting on the book; a finger or the keyboard toggles it
-      li.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') set(i); });
-      li.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && open === i && !keyed(books[i])) set(-1); });
+      li.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && fineHover.matches) { clearTimeout(hoverT); hoverT = setTimeout(function () { set(i); }, 90); } });   // a pointer only passing over does not open it
+      li.addEventListener('pointerleave', function (e) { clearTimeout(hoverT); if (e.pointerType === 'mouse' && fineHover.matches && open === i && !keyed(books[i])) set(-1); });
       var lastType = 'mouse', focusAt = 0;
       li.addEventListener('pointerdown', function (e) { lastType = e.pointerType || 'mouse'; });
       li.addEventListener('click', function (e) {

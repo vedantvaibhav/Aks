@@ -180,7 +180,8 @@
       var last = !drag && k === idx;
       select(k);
       if (quiet && !AUTO_TICKS) { if (last && !reduce) give(disc); }
-      else if (last || now - lastTick > 55) { lastTick = now; api.landed(last && !reduce ? disc : null); }
+      else if (last) { lastTick = now; api.landed(reduce ? null : disc); }              // the notch it stops on: the tick, the buzz and the give
+      else if (now - lastTick > 110) { lastTick = now; api.Sound.tick(); }                 // notches it passes on the way only click
       if (last) {
         if (!quiet) { var t = titleOf(clips[sel]); live.textContent = 'Film ' + (sel + 1) + ' of ' + N + (t ? ': ' + t : ''); }
         quiet = false;
@@ -190,7 +191,7 @@
     // has it reached, or passed, a notch since the last frame
     function notches(now) {
       var u = (180 - cur) / step, k = Math.round(u), hit = null;
-      if (Math.abs(u - k) < .09) hit = k;
+      if (Math.abs(u - k) < .03) hit = k;
       else { var lo = Math.min(prevU, u), hi = Math.max(prevU, u), c = Math.ceil(lo); if (c <= hi) hit = u > prevU ? Math.floor(hi) : c; }
       prevU = u;
       var away = Math.abs(u - k) > .11;
@@ -247,6 +248,7 @@
       var p = polar(e), now = performance.now();
       if (!drag.moved) {
         if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 7) return;
+        if (e.pointerType === 'touch' && Math.abs(e.clientY - drag.y) > Math.abs(e.clientX - drag.x)) { drag = null; return; }   // a finger going up or down is scrolling the page, not turning the reel
         drag.moved = true; drag.a = p.a; drag.t = now; vel = 0;
         try { disc.setPointerCapture(drag.id); } catch (err) {}
         disc.classList.add('rl-grab'); setMoving(true); touched();
@@ -279,7 +281,7 @@
       var dist = target() - cur;
       vel = v * dist > 0 ? (v > 0 ? 1 : -1) * Math.min(Math.abs(v), OMEGA * Math.abs(dist)) : 0;   // never faster than it can stop without going past
       if (reduce) { cur = target(); vel = 0; paint(); }
-      if (lastNotch === k) { lastNotch = k + .5; }               // it left this notch and is coming back to it: click again
+      if (lastNotch === k && Math.abs((180 - cur) / step - k) > .11) { lastNotch = k + .5; }   // it left this notch and is coming back to it: click again
     }
     addEventListener('pointermove', onMove, { passive: true });
     addEventListener('pointerup', onUp);
