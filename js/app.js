@@ -119,13 +119,14 @@
   } else sndBtn.addEventListener('click', function () { Sound.set(!Sound.on); });
   d.addEventListener('sound-change', soundLabel);
 
-  // Cue says hello from the middle of the page on every load. Someone back for a new visit gets a different hello;
-  // a reload in the same visit hears the first one again.
+  // Cue says hello from the middle of the page on every load, and it always introduces him. Someone back for a new visit
+  // then hears "you're back" at the first screen, in place of the Aristotle line.
   var stage = $('[data-intro]'), back = false;
   try {
     back = !!localStorage.getItem('akshaanVisited') && !sessionStorage.getItem('aks-visit');
     localStorage.setItem('akshaanVisited', '1'); sessionStorage.setItem('aks-visit', '1');
   } catch (e) {}
+  if (back) { var headSay = $('.hero-head .seat-say'); if (headSay && C.buddy.lines.heroBack) headSay.textContent = C.buddy.lines.heroBack; }
   var introOn = !!stage && html.classList.contains('intro-on');
   if (introOn) html.classList.add('hello');           // the page's script is up: the head's 30-second safety stands down
   if (stage && !introOn) { stage.parentNode.removeChild(stage); stage = null; }
@@ -287,7 +288,7 @@
   function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
   function hello() {
     return new Promise(function (res) {
-      var say = $('.seat-say', stage), who = $('.who'), lines = back ? [C.buddy.lines.heroBack] : C.buddy.intro, over = false;
+      var say = $('.seat-say', stage), who = $('.who'), lines = C.buddy.intro, over = false;
       var token = 0, at = -1, safety, box = null, picked = false;
       function skipKey(e) {
         if (e.target && e.target.closest && e.target.closest('.intro-ask') && e.key !== 'Escape') return;   // Space and Enter press the buttons
@@ -377,9 +378,10 @@
         return wait(520);
       }).then(function () {
         if (over) return;
-        // the question is asked once in a sitting: on a reload Cue appears, and the page simply opens (the voice stays as it was left)
+        // the question is asked once in a sitting: on a reload Cue introduces him straight away, aloud if the voice is on
         var asked = false; try { asked = !!sessionStorage.getItem('aks-hello'); } catch (e) {}
-        if (asked) wait(650).then(function () { if (!over) end(); }); else ask();
+        if (asked) { picked = true; arm(20000); wait(260).then(function () { if (!over) play(Sound.on ? 0 : lines.length - 1); }); }
+        else ask();
       });
     });
   }
@@ -525,14 +527,14 @@
     if (d.fonts && d.fonts.ready) d.fonts.ready.then(drawMarks);
     addEventListener('resize', function () { clearTimeout(drawMarks.t); drawMarks.t = setTimeout(drawMarks, 150); });
     var statsEl = $('[data-stats]'), rowsHTML = '';
-    var STAT_AT = [[19.5, 20], [20, 35.5], [90.5, 33], [75.5, 50], [75.5, 63.5], [4, 49], [19, 70], [89.5, 74]], sti = 0;
+    var STAT_AT = [[18, 14], [18, 28], [73.5, 17], [73.5, 35], [73.5, 49], [18, 56], [18, 70], [73.5, 65]], sti = 0;
     story.forEach(function (s, i) { (s.record || []).forEach(function (r) { var at = STAT_AT[sti++ % STAT_AT.length]; rowsHTML += '<li data-b="' + i + '" style="--x:' + at[0] + ';--y:' + at[1] + '"><span>' + esc(r.label) + '</span><b data-count="' + esc(r.value) + '">' + esc(r.value) + '</b></li>'; }); });
     statsEl.innerHTML = rowsHTML;
     var rowEls = $$('li', statsEl);
     // the photographs: each has its own place, left and right of the words in turn, and stays once it has landed
     var SHOTS = M.shots || {}, shotsEl = $('[data-shots]'), SHAPE = { tall: '4 / 5', wide: '4 / 3', square: '1 / 1' };
-    var SHOT_AT = [{ x: 5, y: 15, w: 12.5, r: -4 }, { x: 75.5, y: 25, w: 13.5, r: 3.5 }, { x: 12.5, y: 49, w: 14, r: 3 }, { x: 86, y: 44, w: 11, r: -3 },
-      { x: 4, y: 68, w: 12, r: -2.5 }, { x: 74.5, y: 76, w: 13, r: 2.5 }, { x: 17.5, y: 78, w: 10, r: 4 }];
+    var SHOT_AT = [{ x: 5, y: 13, w: 10, r: -4 }, { x: 85, y: 15, w: 10, r: 3 }, { x: 5.5, y: 38, w: 10, r: 3 }, { x: 85, y: 34, w: 10, r: -3 },
+      { x: 5, y: 55, w: 10, r: -2.5 }, { x: 85, y: 62, w: 10, r: 2.5 }, { x: 5.5, y: 76, w: 10, r: 3 }];
     shotsEl.innerHTML = Object.keys(SHOTS).map(function (k) {
       var sh = SHOTS[k][0], sl = SHOT_AT[k % SHOT_AT.length];
       return '<figure data-b="' + k + '" style="--x:' + sl.x + ';--y:' + sl.y + ';--w:' + sl.w + ';--r:' + sl.r + 'deg;--d:0ms;aspect-ratio:' + (SHAPE[sh[1]] || '1 / 1') + '"><div class="print"><img src="' + sh[0] + '" alt="" decoding="async" loading="lazy"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></div></figure>';
@@ -543,6 +545,9 @@
     var W = story.map(function (s, i) { return i ? 1 : .4; }), CUM = [0], TOTAL = 0;
     W.forEach(function (w) { TOTAL += w; CUM.push(TOTAL); });
     var READ = .6;                                       // share of a paragraph's stretch spent reading it; the rest glides on
+    var heroOffs = null;
+    addEventListener('resize', function () { heroOffs = null; });
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { heroOffs = null; });
     var tY = null, opP = [], wideHero = window.matchMedia ? matchMedia('(min-width: 1101px)') : { matches: true };
     function two(n) { return (n < 10 ? '0' : '') + n; }
     function smooth(t) { return t * t * (3 - 2 * t); }
@@ -609,7 +614,7 @@
       for (i = 0; i < SN; i++) light(i, i <= b ? 1 : 0, true);   // the paragraph being read is at full strength the moment it arrives
       // where the reading is: on paragraph b, gliding towards the next one in the last part of its stretch
       var g = b + (b < SN - 1 ? smooth(clamp((frac - READ) / (1 - READ), 0, 1)) : 0);
-      var offs = ps.map(function (p) { return p.offsetTop; });
+      var offs = heroOffs || (heroOffs = ps.map(function (p) { return p.offsetTop; }));
       var target = view.clientHeight * (wideHero.matches ? .13 : .1) - at(offs, g);
       tY = tY == null ? target : tY + (target - tY) * .16;
       if (Math.abs(target - tY) < .2) tY = target;

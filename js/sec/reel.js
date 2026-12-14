@@ -121,7 +121,7 @@
       var vw = d.documentElement.clientWidth, vh = window.innerHeight, b = root.getBoundingClientRect();
       if (!b.width || !vw) return;
       var off = vw - b.right, one = vw <= 900;                           // how far the column ends from the screen's right edge
-      var R0 = one ? Math.min(.82 * vw, .44 * vh) : Math.min(.53 * vh, 600);
+      var R0 = one ? Math.min(.88 * vw, .46 * vh) : Math.min(.58 * vh, 640);
       R = Math.max(120, Math.round(Math.min(Math.max(R0, one ? 170 : 250), off + b.width - (one ? 18 : 12))));   // the half that shows stays inside its column
       wrap.style.setProperty('--rl-off', off.toFixed(2) + 'px');
       wrap.style.setProperty('--rl-r', R + 'px');

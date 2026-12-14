@@ -1106,7 +1106,7 @@
       if (!r.width) return;
       var c = r.top + r.height / 2;
       if (foot && c > vh * 0.08 && c < vh && c > lowY) { lowY = c; low = s; }
-      if (c > vh * 0.08 && c < vh * 0.92) { var d = Math.abs(c - vh * 0.45); if (d < bd) { bd = d; best = s; } }
+      if (c > vh * 0.035 && c < vh * 0.94) { var d = Math.abs(c - vh * 0.45); if (d < bd) { bd = d; best = s; } }
     });
     return (foot && low) || best;
   }
@@ -1131,7 +1131,9 @@
     if (active) {
       var r = active.querySelector('.seat-slot').getBoundingClientRect();
       tg.x = r.left + r.width / 2; tg.y = r.top + r.height / 2; tg.r = r.width * 0.46; key = active; want = 1;
-      if (tg.y < tg.r + 64 || tg.y > innerHeight - tg.r - 10) {
+      var docked = false;
+      if (tg.y < tg.r + 72 && r.bottom > 8) { tg.y = tg.r + 72; docked = true; }      // its seat is going up under the nav: Cue waits just below it until the seat has gone
+      else if (tg.y < tg.r + 64 || tg.y > innerHeight - tg.r - 10) {
         // its seat has scrolled away: on a wide screen Cue waits small in the corner, on a phone it leaves the page clear
         tg.r = 22; tg.x = innerWidth - 22 - 20; tg.y = innerHeight - 22 - 20; key = 'park'; want = small ? 0 : 1;
       }
@@ -1140,7 +1142,7 @@
       tg.x = Math.max(reach, Math.min(document.documentElement.clientWidth - reach, tg.x));
       // A seated Cue rides the page itself, so the browser scrolls it in step with its seat and it cannot shake.
       var docY = r.top + scrollY;
-      if (key === 'park') ride = false;
+      if (key === 'park' || docked) ride = false;
       else if (key !== lastKey) ride = true;
       else if (Math.abs(docY - lastDocY) > .5) ride = false;
       else if (scrollY !== lastScroll) ride = true;
