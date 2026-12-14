@@ -48,32 +48,32 @@
 <main>
   <!-- 01 Hello. The first screen stays put while the introduction is read: each scroll reads the next paragraph,
        lights its words, underlines what matters, adds what it earned to the record and brings up its photo. -->
-  <!-- 01 Hero: who he is, at a glance (the designer brief v2.6) -->
+  <!-- 01 Hero: the first screen as it was (his picture and name, Cue across from him), with the line at the foot -->
   <section class="hero-head wrap" id="top">
+    <div class="hero-top">
+      <div class="who reveal">
+        <img class="avatar" data-portrait alt="Akshaan Kumar" width="56" height="56">
+        <svg class="who-arrow" viewBox="0 0 120 70" fill="none" aria-hidden="true"><path pathLength="1" d="M112 40c-10 12-26 20-43 21-19 1-33-7-38-23-2-6-2-11-1-17"/><path pathLength="1" d="M17 35c5-5 9-10 12-17 4 6 9 10 16 13"/></svg>
+        <div><h1 data-c="hero.hello"></h1><p><span data-c="hero.rolePrefix"></span> <span class="role" data-role aria-live="polite"></span></p></div>
+      </div>
+      <div class="seat" data-look="welcome"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.hero"></p></div>
+    </div>
     <div class="hh-copy reveal">
-      <p class="hh-name" data-c="person.name"></p>
-      <h1 class="hh-title" data-c="heroHead.title"></h1>
+      <h2 class="hh-title" data-c="heroHead.title"></h2>
       <p class="hh-roles" data-c="heroHead.roles"></p>
       <p class="hh-years" data-hh-years></p>
       <p class="hh-now" data-c="heroHead.now"></p>
       <div class="hh-acts"><a class="btn-chrome" href="#films" data-c="heroHead.work"></a><a class="link-arrow" data-cv download data-c="heroHead.cv"></a></div>
-      <ul class="hh-creds" data-hh-creds></ul>
     </div>
-    <div class="seat" data-look="welcome"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.hero"></p></div>
   </section>
 
-  <!-- 02 About: the introduction, read a paragraph at a time -->
+  <!-- 02 The journey, after the first scroll: the words in the middle, read a paragraph at a time; his photographs and
+       the figures land around them as each paragraph is read -->
   <section class="hero" id="about-intro" data-hero>
     <div class="hero-pin wrap">
-      <div class="hero-top">
-        <div class="who reveal">
-          <img class="avatar" data-portrait alt="Akshaan Kumar" width="56" height="56">
-          <svg class="who-arrow" viewBox="0 0 120 70" fill="none" aria-hidden="true"><path pathLength="1" d="M112 40c-10 12-26 20-43 21-19 1-33-7-38-23-2-6-2-11-1-17"/><path pathLength="1" d="M17 35c5-5 9-10 12-17 4 6 9 10 16 13"/></svg>
-          <div><h2 data-c="hero.hello"></h2><p><span data-c="hero.rolePrefix"></span> <span class="role" data-role aria-live="polite"></span></p></div>
-        </div>
-        <div class="seat" data-hero-seat data-look="welcome"><div class="seat-slot"></div></div>
-      </div>
+      <div class="hero-top"><div class="seat" data-hero-seat data-look="welcome"><div class="seat-slot"></div></div></div>
       <div class="shots" data-shots aria-hidden="true"></div>
+      <ul class="stats record reveal" data-stats></ul>
       <div class="hero-main">
         <div class="story">
           <div class="reveal">
@@ -81,7 +81,6 @@
             <div class="story-view"><div class="story-track" data-story></div></div>
           </div>
         </div>
-        <ul class="stats record reveal" data-stats></ul>
       </div>
     </div>
   </section>
@@ -95,9 +94,9 @@
         <h2 class="launched-title" data-c="carousel.title"></h2>
         <p class="launched-soft" data-c="carousel.footSoft"></p>
         <div class="launched-more" data-shop-paras></div>
-        <ul class="launched-stats" data-shop-stats></ul>
-        <div class="grid-note"><div class="gn"><i class="tape"></i><i class="pin"></i><svg class="doodle" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 4c-9 0-16 7-15.500 16.500C5 30 12 36 21 35.500 30 35 36 28 35.500 19 35 11 29 4 19 4.500"/><path d="M14 16v3M26 15v3M12 24c4 6 13 6 17-.500"/></svg><p data-c="carousel.aside"></p></div></div>
       </div>
+      <ul class="launched-stats" data-shop-stats></ul>
+      <div class="grid-note"><div class="gn"><i class="tape"></i><i class="pin"></i><svg class="doodle" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 4c-9 0-16 7-15.500 16.500C5 30 12 36 21 35.500 30 35 36 28 35.500 19 35 11 29 4 19 4.500"/><path d="M14 16v3M26 15v3M12 24c4 6 13 6 17-.500"/></svg><p data-c="carousel.aside"></p></div></div>
       <div class="show" data-show>
         <div class="show-stage" data-show-frame></div>
         <div class="show-cap">

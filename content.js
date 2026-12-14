@@ -87,8 +87,7 @@ window.CONTENT = {
     years: [["8+ years", " of professional experience."], ["30 years", " of creative living."]],
     now: "Senior Creative Lead at ShopOS · Bengaluru, India",
     work: "Selected work",
-    cv: "Download CV ↓",
-    creds: ["Mechanical Engineering, Thapar", "Creative Business Management, IIM Ahmedabad", "Hindustani Classical Music"]
+    cv: "Download CV ↓"
   },
 
   hero: {
@@ -140,9 +139,7 @@ title: "Building a creative business inside an AI company.",
     footSoft: "A $20M-funded AI-native creative and commerce startup, backed by Binny Bansal's 3STATE Ventures.",
     // the mandate (designer brief v2.6): no money figures, no P&L claim, no growth percentage until one is approved
     paragraphs: [
-      "I was brought in to build a commercially viable creative business. I originate and sell enterprise projects, lead production and follow through commercially, while building the teams and AI-enabled infrastructure to deliver at scale.",
-      "I direct generative and hybrid films, build multimodal and agentic workflows, and explore how to codify taste without losing the human touch.",
-      "I help teams move from one-off campaigns to scalable creative systems, hyper-personalisation and BrandOS."
+      "I was brought in to build a commercially viable creative business: originating and selling enterprise projects, leading production, and building the teams and AI-enabled infrastructure to deliver at scale."
     ],
     aside: "AI has made production faster. Getting everyone to agree on the brief remains a human problem.",
     footCta: "Explore selected engagements →",

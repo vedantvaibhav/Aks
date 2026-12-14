@@ -34,12 +34,11 @@
 
   $$('[data-portrait]').forEach(function (img) { if (M && M.portrait) img.src = ROOT + M.portrait; });
   // the hero's tenure line (each figure set in ink, its words in grey) and its row of credentials
-  var hhY = $('[data-hh-years]'), hhC = $('[data-hh-creds]'), HH = C.heroHead;
+  var hhY = $('[data-hh-years]'), HH = C.heroHead;
   if (HH && hhY) hhY.innerHTML = HH.years.map(function (y) { return '<span>' + esc(y[0]) + '</span>' + esc(y[1]); }).join(' ');
   var netEl = $('[data-edu-net]'), NET = C.education && C.education.internet;
   if (netEl && NET) netEl.innerHTML = '<h3>' + esc(NET.title) + '</h3><div><p>' + esc(NET.text) + '</p><ul>' + NET.tags.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
   else if (netEl) netEl.hidden = true;
-  if (HH && hhC) hhC.innerHTML = HH.creds.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('');
 
   /* ---------- Nav: on hover each button's icon rolls away and a second one rolls in ---------- */
   var ALT = {
@@ -401,7 +400,7 @@
   if (page === 'films') films();
   if (page === 'sub') started.then(revealAll);
   groupReveal(page === 'home'
-    ? '.show, .grid-note, .sec-head > div:first-child, .work-brands, .series-grid > .scard, .series-sec .more, .sf-main, .sf-side'
+    ? '.show-stage, .show-cap, .grid-note, .sec-head > div:first-child, .work-brands, .series-grid > .scard, .series-sec .more, .sf-main, .sf-side'
     : page === 'films' ? '.fsec-head, .fgrid > .film, .series > h3, .series > p, .closing > h2, .closing > p, .foot'
       : '.cs-hero > *:not(.seat), .cs-section > *:not(.seat), .cs-foot > *, .foot');
 
@@ -520,22 +519,17 @@
     if (d.fonts && d.fonts.ready) d.fonts.ready.then(drawMarks);
     addEventListener('resize', function () { clearTimeout(drawMarks.t); drawMarks.t = setTimeout(drawMarks, 150); });
     var statsEl = $('[data-stats]'), rowsHTML = '';
-    story.forEach(function (s, i) { (s.record || []).forEach(function (r) { rowsHTML += '<li data-b="' + i + '"><span>' + esc(r.label) + '</span><b data-count="' + esc(r.value) + '">' + esc(r.value) + '</b></li>'; }); });
+    var STAT_AT = [[19.5, 20], [20, 35.5], [90.5, 33], [75.5, 50], [75.5, 63.5], [4, 49], [19, 70], [89.5, 74]], sti = 0;
+    story.forEach(function (s, i) { (s.record || []).forEach(function (r) { var at = STAT_AT[sti++ % STAT_AT.length]; rowsHTML += '<li data-b="' + i + '" style="--x:' + at[0] + ';--y:' + at[1] + '"><span>' + esc(r.label) + '</span><b data-count="' + esc(r.value) + '">' + esc(r.value) + '</b></li>'; }); });
     statsEl.innerHTML = rowsHTML;
     var rowEls = $$('li', statsEl);
-    // the photo groups: three small blocks each, tilted, dropped into the open space beside the text
-    var SHOTS = M.shots || {}, shotsEl = $('[data-shots]'), SLOTS = {    // where the photos sit, by how many there are
-      1: [{ l: 12, t: 16, w: 52, r: 4.5 }],
-      2: [{ l: 4, t: 2, w: 42, r: 5 }, { l: 50, t: 36, w: 46, r: -3 }],
-      3: [{ l: 4, t: 0, w: 38, r: -6 }, { l: 52, t: 30, w: 44, r: 4 }, { l: 10, t: 64, w: 36, r: -3 }]
-    }, SHAPE = { tall: '4 / 5', wide: '4 / 3', square: '1 / 1' }, GROW = { tall: 1, wide: 1.36, square: 1.18 };
+    // the photographs: each has its own place, left and right of the words in turn, and stays once it has landed
+    var SHOTS = M.shots || {}, shotsEl = $('[data-shots]'), SHAPE = { tall: '4 / 5', wide: '4 / 3', square: '1 / 1' };
+    var SHOT_AT = [{ x: 5, y: 15, w: 12.5, r: -4 }, { x: 75.5, y: 25, w: 13.5, r: 3.5 }, { x: 12.5, y: 49, w: 14, r: 3 }, { x: 86, y: 44, w: 11, r: -3 },
+      { x: 4, y: 68, w: 12, r: -2.5 }, { x: 74.5, y: 76, w: 13, r: 2.5 }, { x: 17.5, y: 78, w: 10, r: 4 }];
     shotsEl.innerHTML = Object.keys(SHOTS).map(function (k) {
-      return SHOTS[k].map(function (sh, j) {
-        var set = SLOTS[Math.min(3, SHOTS[k].length)], sl = Object.assign({}, set[j % set.length]), g = GROW[sh[1]] || 1;
-        if (g > 1) { var nw = Math.min(96, sl.w * g); sl.l = Math.max(0, sl.l - (nw - sl.w) / 2); sl.w = nw; }
-        if (sh[3]) sl.t += sh[3];
-        return '<figure data-b="' + k + '" style="left:' + sl.l + '%;top:' + sl.t + '%;width:' + sl.w + '%;--r:' + sl.r + 'deg;--d:' + (j * 90) + 'ms;aspect-ratio:' + (SHAPE[sh[1]] || '1 / 1') + '"><div class="print"><img src="' + sh[0] + '" alt="" decoding="async" loading="lazy"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></div></figure>';
-      }).join('');
+      var sh = SHOTS[k][0], sl = SHOT_AT[k % SHOT_AT.length];
+      return '<figure data-b="' + k + '" style="--x:' + sl.x + ';--y:' + sl.y + ';--w:' + sl.w + ';--r:' + sl.r + 'deg;--d:0ms;aspect-ratio:' + (SHAPE[sh[1]] || '1 / 1') + '"><div class="print"><img src="' + sh[0] + '" alt="" decoding="async" loading="lazy"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></div></figure>';
     }).join('');
     var shotEls = $$('figure', shotsEl);
     var stepEl = $('[data-story-step]'), heroSeat = $('[data-hero-seat]'), beat = -1, beatDue = false, pinned = false, heroLive = false;
@@ -543,7 +537,7 @@
     var W = story.map(function (s, i) { return i ? 1 : .4; }), CUM = [0], TOTAL = 0;
     W.forEach(function (w) { TOTAL += w; CUM.push(TOTAL); });
     var READ = .6;                                       // share of a paragraph's stretch spent reading it; the rest glides on
-    var tY = null, opP = [];
+    var tY = null, opP = [], wideHero = window.matchMedia ? matchMedia('(min-width: 1101px)') : { matches: true };
     function two(n) { return (n < 10 ? '0' : '') + n; }
     function smooth(t) { return t * t * (3 - 2 * t); }
     // Words darken one after another at a reading pace, however fast the scroll gets there (a snap jumps straight to the
@@ -585,7 +579,7 @@
         li.classList.toggle('on', on); li.classList.toggle('now', rb === b);
       });
       stepEl.innerHTML = '<b>' + two(b + 1) + '</b> / ' + two(SN);
-      shotEls.forEach(function (f) { f.classList.toggle('on', heroLive && +f.dataset.b === b); });
+      shotEls.forEach(function (f) { f.classList.toggle('on', heroLive && +f.dataset.b <= b); f.classList.toggle('now', +f.dataset.b === b); });
       if (!first && heroLive) {
         dress(); beatDue = pinned;
       }
@@ -610,7 +604,7 @@
       // where the reading is: on paragraph b, gliding towards the next one in the last part of its stretch
       var g = b + (b < SN - 1 ? smooth(clamp((frac - READ) / (1 - READ), 0, 1)) : 0);
       var offs = ps.map(function (p) { return p.offsetTop; });
-      var target = view.clientHeight * .1 - at(offs, g);
+      var target = view.clientHeight * (wideHero.matches ? .13 : .1) - at(offs, g);
       tY = tY == null ? target : tY + (target - tY) * .16;
       if (Math.abs(target - tY) < .2) tY = target;
       track.style.transform = 'translate3d(0,' + tY.toFixed(2) + 'px,0)';
@@ -636,13 +630,23 @@
     // The wheel inside the first screen moves exactly one paragraph per gesture, then holds still until the gesture's
     // momentum has died away, so each paragraph locks into place. Past the last paragraph (or above the first) the
     // page scrolls on as normal. Keys and the scrollbar still settle through snapHero below.
-    var acc = 0, lockUntil = 0, stepAt = 0, lastWheel = 0, lastAbs = 0, heroBelow = false;
+    pinStops.push(function () {
+      if (!pinned || reduce) return null;
+      var t = heroEl.getBoundingClientRect().top + scrollY, sp = heroEl.offsetHeight - innerHeight;
+      return [t, t + (CUM[SN - 1] + READ * W[SN - 1]) / TOTAL * sp];
+    });
+    var acc = 0, lockUntil = 0, stepAt = 0, lastWheel = 0, lastAbs = 0, heroBelow = false, heroIn = false, heroOutAt = -1e9;
     wheelGuards.push(function (dy) {
       if (!pinned || reduce || html.classList.contains('intro-on')) return false;
       var top = heroEl.getBoundingClientRect().top + scrollY, span = heroEl.offsetHeight - innerHeight, y = scrollY - top;
       var rests = story.map(function (s, b) { return (CUM[b] + (b ? READ * W[b] : 0)) / TOTAL * span; });
       var now = performance.now(), last = rests.length - 1;
-      if (y < -2 || y > rests[last] + 6) { if (y > rests[last] + 6) heroBelow = true; return false; }
+      if (y < -2 || y > rests[last] + 6) { if (y > rests[last] + 6) heroBelow = true; heroIn = false; heroOutAt = now; return false; }
+      if (!heroIn) {
+        heroIn = true;
+        // the swipe that carried the page in is spent on arriving: it settles on the first paragraph (or the last, from below)
+        if (now - heroOutAt < 250 && (y < rests[last] * .5 ? dy > 0 : dy < 0)) { acc = 0; stepAt = now; lockUntil = now + 620; lastAbs = Math.abs(dy); lastWheel = now; glideTo(top + (dy > 0 ? 0 : rests[last])); return true; }
+      }
       var ci = 0; rests.forEach(function (r, i) { if (Math.abs(r - y) < Math.abs(rests[ci] - y)) ci = i; });
       if (now < lockUntil) {
         // the same gesture still running (its momentum decays): swallow it. A fresh, stronger swipe starts a new step.
@@ -691,7 +695,7 @@
     /* Cue's hello ends, then the hero rises and its first numbers count up */
     started.then(function () {
       revealAll(); heroLive = true;
-      shotEls.forEach(function (f) { f.classList.toggle('on', +f.dataset.b === beat); });
+      shotEls.forEach(function (f) { f.classList.toggle('on', +f.dataset.b <= beat); f.classList.toggle('now', +f.dataset.b === beat); });
       setTimeout(function () { countUp(rowEls.filter(function (li) { return li.classList.contains('on'); }).map(function (li) { return li.lastElementChild; })); }, 300);
     });
 

@@ -88,11 +88,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .menu .socials a:hover { color: var(--ink); }
 
 /* ---------- Buddy (chrome guide) ---------- */
-/* Cue flies in a layer the size of the screen that clips it, so near an edge it never widens the page */
-.buddy-layer { position: fixed; inset: 0; z-index: 50; overflow: hidden; pointer-events: none; }
+/* Cue lives in a strip across the top of the page that is as wide as the screen and clips sideways only: Cue rides the
+   page in page coordinates (see js/cue.js), so it can be anywhere below, but near the right edge it never widens the page */
+.buddy-layer { position: absolute; left: 0; top: 0; width: 100%; height: 0; overflow-x: clip; overflow-y: visible; z-index: 50; pointer-events: none; }
 html.menu-open .buddy-layer { display: none; }
 .buddy {
-  position: absolute; left: 0; top: 0; z-index: 50; pointer-events: none;
+  position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none;
   will-change: transform;
 }
 .buddy canvas { display: block; position: absolute; left: 0; top: 0; }
@@ -194,25 +195,16 @@ section { position: relative; }
 .center { text-align: center; }
 
 /* ---------- Hero ---------- */
-/* 01 the hero, at a glance: name, the line, what he is, how long, where now, two ways on, and his credentials */
-.hero-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 40px; align-items: start; min-height: 100svh; padding: 18vh 0 10vh; }
-.hh-name { margin: 0 0 22px; font-size: 15px; color: var(--muted); }
-.hh-title { margin: 0; font-size: clamp(42px, 6.4vw, 96px); line-height: 1; font-weight: 400; letter-spacing: -.05em; max-width: 9.5em; text-wrap: balance; }
-.hh-roles { margin: 28px 0 0; font-size: clamp(18px, 1.7vw, 22px); line-height: 1.4; letter-spacing: -.02em; color: var(--ink); }
-.hh-years { margin: 10px 0 0; font-size: 17px; line-height: 1.5; color: var(--muted); }
+/* 01 the first screen: his picture and name with Cue across from him at the top, the line and where he is now at the foot */
+.hero-head { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; min-height: 100svh; padding: 100px 0 64px; }
+.hh-title { margin: 0; font-size: clamp(40px, 6vw, 92px); line-height: 1; font-weight: 400; letter-spacing: -.05em; max-width: 10em; text-wrap: balance; }
+.hh-roles { margin: 26px 0 0; font-size: clamp(18px, 1.7vw, 22px); line-height: 1.4; letter-spacing: -.02em; color: var(--ink); }
+.hh-years { margin: 8px 0 0; font-size: 17px; line-height: 1.5; color: var(--muted); }
 .hh-years span { color: var(--ink); }
-.hh-now { margin: 4px 0 0; font-size: 17px; line-height: 1.5; color: var(--muted); }
-.hh-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 34px; }
+.hh-now { margin: 2px 0 0; font-size: 17px; line-height: 1.5; color: var(--muted); }
+.hh-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 30px; }
 .hh-acts .link-arrow { font-size: 15px; color: var(--ink); border-bottom: 1px solid currentColor; }
-.hh-creds { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 0; margin: 44px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.5; color: var(--faint); }
-.hh-creds li + li::before { content: "·"; margin: 0 12px; }
-.hero-head .seat { align-self: start; margin-top: 6px; }
-@media (max-width: 900px) {
-  .hero-head { grid-template-columns: 1fr; gap: 28px; min-height: 0; padding: 120px 0 64px; }
-  .hero-head .seat { order: -1; }
-  .hh-creds { flex-direction: column; }
-  .hh-creds li + li::before { content: none; }
-}
+@media (max-width: 640px) { .hero-head { min-height: 0; padding: 88px 0 56px; gap: 56px; } }
 .hero { position: relative; }
 .hero-pin { min-height: 100svh; padding: 100px 0 36px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 28px; }
 .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
@@ -253,17 +245,27 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 /* ---------- 01 Carousel ---------- */
 /* ---------- 02 ShopOS: words on the left, the work as a helix on the right, all left-aligned ---------- */
 .launched { padding: 14vh 0 12vh; overflow-x: clip; }
-.launched-grid { display: grid; grid-template-columns: minmax(0, 540px) minmax(0, 1fr); gap: 64px; align-items: start; }
-.launched-grid > .seat { grid-column: 2; grid-row: 1; justify-self: end; margin-bottom: 8px; }
-.launched-grid > .launched-copy { grid-column: 1; grid-row: 1 / span 2; }
-.launched-grid > .show { grid-column: 2; grid-row: 2; }
+/* Two columns. Row 1: the words, and across from them Cue with the picture under it, the picture's foot on the row's
+   foot. Row 2 starts with a rule on the left (the figures) and the picture's caption on the right, so the picture ends
+   exactly on the rule. Row 3: the note, and the count and dots. */
+.launched-grid { display: grid; grid-template-columns: minmax(0, 540px) minmax(0, 1fr); column-gap: 64px; row-gap: 0; align-items: start; }
+.launched-grid > .seat { grid-column: 2; grid-row: 1; justify-self: end; }
+.launched-grid > .launched-copy { grid-column: 1; grid-row: 1; padding-bottom: 34px; }
+.launched-grid > .launched-stats { grid-column: 1; grid-row: 2; }
+.launched-grid > .grid-note { grid-column: 1; grid-row: 3; }
+@media (min-width: 901px) {
+  .launched .show { display: contents; }
+  .launched .show-stage { grid-column: 2; grid-row: 1; align-self: end; margin-top: 146px; }       /* room for Cue and its line above the picture */
+  .launched .show-cap { grid-column: 2; grid-row: 2; }
+  .launched .show-bar { grid-column: 2; grid-row: 3; align-self: start; }
+}
 .kicker-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 22px; }
 .kicker-logo { width: 24px; height: 26px; display: block; }
 .kicker-line .kicker { font-size: 17px; gap: 9px; }
 .kicker-line .pill { margin: 0; padding: 5px 12px; font-size: 11.5px; line-height: 1.3; }
 .launched-soft, .launched-more p { margin: 0 0 1.25em; font-size: 22px; line-height: 1.55; letter-spacing: -.02em; color: var(--ink); }   /* set like the introduction above */
 .launched-title { margin: 18px 0 22px; font-size: clamp(26px, 3vw, 38px); line-height: 1.14; font-weight: 400; letter-spacing: -.035em; text-wrap: balance; max-width: 14em; }
-.launched-stats { list-style: none; margin: 8px 0 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 28px; }
+.launched-stats { list-style: none; margin: 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 28px; }
 .launched-stats b { display: block; font-weight: 400; font-size: 32px; line-height: 1.1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .launched-stats span { display: block; margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--muted); }
 .launched-copy .aside { margin: 22px 0 0; font-size: 13px; color: var(--faint); }
@@ -620,7 +622,6 @@ html:not(.motion) .marks .pen { stroke-dashoffset: 0; }
 /* photo groups: small tilted blocks in the open space between the text and the record; a group drops in when its
    paragraph is read and clears away when the reading moves on */
 .hero-pin { position: relative; }
-.shots { position: absolute; left: 49%; top: 46%; width: 22%; height: 40%; pointer-events: none; z-index: 1; }   /* level with the paragraph being read */
 .shots figure {
   position: absolute; margin: 0;
   opacity: 0; transform: translateY(24px) rotate(calc(var(--r) * 2.5)) scale(.82);
@@ -639,10 +640,31 @@ html:not(.motion) .marks .pen { stroke-dashoffset: 0; }
 .record li { font-size: 16px; line-height: 1.4; }
 .record li span { transition: color .4s; }
 .record li.now span { color: var(--ink); }
-@media (max-width: 1000px) {
-  .hero-main { grid-template-columns: minmax(0, 1fr) 260px; gap: 36px; }
+/* The journey on a wide screen: the words in the middle, the photographs and the figures landing round them */
+@media (min-width: 1101px) {
+  .hero-main { display: block; align-self: center; width: min(600px, 42vw); margin: 0 auto; text-align: center; }
+  .hero .story-step { margin-bottom: 4px; }
+  .hero.pinned .story-view { height: min(46svh, 440px); -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 78%, transparent); }
+  .story-track p { font-size: clamp(21px, 1.75vw, 25px); text-wrap: balance; }
+  .shots, .stats.record { position: absolute; left: calc(50% - 50vw); top: 0; width: 100vw; height: 100%; margin: 0; pointer-events: none; z-index: 1; }
+  .shots figure { left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1vw); }
+  .shots figure.on:not(.now) .print { filter: grayscale(1); opacity: .62; }
+  .shots .print { transition: filter .6s var(--ease), opacity .6s var(--ease); }
+  .record li { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); display: flex; flex-direction: column-reverse; align-items: flex-start; width: 9.5vw; max-width: 150px; max-height: none; padding: 0; text-align: left; }
+  .record li.on { max-height: none; padding: 0; }
+  .record li b { font-size: clamp(24px, 2.2vw, 32px); line-height: 1.1; letter-spacing: -.035em; }
+  .record li span { margin-top: 5px; padding: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+  .record li.on:not(.now) { opacity: .5; }
+}
+.hero .hero-top { justify-content: flex-end; }
+@media (max-width: 1100px) {
+  /* narrower: the words on the left, and under them the figures that go with the paragraph being read */
+  .hero .hero-pin { display: flex; flex-direction: column; }
+  .hero-main { display: block; order: 2; }
   .shots { display: none; }
   .story-track p { font-size: 20px; }
+  .stats.record { order: 3; position: static; margin: 22px 0 0; max-width: 420px; min-height: 84px; }
+  .record li.on:not(.now) { max-height: 0; padding: 0; opacity: 0; }
 }
 
 /* The CV, top right, a glass pill like the nav; on hover it turns ink and its arrow drops through */
@@ -731,7 +753,7 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
   .life { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 1000px) and (min-width: 641px) {
-  .launched-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 36px; }
+  .launched-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: 36px; }
 }
 @media (max-width: 640px) {
   .hero-pin { min-height: 0; padding: 88px 0 28px; display: block; }
@@ -921,7 +943,7 @@ main { overflow-x: clip; }
 }
 
 /* ---------- The ShopOS work: a slideshow, the one before it peeking in at the left ---------- */
-.show { position: sticky; top: 104px; }
+.show { position: relative; }
 .show-stage { position: relative; aspect-ratio: 1.5; }
 .slide { position: absolute; inset: 0; padding: 8px; border-radius: 20px; background: #fff;
   box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 2px 4px rgba(0,0,0,.04), 0 18px 30px -18px rgba(0,0,0,.2);
