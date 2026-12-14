@@ -698,6 +698,10 @@
       if (waiting) return; waiting = true;
       document.documentElement.classList.add('voice-held');
       EVS.forEach(function (ev) { addEventListener(ev, unlock, true); });
+      // the pill is an offer, not a fixture: it goes after a while or once the visitor has scrolled on (a tap still unlocks the voice)
+      var y0 = scrollY, hide = function () { document.documentElement.classList.remove('voice-held'); removeEventListener('scroll', onScroll); };
+      function onScroll() { if (Math.abs(scrollY - y0) > 500) hide(); }
+      addEventListener('scroll', onScroll, { passive: true }); setTimeout(hide, 9000);
     }
     function unlock() {
       if (!waiting) return; waiting = false;
@@ -792,13 +796,16 @@
   document.addEventListener('sound-change', function (e) { if (e.detail) setTimeout(replay, 350); });
   function pickSeat() {
     var vh = innerHeight, best = null, bd = 1e9;
+    // at the very foot of the page nothing below can ever reach the middle of the screen: the lowest seat in view has it
+    var foot = innerHeight + scrollY >= document.documentElement.scrollHeight - 4, low = null, lowY = -1;
     seats.forEach(function (s) {
       var r = s.querySelector('.seat-slot').getBoundingClientRect();
       if (!r.width) return;
       var c = r.top + r.height / 2;
+      if (foot && c > vh * 0.08 && c < vh && c > lowY) { lowY = c; low = s; }
       if (c > vh * 0.08 && c < vh * 0.92) { var d = Math.abs(c - vh * 0.45); if (d < bd) { bd = d; best = s; } }
     });
-    return best;
+    return (foot && low) || best;
   }
 
   /* ---------- Loop ---------- */

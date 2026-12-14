@@ -229,9 +229,11 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 
 /* ---------- 01 Carousel ---------- */
 /* ---------- 02 ShopOS: words on the left, the work as a helix on the right, all left-aligned ---------- */
-.launched { padding: 16vh 0 12vh; overflow-x: clip; }
+.launched { padding: 14vh 0 12vh; overflow-x: clip; }
 .launched-grid { display: grid; grid-template-columns: minmax(0, 540px) minmax(0, 1fr); gap: 64px; align-items: start; }
-.launched-grid > .seat { grid-column: 1 / -1; margin-bottom: 8px; }
+.launched-grid > .seat { grid-column: 2; grid-row: 1; justify-self: end; margin-bottom: 8px; }
+.launched-grid > .launched-copy { grid-column: 1; grid-row: 1 / span 2; }
+.launched-grid > .show { grid-column: 2; grid-row: 2; }
 .kicker-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 22px; }
 .kicker-logo { width: 24px; height: 26px; display: block; }
 .kicker-line .kicker { font-size: 17px; gap: 9px; }
@@ -327,7 +329,7 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .dial-card { position: relative; aspect-ratio: 16/9; border-radius: 26px; overflow: hidden; background: #fff; box-shadow: 0 30px 60px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.04); }
 .dial-card > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s var(--ease), transform .7s var(--ease); transform: scale(1.04); }
 .dial-card > .on { opacity: 1; transform: none; }
-.dial-card .wordcard { display: grid; place-items: center; font-size: 40px; font-weight: 700; letter-spacing: -0.04em; background: #fff; }
+.dial-card .wordcard { display: grid; place-items: center; font-size: 34px; font-weight: 400; letter-spacing: -.035em; background: #fff; }
 .dial-stage small { display: block; margin-top: 26px; font-size: 15px; color: var(--muted); }
 .dial-line { font-size: 17px; line-height: 1.4; letter-spacing: -.01em; color: var(--ink); min-height: 24px; margin-top: 10px; }
 .dial-sec .seat { position: absolute; left: auto; right: max(28px, (100vw - 1200px) / 2); top: auto; bottom: 6vh; z-index: 3; width: auto; max-width: 300px; }   /* low on the right, clear of the names on the rim */
@@ -583,7 +585,7 @@ html:not(.motion) .marks .pen { stroke-dashoffset: 0; }
 .hero.pinned .hero-pin { position: sticky; top: 0; height: 100svh; }
 .hero.pinned .story-view { margin: 0 -24px; padding: 0 24px; height: min(42svh, 420px); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); }
 .hero.pinned .story-track { will-change: transform; }
-.story-step { margin: 0 0 10px; font-size: 15px; color: var(--faint); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.story-step { margin: 0 0 10px; font-size: 14px; color: var(--faint); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .story-step b { font-weight: 400; color: var(--ink); }
 /* photo groups: small tilted blocks in the open space between the text and the record; a group drops in when its
    paragraph is read and clears away when the reading moves on */
@@ -723,11 +725,11 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
   .helix-nav button { display: none; }
   .launched-soft { font-size: 16px; }
   .dial-sec { height: 420vh; }
-  .dial { top: 20vh; width: 150vw; }
+  .dial { top: max(20vh, 252px); width: 150vw; }                 /* clear of Cue's line above it */
   .dial-face .tick { transform-origin: 50% 75vw; }
   .dial-face .lab { transform-origin: 0 calc(75vw - 46px); font-size: 12px; }
-  .dial-knob { top: calc(20vh - 26px); }
-  .dial-stage { top: 38vh; width: 84vw; }
+  .dial-knob { top: calc(max(20vh, 252px) - 26px); }
+  .dial-stage { top: calc(max(20vh, 252px) + 18vh); width: 84vw; }
   .dial-sec .seat { top: 84px; bottom: auto; left: 18px; right: 18px; transform: none; width: auto; max-width: none; }
   .dial-stage small { margin-top: 18px; }
   .dial-face .lab span { opacity: 0; transition: opacity .3s; }
@@ -802,15 +804,15 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
 
 /* ---------- 04 Work ---------- */
 .work { padding: 14vh 0 12vh; overflow-x: clip; }
-.work-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; }
+.work-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
 .work-brands .logo-grid { grid-template-columns: repeat(3, 1fr); }
 .work-brands .lcell { aspect-ratio: 1.45; }
 .work .clients-note { margin: 20px 0 0; font-size: 13px; line-height: 1.5; color: var(--faint); text-align: left; }
 /* ---------- 05 Cases, a numbered series ---------- */
-.series-sec { padding: 12vh 0 10vh; }
+.series-sec { padding: 14vh 0 12vh; }
 .series-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 28px; }
 .scard { display: flex; flex-direction: column; }
-.scard-art { position: relative; aspect-ratio: 4 / 3; padding: 8px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 14px 26px -16px rgba(0,0,0,.22); transition: translate .45s var(--ease), box-shadow .45s var(--ease); }
+.scard-art { position: relative; aspect-ratio: 16 / 10; padding: 8px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 14px 26px -16px rgba(0,0,0,.22); transition: translate .45s var(--ease), box-shadow .45s var(--ease); }
 .scard-art::before { content: ""; position: absolute; inset: 8px; border-radius: 10px; background: var(--well); box-shadow: inset 0 0 0 1px rgba(0,0,0,.04); }
 .scard-art i { position: absolute; left: 22px; top: 18px; font-style: normal; font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .scard-brand { margin: 16px 0 0 !important; font-size: 13px !important; color: var(--faint) !important; }
@@ -822,10 +824,11 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
 .series-sec .more { margin: 46px 0 0; }
 .series-sec .more a { color: var(--ink); border-bottom: 1px solid currentColor; }
 
+/* nothing taped or tilted near the edge may widen the page */
+main { overflow-x: clip; }
+
 /* ---------- Education, lab, about: their insides are in css/sec/ ---------- */
-.edu-sec { padding: 14vh 0 12vh; }
-.lab-sec { padding: 12vh 0 10vh; }
-.about-sec { padding: 12vh 0 14vh; }
+.edu-sec, .lab-sec, .about-sec { padding: 14vh 0 12vh; }
 
 /* ---------- 09 Contact, as the footer ---------- */
 .site-foot { margin-top: 4vh; padding: 11vh 0 0; border-radius: 40px 40px 0 0; background: var(--well-2); }
@@ -864,7 +867,7 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
   .work-brands .logo-grid { grid-template-columns: repeat(2, 1fr); margin: 0; }
   .series-sec, .lab-sec, .about-sec, .edu-sec { padding: 9vh 0 8vh; }
   .series-grid { grid-template-columns: 1fr; }
-  .scard-art { aspect-ratio: 16 / 9; }
+  .scard-art { aspect-ratio: 2 / 1; }
   .pinned-note { font-size: 24px; }
   .site-foot { border-radius: 26px 26px 0 0; padding-top: 8vh; }
   .sf-base { flex-direction: column; gap: 8px; }
@@ -885,7 +888,7 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
 .show-plate { display: grid !important; place-items: center; background: #f1f0ec; color: var(--ink); font-size: 28px; }
 .show-plate img { width: 40%; height: auto; }
 .show-cap { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin: 20px 0 0 12%; }
-.show-info { min-height: 66px; transition: opacity .2s var(--ease), translate .2s var(--ease); }
+.show-info { min-height: 106px; transition: opacity .2s var(--ease), translate .2s var(--ease); }
 .show-info.swap { opacity: 0; translate: 0 4px; }
 .show-info h3 { margin: 0 0 4px; font-size: 22px; line-height: 1.15; font-weight: 400; letter-spacing: -.02em; }
 .show-info .helix-logo { margin-bottom: 8px; }

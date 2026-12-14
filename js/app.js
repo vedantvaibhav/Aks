@@ -672,7 +672,7 @@
     var hxName = $('[data-hx-name]'), hxLogo = $('[data-hx-logo]'), hxBlurb = $('[data-hx-blurb]'), hxOpen = $('[data-hx-open]'), hxInfo = $('.show-info'), hxCount = $('[data-hx-count]');
     frameEl.innerHTML = hxItems.map(function (it) {
       var w = HW[it.id] || {};
-      return '<a class="slide" href="' + ROOT + it.href + '" tabindex="-1" aria-label="' + esc(it.name) + '">' + (w.clip ? '<span class="slide-pic"><img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async"' + (w.zoom ? ' style="scale:' + w.zoom + '"' : '') + '></span>' : '<span class="show-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span>') + '</a>';
+      return '<a class="slide" href="' + ROOT + it.href + '" tabindex="-1" aria-label="' + esc(it.name) + '">' + (w.clip ? '<span class="slide-pic"><img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async"' + (w.clip.zoom ? ' style="scale:' + w.clip.zoom + '"' : '') + '></span>' : '<span class="show-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span>') + '</a>';
     }).join('');
     dotsEl.innerHTML = hxItems.map(function (it, i) { return '<button type="button" aria-label="' + esc(it.name) + '" data-show-go="' + i + '"></button>'; }).join('');
     hxCount.innerHTML = '<span class="num"><b></b></span> / ' + (HXN < 10 ? '0' : '') + HXN;
@@ -688,6 +688,7 @@
       if (first || reduce) { numEl.innerHTML = ''; numEl.appendChild(nb); }
       else { nb.className = 'in'; numEl.appendChild(nb); if (ob) { ob.className = 'out'; setTimeout(function () { if (ob.parentNode) ob.parentNode.removeChild(ob); }, 500); } requestAnimationFrame(function () { requestAnimationFrame(function () { nb.className = ''; }); }); }
       hxOpen.href = ROOT + it.href;
+      hxOpen.innerHTML = /^films\.html/.test(it.href) ? esc(C.showreel.linkLabel) : 'Open case study &rarr;';     // the two that are films, not cases, say so
       hxInfo.classList.add('swap');
       setTimeout(function () {
         hxLogo.innerHTML = w.logo ? '<img src="' + ROOT + w.logo + '" alt="' + esc(it.name) + '">' : w.mark ? '<img class="mark" src="' + ROOT + 'assets/brands/shopos-dark.svg" alt="">' : '';
@@ -728,7 +729,7 @@
     dItems.forEach(function (b, i) { fh += '<div class="lab" data-lab="' + i + '" style="--a:' + (i * step) + 'deg;transform:rotate(' + (i * step) + 'deg)"><span>' + brandMark(b.brand) + '</span></div>'; });
     face.innerHTML = fh;
     var card = $('[data-dial-card]');
-    card.innerHTML = dItems.map(function (b) { var m = M.dial[b.brand]; return m && m.poster ? '<img src="' + m.poster + '" alt="" loading="lazy">' : '<div class="wordcard">' + brandMark(b.brand, 'big') + '</div>'; }).join('');
+    card.innerHTML = dItems.map(function (b) { var m = M.dial[b.brand]; return m && m.poster ? '<img src="' + m.poster + '"' + (m.zoom ? ' style="scale:' + m.zoom + '"' : '') + ' alt="" loading="lazy">' : '<div class="wordcard">' + brandMark(b.brand, 'big') + '</div>'; }).join('');
     var cards = [].slice.call(card.children), labs = $$('[data-lab]', face), dialSec = $('[data-dial-sec]'), lineEl = $('[data-dial-line]'), curD = -1, rot = 0;
     function setDial(i) {
       if (i === curD) return;

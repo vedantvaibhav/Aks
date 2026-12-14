@@ -70,7 +70,7 @@
       var win = '<rect x="' + f2(-WW / 2) + '" y="' + f2(-RW - WH / 2) + '" width="' + WW + '" height="' + WH + '" rx="' + WC + '"' + rot + '/>';
       var notch = '<rect x="' + f2(-NOTCH_W / 2) + '" y="' + f2(-NOTCH_R - NOTCH_H / 2) + '" width="' + NOTCH_W + '" height="' + NOTCH_H + '" rx=".8"' + rot + '/>';
       holes += win + notch; cuts += win + notch;
-      pics += '<span class="rl-pic" style="left:' + f2(50 + RW / 2 * sx) + '%;top:' + f2(50 + RW / 2 * cy) + '%"><img src="' + esc(clips[i].poster) + '" alt="" decoding="async" draggable="false"></span>';
+      pics += '<span class="rl-pic" style="left:' + f2(50 + RW / 2 * sx) + '%;top:' + f2(50 + RW / 2 * cy) + '%"><img src="' + esc(clips[i].poster) + '"' + (clips[i].zoom ? ' style="scale:' + clips[i].zoom + '"' : '') + ' alt="" decoding="async" draggable="false"></span>';
       nums += '<span class="rl-num" data-rl-num style="left:' + f2(50 + NUM_R / 2 * sx) + '%;top:' + f2(50 + NUM_R / 2 * cy) + '%">' + two(i + 1) + '</span>';
     }
     var card = '<svg class="rl-card" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">' +
@@ -81,7 +81,7 @@
       '<g mask="url(#' + id + ')"><circle class="rl-paper" r="100"/><circle class="rl-tooth" r="100" filter="url(#' + id + 'n)"/></g>' +
       '<g class="rl-cuts">' + cuts + '<circle r="' + HOLE_R + '"/></g>' +
       '<circle class="rl-edge" r="99.7"/><circle class="rl-ring rl-track" r="' + TRACK_R + '"/><circle class="rl-ring" r="' + RING_R + '"/><circle class="rl-ring" r="' + HOLE_RING + '"/></svg>';
-    var filmsLine = nFilms + (nFilms === 1 ? ' film' : ' films') + ', one reel';
+    var filmsLine = N + ' frames, one reel';                 // (the windows: some films have two frames on it)
     var playSvg = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3.2 1.6v8.8L10.4 6z" fill="currentColor"/></svg>';
     root.innerHTML = '<div class="rl' + (reduce ? ' rl-still' : '') + '">' +
       '<div class="rl-stage">' +
@@ -137,7 +137,7 @@
         v = d.createElement('video');
         v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'none'; v.setAttribute('loop', ''); v.tabIndex = -1; v.setAttribute('aria-hidden', 'true');
         v.addEventListener('playing', function () { v.classList.add('on'); });
-        v.src = srcOf(clips[sel]);
+        v.src = srcOf(clips[sel]); if (clips[sel].zoom) v.style.scale = clips[sel].zoom;
         s.appendChild(v);
       }
       var p = v.play(); if (p && p.catch) p.catch(function () {});
@@ -151,7 +151,7 @@
       numEls.forEach(function (n, j) { n.classList.toggle('on', j === k); });
       shot = d.createElement('span'); shot.className = 'rl-shot' + (first ? ' on' : '');
       var img = new Image(); img.alt = ''; img.decoding = 'async'; img.draggable = false;
-      img.src = c.poster; tallCheck(img); shot.appendChild(img);
+      img.src = c.poster; tallCheck(img); if (c.zoom) img.style.scale = c.zoom; shot.appendChild(img);
       screen.insertBefore(shot, playIcon);
       if (!first) { var s = shot; requestAnimationFrame(function () { requestAnimationFrame(function () { s.classList.add('on'); }); }); }
       if (old) { var v = old.querySelector('video'); if (v) { try { v.pause(); } catch (e) {} } setTimeout(function () { dropShot(old); }, reduce ? 0 : 650); }

@@ -65,7 +65,7 @@
         (STUCK[i] ? '<img class="ab-stk ab-s' + i + '" src="' + R + 'assets/stickers/' + STUCK[i] + '.webp" alt="" draggable="false">' : '') + '</figure>';
       if (s.side) h += '<p class="ab-cap ab-it ab-c' + i + '" style="--i:' + i + '" aria-hidden="true"><span>' + esc(t[1]) + '</span>' + ARROWS[sides++ % 2] + '</p>';
     });
-    if (note) h += '<p class="ab-sticky ab-it">' + (note.match(/[^.]+\.?/g) || [note]).map(function (t) { return '<span>' + esc(t.trim()) + '</span> '; }).join('') + '</p>';
+    h += '<p class="ab-sticky ab-it" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 4c-9 0-16 7-15.5 16.5C5 30 12 36 21 35.5 30 35 36 28 35.5 19 35 11 29 4 19 4.500"/><path d="M14 16v3M26 15v3M12 24c4 6 13 6 17-.5"/></svg></p>';
     h += '</div>';
 
     h += '<div class="ab-people"><h3 class="ab-ptitle">' + esc(A.mentorsTitle || '') + '</h3><ul class="ab-tags">' +

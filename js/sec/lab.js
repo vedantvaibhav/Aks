@@ -27,7 +27,7 @@
     taste: [
       ['seal', 77, 63, 31, 9],
       ['eye', 28, 38, 39, -6],
-      ['star', 60, 16, 19, 12],
+      ['ticket', 60, 16, 24, 12],
       { logo: 'loreal.svg', shape: 'label', ratio: 3.4, x: 33, y: 84, w: 38, r: -3 },
       { logo: 'bmw.svg', shape: 'round', bare: 1, x: 88, y: 17, w: 18, r: 5 }
     ],
@@ -39,7 +39,7 @@
       ['smiley', 38, 78, 24, -4]
     ]
   };
-  var SPARE = [['star', 26, 36, 22, -8], ['ticket', 68, 62, 34, 6]];           // for a theme that has no set of its own yet
+  var SPARE = [['bulb', 26, 36, 22, -8], ['ticket', 68, 62, 34, 6]];           // for a theme that has no set of its own yet
 
   function sticker(s, root) {
     var b = !Array.isArray(s), x = b ? s.x : s[1], y = b ? s.y : s[2], w = b ? s.w : s[3], r = b ? s.r : s[4];

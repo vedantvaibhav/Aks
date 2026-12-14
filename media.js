@@ -11,7 +11,7 @@
     earbuds: { final: clip('ooMu2pcuToZ', 'zregD89WR8I') },
     footwear: { bts: clip('Ss3koR29AZx', 'kzIJ6wfgq3r'), final: clip('XvqLdohwIMI', 'Uh7EpA9dLxZ') },
     menswear: { final: clip('bdVTiNvKMbm', '3knwtpaogRt') },
-    music: { final: clip('HXjFNKvUisB', 'iCKUQVcyCzA') },
+    music: { final: Object.assign(clip('HXjFNKvUisB', 'iCKUQVcyCzA'), { zoom: 1.14 }) },     // zoom: this film has black bands top and bottom; enlarge it past them wherever it shows
     previz: { final: clip('945Md2M8Enx', 'bZDYA9XAvVm') },
     empire: { eps: eps([['Iig8Gigkw8B', 'xyZfQYlZovW', '1:42'], ['VyNguviwf6i', 'pW27fdVmpwJ', '1:52'], ['nCCncPIjh9J', '8XECBRWsCSe', '1:04'], ['rsh2jjWasmP', 'gPLKyjEyRCH', '1:39']]) },
     phoenix: { eps: eps([['SJQMlAilZid', 'X5CJIwkffs8', '1:41'], ['1evWIw5b4YQ', 'sE95pLpwIE2', '1:37'], ['MWTfiPtYUg7', 'unNedvxYpi6', '1:32'], ['awFhoWi2cte', 'Tmf3DzB3QYk', '1:23']]) },
@@ -59,9 +59,9 @@
       'Indian Oil': 'assets/brands/indian-oil.svg', 'Coca-Cola': 'assets/brands/coca-cola.svg', 'PwC': 'assets/brands/pwc.svg', 'Accenture': 'assets/brands/accenture.svg'
     },
     // 02 ShopOS deck: each engagement's film (video + poster) and the brand's logo. A logo of null shows the name set in type;
-    // `mark` is the small ShopOS asterisk; `zoom` enlarges a still inside its frame. No film: the card shows the logo large on a plain ground.
+    // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
     work: {
-      'shopos-films': { clip: films.music.final, mark: true, zoom: 1.14 },     // zoom: this still has black bands top and bottom; enlarge it past them
+      'shopos-films': { clip: films.music.final, mark: true },
       'ai-dramas': { clip: films.empire.eps[0], mark: true },
       'van-heusen': { clip: films.party.final, logo: 'assets/brands/van-heusen.png' },
       'shein': { clip: films.menswear.final, logo: 'assets/brands/shein.png' },
@@ -69,7 +69,8 @@
       'amazon-basics': { clip: null, logo: 'assets/brands/amazon-basics.png' }
     },
     // Career images, most recent job first (placeholders from the current site, confirm with Akshaan)
-    chapters: [photos.monitor, photos.stage, photos.mountains, photos.vr, photos.techsparks, photos.team],
+    // null leaves an empty frame: those two jobs have no photo of their own yet (the ones tried there are in About)
+    chapters: [photos.monitor, photos.stage, null, photos.vr, photos.techsparks, null],
     // Dial cards, by brand
     dial: {
       'Prime Video': films.music.final, 'SHEIN': films.menswear.final, 'Van Heusen': films.party.final,

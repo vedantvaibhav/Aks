@@ -18,7 +18,7 @@
     root.innerHTML = '';
     if (!N) return;
     function two(n) { return (n < 10 ? '0' : '') + n; }
-    function years(s) { return String(s).replace(/\s*[‒-―-]\s*/g, ' to '); }
+    function years(s) { return String(s).replace(/\s*[‒-―-]\s*/g, ' to ').replace(/Present/, 'present'); }
 
     /* ---------- The words that get a pen mark ---------- */
     // in the quote: the phrase the content names, or else the last few words (where a dry line keeps its point)
@@ -70,7 +70,7 @@
         '<div class="cx-wrap"><div class="cx-bar">' +
           '<p class="cx-count" aria-hidden="true"><span class="cx-num"></span> / ' + two(N) + '</p>' +
           '<ol class="cx-ticks">' + jobs.map(function (c, i) {
-            return '<li><button type="button" data-cx-go="' + i + '" aria-label="' + esc(c.place + ', ' + years(c.years)) + '"><span>' + esc((/\d{4}/.exec(c.years) || [c.n])[0]) + '</span></button></li>';
+            return '<li><button type="button" data-cx-go="' + i + '" aria-label="' + esc(c.place + ', ' + years(c.years)) + '"><span>' + esc(String(c.place).split(' ')[0]) + '</span></button></li>';
           }).join('') + '<li class="cx-at" aria-hidden="true"></li></ol>' +
           '<div class="cx-arrows"><button type="button" class="cx-prev" aria-label="Previous job">' + arrow + '</button><button type="button" class="cx-next" aria-label="Next job">' + arrow + '</button></div>' +
         '</div></div>' +

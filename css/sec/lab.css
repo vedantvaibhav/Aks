@@ -107,7 +107,7 @@
 }
 .lb-o-top b { display: block; font-size: 20px; line-height: 1.25; font-weight: 400; letter-spacing: -.02em; text-wrap: balance; }
 .lb-o-top small { display: block; margin-top: 7px; font-size: 15px; line-height: 1.5; color: var(--muted); }
-.lb-o-top mark { padding: 1px 5px; margin-left: -5px; border-radius: 3px; background: #e9f36b; color: var(--ink); }
+.lb-o-top mark { background: none; color: var(--ink); text-decoration: underline; text-decoration-color: var(--mark, #f2c94c); text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .lb-o-top i { position: absolute; right: 24px; bottom: 22px; font-style: normal; font-size: 18px; color: var(--ink); transition: translate .35s var(--lb-ease); }
 .lb-clip { position: absolute; left: 20px; top: -17px; width: 20px; height: auto; overflow: visible; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .22)); }
 .lb-clip path { stroke: #a9aeb4; stroke-width: 2.2; stroke-linecap: round; }

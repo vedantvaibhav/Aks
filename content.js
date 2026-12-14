@@ -142,10 +142,10 @@ footSoft: "A $20M-funded AI-native creative and commerce startup, backed by Binn
       { brand: "Van Heusen", line: "Personalisation at scale, via ShopOS, 2026" },
       { brand: "CRED", line: "Selected engagement, via ShopOS, 2026" },
       { brand: "Fizzy Goblet", line: "Hybrid film with celebrity likeness, via ShopOS, 2026" },
-      { brand: "BMW", line: "3D visualisation, via Creatiwe Global, 2022-25" },
-      { brand: "LEGO", line: "Selected engagement, via Creatiwe Global, 2022-25" },
-      { brand: "Kookaburra", line: "Brand work, via Creatiwe Global, 2022-25" },
-      { brand: "L'Oréal", line: "Selected engagement, via Metabloqs, 2021-22" },
+      { brand: "BMW", line: "3D visualisation, via Creatiwe Global, 2022 to 2025" },
+      { brand: "LEGO", line: "Selected engagement, via Creatiwe Global, 2022 to 2025" },
+      { brand: "Kookaburra", line: "Brand work, via Creatiwe Global, 2022 to 2025" },
+      { brand: "L'Oréal", line: "Selected engagement, via Metabloqs, 2021 to 2022" },
       { brand: "Samsung", line: "AR and VR experiences, via Immersio Labs, 2020" }
     ]
   },
@@ -170,7 +170,7 @@ footSoft: "A $20M-funded AI-native creative and commerce startup, backed by Binn
   // 04 Work: the brands grid beside the reel of films
   work: {
     title: "Who I've worked with, and what we made.",
-    sub: "Brands, agencies and collaborators on the left. The films on the reel.",
+    sub: "Brands, agencies and collaborators. And the films, on a reel.",
     play: "Play showreel"
   },
 
