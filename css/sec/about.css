@@ -9,7 +9,8 @@
 @supports not (width: 1cqw) { .ab-sheet { --u: min(1px, (100vw - 56px) / var(--dw)); } }
 
 /* the sheet: squared paper from a ring pad, holes punched down its left edge */
-.ab-paper { position: absolute; inset: 0; filter: drop-shadow(0 0 .6px rgba(0,0,0,.3)) drop-shadow(0 1px 1.5px rgba(0,0,0,.08)) drop-shadow(0 18px 26px rgba(0,0,0,.09)); }
+.ab-paper { position: absolute; inset: 0; }
+.ab-paper::after { content: ""; position: absolute; inset: 0; border-radius: 5px; pointer-events: none; box-shadow: 0 0 0 .6px rgba(0,0,0,.3), 0 1px 1.5px rgba(0,0,0,.08), 0 18px 26px rgba(0,0,0,.09); }   /* a plain shadow under the sheet: cheap to paint */
 .ab-paper::before {
   content: ""; position: absolute; inset: 0; border-radius: 5px;
   background:
@@ -172,3 +173,7 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
 
 /* the sticky note carries a doodle */
 .ab-sticky svg { display: block; width: 56%; margin: 6% auto 0; stroke: #3b3320; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; rotate: -6deg; }
+
+/* a picture fades in when it has loaded, never pops */
+.ab-img img { opacity: 0; transition: opacity .3s var(--ease); }
+.ab-img img.ab-ld { opacity: 1; }

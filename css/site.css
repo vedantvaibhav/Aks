@@ -829,6 +829,11 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
 .series-sec .more { margin: 46px 0 0; }
 .series-sec .more a { color: var(--ink); border-bottom: 1px solid currentColor; }
 
+/* with reduced motion the dial does not follow the scroll: two buttons pick the brand */
+.dial-pick { display: flex; justify-content: center; gap: 8px; margin-top: 18px; }
+.dial-pick button { width: 42px; height: 42px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 6px 16px -8px rgba(0,0,0,.2); font-size: 16px; }
+.dial-pick button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
 /* nothing taped or tilted near the edge may widen the page */
 main { overflow-x: clip; }
 
@@ -881,11 +886,12 @@ main { overflow-x: clip; }
 /* ---------- The ShopOS work: a slideshow, the one before it peeking in at the left ---------- */
 .show { position: sticky; top: 104px; }
 .show-stage { position: relative; aspect-ratio: 1.5; }
-.slide { position: absolute; top: 0; right: 0; width: 88%; height: 100%; padding: 8px; border-radius: 20px; background: #fff; transform-origin: 0 50%; will-change: transform, opacity;
+.slide { position: absolute; top: 0; right: 0; width: 88%; height: 100%; padding: 8px; border-radius: 20px; background: #fff; transform-origin: 0 50%;
   box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 2px 4px rgba(0,0,0,.04), 0 18px 30px -18px rgba(0,0,0,.2);
   transition: transform .9s var(--ease), opacity .7s var(--ease); }
 .slide > * { display: block; width: 100%; height: 100%; border-radius: 13px; overflow: hidden; }
 .slide-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.slide.on, .slide.prev, .slide.next { will-change: transform, opacity; }
 .slide.on { z-index: 3; transform: none; opacity: 1; }
 .slide.prev { z-index: 2; transform: translateX(-13.6%) scale(.84); opacity: .6; cursor: pointer; }     /* smaller, a strip of it showing at the left */
 .slide.next { z-index: 1; transform: translateX(26%) scale(.94); opacity: 0; pointer-events: none; }
@@ -898,7 +904,8 @@ main { overflow-x: clip; }
 .show-info h3 { margin: 0 0 4px; font-size: 22px; line-height: 1.15; font-weight: 400; letter-spacing: -.02em; }
 .show-info .helix-logo { margin-bottom: 8px; }
 .show-info .helix-blurb { margin: 0; color: var(--muted); font-size: 15px; max-width: 320px; }
-.show-cap .helix-open { flex: none; margin-top: 4px; }
+.show-cap .helix-open { flex: none; margin-top: 4px; transition: opacity .2s var(--ease); }
+.show-cap .helix-open.swap { opacity: 0; }
 .show-bar { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 2px 0 0 12%; }
 .show-count { font-size: 14px; color: var(--faint); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 4px; }
 .show-count .num { position: relative; display: inline-block; width: 1.3em; height: 1.4em; overflow: hidden; }

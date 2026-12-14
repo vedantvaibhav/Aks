@@ -105,3 +105,7 @@
   .rl { --rl-d: min(100% - 12px, 440px); }
   .rl-mid { margin-top: 34px; }
 }
+
+/* the caption changes with the picture, not ahead of it */
+.rl-cap-t, .rl-cap-n { transition: opacity .2s var(--ease); }
+.rl-cap.rl-swap .rl-cap-t, .rl-cap.rl-swap .rl-cap-n { opacity: 0; }

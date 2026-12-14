@@ -84,6 +84,10 @@
 
     /* The photographs drop onto the sheet one after another when it is scrolled to; one soft landing for the lot. */
     var GAP = 100, LEAD = 220;
+    var pics = [].slice.call(sheet.querySelectorAll('.ab-img img'));
+    pics.forEach(function (im) { var on = function () { im.classList.add('ab-ld'); }; if (im.complete && im.naturalWidth) on(); else im.addEventListener('load', on); });
+    function eager() { pics.forEach(function (im) { im.loading = 'eager'; }); }
+    if ('IntersectionObserver' in window) { var near = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { near.disconnect(); eager(); } }, { rootMargin: '150% 0px' }); near.observe(sheet); } else eager();
     function drop() {
       if (sheet.classList.contains('ab-in')) return;
       sheet.classList.add('ab-in');
@@ -94,7 +98,13 @@
     else {
       sheet.style.setProperty('--gap', GAP + 'ms'); sheet.style.setProperty('--lead', LEAD + 'ms');
       var io = new IntersectionObserver(function (es) {
-        if (es[0].isIntersecting) { io.disconnect(); drop(); }
+        if (es[0].isIntersecting) {
+          io.disconnect(); eager();
+          // the prints drop once their pictures are ready (or after half a second, whichever is first)
+          var ready = window.Promise ? Promise.all(pics.map(function (im) { return im.decode ? im.decode().catch(function () {}) : null; })) : null, went = false;
+          var go = function () { if (!went) { went = true; drop(); } };
+          if (ready) ready.then(go); setTimeout(go, 500);
+        }
       }, { threshold: innerHeight < sheet.offsetHeight * 1.6 ? .16 : .34 });
       io.observe(sheet);
     }

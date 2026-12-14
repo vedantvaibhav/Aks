@@ -115,7 +115,7 @@
 
     /* ---- where it is ---- */
     var idx = 0, cur = 180, vel = 0, drag = null, lastNotch = 0, prevU = 0, quiet = false, turning = false, moving = false;
-    var sel = -1, shot = null, vidTimer = 0, seen1 = false, seenView = false, hover = false, holdUntil = 0, lastAdv = performance.now(), lastT = 0, lastTick = 0, lastGlance = 0;
+    var sel = -1, shot = null, vidTimer = 0, seen1 = false, seenView = false, hover = false, holdUntil = 0, lastAdv = performance.now(), lastT = 0, lastTick = 0, lastGlance = 0, autoCount = 0;
     function target() { return 180 - idx * step; }
     function paint() { spin.style.setProperty('--r', cur.toFixed(2) + 'deg'); }
     function playerOpen() { return !!(player && player.classList.contains('open')); }
@@ -155,7 +155,11 @@
       screen.insertBefore(shot, playIcon);
       if (!first) { var s = shot; requestAnimationFrame(function () { requestAnimationFrame(function () { s.classList.add('on'); }); }); }
       if (old) { var v = old.querySelector('video'); if (v) { try { v.pause(); } catch (e) {} } setTimeout(function () { dropShot(old); }, reduce ? 0 : 650); }
-      capT.textContent = t; capN.textContent = two(k + 1);              // the same number as the one lit beside its window
+      if (first || reduce) { capT.textContent = t; capN.textContent = two(k + 1); }          // the same number as the one lit beside its window
+      else {
+        var cap = capT.parentNode; cap.classList.add('rl-swap');
+        setTimeout(function () { var c2 = clips[sel]; capT.textContent = titleOf(c2); capN.textContent = two(sel + 1); cap.classList.remove('rl-swap'); }, 200);
+      }
       view.setAttribute('aria-label', (t ? 'Play “' + t + '”' : 'Play film ' + (k + 1)) + ' with sound');
       disc.setAttribute('aria-label', 'Reel of films. In the viewer: film ' + (k + 1) + ' of ' + N + (t ? ', ' + t : '') + '. Left and right arrow keys turn the reel, Enter plays this film with sound.');
       clearTimeout(vidTimer);
@@ -223,7 +227,7 @@
         paint(); notches(now);
       } else {
         setMoving(false);
-        if (!reduce && seen1 && !hover && !d.hidden && now > holdUntil && now - lastAdv > EVERY && !playerOpen() && !keyFocus()) { lastAdv = now; goTo(idx + 1, true); }
+        if (!reduce && seen1 && !hover && !d.hidden && now > holdUntil && now - lastAdv > EVERY && autoCount < N && !playerOpen() && !keyFocus()) { lastAdv = now; autoCount++; goTo(idx + 1, true); }   // once round by itself, then it is the visitor's
       }
     });
 

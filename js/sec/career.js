@@ -268,7 +268,7 @@
         panels.forEach(function (p, i) {
           var dd = i - at, far = Math.abs(dd) > 2.2;
           if (far && p._far) return; p._far = far;
-          var o = dd < 0 ? 1 - clamp(-dd * 1.5, 0, 1) : 1 - clamp(dd, 0, 1) * .72;       // gone by the time it has left; the next one waits dimmed
+          var o = dd < 0 ? 1 - clamp(-dd * 6, 0, 1) : 1 - clamp(dd, 0, 1) * .72;       // gone before it meets the screen's edge; the next one waits dimmed
           p.style.opacity = o.toFixed(3); p.style.visibility = o < .02 ? 'hidden' : '';
           p.style.setProperty('--cx-d', clamp(dd, -1, 1).toFixed(3));
         });
@@ -293,8 +293,11 @@
       var t0 = top(), sp = span(), y = scrollY - t0, st = sp / (N - 1), to;
       if (y < 2 || y > sp - 2) return;
       var moved = from == null ? 0 : scrollY - from;
-      if (from != null && from - t0 < -2) to = 0;
-      else if (from != null && from - t0 > sp + 2) to = sp;
+      // arriving from outside it settles on the job nearest where it came to rest (the first or last one if it only just got in);
+      // a big move inside (PageDown, the scrollbar) settles on the nearest too, a small one goes on in its direction
+      if (from != null && from - t0 < -2) to = y > st * .5 ? Math.round(y / st) * st : 0;
+      else if (from != null && from - t0 > sp + 2) to = y < sp - st * .5 ? Math.round(y / st) * st : sp;
+      else if (Math.abs(moved) > st) to = Math.round(y / st) * st;
       else if (moved > 3) to = Math.ceil((y - 2) / st) * st;
       else if (moved < -3) to = Math.floor((y + 2) / st) * st;
       else to = Math.round(y / st) * st;

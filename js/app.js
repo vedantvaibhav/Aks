@@ -134,7 +134,7 @@
 
   /* ---------- Smooth scroll: wheel input eases toward its target (lerp .085, like the reference) ---------- */
   var glideTo = function (y) { scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); };
-  var wheelGuards = [];                                // sections that take the wheel while they are being read: each returns true when it used the event
+  var wheelGuards = [], pinStops = [];         // pinStops: where each screen-holding section starts and ends, so free scrolling stops at its edge                                // sections that take the wheel while they are being read: each returns true when it used the event
   // A detent: one step per scroll gesture. It swallows the rest of that gesture (its momentum decays); a fresh, stronger
   // swipe starts a new step. Returns 0 while swallowing, or +1 / -1 for a step.
   function Detent(flow) {
@@ -154,11 +154,12 @@
         if (now < lockUntil || now > liveUntil) return 0;
         acc += dy;
         if (Math.abs(acc) < (now - stepAt < 700 ? 44 : 18)) return 0;
-        var sg = acc > 0 ? 1 : -1; acc = 0; stepAt = now; lockUntil = now + 230;
+        var sg = acc > 0 ? 1 : -1; acc = 0; stepAt = now; lockUntil = now + 450;
         return sg;
       }
+      var gapN = now - lastAt; lastAt = now;
       if (now < lockUntil) {
-        var surge = Math.abs(dy) > lastAbs * 1.6 + 4 && now - stepAt > 380;
+        var surge = (Math.abs(dy) > lastAbs * 1.6 + 4 && now - stepAt > 380) || (Math.abs(dy) >= 50 && Math.abs(dy) >= lastAbs && gapN > 45 && now - stepAt > 620);
         lastAbs = Math.abs(dy);
         // heldUntil is the same hold on the page's own clock: when frames run slow the wheel's timestamps fall behind, and
         // the tail of a swipe must still count as that swipe
@@ -179,12 +180,13 @@
   // stop n. Arriving in the section ends the swipe that brought you there; past the last stop, or above the first, the
   // page carries on.
   function stepThrough(sec, count, cur, enabled, go, flow) {
-    var det = Detent(flow), inside = false;
+    var det = Detent(flow), inside = false, outAt = -1e9;
+    pinStops.push(function () { if (!enabled()) return null; var t = sec.getBoundingClientRect().top + scrollY; return [t, t + sec.offsetHeight - innerHeight]; });
     wheelGuards.push(function (dy, e) {
       if (!enabled()) return false;
       var top = sec.getBoundingClientRect().top + scrollY, span = sec.offsetHeight - innerHeight, y = scrollY - top;
-      if (y < -2 || y > span + 2) { inside = false; return false; }
-      if (!inside) { inside = true; if (y < span * .5 ? dy > 0 : dy < 0) { det.hold(); glideTo(top + (dy > 0 ? 0 : span)); return true; } }
+      if (y < -2 || y > span + 2) { inside = false; outAt = performance.now(); return false; }
+      if (!inside) { inside = true; if (performance.now() - outAt < 250 && (y < span * .5 ? dy > 0 : dy < 0)) { det.hold(); glideTo(top + (dy > 0 ? 0 : span)); return true; } }
       var i = cur();
       if (dy > 0 && i === count - 1 && y >= span - 2 && !det.busy()) return false;
       if (dy < 0 && i === 0 && y <= 2 && !det.busy()) return false;
@@ -208,7 +210,7 @@
     function kick() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); } }
     glideTo = function (y) { if (!running) cur = scrollY; target = clamp(y, 0, maxY()); kick(); };
     function step(now) {
-      var dt = Math.min(.05, (now - last) / 1000); last = now;
+      var dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
       cur += (target - cur) * (1 - Math.exp(-.13 * 60 * dt));
       if (Math.abs(target - cur) < .4) { cur = target; running = false; }
       scrollTo(0, cur);
@@ -222,7 +224,9 @@
       e.preventDefault();
       for (var gi = 0; gi < wheelGuards.length; gi++) if (wheelGuards[gi](dy, e)) return;
       if (!running) cur = target = scrollY;
-      target = clamp(target + dy * .9, 0, maxY());
+      var nt = clamp(target + dy * .9, 0, maxY());
+      for (var pi = 0; pi < pinStops.length; pi++) { var pb = pinStops[pi](); if (!pb) continue; if (cur < pb[0] - 2 && nt > pb[0]) nt = pb[0]; else if (cur > pb[1] + 2 && nt < pb[1]) nt = pb[1]; }
+      target = nt;
       kick();
     }, { passive: false });
     addEventListener('scroll', function () { if (!running) cur = target = scrollY; }, { passive: true });
@@ -412,6 +416,7 @@
     function roleSpan(t) { var s = d.createElement('span'); s.textContent = t; return s; }
     var roleNow = roleSpan(roles[0]); roleEl.appendChild(roleNow);
     if (!reduce) setInterval(function () {
+      if (scrollY > innerHeight * 1.5 || d.hidden) return;
       if (d.hidden || html.classList.contains('intro-on')) return;
       ri = (ri + 1) % roles.length;
       var next = roleSpan(roles[ri]), old = roleNow;
@@ -628,7 +633,7 @@
       var ci = 0; rests.forEach(function (r, i) { if (Math.abs(r - y) < Math.abs(rests[ci] - y)) ci = i; });
       if (now < lockUntil) {
         // the same gesture still running (its momentum decays): swallow it. A fresh, stronger swipe starts a new step.
-        var surge = Math.abs(dy) > lastAbs * 1.6 + 4 && now - stepAt > 380;
+        var surge = (Math.abs(dy) > lastAbs * 1.6 + 4 && now - stepAt > 380) || (Math.abs(dy) >= 50 && Math.abs(dy) >= lastAbs && now - lastWheel > 45 && now - stepAt > 620);
         lastAbs = Math.abs(dy); lastWheel = now;
         if (!surge) { lockUntil = Math.max(lockUntil, now + 140); return true; }
         acc = 0;
@@ -665,7 +670,7 @@
       clearTimeout(snapT); snapT = setTimeout(function () { snapHero(); lastRestY = scrollY; }, 140);
     }, { passive: true });
     var lastRestY = scrollY;
-    if (reduce) { ps.forEach(function (p, i) { light(i, 1, true); }); rowEls.forEach(function (li) { li.classList.add('on'); }); stepEl.hidden = true; }
+    if (reduce) { beat = 0; ps.forEach(function (p, i) { light(i, 1, true); }); rowEls.forEach(function (li) { li.classList.add('on'); }); stepEl.hidden = true; }
     else setBeat(0);
 
     /* Cue's hello ends, then the hero rises and its first numbers count up */
@@ -698,9 +703,10 @@
       if (first || reduce) { numEl.innerHTML = ''; numEl.appendChild(nb); }
       else { nb.className = 'in'; numEl.appendChild(nb); if (ob) { ob.className = 'out'; setTimeout(function () { if (ob.parentNode) ob.parentNode.removeChild(ob); }, 500); } requestAnimationFrame(function () { requestAnimationFrame(function () { nb.className = ''; }); }); }
       hxOpen.href = ROOT + it.href;
-      hxOpen.innerHTML = /^films\.html/.test(it.href) ? esc(C.showreel.linkLabel) : 'Open case study &rarr;';     // the two that are films, not cases, say so
-      hxInfo.classList.add('swap');
+      hxInfo.classList.add('swap'); hxOpen.classList.add('swap');
       setTimeout(function () {
+        hxOpen.innerHTML = /^films\.html/.test(it.href) ? esc(C.showreel.linkLabel) : 'Open case study &rarr;';     // the two that are films, not cases, say so
+        hxOpen.classList.remove('swap');
         hxLogo.innerHTML = w.logo ? '<img src="' + ROOT + w.logo + '" alt="' + esc(it.name) + '">' : w.mark ? '<img class="mark" src="' + ROOT + 'assets/brands/shopos-dark.svg" alt="">' : '';
         hxLogo.hidden = !w.logo && !w.mark;
         hxName.textContent = it.name; hxName.hidden = !!w.logo;
@@ -708,7 +714,9 @@
         hxInfo.classList.remove('swap');
       }, 200);
     }
-    function showNext() { if (!showHold && !d.hidden && !reduce) hxShow(showAt + 1); }
+    var showSeen = true;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { showSeen = es[0].isIntersecting; }, { threshold: .1 }).observe(showEl);
+    function showNext() { if (!showHold && showSeen && !d.hidden && !reduce) hxShow(showAt + 1); }
     function showRestart() { clearInterval(showT); showT = setInterval(showNext, 3800); }
     showEl.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') showHold = true; });
     showEl.addEventListener('pointerleave', function () { showHold = false; });
@@ -751,7 +759,13 @@
       lineEl.textContent = dItems[i].line;
       if (!firstD) dialDue = true;
     }
-    var dialDue = false, dialKnob = $('.dial-knob');
+    var dialDue = false, dialKnob = $('.dial-knob'), dialPick = 0, shownRot = 1e9;
+    if (reduce) {
+      var pickEl = d.createElement('div'); pickEl.className = 'dial-pick';
+      pickEl.innerHTML = '<button type="button" aria-label="Previous brand">&larr;</button><button type="button" aria-label="Next brand">&rarr;</button>';
+      $('.dial-stage').appendChild(pickEl);
+      pickEl.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) dialPick = clamp(dialPick + (b === pickEl.firstChild ? -1 : 1), 0, nD - 1); });
+    }
     setDial(0);
     stepThrough(dialSec, nD, function () { return curD; }, function () { return !reduce && getComputedStyle($('.dial-sticky')).position === 'sticky'; },
       function (n, top, span) { glideTo(top + n / (nD - 1) * span); }, true);   // keep scrolling and the dial keeps turning
@@ -830,9 +844,14 @@
       heroFrame(vh);
       for (var fi = 0; fi < frameFns.length; fi++) frameFns[fi](performance.now());
       // dial
-      var dp = reduce ? 0 : progress(dialSec), f = dp * (nD - 1);
-      rot += (-f * step - rot) * .22;
-      face.style.transform = 'rotate(' + rot.toFixed(2) + 'deg)'; face.style.setProperty('--rot', rot.toFixed(2) + 'deg');   // the names turn back by the same amount, so they stay level
+      var f = reduce ? dialPick : progress(dialSec) * (nD - 1);
+      if (reduce) rot = -f * step; else rot += (-f * step - rot) * .22;
+      if (Math.abs(rot - shownRot) > .005) {
+        shownRot = rot;
+        var rs = rot.toFixed(2) + 'deg';
+        face.style.transform = 'rotate(' + rs + ')';
+        for (var li = 0; li < labs.length; li++) labs[li].style.setProperty('--rot', rs);     // the names turn back by the same amount, so they stay level
+      }
       setDial(clamp(Math.round(f), 0, nD - 1));
       if (dialDue && Math.abs(-curD * step - rot) < 1) {
         dialDue = false;
