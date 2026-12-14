@@ -61,8 +61,9 @@
   function mmss(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
   function own(k) {
     var e = LIB[k];
-    if (!e) return null;   // a ShopOS showcase film works too: 'footwear', 'footwear.bts'
-    return { video: V + 'films/' + k + '.mp4', preview: V + 'previews/' + k + '.mp4', poster: V + 'posters/' + k + '.webp', dur: mmss(e[0]), w: e[1], h: e[2], v: e[2] > e[1] };
+    if (!e) return null;
+    // `at`: the moment the poster was taken from (30% in), so a film that starts playing in place carries on from its still
+    return { video: V + 'films/' + k + '.mp4', preview: V + 'previews/' + k + '.mp4', poster: V + 'posters/' + k + '.webp', dur: mmss(e[0]), at: Math.round(e[0] * 3) / 10, w: e[1], h: e[2], v: e[2] > e[1] };
   }
   function me(k) { return V + 'photos/' + k + '-sm.webp'; }   // his own photographs (the PERSONAL PHOTOS folder), 720 px
   function pic(k) { return { src: V + 'photos/' + k + '.webp', sm: V + 'photos/' + k + '-sm.webp', w: (PICS[k] || [])[0], h: (PICS[k] || [])[1] }; }

@@ -200,19 +200,6 @@ title: "Building a creative business inside an AI company.",
     sub: "I start with the problem, not the medium. Six more, beyond the ShopOS work above.",
     allCta: "Explore all case studies →",
     cta: "Read the case →",
-    // AI, long before it was in my job title (designer brief v2.6, section 08): five milestones on a slim date rail.
-    // Owner-reported. No client or model is named until the early work, dates and roles are confirmed (see notes).
-    ai: {
-      title: "AI, long before it was in my job title.",
-      lead: "I've been exploring what AI can do for businesses since 2021: first through conversational experiences, then creative workflows, and now enterprise production systems. The tools have changed. The fascination with finding useful applications hasn't.",
-      steps: [
-        { when: "2021", t: "Conversational AI, before the ChatGPT era.", b: "Exploring conversational AI as an outside collaborator on an early enterprise initiative." },
-        { when: "2021 to 2022", t: "Intelligence inside virtual worlds.", b: "Conversational bots, personalised interactions and virtual commerce in metaverse experiences." },
-        { when: "2022 onward", t: "Generative AI enters the creative process.", b: "Image generation for concept art, pitch decks, design and visual development." },
-        { when: "Late 2022 onward", t: "From tools to client solutions.", b: "Language-model workflows, custom assistants and use cases for businesses, including education." },
-        { when: "Now", t: "From experimentation to enterprise infrastructure.", b: "Leading AI-enabled creative production, personalisation and scalable workflows at ShopOS.", link: "case-studies.html" }
-      ]
-    },
     cards: [
       { id: "diljit-dosanjh", brand: "BMW JOYTOWN", title: "The show couldn't wait. Neither could the content.", meta: "Diljit Dosanjh · Live content · Two days" },
       { id: "bmw-official-renders", brand: "BMW India", title: "Before generative AI, there was craft.", meta: "Automotive CGI · Creative direction" },
