@@ -76,6 +76,16 @@
   opacity: 0; scale: .91; transition: opacity .12s var(--ease), scale .12s var(--ease);
 }
 .rl-in .rl-viewer { opacity: 1; scale: 1; transition-duration: .26s, .5s; }
+/* play or pause for the film in the viewer: a small round button on the viewer's lower left corner, there while the viewer is */
+.rl-pp {
+  position: absolute; left: calc(var(--rl-vx, 89.75%) - var(--rl-vs, 16.5%) / 2 + 6px); top: calc(50% + var(--rl-vs, 16.5%) / 2 - 6px); translate: 0 -100%; z-index: 3;
+  width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: rgba(0,0,0,.5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  opacity: 0; pointer-events: none; transition: opacity .25s var(--ease), background .2s var(--ease);
+}
+.rl-pp svg { width: 18px; height: 18px; display: block; pointer-events: none; }
+.rl-in .rl-pp { opacity: 1; pointer-events: auto; }
+.rl-pp:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (hover: hover) { .rl-pp:hover { background: rgba(0,0,0,.72); } }
 .rl-shot { position: absolute; inset: 0; display: block; }
 .rl-shot img, .rl-shot video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .rl-shot img.rl-tall, .rl-shot img.rl-tall + video { object-position: 50% 22%; }

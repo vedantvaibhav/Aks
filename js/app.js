@@ -40,16 +40,122 @@
     var v = holder && $('video.inl', holder); if (!v) return;
     try { v.pause(); if (!keep) { v.removeAttribute('src'); v.load(); holder.removeChild(v); } } catch (e) {}
   }
-  /* The film player: the browser's own controls (timeline, sound, full screen), plus a Full screen button beside Close. */
-  function playerButtons(pl, vid) {
-    if (!pl || $('.player-fs', pl)) return;
-    var b = d.createElement('button'); b.type = 'button'; b.className = 'player-fs'; b.textContent = 'Full screen';
-    b.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var go = vid.requestFullscreen || vid.webkitRequestFullscreen || vid.webkitEnterFullscreen;
-      if (go) { try { var r = go.call(vid); if (r && r.catch) r.catch(function () {}); } catch (err) {} }
+  function goFull(vid) {                                 // the browser's own full screen, for a <video>
+    var go = vid.requestFullscreen || vid.webkitRequestFullscreen || vid.webkitEnterFullscreen;
+    if (go) { try { var r = go.call(vid); if (r && r.catch) r.catch(function () {}); } catch (err) {} }
+  }
+  /* The film player, one for the whole site: a film over the darkened page with the browser's own controls (timeline,
+     sound, full screen), a Full screen button and Close. openPlayer(url, { poster, from, at, full }): `from` gets the
+     focus back on closing, `at` is where to start (seconds), `full` goes straight to full screen. Films playing in
+     place wait while it is open; afterPlayer holds what each part of the page does once it closes. */
+  var filmPlayer = null, filmPv = null, playerBack = null, afterPlayer = [], liveCards = [];      // liveCards: each film card's "carry on" (see wireFilms)
+  function playerOpen() { return !!(filmPlayer && filmPlayer.classList.contains('open')); }
+  function openPlayer(src, o) {
+    o = o || {};
+    if (!filmPlayer) {
+      filmPlayer = $('[data-player]');
+      if (!filmPlayer) {
+        filmPlayer = d.createElement('div'); filmPlayer.className = 'player'; filmPlayer.setAttribute('data-player', '');
+        filmPlayer.setAttribute('role', 'dialog'); filmPlayer.setAttribute('aria-label', 'Film player');
+        filmPlayer.innerHTML = '<button>Close &times;</button><video controls playsinline></video>'; d.body.appendChild(filmPlayer);
+      }
+      filmPv = $('video', filmPlayer);
+      var fs = d.createElement('button'); fs.type = 'button'; fs.className = 'player-fs'; fs.textContent = 'Full screen';
+      fs.addEventListener('click', function () { goFull(filmPv); });
+      filmPlayer.insertBefore(fs, filmPv);
+      $('button', filmPlayer).addEventListener('click', closePlayer);
+      filmPlayer.addEventListener('click', function (e) { if (e.target === filmPlayer) closePlayer(); });
+      addEventListener('keydown', function (e) { if (e.key === 'Escape' && playerOpen()) closePlayer(); });
+    }
+    playerBack = o.from || null;
+    $$('video.inl').forEach(function (v) { v.pause(); v.muted = true; });
+    filmPv.src = src + (o.at > 1 ? '#t=' + o.at.toFixed(1) : '');
+    if (o.poster) filmPv.poster = o.poster; else filmPv.removeAttribute('poster');
+    filmPlayer.classList.add('open');
+    var mn = $('main'); if (mn) mn.inert = true;
+    filmPv.muted = false; var pr = filmPv.play(); if (pr && pr.catch) pr.catch(function () {});
+    $('button', filmPlayer).focus();
+    if (o.full) goFull(filmPv);
+  }
+  function closePlayer() {
+    if (d.fullscreenElement && d.exitFullscreen) d.exitFullscreen();
+    filmPv.pause(); filmPv.removeAttribute('src'); filmPv.load(); filmPlayer.classList.remove('open');
+    var mn = $('main'); if (mn) mn.inert = false;
+    if (playerBack && playerBack.focus) playerBack.focus();
+    afterPlayer.forEach(function (fn) { fn(); });
+  }
+  /* The controls every film has while it plays in place (the dial, the ShopOS slideshow, every film card): play or
+     pause, sound, the time, a timeline to drag, and full screen. They lie over the foot of the picture and show on
+     hover; on a touch screen a tap brings them up for a few seconds; they stay while the film is paused. A click on
+     the picture itself plays or pauses it.
+       host  the box the picture is in
+       o.video()   the <video> playing in it now, if any        o.clip()   its film (media.js), or null for a still
+       o.start()   start it playing (Play pressed before anything has loaded)
+     Returns { held, bind(video), sync(), reset() }: `held` is true while the visitor has paused it, so nothing starts
+     it again behind their back. */
+  var VICO = {
+    play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>',
+    pause: '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/>',
+    mute: '<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    sound: '<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    full: '<path d="M5 10V5h5M19 10V5h-5M5 14v5h5M19 14v5h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  function vico(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + VICO[k] + '</svg>'; }
+  function clock(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+  var touchOnly = matchMedia('(hover: none)').matches;
+  function filmControls(host, o) {
+    var ctl = d.createElement('div'); ctl.className = 'vctl';
+    ctl.innerHTML = '<div class="vc-bar" role="slider" tabindex="0" aria-label="Timeline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="vc-fill"></i></div>' +
+      '<div class="vc-row"><button type="button" class="vc-play"></button><button type="button" class="vc-mute"></button><span class="vc-time"></span>' +
+      '<button type="button" class="vc-full" aria-label="Full screen">' + vico('full') + '</button></div>';
+    host.classList.add('vhost'); host.appendChild(ctl);
+    var bar = ctl.firstChild, playB = $('.vc-play', ctl), muteB = $('.vc-mute', ctl), timeEl = $('.vc-time', ctl), seeking = false, wakeT = 0;
+    var me = { held: false, bind: bind, sync: sync, reset: function () { me.held = false; sync(); } };
+    // an icon is redrawn only when it changes: a button redrawn under the pointer would swallow the click
+    function face(btn, key, label) { if (btn.dataset.s !== key) { btn.dataset.s = key; btn.innerHTML = vico(key); btn.setAttribute('aria-label', label); } }
+    function sync() {
+      var v = o.video(), c = o.clip(), dur = v && isFinite(v.duration) && v.duration ? v.duration : 0, t = v ? v.currentTime : 0;
+      host.classList.toggle('no-film', !c); host.classList.toggle('is-paused', !!c && me.held);
+      if (!v || v.paused) face(playB, 'play', 'Play'); else face(playB, 'pause', 'Pause');
+      if (!v || v.muted) face(muteB, 'mute', 'Turn the sound on'); else face(muteB, 'sound', 'Turn the sound off');
+      bar.style.setProperty('--p', dur ? (t / dur).toFixed(4) : 0); bar.setAttribute('aria-valuenow', dur ? Math.round(t / dur * 100) : 0);
+      timeEl.textContent = clock(t) + ' / ' + (dur ? clock(dur) : c ? c.dur : '0:00');
+    }
+    function bind(v) {
+      if (v && !v._ctl) { v._ctl = 1; ['timeupdate', 'play', 'pause', 'playing', 'loadedmetadata', 'volumechange'].forEach(function (ev) { v.addEventListener(ev, sync); }); }
+      sync();
+    }
+    function toggle() {
+      var v = o.video();
+      if (!v) { me.held = false; o.start(); }
+      else if (v.paused) { me.held = false; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+      else { me.held = true; v.pause(); }
+      sync();
+    }
+    function wake() { host.classList.add('ctl-on'); clearTimeout(wakeT); wakeT = setTimeout(function () { host.classList.remove('ctl-on'); }, 3500); }
+    function seek(e) {
+      var v = o.video(); if (!v || !isFinite(v.duration) || !v.duration) return;
+      var r = bar.getBoundingClientRect(); v.currentTime = clamp((e.clientX - r.left) / r.width, 0, 1) * v.duration; sync();
+    }
+    bar.addEventListener('pointerdown', function (e) { seeking = true; try { bar.setPointerCapture(e.pointerId); } catch (err) {} seek(e); e.preventDefault(); });
+    bar.addEventListener('pointermove', function (e) { if (seeking) seek(e); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { bar.addEventListener(ev, function () { seeking = false; }); });
+    bar.addEventListener('keydown', function (e) {
+      var v = o.video(); if (!v || !/^Arrow(Left|Right)$/.test(e.key)) return;
+      e.preventDefault(); v.currentTime = clamp(v.currentTime + (e.key === 'ArrowRight' ? 5 : -5), 0, v.duration || 0); sync();
     });
-    pl.insertBefore(b, vid);
+    playB.addEventListener('click', toggle);
+    muteB.addEventListener('click', function () { var v = o.video(); if (!v) return; v.muted = !v.muted; if (!v.muted && v.paused) toggle(); sync(); });
+    // full screen is the film player, from where the picture had got to, with the sound on
+    $('.vc-full', ctl).addEventListener('click', function () { var c = o.clip(), v = o.video(); if (c) openPlayer(c.video, { poster: c.poster, from: playB, at: v ? v.currentTime : 0, full: true }); });
+    ctl.addEventListener('click', function (e) { e.stopPropagation(); if (touchOnly) wake(); });
+    host.addEventListener('click', function (e) {
+      if (!o.clip() || e.target.closest('[data-stop]')) return;
+      if (touchOnly && !host.classList.contains('ctl-on') && !me.held) { wake(); return; }       // the first tap only brings the controls up
+      toggle(); if (touchOnly) wake();
+    });
+    sync();
+    return me;
   }
 
 
@@ -576,11 +682,6 @@
       return '<figure data-b="' + k + '" style="--x:' + sl.x + ';--y:' + sl.y + ';--w:' + sl.w + ';--r:' + sl.r + 'deg;--d:0ms;aspect-ratio:' + (SHAPE[sh[1]] || '1 / 1') + '"><div class="print"><img src="' + sh[0] + '" alt="" decoding="async" loading="lazy"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></div></figure>';
     }).join('');
     var shotEls = $$('figure', shotsEl);
-    // the first screen's two prints
-    var hhPics = $('[data-hh-pics]');
-    if (hhPics) hhPics.innerHTML = (M.first || []).map(function (sh, i) {
-      return '<figure class="hh-pic hh-' + sh[1] + '" style="--i:' + i + '"><div class="print"><img src="' + sh[0] + '" alt="" decoding="async"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></div></figure>';
-    }).join('');
     var stepEl = $('[data-story-step]'), heroSeat = $('[data-hero-seat]'), beat = -1, beatDue = false, pinned = false, heroLive = false;
     // the opening paragraph is already read when the page arrives, so it takes only a short stretch of scroll
     var W = story.map(function (s, i) { return i ? 1 : .4; }), CUM = [0], TOTAL = 0;
@@ -764,7 +865,9 @@
       var w = HW[it.id] || {};
       // the frame takes the shape of its film, as large as fits the stage (1.5 wide to 1 tall), standing on the stage's foot
       var sr = w.clip && w.clip.w ? w.clip.w / w.clip.h : 1.5, box = sr >= 1.5 ? '--sw:100%;--sh:' + (150 / sr).toFixed(2) + '%' : '--sh:100%;--sw:' + (sr / 1.5 * 100).toFixed(2) + '%';
-      return '<a class="slide" style="' + box + '" href="' + ROOT + it.href + '" tabindex="-1" aria-label="' + esc(it.name) + '">' + (w.clip ? '<span class="slide-pic"><img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async"' + (w.clip.zoom ? ' style="scale:' + w.clip.zoom + '"' : '') + '></span>' : '<span class="show-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span>') + '</a>';
+      // a film slide is a small player (the link to its case study is under it); a slide with no film is a link
+      return w.clip ? '<div class="slide" style="' + box + '" aria-label="' + esc(it.name) + '"><span class="slide-pic"><img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async"' + (w.clip.zoom ? ' style="scale:' + w.clip.zoom + '"' : '') + '></span></div>'
+        : '<a class="slide" style="' + box + '" href="' + ROOT + it.href + '" tabindex="-1" aria-label="' + esc(it.name) + '"><span class="show-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span></a>';
     }).join('');
     dotsEl.innerHTML = hxItems.map(function (it, i) { return '<button type="button" aria-label="' + esc(it.name) + '" data-show-go="' + i + '"></button>'; }).join('');
     hxCount.innerHTML = '<span class="num"><b></b></span> / ' + (HXN < 10 ? '0' : '') + HXN;
@@ -781,7 +884,7 @@
       if (first || reduce) { numEl.innerHTML = ''; numEl.appendChild(nb); }
       else { nb.className = 'in'; numEl.appendChild(nb); if (ob) { ob.className = 'out'; setTimeout(function () { if (ob.parentNode) ob.parentNode.removeChild(ob); }, 500); } requestAnimationFrame(function () { requestAnimationFrame(function () { nb.className = ''; }); }); }
       // the film of the slide on show plays in place once it has arrived; the others go back to their still
-      clearTimeout(showVT); shows.forEach(function (el, j) { if (j !== i) stopIn($('.slide-pic', el)); });
+      clearTimeout(showVT); shows.forEach(function (el, j) { if (j !== i) { stopIn($('.slide-pic', el)); if (showCtl[j]) showCtl[j].reset(); } });
       showVT = setTimeout(showPlay, first ? 300 : 650);
       hxOpen.href = ROOT + it.href;
       hxInfo.classList.add('swap'); hxOpen.classList.add('swap');
@@ -798,13 +901,19 @@
     }
     var showSeen = !('IntersectionObserver' in window), showVT = 0;
     function showClip(i) { var w = HW[hxItems[i].id] || {}; return w.clip && w.clip.video ? w.clip : null; }
+    var showCtl = shows.map(function (el, i) {
+      var pic = $('.slide-pic', el), c = showClip(i);
+      return pic && c ? filmControls(pic, { video: function () { return $('video.inl', pic); }, clip: function () { return c; }, start: showPlay }) : null;
+    });
     function showPlay() {
-      var el = shows[showAt] && $('.slide-pic', shows[showAt]), c = showAt >= 0 && showClip(showAt);
+      var el = shows[showAt] && $('.slide-pic', shows[showAt]), c = showAt >= 0 && showClip(showAt), ctl = showCtl[showAt];
       if (!el || !c) return;
-      if (showSeen && !d.hidden && !player.classList.contains('open')) playIn(el, c); else stopIn(el, true);
+      if (showSeen && !d.hidden && !playerOpen() && !(ctl && ctl.held)) { var v = playIn(el, c, true); if (ctl) ctl.bind(v); } else stopIn(el, true);
     }
+    // someone watching (paused on a frame, or with the sound on) is not moved along
+    function showBusy() { var ctl = showCtl[showAt], v = shows[showAt] && $('video.inl', shows[showAt]); return !!(ctl && ctl.held) || !!(v && !v.muted); }
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { showSeen = es[0].isIntersecting; showPlay(); }, { threshold: .25 }).observe(frameEl);
-    function showNext() { if (!showHold && showSeen && !d.hidden && !reduce && !player.classList.contains('open')) hxShow(showAt + 1); }
+    function showNext() { if (!showHold && showSeen && !d.hidden && !reduce && !playerOpen() && !showBusy()) hxShow(showAt + 1); }
     // a film gets longer on show than a still
     function showRestart() { clearTimeout(showT); showT = setTimeout(function () { showNext(); showRestart(); }, showAt >= 0 && showClip(showAt) ? 7600 : 4200); }
     showEl.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') showHold = true; });
@@ -823,14 +932,9 @@
     // the reel's films: media.js reel (keys of his own films), each with its title from the films page
     var FT = {}; ((C.films || {}).sections || []).forEach(function (s) { (s.items || []).forEach(function (it) { if (it.vid) FT[it.vid] = it.title + (it.tag ? ' · ' + it.tag : ''); }); });
     var pool = (M.reel || []).map(function (k) { var c = M.own(k); return c ? Object.assign({ key: k, title: FT[k] || '' }, c) : null; }).filter(Boolean);
-    // the showreel plays in the film player
-    var player = $('[data-player]'), pv = $('video', player), playerBack = null;
-    playerButtons(player, pv);
-    function closePlayer() { if (d.fullscreenElement && d.exitFullscreen) d.exitFullscreen(); pv.pause(); pv.removeAttribute('src'); pv.load(); player.classList.remove('open'); var mn = $('main'); if (mn) mn.inert = false; if (playerBack) playerBack.focus(); showPlay(); dialPlay(); }
-    function playFilm(src, poster, from, at) { playerBack = from || null; $$('video.inl').forEach(function (v) { v.pause(); v.muted = true; }); pv.src = src + (at > 1 ? '#t=' + at.toFixed(1) : ''); if (poster) pv.poster = poster; player.classList.add('open'); var mn = $('main'); if (mn) mn.inert = true; pv.muted = false; pv.play().catch(function () {}); $('button', player).focus(); }
-    $('button', player).addEventListener('click', closePlayer);
-    player.addEventListener('click', function (e) { if (e.target === player) closePlayer(); });
-    addEventListener('keydown', function (e) { if (e.key === 'Escape' && player.classList.contains('open')) closePlayer(); });
+    // films open in the site's one player; those playing in place wait while it is open and carry on afterwards
+    function playFilm(src, poster, from) { openPlayer(src, { poster: poster, from: from }); }
+    afterPlayer.push(function () { showPlay(); dialPlay(); });
 
     /* Brand dial */
     var dItems = C.dial.items, nD = dItems.length, step = 12, face = $('[data-dial-face]'), fh = '';
@@ -849,63 +953,8 @@
         : '<div class="wordcard">' + brandMark(b.brand, 'big') + '</div>';
     }).join('');
     var cards = [].slice.call(card.children), labs = $$('[data-lab]', face), dialSec = $('[data-dial-sec]'), lineEl = $('[data-dial-line]'), curD = -1, rot = 0;
-    /* The film in the card has controls like any video player: they show on hover (always, on a touch screen, and
-       while it is paused). Play or pause, sound, the time, a timeline to drag, and full screen. */
-    var ICO = {
-      play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z" fill="currentColor"/></svg>',
-      pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z" fill="currentColor"/></svg>',
-      mute: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/><path d="M16 9.500l5 5M21 9.500l-5 5" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>',
-      sound: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>',
-      full: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10V5h5M19 10V5h-5M5 14v5h5M19 14v5h-5" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    };
-    function ico(k) { return ICO[k].replace(/\.(\d)00\b/g, '.$1'); }
-    var ctl = d.createElement('div'); ctl.className = 'vctl';
-    ctl.innerHTML = '<div class="vc-bar" role="slider" tabindex="0" aria-label="Timeline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="vc-fill"></i></div>' +
-      '<div class="vc-row"><button type="button" class="vc-play" aria-label="Pause">' + ico('pause') + '</button><button type="button" class="vc-mute" aria-label="Turn the sound on">' + ico('mute') + '</button>' +
-      '<span class="vc-time">0:00 / 0:00</span><button type="button" class="vc-full" aria-label="Full screen">' + ico('full') + '</button></div>';
-    card.appendChild(ctl);
-    var vcBar = $('.vc-bar', ctl), vcPlay = $('.vc-play', ctl), vcMute = $('.vc-mute', ctl), vcTime = $('.vc-time', ctl), dialHeld = false;
     function dialVid() { return curD >= 0 ? $('video.inl', cards[curD]) : null; }
-    function clock(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
-    function ctlShow() {
-      var v = dialVid(), m = curD >= 0 && dialClip(curD), dur = v && isFinite(v.duration) && v.duration ? v.duration : 0, t = v ? v.currentTime : 0;
-      var off = !v || v.paused;
-      card.classList.toggle('is-paused', !!m && dialHeld);
-      // the icons are redrawn only when they change (a button redrawn under the pointer would swallow the click)
-      if (vcPlay.dataset.s !== String(off)) { vcPlay.dataset.s = String(off); vcPlay.innerHTML = ico(off ? 'play' : 'pause'); vcPlay.setAttribute('aria-label', off ? 'Play' : 'Pause'); }
-      var quiet = !v || v.muted;
-      if (vcMute.dataset.s !== String(quiet)) { vcMute.dataset.s = String(quiet); vcMute.innerHTML = ico(quiet ? 'mute' : 'sound'); vcMute.setAttribute('aria-label', quiet ? 'Turn the sound on' : 'Turn the sound off'); }
-      vcBar.style.setProperty('--p', dur ? (t / dur).toFixed(4) : 0); vcBar.setAttribute('aria-valuenow', dur ? Math.round(t / dur * 100) : 0);
-      vcTime.textContent = clock(t) + ' / ' + (dur ? clock(dur) : m ? m.dur : '0:00');
-    }
-    function dialToggle() {
-      var v = dialVid();
-      if (!v) { dialHeld = false; dialPlay(); return; }
-      if (v.paused) { dialHeld = false; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } else { dialHeld = true; v.pause(); }
-      ctlShow();
-    }
-    function seekTo(e) {
-      var v = dialVid(); if (!v || !isFinite(v.duration) || !v.duration) return;
-      var r = vcBar.getBoundingClientRect(); v.currentTime = clamp((e.clientX - r.left) / r.width, 0, 1) * v.duration; ctlShow();
-    }
-    var seeking = false;
-    vcBar.addEventListener('pointerdown', function (e) { seeking = true; try { vcBar.setPointerCapture(e.pointerId); } catch (err) {} seekTo(e); e.preventDefault(); });
-    vcBar.addEventListener('pointermove', function (e) { if (seeking) seekTo(e); });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { vcBar.addEventListener(ev, function () { seeking = false; }); });
-    vcBar.addEventListener('keydown', function (e) {
-      var v = dialVid(); if (!v || !/^Arrow(Left|Right)$/.test(e.key)) return;
-      e.preventDefault(); v.currentTime = clamp(v.currentTime + (e.key === 'ArrowRight' ? 5 : -5), 0, v.duration || 0); ctlShow();
-    });
-    vcPlay.addEventListener('click', dialToggle);
-    vcMute.addEventListener('click', function () { var v = dialVid(); if (!v) return; v.muted = !v.muted; if (!v.muted && v.paused) dialToggle(); ctlShow(); });
-    $('.vc-full', ctl).addEventListener('click', function () {
-      // full screen is the film player, from where the card had got to, with the sound on
-      var m = dialClip(curD), v = dialVid(); if (!m) return;
-      playFilm(m.video, m.poster, vcPlay, v ? v.currentTime : 0);
-      var go = pv.requestFullscreen || pv.webkitRequestFullscreen || pv.webkitEnterFullscreen;
-      if (go) { try { var r = go.call(pv); if (r && r.catch) r.catch(function () {}); } catch (err) {} }
-    });
-    card.addEventListener('click', function (e) { if (!e.target.closest('.vctl') && dialClip(curD)) dialToggle(); });   // a click on the picture plays or pauses it
+    var dialCtl = filmControls(card, { video: dialVid, clip: function () { return curD >= 0 ? dialClip(curD) : null; }, start: function () { dialPlay(); } });
     // the card takes the shape of what it shows: wide for a wide film, tall for a vertical one
     function dialBox() {
       if (curD < 0) return;
@@ -924,12 +973,11 @@
       if (!firstD) dialDue = true;
       // the brand's film plays in the card once the dial has come to rest on it
       var m = dialClip(i);
-      card.classList.toggle('can-play', !!m);
       if (m) { card.setAttribute('role', 'group'); card.setAttribute('aria-label', dItems[i].brand + ' film'); }
       else { card.removeAttribute('role'); card.removeAttribute('aria-label'); }
-      dialHeld = false; dialBox();
+      dialBox();
       clearTimeout(dialVT); cards.forEach(function (c, j) { if (j !== i) stopIn(c); });
-      ctlShow();
+      dialCtl.reset();
       dialVT = setTimeout(dialPlay, 420);
     }
     var dialVT = 0, dialSeen = !('IntersectionObserver' in window);
@@ -937,11 +985,8 @@
     function dialPlay() {
       if (curD < 0) return;
       var m = dialClip(curD); if (!m) return;
-      if (dialSeen && !d.hidden && !dialHeld && !player.classList.contains('open')) {
-        var v = playIn(cards[curD], m, true);
-        if (v && !v.dataset.ctl) { v.dataset.ctl = '1'; ['timeupdate', 'play', 'pause', 'playing', 'loadedmetadata', 'volumechange'].forEach(function (ev) { v.addEventListener(ev, ctlShow); }); }
-      } else { var cur = dialVid(); if (cur) { cur.pause(); if (!dialSeen) cur.muted = true; } }
-      ctlShow();
+      if (dialSeen && !d.hidden && !dialCtl.held && !playerOpen()) dialCtl.bind(playIn(cards[curD], m, true));
+      else { var cur = dialVid(); if (cur) { cur.pause(); if (!dialSeen) cur.muted = true; } dialCtl.sync(); }
     }
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { dialSeen = es[0].isIntersecting; dialPlay(); }, { threshold: .5 }).observe(card);
     var dialDue = false, dialKnob = $('.dial-knob'), dialPick = 0, shownRot = 1e9;
@@ -1075,56 +1120,38 @@
     }
   }
   /* ============================================================ FILMS, ON ANY PAGE
-     A film card costs one small poster until it is wanted: a 6-second silent preview plays on hover (on a phone, once
-     the card is in view) and the full film loads only on click, in the shared player. Our own films sit in media/ and
-     are looked up by key in MEDIA.own; a card in a page's HTML is just <div data-vid="key" data-title=".."></div>. */
-  var filmPlayer = null, filmPv = null;
-  function openPlayer(src) {
-    if (!filmPlayer) {
-      filmPlayer = $('[data-player]');
-      if (!filmPlayer) {
-        filmPlayer = d.createElement('div'); filmPlayer.className = 'player'; filmPlayer.setAttribute('data-player', '');
-        filmPlayer.setAttribute('role', 'dialog'); filmPlayer.setAttribute('aria-label', 'Film player');
-        filmPlayer.innerHTML = '<button>Close &times;</button><video controls playsinline></video>'; d.body.appendChild(filmPlayer);
-      }
-      filmPv = $('video', filmPlayer); playerButtons(filmPlayer, filmPv);
-      $('button', filmPlayer).addEventListener('click', closePlayer);
-      filmPlayer.addEventListener('click', function (e) { if (e.target === filmPlayer) closePlayer(); });
-      addEventListener('keydown', function (e) { if (e.key === 'Escape' && filmPlayer.classList.contains('open')) closePlayer(); });
-    }
-    $$('.film video').forEach(function (v) { v.pause(); });       // the previews wait while a film is on
-    filmPv.src = src; filmPlayer.classList.add('open'); filmPv.muted = false; filmPv.play().catch(function () {}); $('button', filmPlayer).focus();
-  }
-  function closePlayer() { if (d.fullscreenElement && d.exitFullscreen) d.exitFullscreen(); filmPv.pause(); filmPv.removeAttribute('src'); filmPv.load(); filmPlayer.classList.remove('open'); $$('.film.live video').forEach(playPreview); }
-  function playPreview(v) {
-    if (reduce) return;
-    if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', function () { v.classList.add('ready'); }, { once: true }); }
-    v.play().catch(function () {});
-  }
-  // a card's preview plays by itself while the card is on screen, on any device
+     A film card costs one small poster until it is on screen; then the film plays in place, silently, with the
+     controls every film has (filmControls, above). Full screen, or a click on its title, opens it in the player. Our
+     own films sit in media/ and are looked up by key in MEDIA.own; a card in a page's HTML is just
+     <div data-vid="key" data-title=".."></div>. */
   var filmIO;
   function filmSeen() {                                 // made when first asked for (the cards are wired before this line runs)
     if (filmIO === undefined) filmIO = 'IntersectionObserver' in window
-      ? new IntersectionObserver(function (es) {
-        es.forEach(function (e) { var v = $('video', e.target); e.target.classList.toggle('live', e.isIntersecting); if (e.isIntersecting) playPreview(v); else v.pause(); });
-      }, { threshold: .5 })
+      ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.target._seen) e.target._seen(e.isIntersecting); }); }, { threshold: .5 })
       : null;
     return filmIO;
   }
+  afterPlayer.push(function () { liveCards.forEach(function (go) { go(); }); });
   function wireFilms(scope) {
     $$('.film', scope).forEach(function (f) {
       if (f.dataset.wired) return; f.dataset.wired = '1';
-      var v = $('video', f);
-      f.tabIndex = 0; f.setAttribute('role', 'button');
-      var io = filmSeen();
-      if (!io) { f.addEventListener('mouseenter', function () { playPreview(v); }); f.addEventListener('mouseleave', function () { v.pause(); }); }
-      f.addEventListener('click', function (e) { if (e.target.closest('[data-stop]')) return; openPlayer(f.dataset.src); });
-      f.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPlayer(f.dataset.src); } });
-      if (io) io.observe(f);
+      var media = $('.media', f), c = M.own(f.dataset.key), seen = false; if (!media || !c) return;
+      function vid() { return $('video.inl', media); }
+      function start() { if (seen && !ctl.held && !playerOpen()) ctl.bind(playIn(media, c, true)); }
+      var ctl = filmControls(media, { video: vid, clip: function () { return c; }, start: function () { seen = true; start(); } });
+      // on screen it plays; off screen it is put away (a film the visitor paused is kept where they left it)
+      f._seen = function (on) {
+        seen = on; f.classList.toggle('live', on);
+        if (on) start(); else if (ctl.held) { var v = vid(); if (v) v.muted = true; } else { stopIn(media); ctl.sync(); }
+      };
+      liveCards.push(start);
+      var title = $('h3', f);
+      if (title) title.addEventListener('click', function () { var v = vid(); openPlayer(c.video, { poster: c.poster, at: v ? v.currentTime : 0 }); });
+      var io = filmSeen(); if (io) io.observe(f); else f._seen(true);
     });
   }
   function filmInner(c, label, alt) {
-    return '<div class="media"><img src="' + c.poster + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="' + (c.preview || c.video) + '"></video>' + (label ? '<span class="lbl">' + esc(label) + '</span>' : '') + '<span class="play">&#9654; ' + (c.dur ? c.dur : 'Watch') + '</span></div>';
+    return '<div class="media"><img src="' + c.poster + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async">' + (label ? '<span class="lbl">' + esc(label) + '</span>' : '') + '<span class="play">&#9654; ' + (c.dur ? c.dur : 'Watch') + '</span></div>';
   }
   function vids() {
     if (!M.own) return;
@@ -1132,7 +1159,7 @@
       var c = M.own(el.dataset.vid); if (!c) return;
       var t = el.dataset.title, tag = el.dataset.tag, cap = el.dataset.cap;
       el.classList.add('film'); if (c.v) el.classList.add('v');
-      el.dataset.src = c.video;
+      el.dataset.key = el.dataset.vid;
       el.innerHTML = filmInner(c, el.dataset.label, t) + (t ? '<h3>' + esc(t) + (tag ? '<em>' + esc(tag) + '</em>' : '') + '</h3>' : '') + (cap ? '<p>' + esc(cap) + '</p>' : '');
     });
     // A still for a card that is itself a link: the film's poster, or a photo
@@ -1154,8 +1181,8 @@
     d.title = 'Films | Imagined by Akshaan';
     $('[data-subnav]').innerHTML = F.sections.map(function (s) { return '<a href="#' + s.id + '">' + s.n + ' ' + esc(s.label) + '</a>'; }).join('');
     var steps = { hybrid: ['Live shoot', 'AI worlds', 'AI compositing', 'Grade + edit'], vfx: ['Agency shoot', 'AI set design', 'Plate replacement', 'AI VFX'], generated: ['Script', 'AI cast + worlds', 'AI shots', 'Edit + sound'], dramas: ['Series bible', 'AI cast lock', 'AI episodes', 'Subtitles + sound'] };
-    function film(c, label, cls) {
-      return '<div class="film' + (cls || '') + '" data-src="' + c.video + '">' + filmInner(c, label);
+    function film(key, c, label, cls) {
+      return '<div class="film' + (cls || '') + '" data-key="' + esc(key) + '">' + filmInner(c, label);
     }
     F.sections.forEach(function (s) {
       var st = steps[s.id] || s.steps || [];
@@ -1165,7 +1192,7 @@
         var wide = '', tall = '';
         s.items.forEach(function (it) {
           var c = M.own(it.vid); if (!c) return;
-          var card = film(c, it.label, c.v ? ' v' : '') + '<h3>' + esc(it.title) + (it.tag ? '<em>' + esc(it.tag) + '</em>' : '') + '</h3>' + (it.caption ? '<p>' + esc(it.caption) + '</p>' : '') + (it.link ? '<p><a href="' + it.link + '" data-stop>Case study &#8599;</a></p>' : '') + '</div>';
+          var card = film(it.vid, c, it.label, c.v ? ' v' : '') + '<h3>' + esc(it.title) + (it.tag ? '<em>' + esc(it.tag) + '</em>' : '') + '</h3>' + (it.caption ? '<p>' + esc(it.caption) + '</p>' : '') + (it.link ? '<p><a href="' + it.link + '" data-stop>Case study &#8599;</a></p>' : '') + '</div>';
           if (c.v) tall += card; else wide += card;
         });
         if (wide) out += '<div class="fgrid three">' + wide + '</div>';

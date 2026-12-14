@@ -87,8 +87,6 @@
       4: [[me('p-2011'), 'square', '50% 55%']],        // Florence: a renaissance
       5: [[me('p-6044'), 'wide', '50% 50%']]           // a room where people do their best work
     },
-    // The first screen: two prints at its foot, on the right. [photo, shape, which part to keep]
-    first: [[me('p-2543'), 'wide', '50% 62%'], [me('p-7009'), 'tall', '50% 45%']],
     showreelVimeo: '1149425273',
     showreel: own('ai-prime-day'),
     // Ring icon art: a poster, or a glyph class (see .g-* in site.css)

@@ -205,18 +205,6 @@ section { position: relative; }
 .hh-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 26px; }
 .hh-acts .link-arrow { font-size: 15px; color: var(--ink); border-bottom: 1px solid currentColor; }
 @media (max-width: 640px) { .hero-head { min-height: 0; padding: 88px 0 56px; gap: 56px; } }
-/* two printed photographs at the foot of the first screen, on the right: a wide one and a tall one, overlapping a little */
-.hero-head { position: relative; }
-.hh-pics { position: absolute; right: 0; bottom: 64px; width: min(44vw, 560px); height: min(42vh, 380px); pointer-events: none; }
-.hh-pic { position: absolute; margin: 0; }
-.hh-pic .print { height: 100%; padding: 7px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.04), 0 18px 34px -14px rgba(0,0,0,.2); }
-.hh-pic img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
-.hh-wide { left: 0; bottom: 0; width: 62%; aspect-ratio: 16 / 10; rotate: -3deg; }
-.hh-tall { right: 0; bottom: 8%; width: 40%; aspect-ratio: 4 / 5; rotate: 4deg; z-index: 1; }
-html.motion .hh-pic { opacity: 0; translate: 0 26px; scale: .9; transition: opacity .6s var(--ease), translate .9s cubic-bezier(.34, 1.4, .64, 1), scale .9s cubic-bezier(.34, 1.4, .64, 1); transition-delay: calc(.35s + var(--i) * .14s); }
-html.motion.ready .hh-pic { opacity: 1; translate: 0 0; scale: 1; }
-@media (max-width: 900px) { .hh-pics { display: none; } }
-@media (max-height: 640px) { .hh-pics { display: none; } }
 .hero { position: relative; }
 .hero-pin { min-height: 100svh; padding: 100px 0 36px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 28px; }
 .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
@@ -375,14 +363,15 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 /* a film playing in place over its still (the dial, the ShopOS slideshow): it fades in once it is moving */
 video.inl { opacity: 0; transition: opacity .45s var(--ease); pointer-events: none; }
 video.inl.on { opacity: 1; }
-.dial-card.can-play { cursor: pointer; }
-/* the film's controls, like any video player's: over the foot of the picture, on hover (always on a touch screen, and while paused) */
-.dial-card > .vctl { inset: auto 0 0 0; width: auto; height: auto; z-index: 3; transform: none; object-fit: fill; opacity: 0; transition: opacity .25s var(--ease);
-  display: flex; flex-direction: column; gap: 2px; padding: 30px 10px 6px; color: #fff; text-align: left; cursor: default;
-  background: linear-gradient(transparent, rgba(0,0,0,.6)); }
-.dial-card:not(.can-play) > .vctl { display: none; }
-.dial-card.can-play:hover > .vctl, .dial-card.can-play:focus-within > .vctl, .dial-card.can-play.is-paused > .vctl { opacity: 1; }
-@media (hover: none) { .dial-card.can-play > .vctl { opacity: 1; } }
+/* The controls every film has while it plays in place (js: filmControls): over the foot of the picture, on hover; on a
+   touch screen a tap brings them up; they stay while the film is paused. The host is the box the picture is in. */
+.vhost { container-type: inline-size; }
+.vhost:not(.no-film) { cursor: pointer; }
+.vctl { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; flex-direction: column; gap: 2px; padding: 30px 10px 6px; color: #fff; text-align: left; cursor: default;
+  background: linear-gradient(transparent, rgba(0,0,0,.6)); opacity: 0; pointer-events: none; transition: opacity .25s var(--ease); }
+.vhost.no-film > .vctl { display: none; }
+.vhost.is-paused > .vctl, .vhost.ctl-on > .vctl, .vhost:focus-within > .vctl { opacity: 1; pointer-events: auto; }
+@media (hover: hover) { .vhost:hover > .vctl { opacity: 1; pointer-events: auto; } }
 .vc-bar { position: relative; height: 16px; margin: 0 4px; cursor: pointer; touch-action: none; }
 .vc-bar::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.32); }
 .vc-fill { position: absolute; left: 0; top: 6px; height: 4px; width: calc(var(--p, 0) * 100%); border-radius: 2px; background: #fff; }
@@ -390,12 +379,15 @@ video.inl.on { opacity: 1; }
 .vc-bar:hover .vc-fill::after, .vc-bar:focus-visible .vc-fill::after { scale: 1; }
 .vc-bar:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px; }
 .vc-row { display: flex; align-items: center; gap: 2px; }
-.vc-row button { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: #fff; transition: background .2s var(--ease); }
+.vc-row button { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: #fff; transition: background .2s var(--ease); }
 .vc-row button svg { width: 22px; height: 22px; display: block; pointer-events: none; }
 .vc-row button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 @media (hover: hover) { .vc-row button:hover { background: rgba(255,255,255,.2); } }
-.vc-time { margin-left: 6px; font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.vc-time { margin-left: 6px; font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: 0; white-space: nowrap; }
 .vc-full { margin-left: auto; }
+@container (max-width: 250px) { .vctl { padding: 24px 6px 4px; } .vc-time { display: none; } .vc-row button { width: 30px; height: 30px; } .vc-row button svg { width: 20px; height: 20px; } }
+/* in the dial card every child is a layer that fades in and out; its controls are not one of those */
+.dial-card > .vctl { inset: auto 0 0 0; width: auto; height: auto; transform: none; transition: opacity .25s var(--ease); }
 .dial-card .wordcard { display: grid; place-items: center; font-size: 34px; font-weight: 400; letter-spacing: -.035em; background: #fff; }
 .dial-stage small { display: block; margin-top: 26px; font-size: 15px; color: var(--muted); }
 .dial-line { font-size: 17px; line-height: 1.4; letter-spacing: -.01em; color: var(--ink); min-height: 24px; margin-top: 10px; }
@@ -534,13 +526,13 @@ video.inl.on { opacity: 1; }
 .film .media { position: relative; aspect-ratio: 16/9; border-radius: 20px; overflow: hidden; background: #111; }
 .film.v .media { aspect-ratio: 9/16; border-radius: 18px; }
 .film .media img, .film .media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.film .media video { opacity: 0; transition: opacity .3s; }
-.film:hover .media video.ready { opacity: 1; }
-.film.live .media video.ready { opacity: 1; }
 .film:focus-visible { outline: 2px solid var(--ink, #111); outline-offset: 4px; border-radius: 20px; }
 .pic img { display: block; width: 100%; height: auto; border-radius: 20px; background: var(--well); }
 .pic small { display: block; margin-top: 8px; font-size: 13px; color: var(--muted); }
-.film .play { position: absolute; left: 12px; bottom: 12px; font-family: var(--font-mono); font-size: 12px; color: #fff; background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-radius: 7px; padding: 4px 8px; }
+.film .play, .film .lbl { z-index: 2; }      /* over the film playing in place */
+.film .play { transition: opacity .25s var(--ease); position: absolute; left: 12px; bottom: 12px; font-family: var(--font-mono); font-size: 12px; color: #fff; background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-radius: 7px; padding: 4px 8px; }
+.vhost.is-paused > .play, .vhost.ctl-on > .play { opacity: 0; }
+@media (hover: hover) { .vhost:hover > .play { opacity: 0; } }
 .film .lbl { position: absolute; left: 12px; top: 12px; font-family: var(--font-mono); font-size: 12px; color: #111; background: rgba(255,255,255,.85); border-radius: 6px; padding: 3px 7px; }
 .film h3 { font-size: 15px; font-weight: 400; margin: 12px 0 0; }
 .film h3 em { font-style: normal; color: var(--muted); font-weight: 400; font-family: var(--font-mono); font-size: 12px; margin-left: 6px; }

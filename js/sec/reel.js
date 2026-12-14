@@ -98,6 +98,8 @@
           '<i class="rl-sight"></i>' +
         '</button>' +
         '<i class="rl-pawl"></i>' +
+        // the film in the viewer can be paused: a small button on its corner (the reel itself is one big button, so this sits beside it)
+        '<button type="button" class="rl-pp" data-rl-pp></button>' +
       '</div>' +
       '<span class="rl-sr" aria-live="polite" data-rl-live></span>' +
     '</div>';
@@ -160,7 +162,12 @@
       if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
       if (s.parentNode) s.parentNode.removeChild(s);
     }
-    function wantVideo() { return !reduce && shown && seenView && !d.hidden && !playerOpen(); }
+    var ppBtn = root.querySelector('[data-rl-pp]'), held = false;                 // held: the visitor has paused the film in the viewer
+    var PP = { play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>', pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>' };
+    function ppShow() { ppBtn.innerHTML = held ? PP.play : PP.pause; ppBtn.setAttribute('aria-label', held ? 'Play the film in the viewer' : 'Pause the film in the viewer'); }
+    ppBtn.addEventListener('click', function () { held = !held; ppShow(); if (held) stopVideo(); else { lastAdv = performance.now(); startVideo(); } });
+    ppBtn.hidden = !!reduce; ppShow();
+    function wantVideo() { return !reduce && shown && seenView && !held && !d.hidden && !playerOpen(); }
     function startVideo() {
       clearTimeout(vidTimer);
       if (!shot || !wantVideo()) return;
@@ -191,6 +198,7 @@
       k = mod(k, N);
       if (k === sel) return;
       sel = k;
+      if (held) { held = false; ppShow(); }                // a new film starts playing
       var t = titleOf(clips[k]);
       numEls.forEach(function (n, j) { n.classList.toggle('on', j === k); });
       disc.setAttribute('aria-label', 'Reel of films. In the viewer: film ' + (k + 1) + ' of ' + N + (t ? ', ' + t : '') + '. The arrow keys turn the reel, Enter plays this film with sound.');
@@ -275,7 +283,7 @@
         paint(); notches(now);
       } else {
         setMoving(false); show(true);
-        if (!reduce && seen1 && !hover && !d.hidden && now > holdUntil && now - lastAdv > EVERY && !playerOpen() && !keyFocus()) { lastAdv = now; autoCount++; goTo(idx + 1, true); }   // once round by itself, then it is the visitor's
+        if (!reduce && seen1 && !hover && !d.hidden && now > holdUntil && now - lastAdv > EVERY && !held && !playerOpen() && !keyFocus()) { lastAdv = now; autoCount++; goTo(idx + 1, true); }   // once round by itself, then it is the visitor's
       }
     });
 
