@@ -24,6 +24,7 @@
   function inOut(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function outExpo(t) { return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); }
   function outBack(t) { var c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }
+  function outSoft(t) { var c = .9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }   // the same, with only a hint of overshoot
 
   var VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   var FS = [
@@ -928,6 +929,8 @@
       ting: function () { var c = live(); if (!c) return; var t = c.currentTime; [[2860, .07, .22], [4150, .045, .14], [6240, .025, .08]].forEach(function (p) { tone(c, 'sine', p[0], env(c, p[1], .001, p[2], t), t, p[2] + .02); }); hiss(c, 'highpass', 5000, .7, env(c, .05, .001, .015, t), t, .02); },
       // a dry tick for hovers and dial notches
       tick: function () { var c = live(); if (!c) return; var t = c.currentTime; tone(c, 'sine', 1760, env(c, .05, .002, .05, t), t, .06, 2200); hiss(c, 'bandpass', 4200, 1.2, env(c, .04, .001, .012, t), t, .015); },
+      // a firmer click with a little weight under it (a paragraph of the journey locking into place)
+      tock: function () { var c = live(); if (!c) return; var t = c.currentTime; tone(c, 'sine', 1320, env(c, .1, .002, .06, t), t, .07, 1760); tone(c, 'sine', 190, env(c, .2, .003, .07, t), t, .09, 110); hiss(c, 'bandpass', 3400, 1.2, env(c, .09, .001, .016, t), t, .02); },
       // Cue's voice: a short warbled syllable, pitch varied per word so lines sound like chatter
       word: function () {
         var c = live(); if (!c) return; var t = c.currentTime, len = .09 + Math.random() * .05;
@@ -982,18 +985,21 @@
     // Browsers keep a page quiet until the visitor has touched it. When that happens the line shows as text, a small
     // "tap to hear Cue" pill appears, and the first tap or key anywhere unlocks the voice and says the line again.
     var waiting = false, EVS = ['pointerdown', 'keydown', 'touchend'];
+    var pillT = 0, pillScroll = null;
     function held() {
-      if (waiting) return; waiting = true;
+      if (!waiting) { waiting = true; EVS.forEach(function (ev) { addEventListener(ev, unlock, true); }); }
+      // The pill is an offer, not a fixture: it goes after a while or once the visitor has scrolled on (a tap still
+      // unlocks the voice), and it comes back with the next line the browser holds back, so the quiet is never a mystery.
       document.documentElement.classList.add('voice-held');
-      EVS.forEach(function (ev) { addEventListener(ev, unlock, true); });
-      // the pill is an offer, not a fixture: it goes after a while or once the visitor has scrolled on (a tap still unlocks the voice)
-      var y0 = scrollY, hide = function () { document.documentElement.classList.remove('voice-held'); removeEventListener('scroll', onScroll); };
-      function onScroll() { if (Math.abs(scrollY - y0) > 500) hide(); }
-      addEventListener('scroll', onScroll, { passive: true }); setTimeout(hide, 9000);
+      clearTimeout(pillT); if (pillScroll) removeEventListener('scroll', pillScroll);
+      var y0 = scrollY, hide = function () { document.documentElement.classList.remove('voice-held'); removeEventListener('scroll', pillScroll); clearTimeout(pillT); };
+      pillScroll = function () { if (Math.abs(scrollY - y0) > 500) hide(); };
+      addEventListener('scroll', pillScroll, { passive: true }); pillT = setTimeout(hide, 9000);
     }
     function unlock() {
       if (!waiting) return; waiting = false;
       EVS.forEach(function (ev) { removeEventListener(ev, unlock, true); });
+      clearTimeout(pillT); if (pillScroll) removeEventListener('scroll', pillScroll);
       document.documentElement.classList.remove('voice-held');
       Sound.unlock();
       // play the audio element once, silently, inside the tap: Safari only lets an element play after that
@@ -1047,6 +1053,8 @@
     if (heard(line)) { showAll(say); return; }
     heard(line, true); sayLine(say);
   }
+  // A reload is a fresh start: everything is said again. Going to another page and back in the same sitting is not.
+  try { var navs = performance.getEntriesByType && performance.getEntriesByType('navigation'); if (navs && navs[0] && navs[0].type === 'reload') sessionStorage.removeItem('cue-said'); } catch (e) {}
   function heard(line, mark) {
     try {
       var a = JSON.parse(sessionStorage.getItem('cue-said') || '[]');
@@ -1208,10 +1216,12 @@
     if (spin) {
       var sp = Math.min(1, (now - spin.t0) / (spin.swap ? SWAP_MS : SPIN_MS));
       if (!spin.swap) { yaw += inOut(sp) * 2 * Math.PI; pitch += Math.sin(Math.PI * sp) * -.18; }
-      if (sp < .5) wearS = 1 - inOut(Math.min(1, sp / .42));
+      if (sp < .5) wearS = 1 - inOut(Math.min(1, sp / .46));
       else {
-        if (outfit !== spin.to) { outfit = spin.to; spin.then(); }
-        wearS = outBack(Math.min(1, (sp - .5) / .5));
+        // a swap on arriving somewhere goes straight to the latest outfit asked for, not through each one on the way
+        var spTo = spin.swap && wantWear != null ? wantWear : spin.to;
+        if (!spin.done) { spin.done = true; if (outfit !== spTo) { outfit = spTo; spin.then(); } }
+        wearS = spin.swap ? outSoft(Math.min(1, (sp - .5) / .5)) : outBack(Math.min(1, (sp - .5) / .5));
       }
       if (sp >= 1) { spin = null; wearS = 1; if (wantWear != null && wantWear !== outfit) don(wantWear); }
     }
@@ -1248,7 +1258,7 @@
   }
 
   /* ---------- Outfits: click Cue and it turns right round in 3D into the next one, then says a line about it ---------- */
-  var SPIN_MS = 1250, SWAP_MS = 520, OUTFITS = (window.CONTENT && window.CONTENT.buddy.outfits) || [];
+  var SPIN_MS = 1250, SWAP_MS = 860, OUTFITS = (window.CONTENT && window.CONTENT.buddy.outfits) || [];
   var WEAR_ID = { none: 0, phones: 1, beret: 2, headset: 3, hardhat: 4, goggles: 5, gradcap: 6 };
   var wantWear = null;
   function don(id) {
@@ -1256,7 +1266,8 @@
     wantWear = id;
     if (spin || id === outfit) return;
     if (reduce) { outfit = id; return; }
-    spin = { t0: performance.now(), to: id, then: function () {}, swap: true };        // arriving at a seat: a quick swap, the face stays on you
+    spin = { t0: performance.now(), to: id, then: function () {}, swap: true };        // arriving at a seat: an unhurried swap, the face stays on you
+    if (outfit === 'none') spin.t0 -= SWAP_MS * .5;                                   // nothing to take off: the new one starts growing at once
   }
   function poke() {
     if (spin || !active || !OUTFITS.length) return;
@@ -1278,8 +1289,7 @@
   // Cue's looks: a shape (orb or ghost) and a fill. The first four have the drawn face: a dark heart inside a slowly
   // turning ring of colour (Aura, and a quieter blue one), and a glass bubble (dark, and a pale pearl with ink eyes).
   var LOOKSETS = [
-    { id: 'aura', label: 'Aura', form: 0, skin: 4, v: 0, face: 'aura' },
-    { id: 'bubble', label: 'Bubble', form: 0, skin: 5, v: 0, face: 'bubble', ink: [1, .985, .93] }
+    { id: 'aura', label: 'Aura', form: 0, skin: 4, v: 0, face: 'aura' }      // the one look on offer (a second, 'bubble', was tried and shelved: skin 5, face 'bubble')
   ], styleId = '';
   function style(id, keep) {
     var s = LOOKSETS.filter(function (x) { return x.id === id; })[0] || LOOKSETS[0];

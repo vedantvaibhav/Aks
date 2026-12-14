@@ -183,4 +183,18 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
 .ab-tag { padding: 9px 9px 14px; gap: 10px; background: #fff; border-radius: 4px; }
 .ab-face { display: block; width: 100%; aspect-ratio: 1; border-radius: 2px; background: var(--well); overflow: hidden; }
 .ab-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ab-doodle { display: block; width: 100%; height: 100%; }
+.ab-doodle > g { transform-box: fill-box; transform-origin: 50% 50%; scale: .8; transition: rotate .5s cubic-bezier(.3, 1.6, .5, 1), scale .5s cubic-bezier(.3, 1.6, .5, 1); }
+@media (hover: hover) { .ab-tag:hover .ab-doodle > g { rotate: -8deg; scale: .88; } .ab-tag:nth-child(even):hover .ab-doodle > g { rotate: 8deg; } }
 .ab-sheet { margin-top: calc(-44 * var(--u)); }      /* the room the sheet's top edge and label used to take */
+
+/* ---------- How I work: four principles, a photograph over each ---------- */
+.ab-how { margin-top: 96px; text-align: center; }
+.ab-hgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; text-align: left; }
+.ab-hcard { display: flex; flex-direction: column; gap: 10px; }
+.ab-himg { display: block; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; background: var(--well); margin-bottom: 6px; }
+.ab-himg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ab-hcard h4 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 500; letter-spacing: -.01em; color: var(--ink); }
+.ab-hcard p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+@media (max-width: 1000px) { .ab-hgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; } }
+@media (max-width: 560px) { .ab-how { margin-top: 72px; } .ab-hgrid { grid-template-columns: 1fr; gap: 28px; } }

@@ -9,8 +9,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%239a9a9f%27/%3E%3Cstop offset=%271%27 stop-color=%27%23222%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2729%27 fill=%27url(%23g)%27/%3E%3Ccircle cx=%2723%27 cy=%2730%27 r=%274%27 fill=%27%23111%27/%3E%3Ccircle cx=%2741%27 cy=%2730%27 r=%274%27 fill=%27%23111%27/%3E%3C/svg%3E">
 <title>Van Heusen: One brand. Thousands of local stories. | Imagined by Akshaan</title>
 <meta name="theme-color" content="#ffffff">
-<link rel="stylesheet" href="../css/site.css?v=1214t">
-<link rel="stylesheet" href="../css/pages.css?v=1214t">
+<link rel="stylesheet" href="../css/site.css?v=1215d">
+<link rel="stylesheet" href="../css/pages.css?v=1215d">
 </head>
 <body data-page="sub" data-root="../">
 
@@ -27,7 +27,7 @@
 <h1>One brand.<br/>Thousands of local stories.</h1>
 <p class="lead">How an AI-first festive campaign turned personalised films and voice conversations into a retailer engagement system.</p><div class="seat" data-look="smug"><div class="seat-slot"></div>
 <p class="seat-say">Personalisation is a beautiful idea until you have twelve thousand people to make feel special.</p></div>
-<div class="cs-meta"><div><small>CLIENT</small><b>Van Heusen Innerwear</b></div><div><small>MY ROLE</small><b>Creative Technologist · Account Manager</b></div><div><small>CAMPAIGN</small><b>Onam · Durga Puja · Diwali 2026</b></div></div><div class="placeholder"><span aria-hidden="true">+</span><small>HERO FILM / approved festive campaign video: pending upload</small></div>
+<div class="cs-meta"><div><small>CLIENT</small><b>Van Heusen Innerwear</b></div><div><small>MY ROLE</small><b>Creative Technologist · Account Manager</b></div><div><small>CAMPAIGN</small><b>Onam · Durga Puja · Diwali 2026</b></div></div><div data-title="Van Heusen" data-vid="ai-vh"></div>
 <div class="cs-nav"><a href="#s1">Overview</a><a href="#s2">Challenge</a><a href="#s3">Approach</a><a href="#s4">Execution</a><a href="#technical">Technical architecture</a><a href="#s5">Impact</a><a href="#s6">Learnings</a><a href="#s7">My role</a></div></section>
 <section class="cs-section" id="s1"><div class="eyebrow">01 / CASE STUDY</div>
 <h2>The project at a glance.</h2>
@@ -37,7 +37,7 @@
 <div class="cs-card"><strong>17,241</strong><small>Calls including retries</small></div></div></section>
 <section class="cs-section" id="s2"><div class="eyebrow">02 / CASE STUDY</div>
 <h2>Make a national brand feel local.</h2>
-<p>The strategic challenge was relevance at scale: celebrate regional festivals while making each retailer feel individually recognised. The creative opportunity was to turn retailers into participants rather than just recipients.</p><div class="placeholder"><span aria-hidden="true">+</span><small>Client brief / regional creative references: insert approved material</small></div></section>
+<p>The strategic challenge was relevance at scale: celebrate regional festivals while making each retailer feel individually recognised. The creative opportunity was to turn retailers into participants rather than just recipients.</p></section>
 <section class="cs-section" id="s3"><div class="eyebrow">03 / CASE STUDY</div>
 <h2>A film for every shop.</h2>
 <p>The Van Heusen team originated the idea. The approach connected customised festive storytelling, WhatsApp distribution and personal AI follow-up.</p>
@@ -45,11 +45,12 @@
 <p class="seat-say">We made thousands of films and then called people to discuss them. Apparently, even artificial intelligence needs validation.</p></div></section>
 <section class="cs-section" id="s4"><div class="eyebrow">04 / CASE STUDY</div>
 <h2>From three films to thousands of versions.</h2>
-<div class="cs-grid"><div><div class="placeholder"><span aria-hidden="true">+</span><small>Onam / approved video pending</small></div>
-<h3>Onam</h3><small>Malayalam · 836 films</small></div><div><div class="placeholder"><span aria-hidden="true">+</span><small>Durga Puja / approved video pending</small></div>
-<h3>Durga Puja</h3><small>Bengali · 344 films</small></div><div><div class="placeholder"><span aria-hidden="true">+</span><small>Diwali / approved video pending</small></div>
+<div class="cs-grid"><div>
+<h3>Onam</h3><small>Malayalam · 836 films</small></div><div>
+<h3>Durga Puja</h3><small>Bengali · 344 films</small></div><div>
 <h3>Diwali</h3><small>Hindi · 11,296 films</small></div></div>
-<p class="cs-note">Production records: festival breakdown. Video slots are placeholders, not playable media.</p></section>
+<div class="film-pair"><div data-vid="sp-van-heusen-diwali" data-title="Diwali" data-tag="Festive film"></div></div>
+</section>
 <section class="cs-section" id="technical"><div class="eyebrow">04B / TECHNICAL DEEP DIVE</div><div class="seat" data-look="skeptic"><div class="seat-slot"></div>
 <p class="seat-say">The philosophical question was individuality. The practical answer involved Python.</p></div>
 <h2>We didn't just make films. We built a production system.</h2>
@@ -85,19 +86,19 @@ for retailer in retailer_records:
     voice = personalised_voice_asset(retailer)
     film = assemble_video(master, banner, voice)
     export(film, retailer.id)</div>
-<p class="cs-note">Illustrates the functional pattern only; original scripts and actual media operations are awaiting upload.</p></details>
+</details>
 <details class="tech-details"><summary>02 / Banner and audio personalisation</summary>
-<div class="tech-assets"><div class="placeholder"><span aria-hidden="true">+</span>Original banner workflow screenshot</div><div class="placeholder"><span aria-hidden="true">+</span>Retailer banner variants / before–after</div><div class="placeholder"><span aria-hidden="true">+</span>ElevenLabs / HeyGen voice workflow</div><div class="placeholder"><span aria-hidden="true">+</span>Approved audio sample and name variations</div></div>
+
 <p>Reusable visual assets and synthesised retailer-name audio decouple creative development from per-retailer customisation. Language-specific pronunciation, audio alignment and layout consistency are important evaluation dimensions; actual validation methods to be confirmed.</p></details>
 <details class="tech-details"><summary>03 / AI calling and feedback loop</summary>
 <div class="tech-map">
 <div class="tech-node"><b>Retailer outreach</b>AI voice agent calls retailer</div>
 <div class="tech-node"><b>Conversation</b>Delivery feedback and retailer responses</div>
 <div class="tech-node"><b>Campaign intelligence</b>Feedback themes and sales follow-up opportunities</div></div>
-<p>The calling programme recorded 17,241 attempts including retries and 41.3 hours of retailer conversations. Telephony provider, dialogue orchestration, retry policy and transcript processing are not specified here.</p><div class="placeholder"><span aria-hidden="true">+</span>Approved anonymised call recording / dialogue flow</div></details>
+<p>The calling programme recorded 17,241 attempts including retries and 41.3 hours of retailer conversations. Telephony provider, dialogue orchestration, retry policy and transcript processing are not specified here.</p></details>
 <details class="tech-details"><summary>04 / Engineering controls &amp; evidence</summary>
 <p>Technical review checklist for the portfolio: data validation and deduplication; banner overflow and safe zones; pronunciation and voice authorisation; audio/video synchronisation; output-to-retailer mapping; failed-job recovery; final quality checks; consent and opt-out handling for outreach. These are recommended controls to document, not claims that every control was implemented.</p>
-<div class="tech-assets"><div class="placeholder"><span aria-hidden="true">+</span>Python scripts / render logs</div><div class="placeholder"><span aria-hidden="true">+</span>Actual workflow graph / job execution evidence</div></div></details></section>
+</details></section>
 <section class="cs-section" id="s5"><div class="eyebrow">05 / CASE STUDY</div>
 <h2>The impact.</h2>
 <div class="cs-grid">
@@ -138,10 +139,10 @@ for retailer in retailer_records:
   <span class="npx">AK. / Imagined by Akshaan</span>
 </footer>
 
-<script src="../content.js?v=1214t"></script>
-<script src="../media.js?v=1214t"></script>
-<script src="../voice/manifest.js?v=1214t"></script>
-<script src="../js/cue.js?v=1214t"></script>
-<script src="../js/app.js?v=1214t"></script>
+<script src="../content.js?v=1215d"></script>
+<script src="../media.js?v=1215d"></script>
+<script src="../voice/manifest.js?v=1215d"></script>
+<script src="../js/cue.js?v=1215d"></script>
+<script src="../js/app.js?v=1215d"></script>
 </body>
 </html>

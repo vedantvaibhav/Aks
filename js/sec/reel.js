@@ -29,12 +29,12 @@
     var films = M.films || {}, keys = Object.keys(films), titles = {};
     ((C.films || {}).sections || []).forEach(function (s) { (s.items || []).forEach(function (it) { if (it && it.id) titles[it.id] = it.title || ''; }); });
     function keyOf(c) { for (var i = 0; i < keys.length; i++) { var f = films[keys[i]] || {}; if (f.final === c || f.bts === c || (f.eps || []).indexOf(c) > -1) return keys[i]; } return ''; }
-    function isEp(c) { var f = films[keyOf(c)]; return !!(f && (f.eps || []).indexOf(c) > -1); }
+    function isEp(c) { if (c && c.key) return !!c.v; var f = films[keyOf(c)]; return !!(f && (f.eps || []).indexOf(c) > -1); }
     var clips = [];
     (api.pool || []).forEach(function (c) { if (srcOf(c) && c.poster && clips.indexOf(c) < 0) clips.push(c); });
     // how many films that is: by title where the films page names them, so two episodes of one series count once
     var seen = {}, nFilms = 0;
-    clips.forEach(function (c) { var k = keyOf(c) || srcOf(c); if (!seen[k]) { seen[k] = 1; nFilms++; } });
+    clips.forEach(function (c) { var k = (c && c.key) || keyOf(c) || srcOf(c); if (!seen[k]) { seen[k] = 1; nFilms++; } });
     var N = clips.length >= 14 ? 14 : 12, real = clips.length;
     clips = clips.slice(0, N);
     // fewer films than windows: first another episode of each series already here (its latest, then the one before),
@@ -98,6 +98,8 @@
           '<i class="rl-sight"></i>' +
         '</button>' +
         '<i class="rl-pawl"></i>' +
+        // the film in the viewer can be paused: a small button on its corner (the reel itself is one big button, so this sits beside it)
+        '<button type="button" class="rl-pp" data-rl-pp></button>' +
       '</div>' +
       '<span class="rl-sr" aria-live="polite" data-rl-live></span>' +
     '</div>';
@@ -151,7 +153,7 @@
       }
     }
     function playerOpen() { return !!(player && player.classList.contains('open')); }
-    function titleOf(c) { return titles[keyOf(c)] || ''; }
+    function titleOf(c) { return (c && c.title) || titles[keyOf(c)] || ''; }
 
     /* ---- the film in the viewer: its still while the reel turns; once the reel has stopped there, the film itself, muted, in its own window ---- */
     function dropShot(s) {
@@ -160,7 +162,11 @@
       if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
       if (s.parentNode) s.parentNode.removeChild(s);
     }
-    function wantVideo() { return !reduce && shown && seenView && !d.hidden && !playerOpen(); }
+    var ppBtn = root.querySelector('[data-rl-pp]'), held = false;                 // held: the visitor has paused the film in the viewer
+    function ppShow() { ppBtn.innerHTML = api.icon(held ? 'play' : 'pause'); ppBtn.setAttribute('aria-label', held ? 'Play the film in the viewer' : 'Pause the film in the viewer'); }
+    ppBtn.addEventListener('click', function () { held = !held; ppShow(); if (held) stopVideo(); else { lastAdv = performance.now(); startVideo(); } });
+    ppBtn.hidden = !!reduce; ppShow();
+    function wantVideo() { return !reduce && shown && seenView && !held && !d.hidden && !playerOpen(); }
     function startVideo() {
       clearTimeout(vidTimer);
       if (!shot || !wantVideo()) return;
@@ -169,7 +175,7 @@
         v = d.createElement('video');
         v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'none'; v.setAttribute('loop', ''); v.tabIndex = -1; v.setAttribute('aria-hidden', 'true');
         v.addEventListener('playing', function () { v.classList.add('on'); });
-        v.src = srcOf(c); if (c.zoom) v.style.scale = c.zoom;
+        v.src = c.preview || srcOf(c); if (c.zoom) v.style.scale = c.zoom;      // the short silent preview loops here; a click plays the whole film
         s.appendChild(v);
       }
       var p = v.play(); if (p && p.catch) p.catch(function () {});
@@ -191,6 +197,7 @@
       k = mod(k, N);
       if (k === sel) return;
       sel = k;
+      if (held) { held = false; ppShow(); }                // a new film starts playing
       var t = titleOf(clips[k]);
       numEls.forEach(function (n, j) { n.classList.toggle('on', j === k); });
       disc.setAttribute('aria-label', 'Reel of films. In the viewer: film ' + (k + 1) + ' of ' + N + (t ? ', ' + t : '') + '. The arrow keys turn the reel, Enter plays this film with sound.');
@@ -275,7 +282,7 @@
         paint(); notches(now);
       } else {
         setMoving(false); show(true);
-        if (!reduce && seen1 && !hover && !d.hidden && now > holdUntil && now - lastAdv > EVERY && !playerOpen() && !keyFocus()) { lastAdv = now; autoCount++; goTo(idx + 1, true); }   // once round by itself, then it is the visitor's
+        if (!reduce && seen1 && !hover && !d.hidden && now > holdUntil && now - lastAdv > EVERY && !held && !playerOpen() && !keyFocus()) { lastAdv = now; autoCount++; goTo(idx + 1, true); }   // once round by itself, then it is the visitor's
       }
     });
 

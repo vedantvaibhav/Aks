@@ -59,6 +59,10 @@ def keep_pulling():
             warned = ''
             if after != before:
                 print('  Updated to: ' + git('log', '--oneline', '-1').stdout.strip())
+                if git('diff', '--quiet', before, after, '--', 'tools/preview.py').returncode:
+                    print('  The preview itself changed, so it is restarting.')
+                    args = [a for a in sys.argv if a != '--no-open'] + ['--no-open']
+                    os.execv(sys.executable, [sys.executable] + args)
         else:
             problem = (result.stderr.strip().splitlines() or ['unknown error'])[-1]
             if problem != warned:
@@ -105,7 +109,59 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.page(path)
         if not os.path.exists(path) and os.path.isfile(os.path.join(ROOT, '404.html')):
             return self.page(os.path.join(ROOT, '404.html'), 404)
+        if os.path.isfile(path):
+            return self.file(path)
         super().do_GET()
+
+    def file(self, path):
+        """Serve a file, or the part of it the browser asks for. Safari plays a video only
+        when the server answers these partial (Range) requests."""
+        size = os.path.getsize(path)
+        start, end, status = 0, size - 1, 200
+        asked = self.headers.get('Range', '')
+        if asked.startswith('bytes=') and ',' not in asked and size:
+            a, _, b = asked[6:].strip().partition('-')
+            try:
+                if a:
+                    start, end = int(a), (min(int(b), size - 1) if b else size - 1)
+                elif b:
+                    start = max(size - int(b), 0)
+                status = 206
+            except ValueError:
+                pass
+            if status == 206 and start > end:
+                self.send_response(416)
+                self.send_header('Content-Range', 'bytes */%d' % size)
+                self.send_header('Content-Length', '0')
+                self.end_headers()
+                return
+        self.send_response(status)
+        self.send_header('Content-Type', self.guess_type(path))
+        self.send_header('Accept-Ranges', 'bytes')
+        self.send_header('Content-Length', str(end - start + 1))
+        if status == 206:
+            self.send_header('Content-Range', 'bytes %d-%d/%d' % (start, end, size))
+        self.end_headers()
+        if self.command == 'HEAD':
+            return
+        with open(path, 'rb') as f:
+            f.seek(start)
+            left = end - start + 1
+            try:
+                while left > 0:
+                    chunk = f.read(min(left, 1 << 16))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    left -= len(chunk)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+    def do_HEAD(self):
+        path = self.translate_path(self.path)
+        if os.path.isfile(path) and not path.endswith('.html'):
+            return self.file(path)
+        super().do_HEAD()
 
 
 def free_port(port):

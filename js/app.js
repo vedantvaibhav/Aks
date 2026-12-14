@@ -19,6 +19,152 @@
     });
   }
   function progress(el) { var r = el.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight), 0, 1); }
+  function safePlay(v) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }      // a refused or interrupted play() is not an error here
+  /* A film playing silently in place, over its poster, from the moment its still was taken.
+     playIn(holder, clip) starts it (once the picture is moving it fades in); stopIn(holder) takes it away again. */
+  function playIn(holder, c) {
+    if (reduce || !holder || !c || !c.video) return null;
+    var v = $('video.inl', holder);
+    if (!v) {
+      v = d.createElement('video'); v.className = 'inl';
+      v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('loop', '');
+      v.preload = 'metadata'; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true');
+      v.addEventListener('playing', function () { v.classList.add('on'); }, { once: true });
+      v.src = c.video + (c.at ? '#t=' + c.at : ''); if (c.zoom) v.style.scale = c.zoom;
+      holder.appendChild(v);
+    }
+    safePlay(v);
+    return v;
+  }
+  function stopIn(holder, keep) {
+    var v = holder && $('video.inl', holder); if (!v) return;
+    try { v.pause(); if (!keep) { v.removeAttribute('src'); v.load(); holder.removeChild(v); } } catch (e) {}
+  }
+  function goFull(vid) {                                 // the browser's own full screen, for a <video>
+    var go = vid.requestFullscreen || vid.webkitRequestFullscreen || vid.webkitEnterFullscreen;
+    if (go) { try { var r = go.call(vid); if (r && r.catch) r.catch(function () {}); } catch (err) {} }
+  }
+  /* The film player, one for the whole site: a film over the darkened page with the browser's own controls (timeline,
+     sound, full screen), a Full screen button and Close. openPlayer(url, { poster, from, at, full }): `from` gets the
+     focus back on closing, `at` is where to start (seconds), `full` goes straight to full screen. Films playing in
+     place wait while it is open; afterPlayer holds what each part of the page does once it closes. */
+  var filmPlayer = null, filmPv = null, playerBack = null, afterPlayer = [];
+  function playerOpen() { return !!(filmPlayer && filmPlayer.classList.contains('open')); }
+  function openPlayer(src, o) {
+    o = o || {};
+    if (!filmPlayer) {
+      filmPlayer = $('[data-player]');
+      if (!filmPlayer) {
+        filmPlayer = d.createElement('div'); filmPlayer.className = 'player'; filmPlayer.setAttribute('data-player', '');
+        filmPlayer.setAttribute('role', 'dialog'); filmPlayer.setAttribute('aria-label', 'Film player');
+        filmPlayer.innerHTML = '<button>Close &times;</button><video controls playsinline></video>'; d.body.appendChild(filmPlayer);
+      }
+      filmPv = $('video', filmPlayer);
+      var fs = d.createElement('button'); fs.type = 'button'; fs.className = 'player-fs'; fs.textContent = 'Full screen';
+      fs.addEventListener('click', function () { goFull(filmPv); });
+      filmPlayer.insertBefore(fs, filmPv);
+      $('button', filmPlayer).addEventListener('click', closePlayer);
+      filmPlayer.addEventListener('click', function (e) { if (e.target === filmPlayer) closePlayer(); });
+      addEventListener('keydown', function (e) { if (e.key === 'Escape' && playerOpen()) closePlayer(); });
+    }
+    playerBack = o.from || null;
+    $$('video.inl').forEach(function (v) { v.pause(); v.muted = true; });
+    filmPv.src = src + (o.at > 1 ? '#t=' + o.at.toFixed(1) : '');
+    if (o.poster) filmPv.poster = o.poster; else filmPv.removeAttribute('poster');
+    filmPlayer.classList.add('open');
+    var mn = $('main'); if (mn) mn.inert = true;
+    filmPv.muted = false; safePlay(filmPv);
+    $('button', filmPlayer).focus();
+    if (o.full) goFull(filmPv);
+  }
+  function closePlayer() {
+    if (d.fullscreenElement && d.exitFullscreen) d.exitFullscreen();
+    filmPv.pause(); filmPv.removeAttribute('src'); filmPv.load(); filmPlayer.classList.remove('open');
+    var mn = $('main'); if (mn) mn.inert = false;
+    if (playerBack && playerBack.focus) playerBack.focus();
+    afterPlayer.forEach(function (fn) { fn(); });
+  }
+  /* The controls every film has while it plays in place (the dial, the ShopOS slideshow, every film card): play or
+     pause, sound, the time, a timeline to drag, and full screen. They lie over the foot of the picture and show on
+     hover; on a touch screen a tap brings them up for a few seconds; they stay while the film is paused. A click on
+     the picture itself plays or pauses it.
+       host  the box the picture is in
+       o.clip()    its film (media.js), or null for a still
+       o.start()   start it playing (Play pressed before anything has loaded)
+       o.video()   the <video> playing in it now, if not simply the one playIn put in the host
+     Returns { held, ok(onScreen), bind(video), sync(), reset(), open(full) }. `held` is true while the visitor has paused
+     it; ok() is the one rule for "may it play by itself now": on screen, tab showing, not paused by the visitor, and
+     the player shut. */
+  var VICO = {
+    play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>',
+    pause: '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/>',
+    mute: '<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    sound: '<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    full: '<path d="M5 10V5h5M19 10V5h-5M5 14v5h5M19 14v5h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  function vico(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + VICO[k] + '</svg>'; }
+  function clock(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+  var touchOnly = matchMedia('(hover: none)').matches;
+  function filmControls(host, o) {
+    var ctl = d.createElement('div'); ctl.className = 'vctl';
+    ctl.innerHTML = '<div class="vc-bar" role="slider" tabindex="0" aria-label="Timeline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="vc-fill"></i></div>' +
+      '<div class="vc-row"><button type="button" class="vc-play"></button><button type="button" class="vc-mute"></button><span class="vc-time"></span>' +
+      '<button type="button" class="vc-full" aria-label="Full screen">' + vico('full') + '</button></div>';
+    host.classList.add('vhost'); host.appendChild(ctl);
+    var bar = ctl.firstChild, playB = $('.vc-play', ctl), muteB = $('.vc-mute', ctl), timeEl = $('.vc-time', ctl), seeking = false, wakeT = 0;
+    var video = o.video || function () { return $('video.inl', host); };
+    var me = { held: false, bind: bind, sync: sync, open: open, reset: function () { me.held = false; sync(); },
+      ok: function (onScreen) { return !!onScreen && !d.hidden && !me.held && !playerOpen(); } };
+    // an icon is redrawn only when it changes: a button redrawn under the pointer would swallow the click
+    function face(btn, key, label) { if (btn.dataset.s !== key) { btn.dataset.s = key; btn.innerHTML = vico(key); btn.setAttribute('aria-label', label); } }
+    function sync() {
+      var v = video(), c = o.clip(), dur = v && isFinite(v.duration) && v.duration ? v.duration : 0, t = v ? v.currentTime : 0;
+      host.classList.toggle('no-film', !c); host.classList.toggle('is-paused', !!c && me.held);
+      if (!v || v.paused) face(playB, 'play', 'Play'); else face(playB, 'pause', 'Pause');
+      if (!v || v.muted) face(muteB, 'mute', 'Turn the sound on'); else face(muteB, 'sound', 'Turn the sound off');
+      bar.style.setProperty('--p', dur ? (t / dur).toFixed(4) : 0); bar.setAttribute('aria-valuenow', dur ? Math.round(t / dur * 100) : 0);
+      var words = clock(t) + ' / ' + (c && c.dur ? c.dur : clock(dur)); if (timeEl.textContent !== words) timeEl.textContent = words;
+    }
+    // the time moves several times a second: it is only worth drawing while the controls can be seen
+    function tick() { if (host.matches(':hover, :focus-within, .is-paused, .ctl-on')) sync(); }
+    function bind(v) {
+      if (v && !v._ctl) { v._ctl = 1; v.addEventListener('timeupdate', tick); ['play', 'pause', 'playing', 'loadedmetadata', 'volumechange'].forEach(function (ev) { v.addEventListener(ev, sync); }); }
+      sync();
+    }
+    host.addEventListener('pointerenter', sync); host.addEventListener('focusin', sync);
+    // the film player, from where the picture had got to, with the sound on (and straight to full screen if asked)
+    function open(full) { var c = o.clip(), v = video(); if (c) openPlayer(c.video, { poster: c.poster, from: full ? playB : null, at: v ? v.currentTime : 0, full: full }); }
+    function toggle() {
+      var v = video();
+      if (!v) { me.held = false; o.start(); }
+      else if (v.paused) { me.held = false; safePlay(v); }
+      else { me.held = true; v.pause(); }
+      sync();
+    }
+    function wake() { host.classList.add('ctl-on'); clearTimeout(wakeT); wakeT = setTimeout(function () { host.classList.remove('ctl-on'); }, 3500); }
+    function seek(e) {
+      var v = video(); if (!v || !isFinite(v.duration) || !v.duration) return;
+      var r = bar.getBoundingClientRect(); v.currentTime = clamp((e.clientX - r.left) / r.width, 0, 1) * v.duration; sync();
+    }
+    bar.addEventListener('pointerdown', function (e) { seeking = true; try { bar.setPointerCapture(e.pointerId); } catch (err) {} seek(e); e.preventDefault(); });
+    bar.addEventListener('pointermove', function (e) { if (seeking) seek(e); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { bar.addEventListener(ev, function () { seeking = false; }); });
+    bar.addEventListener('keydown', function (e) {
+      var v = video(); if (!v || !/^Arrow(Left|Right)$/.test(e.key)) return;
+      e.preventDefault(); v.currentTime = clamp(v.currentTime + (e.key === 'ArrowRight' ? 5 : -5), 0, v.duration || 0); sync();
+    });
+    playB.addEventListener('click', toggle);
+    muteB.addEventListener('click', function () { var v = video(); if (!v) return; v.muted = !v.muted; if (!v.muted && v.paused) toggle(); sync(); });
+    $('.vc-full', ctl).addEventListener('click', function () { open(true); });
+    ctl.addEventListener('click', function (e) { e.stopPropagation(); if (touchOnly) wake(); });
+    host.addEventListener('click', function (e) {
+      if (!o.clip()) return;
+      if (touchOnly && !host.classList.contains('ctl-on') && !me.held) { wake(); return; }       // the first tap only brings the controls up
+      toggle(); if (touchOnly) wake();
+    });
+    sync();
+    return me;
+  }
 
 
   /* ---------- Fill text ---------- */
@@ -28,6 +174,7 @@
   var mail = 'mailto:' + C.person.email;
   var cvHref = C.person.cv ? ROOT + C.person.cv : mail + '?subject=' + encodeURIComponent('Could you send me your CV?');
   $$('[data-mail]').forEach(function (a) { a.href = mail; });
+  $$('[data-mail-text]').forEach(function (a) { a.textContent = C.person.email; });      // the address itself, written out
   $$('[data-linkedin]').forEach(function (a) { a.href = C.person.linkedin; });
   $$('[data-cv]').forEach(function (a) { a.href = cvHref; a.title = C.tips.cv; if (C.person.cv) a.setAttribute('download', ''); });
   $$('[data-tip]').forEach(function (a) { if (C.tips[a.dataset.tip]) a.title = C.tips[a.dataset.tip]; });
@@ -37,7 +184,8 @@
   var hhY = $('[data-hh-years]'), HH = C.heroHead;
   if (HH && hhY) hhY.innerHTML = HH.years.map(function (y) { return '<span>' + esc(y[0]) + '</span>' + esc(y[1]); }).join(' ');
   var netEl = $('[data-edu-net]'), NET = C.education && C.education.internet;
-  if (netEl && NET) netEl.innerHTML = '<h3>' + esc(NET.title) + '</h3><div><p>' + esc(NET.text) + '</p><ul>' + NET.tags.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+  if (netEl && NET) netEl.innerHTML = '<div class="grid-note"><div class="gn"><i class="tape"></i>' +
+    '<p><b>' + esc(NET.title) + '</b>' + esc(NET.text) + '<small>' + NET.tags.map(esc).join(' &middot; ') + '</small></p></div></div>';
   else if (netEl) netEl.hidden = true;
 
   /* ---------- Nav: on hover each button's icon rolls away and a second one rolls in ---------- */
@@ -67,7 +215,7 @@
     var cur = (page === 'home' && i === 0) || (/case-studies/.test(here) && m.href === 'case-studies.html') || (/\/lab/.test(here) && m.href === 'lab.html');
     var at = m.cv ? 'href="' + esc(cvHref) + '"' + (C.person.cv ? ' download' : '') + ' title="' + esc(C.tips.cv) + '"' : 'href="' + href(m.href) + '"';
     return '<li><a ' + at + (cur ? ' aria-current="page"' : '') + ' style="transition-delay:' + (i * 40) + 'ms"><span>0' + (i + 1) + '</span>' + esc(m.label) + '</a></li>';
-  }).join('') + '</ol><div class="socials"><a href="' + C.person.linkedin + '" target="_blank" rel="noopener">LinkedIn &#8599;</a><a href="' + mail + '">Email &#8599;</a><span>' + esc(C.person.location) + '</span></div></div>';
+  }).join('') + '</ol><div class="socials"><a href="' + C.person.linkedin + '" target="_blank" rel="noopener">LinkedIn &#8599;</a><a href="' + mail + '">' + esc(C.person.email) + ' &#8599;</a><span>' + esc(C.person.location) + '</span></div></div>';
   var menuBtn = $('[data-menu]');
   function menu(open) { sheet.classList.toggle('open', open); html.classList.toggle('menu-open', open); menuBtn.setAttribute('aria-expanded', String(open)); if (open) Sound.pop(); else Sound.tick(); }
   menuBtn.addEventListener('click', function () { menu(!sheet.classList.contains('open')); });
@@ -87,8 +235,8 @@
     markSet(q ? q[1] : saved || MARKS[0][0]);
   })();
 
-  /* ---------- Sound: off until the visitor turns it on; captions always show.
-     While Cue's voice and look are still being chosen, the sound button opens a short list of the candidates. ---------- */
+  /* ---------- Sound: the button in the nav turns Cue's voice and the small sounds on and off; captions always show.
+     (With more than one voice or look on offer, in voice/lines.json or cue.js, it opens a short list of them instead.) ---------- */
   var sndBtn = $('.nav [data-sound-toggle]'), pop = $('[data-voice-pop]');
   if (pop && Voice.list.length < 2 && (!window.Cue || Cue.styles.length < 2)) pop = null;
   function soundLabel() {
@@ -205,11 +353,11 @@
   }
   // the feel of landing somewhere: a tick (with sound on), a short buzz where the device allows it, a small give
   var landAt = 0;
-  function landed(el) {
+  function landed(el, strong) {                       // strong: a paragraph of the journey locking in, a firmer click and a bigger give
     var now = performance.now(); if (now - landAt < 140) return; landAt = now;      // one arrival at a time: a long jump across the page is not a drum roll
-    Sound.tick();
-    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
-    if (el) { el.classList.remove('settle'); void el.offsetWidth; el.classList.add('settle'); }
+    if (strong && Sound.tock) Sound.tock(); else Sound.tick();
+    if (navigator.vibrate) { try { navigator.vibrate(strong ? 16 : 8); } catch (e) {} }
+    if (el) { el.classList.remove('settle'); el.classList.remove('settle-big'); void el.offsetWidth; el.classList.add(strong ? 'settle-big' : 'settle'); }
   }
   function smoothScroll() {
     if (reduce || matchMedia('(pointer: coarse)').matches) return;
@@ -396,22 +544,6 @@
     setTimeout(function () { Cue.hop(); Sound.pop(); tween(700, outExpo, function (e) { Cue.fx({ a: e, s: .5 + .5 * e }); }); }, 350);
   });
 
-  if (page === 'home') home();
-  // Back (or Forward) returns to where the page was left, without the hello: remember the place on the way out
-  addEventListener('pagehide', function () { try { sessionStorage.setItem('aks-y:' + location.pathname, String(Math.round(scrollY))); } catch (e) {} });
-  (function () {
-    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-    if (!nav || nav.type !== 'back_forward') return;
-    var y = 0; try { y = +sessionStorage.getItem('aks-y:' + location.pathname) || 0; } catch (e) {}
-    if (y) requestAnimationFrame(function () { requestAnimationFrame(function () { scrollTo(0, y); }); });
-  })();
-  if (page === 'films') films();
-  if (page === 'sub') started.then(revealAll);
-  groupReveal(page === 'home'
-    ? '.show-stage, .show-cap, .grid-note, .sec-head > div:first-child, .work-brands, .series-grid > .scard, .series-sec .more, .sf-main, .sf-side'
-    : page === 'films' ? '.fsec-head, .fgrid > .film, .series > h3, .series > p, .closing > h2, .closing > p, .foot'
-      : '.cs-hero > *:not(.seat), .cs-section > *:not(.seat), .cs-foot > *, .foot');
-
   /* =================================================================== HOME */
   function home() {
     function mod(a, n) { return ((a % n) + n) % n; }
@@ -576,6 +708,7 @@
         }
       });
     }
+    var dressT = 0;
     function dress() {
       if (!cueOk || reduce || !heroLive || Cue.at() !== heroSeat) return;
       Cue.don(story[beat].wear || 'none');
@@ -592,7 +725,8 @@
       stepEl.innerHTML = '<b>' + two(b + 1) + '</b> / ' + two(SN);
       shotEls.forEach(function (f) { f.classList.toggle('on', heroLive && +f.dataset.b <= b); f.classList.toggle('now', +f.dataset.b === b); });
       if (!first && heroLive) {
-        dress(); beatDue = pinned;
+        clearTimeout(dressT); dressT = setTimeout(dress, 140);      // scrolling fast through several paragraphs: Cue changes once, into the last
+        beatDue = pinned;
       }
     }
     function heroFrame(vh) {
@@ -615,8 +749,8 @@
       // where the reading is: on paragraph b, gliding towards the next one in the last part of its stretch
       var g = b + (b < SN - 1 ? smooth(clamp((frac - READ) / (1 - READ), 0, 1)) : 0);
       var offs = heroOffs || (heroOffs = ps.map(function (p) { return p.offsetTop; }));
-      var target = view.clientHeight * (wideHero.matches ? .13 : .1) - at(offs, g);
-      tY = tY == null ? target : tY + (target - tY) * .16;
+      var target = view.clientHeight * (wideHero.matches ? .14 : .1) - at(offs, g);
+      tY = tY == null ? target : tY + (target - tY) * .1;                  // unhurried
       if (Math.abs(target - tY) < .2) tY = target;
       track.style.transform = 'translate3d(0,' + tY.toFixed(2) + 'px,0)';
       fade(ps, opP, g, 0, .28);   // read ones are gone, upcoming ones stay faint
@@ -624,14 +758,14 @@
       if (beatDue && Math.abs(target - tY) < 1.5) {              // it has come to rest: now it lands (if the hero is what is on screen)
         beatDue = false;
         var hr = heroEl.getBoundingClientRect();
-        if (hr.top < vh * .5 && hr.bottom > vh * .5) landed(ps[beat]);
+        if (hr.top < vh * .5 && hr.bottom > vh * .5) landed(null, true);      // a click as it locks in; the words themselves stay still
       }
     }
     function heroMode() {
       // the screen holds still on anything wider than a phone and tall enough to fit both columns
       pinned = !reduce && innerWidth > 640 && innerHeight >= 600;
       heroEl.classList.toggle('pinned', pinned);
-      heroEl.style.height = pinned ? 'calc(100svh + ' + Math.round(TOTAL * 52) + 'vh)' : '';
+      heroEl.style.height = pinned ? 'calc(100svh + ' + Math.round(TOTAL * 68) + 'vh)' : '';      // a good stretch of scroll per paragraph, so it reads slowly
       if (!pinned) { track.style.transform = ''; ps.forEach(function (el) { el.style.opacity = ''; }); opP = []; tY = null; }
     }
     heroMode(); addEventListener('resize', heroMode);
@@ -641,14 +775,15 @@
     // The wheel inside the first screen moves exactly one paragraph per gesture, then holds still until the gesture's
     // momentum has died away, so each paragraph locks into place. Past the last paragraph (or above the first) the
     // page scrolls on as normal. Keys and the scrollbar still settle through snapHero below.
+    var HERO_STEPS = false;                           // one paragraph per swipe: off, the words simply follow the scroll on into the next section
     pinStops.push(function () {
-      if (!pinned || reduce) return null;
+      if (!HERO_STEPS || !pinned || reduce) return null;
       var t = heroEl.getBoundingClientRect().top + scrollY, sp = heroEl.offsetHeight - innerHeight;
       return [t, t + (CUM[SN - 1] + READ * W[SN - 1]) / TOTAL * sp];
     });
     var acc = 0, lockUntil = 0, stepAt = 0, lastWheel = 0, lastAbs = 0, heroBelow = false, heroIn = false, heroOutAt = -1e9;
     wheelGuards.push(function (dy) {
-      if (!pinned || reduce || html.classList.contains('intro-on')) return false;
+      if (!HERO_STEPS || !pinned || reduce || html.classList.contains('intro-on')) return false;
       var top = heroEl.getBoundingClientRect().top + scrollY, span = heroEl.offsetHeight - innerHeight, y = scrollY - top;
       var rests = story.map(function (s, b) { return (CUM[b] + (b ? READ * W[b] : 0)) / TOTAL * span; });
       var now = performance.now(), last = rests.length - 1;
@@ -681,8 +816,9 @@
     var snapT = 0, snapFrom = null, touching = false;
     addEventListener('touchstart', function () { touching = true; }, { passive: true });
     ['touchend', 'touchcancel'].forEach(function (ev) { addEventListener(ev, function () { touching = false; clearTimeout(snapT); snapT = setTimeout(function () { snapHero(); lastRestY = scrollY; }, 140); clearTimeout(dialIdle); dialIdle = setTimeout(dialRest, 170); }, { passive: true }); });
+    var HERO_SNAP = !matchMedia('(pointer: coarse)').matches;   // when the scroll stops part-way, the page settles on a paragraph (never holds the scroll)
     function snapHero() {
-      if (touching) return;
+      if (touching || !(HERO_STEPS || HERO_SNAP)) return;
       var from = snapFrom; snapFrom = null;
       if (!pinned || reduce || html.classList.contains('intro-on')) return;
       var top = heroEl.getBoundingClientRect().top + scrollY, span = heroEl.offsetHeight - innerHeight, y = scrollY - top;
@@ -717,7 +853,11 @@
     var hxName = $('[data-hx-name]'), hxLogo = $('[data-hx-logo]'), hxBlurb = $('[data-hx-blurb]'), hxOpen = $('[data-hx-open]'), hxInfo = $('.show-info'), hxCount = $('[data-hx-count]');
     frameEl.innerHTML = hxItems.map(function (it) {
       var w = HW[it.id] || {};
-      return '<a class="slide" href="' + ROOT + it.href + '" tabindex="-1" aria-label="' + esc(it.name) + '">' + (w.clip ? '<span class="slide-pic"><img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async"' + (w.clip.zoom ? ' style="scale:' + w.clip.zoom + '"' : '') + '></span>' : '<span class="show-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span>') + '</a>';
+      // the frame takes the shape of its film, as large as fits the stage (1.5 wide to 1 tall), standing on the stage's foot
+      var sr = w.clip && w.clip.w ? w.clip.w / w.clip.h : 1.5, box = sr >= 1.5 ? '--sw:100%;--sh:' + (150 / sr).toFixed(2) + '%' : '--sh:100%;--sw:' + (sr / 1.5 * 100).toFixed(2) + '%';
+      // a film slide is a small player (the link to its case study is under it); a slide with no film is a link
+      return w.clip ? '<div class="slide" style="' + box + '" aria-label="' + esc(it.name) + '"><span class="slide-pic"><img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async"' + (w.clip.zoom ? ' style="scale:' + w.clip.zoom + '"' : '') + '></span></div>'
+        : '<a class="slide" style="' + box + '" href="' + ROOT + it.href + '" tabindex="-1" aria-label="' + esc(it.name) + '"><span class="show-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span></a>';
     }).join('');
     dotsEl.innerHTML = hxItems.map(function (it, i) { return '<button type="button" aria-label="' + esc(it.name) + '" data-show-go="' + i + '"></button>'; }).join('');
     hxCount.innerHTML = '<span class="num"><b></b></span> / ' + (HXN < 10 ? '0' : '') + HXN;
@@ -733,6 +873,9 @@
       var nb = d.createElement('b'), ob = numEl.lastChild; nb.textContent = (i < 9 ? '0' : '') + (i + 1);
       if (first || reduce) { numEl.innerHTML = ''; numEl.appendChild(nb); }
       else { nb.className = 'in'; numEl.appendChild(nb); if (ob) { ob.className = 'out'; setTimeout(function () { if (ob.parentNode) ob.parentNode.removeChild(ob); }, 500); } requestAnimationFrame(function () { requestAnimationFrame(function () { nb.className = ''; }); }); }
+      // the film of the slide on show plays in place once it has arrived; the others go back to their still
+      clearTimeout(showVT); shows.forEach(function (el, j) { if (j !== i) { stopIn($('.slide-pic', el)); if (showCtl[j]) showCtl[j].reset(); } });
+      showVT = setTimeout(showPlay, first ? 300 : 650);
       hxOpen.href = ROOT + it.href;
       hxInfo.classList.add('swap'); hxOpen.classList.add('swap');
       setTimeout(function () {
@@ -746,15 +889,29 @@
         hxInfo.classList.remove('swap');
       }, 200);
     }
-    var showSeen = true;
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { showSeen = es[0].isIntersecting; }, { threshold: .1 }).observe(showEl);
-    function showNext() { if (!showHold && showSeen && !d.hidden && !reduce) hxShow(showAt + 1); }
-    function showRestart() { clearInterval(showT); showT = setInterval(showNext, 3800); }
+    var showSeen = !('IntersectionObserver' in window), showVT = 0;
+    function showClip(i) { var w = HW[hxItems[i].id] || {}; return w.clip && w.clip.video ? w.clip : null; }
+    var showCtl = shows.map(function (el, i) {
+      var pic = $('.slide-pic', el), c = showClip(i);
+      return pic && c ? filmControls(pic, { clip: function () { return c; }, start: showPlay }) : null;
+    });
+    function showPlay() {
+      var el = shows[showAt] && $('.slide-pic', shows[showAt]), c = showAt >= 0 && showClip(showAt), ctl = showCtl[showAt];
+      if (!el || !c) return;
+      if (ctl.ok(showSeen)) ctl.bind(playIn(el, c)); else stopIn(el, true);
+    }
+    // someone watching (paused on a frame, or with the sound on) is not moved along
+    function showBusy() { var ctl = showCtl[showAt], v = shows[showAt] && $('video.inl', shows[showAt]); return !!ctl && (ctl.held || !!(v && !v.muted)); }
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { showSeen = es[0].isIntersecting; showPlay(); }, { threshold: .25 }).observe(frameEl);
+    function showNext() { if (!showHold && showSeen && !d.hidden && !reduce && !playerOpen() && !showBusy()) hxShow(showAt + 1); }
+    // a film gets longer on show than a still
+    function showRestart() { clearTimeout(showT); showT = setTimeout(function () { showNext(); showRestart(); }, showAt >= 0 && showClip(showAt) ? 7600 : 4200); }
     showEl.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') showHold = true; });
     showEl.addEventListener('pointerleave', function () { showHold = false; });
     showEl.addEventListener('focusin', function () { showHold = true; });
     showEl.addEventListener('focusout', function () { showHold = false; });
     dotsEl.addEventListener('click', function (e) { var b = e.target.closest('[data-show-go]'); if (b) { hxShow(+b.dataset.showGo); landed(hxCount); showRestart(); } });
+    d.addEventListener('visibilitychange', function () { showPlay(); dialPlay(); });
     $$('[data-show-step]', showEl).forEach(function (b) { b.addEventListener('click', function () { hxShow(showAt + (+b.dataset.showStep)); landed(hxCount); showRestart(); }); });
     hxShow(0); showRestart();
 
@@ -762,15 +919,11 @@
     var shopStats = $('[data-shop-stats]'), okStats = (C.carousel.metrics || []).filter(function (m) { return m.approved; });
     if (shopStats) { shopStats.innerHTML = okStats.map(function (m) { return '<li><b>' + esc(m.value) + '</b><span>' + esc(m.label) + '</span></li>'; }).join(''); shopStats.hidden = !okStats.length; }
 
-    var pool = [];
-    Object.keys(M.films).forEach(function (k) { var f = M.films[k]; [f.final].concat((f.eps || []).slice(0, 1)).forEach(function (c) { if (c && pool.indexOf(c) < 0) pool.push(c); }); });
-    // the showreel plays in the film player
-    var player = $('[data-player]'), pv = $('video', player), playerBack = null;
-    function closePlayer() { pv.pause(); pv.removeAttribute('src'); pv.load(); player.classList.remove('open'); var mn = $('main'); if (mn) mn.inert = false; if (playerBack) playerBack.focus(); }
-    function playFilm(src, poster, from) { playerBack = from || null; pv.src = src; if (poster) pv.poster = poster; player.classList.add('open'); var mn = $('main'); if (mn) mn.inert = true; pv.muted = false; pv.play().catch(function () {}); $('button', player).focus(); }
-    $('button', player).addEventListener('click', closePlayer);
-    player.addEventListener('click', function (e) { if (e.target === player) closePlayer(); });
-    addEventListener('keydown', function (e) { if (e.key === 'Escape' && player.classList.contains('open')) closePlayer(); });
+    // the reel's films: media.js reel (keys of his own films), each with its title from the films page
+    var FT = {}; ((C.films || {}).sections || []).forEach(function (s) { (s.items || []).forEach(function (it) { if (it.vid) FT[it.vid] = it.title + (it.tag ? ' · ' + it.tag : ''); }); });
+    var pool = (M.reel || []).map(function (k) { var c = M.own(k); return c ? Object.assign({ key: k, title: FT[k] || '' }, c) : null; }).filter(Boolean);
+    // films open in the site's one player; those playing in place wait while it is open and carry on afterwards
+    afterPlayer.push(function () { showPlay(); dialPlay(); });
 
     /* Brand dial */
     var dItems = C.dial.items, nD = dItems.length, step = 12, face = $('[data-dial-face]'), fh = '';
@@ -783,8 +936,23 @@
     dItems.forEach(function (b, i) { fh += '<div class="lab" data-lab="' + i + '" style="--a:' + (i * step) + 'deg;transform:rotate(' + (i * step) + 'deg)"><span>' + brandMark(b.brand) + '</span></div>'; });
     face.innerHTML = fh;
     var card = $('[data-dial-card]');
-    card.innerHTML = dItems.map(function (b) { var m = M.dial[b.brand]; return m && m.poster ? '<img src="' + m.poster + '"' + (m.zoom ? ' style="scale:' + m.zoom + '"' : '') + ' alt="" loading="lazy">' : '<div class="wordcard">' + brandMark(b.brand, 'big') + '</div>'; }).join('');
+    card.innerHTML = dItems.map(function (b) {
+      var m = M.dial[b.brand];
+      return m && m.poster ? '<div class="dcard"><img src="' + m.poster + '"' + (m.zoom ? ' style="scale:' + m.zoom + '"' : '') + ' alt="" loading="lazy"></div>'
+        : '<div class="wordcard">' + brandMark(b.brand, 'big') + '</div>';
+    }).join('');
     var cards = [].slice.call(card.children), labs = $$('[data-lab]', face), dialSec = $('[data-dial-sec]'), lineEl = $('[data-dial-line]'), curD = -1, rot = 0;
+    function dialVid() { return curD >= 0 ? $('video.inl', cards[curD]) : null; }
+    var dialCtl = filmControls(card, { video: dialVid, clip: function () { return curD >= 0 ? dialClip(curD) : null; }, start: dialPlay });
+    // the card takes the shape of what it shows: wide for a wide film, tall for a vertical one
+    function dialBox() {
+      if (curD < 0) return;
+      var m = M.dial[dItems[curD].brand] || {}, r = m.w && m.h ? m.w / m.h : 16 / 9, st = card.parentNode;
+      var W = st.clientWidth, room = st.parentNode.clientHeight - st.offsetTop - 100;          // leave the line of words under it, and a margin
+      var H = Math.max(140, Math.min(room, W * (r < 1 ? .86 : 1))), w = Math.min(W, H * r);
+      card.style.width = Math.round(w) + 'px'; card.style.height = Math.round(w / r) + 'px';
+    }
+    addEventListener('resize', dialBox);
     function setDial(i) {
       if (i === curD) return;
       var firstD = curD < 0; curD = i;
@@ -792,7 +960,24 @@
       labs.forEach(function (l, j) { l.classList.toggle('on', j === i); l.style.opacity = Math.abs(j - i) > 3 ? '0' : ''; });
       lineEl.textContent = dItems[i].line;
       if (!firstD) dialDue = true;
+      // the brand's film plays in the card once the dial has come to rest on it
+      var m = dialClip(i);
+      if (m) { card.setAttribute('role', 'group'); card.setAttribute('aria-label', dItems[i].brand + ' film'); }
+      else { card.removeAttribute('role'); card.removeAttribute('aria-label'); }
+      dialBox();
+      clearTimeout(dialVT); cards.forEach(function (c, j) { if (j !== i) stopIn(c); });
+      dialCtl.reset();
+      dialVT = setTimeout(dialPlay, 420);
     }
+    var dialVT = 0, dialSeen = !('IntersectionObserver' in window);
+    function dialClip(i) { var m = M.dial[dItems[i].brand]; return m && m.video ? m : null; }
+    function dialPlay() {
+      if (curD < 0) return;
+      var m = dialClip(curD); if (!m) return;
+      if (dialCtl.ok(dialSeen)) dialCtl.bind(playIn(cards[curD], m));
+      else { var cur = dialVid(); if (cur) { cur.pause(); if (!dialSeen) cur.muted = true; } dialCtl.sync(); }
+    }
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { dialSeen = es[0].isIntersecting; dialPlay(); }, { threshold: .5 }).observe(card);
     var dialDue = false, dialKnob = $('.dial-knob'), dialPick = 0, shownRot = 1e9;
     if (reduce) {
       var pickEl = d.createElement('div'); pickEl.className = 'dial-pick';
@@ -801,9 +986,8 @@
       pickEl.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) dialPick = clamp(dialPick + (b === pickEl.firstChild ? -1 : 1), 0, nD - 1); });
     }
     setDial(0);
-    stepThrough(dialSec, nD, function () { return curD; }, function () { return !reduce && getComputedStyle($('.dial-sticky')).position === 'sticky'; },
-      function (n, top, span) { glideTo(top + n / (nD - 1) * span); }, true);   // keep scrolling and the dial keeps turning
-    // however the page was scrolled (keys, the scrollbar, a finger), the dial never rests between two brands
+    // The dial turns with the scroll and nothing holds the page: a couple of swipes carry it past. If the scroll stops
+    // inside the section, the dial settles on the nearest brand.
     var dialIdle;
     function dialRest() {
         if (touching || reduce || getComputedStyle($('.dial-sticky')).position !== 'sticky') return;
@@ -812,7 +996,7 @@
         var to = Math.round(y / span * (nD - 1)) / (nD - 1) * span;
         if (Math.abs(to - y) > 2) glideTo(top + to);
     }
-    addEventListener('scroll', function () { clearTimeout(dialIdle); dialIdle = setTimeout(dialRest, 170); }, { passive: true });
+    addEventListener('scroll', function () { clearTimeout(dialIdle); dialIdle = setTimeout(dialRest, 260); }, { passive: true });
 
 
     /* 04 Work, the brands: a grid of squares, after mysa.io. Twelve names show at a time; every couple of seconds one
@@ -868,7 +1052,8 @@
       progress: progress,                                     // progress(el): 0..1 through a tall section with a sticky child
       onFrame: function (fn) { frameFns.push(fn); },          // fn(now) every animation frame
       reveal: groupReveal,                                    // reveal(selector): rise in out of a blur when scrolled to
-      playFilm: playFilm,                                     // playFilm(videoUrl, posterUrl, buttonToReturnTo): the full-screen player
+      playFilm: function (src, poster, from) { openPlayer(src, { poster: poster, from: from }); },   // playFilm(videoUrl, posterUrl, buttonToReturnTo): the film player
+      icon: vico,                                             // icon('play' | 'pause' | 'mute' | 'sound' | 'full'): the film controls' icons, as svg
       Cue: cueOk ? window.Cue : null, Sound: Sound
     };
     $$('[data-sec]').forEach(function (el) {
@@ -884,7 +1069,7 @@
       for (var fi = 0; fi < frameFns.length; fi++) frameFns[fi](performance.now());
       // dial
       var f = reduce ? dialPick : progress(dialSec) * (nD - 1);
-      if (reduce) rot = -f * step; else rot += (-f * step - rot) * .22;
+      if (reduce) rot = -f * step; else rot += (-f * step - rot) * .14;
       if (Math.abs(rot - shownRot) > .005) {
         shownRot = rot;
         var rs = rot.toFixed(2) + 'deg';
@@ -901,6 +1086,81 @@
     }
     onFrame();
   }
+  /* ============================================================ CASE STUDY LAYOUT
+     The case pages' HTML is one long column. Lay it out like an editorial customer story: the opening film full width
+     under the headline, then a sticky side panel (facts, figures, "On this page") beside the sections. */
+  function caseLayout() {
+    var hero = $('.cs-hero'); if (!hero || !$('.cs-meta', hero) || !$('.cs-section')) return;
+    var main = hero.parentNode, side = d.createElement('aside'), body = d.createElement('div'), cols = d.createElement('div');
+    side.className = 'cs-side'; body.className = 'cs-body'; cols.className = 'cs-cols';
+    var cover = null;
+    [].slice.call(hero.children).forEach(function (el) { if (!cover && (el.matches('[data-vid], [data-pic]'))) cover = el; });
+    [$('.cs-meta', hero), $(':scope > .cs-grid', hero), $(':scope > .cs-note', hero), $('.cs-nav', hero)].forEach(function (el) { if (el) side.appendChild(el); });
+    $$('.cs-section, .cs-foot', main).forEach(function (s) { body.appendChild(s); });
+    cols.appendChild(side); cols.appendChild(body);
+    if (cover) { cover.classList.add('cs-cover'); hero.parentNode.insertBefore(cover, hero.nextSibling); cover.parentNode.insertBefore(cols, cover.nextSibling); }
+    else hero.parentNode.insertBefore(cols, hero.nextSibling);
+    // "On this page": the section being read is marked
+    var links = $$('.cs-nav a', side);
+    if (links.length && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (!e.isIntersecting) return; links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); }); });
+      }, { rootMargin: '-30% 0px -60% 0px' });
+      links.forEach(function (a) { var t = d.getElementById(a.getAttribute('href').slice(1)); if (t) io.observe(t); });
+    }
+  }
+  /* ============================================================ FILMS, ON ANY PAGE
+     A film card costs one small poster until it is on screen; then the film plays in place, silently, with the
+     controls every film has (filmControls, above). Full screen, or a click on its title, opens it in the player. Our
+     own films sit in media/ and are looked up by key in MEDIA.own; a card in a page's HTML is just
+     <div data-vid="key" data-title=".."></div>. */
+  var filmIO = 'IntersectionObserver' in window
+    ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.target._seen) e.target._seen(e.isIntersecting); }); }, { threshold: .5 })
+    : null;
+  function wireFilms(scope) {
+    $$('.film', scope).forEach(function (f) {
+      if (f.dataset.wired) return; f.dataset.wired = '1';
+      var media = $('.media', f), c = M.own(f.dataset.key), seen = false, ctl = null, dwell = 0; if (!media || !c) return;
+      // the controls are made the first time the card is wanted, not for every card on the page at load
+      function controls() { return ctl || (ctl = filmControls(media, { clip: function () { return c; }, start: function () { seen = true; start(); } })); }
+      function start() { if (controls().ok(seen)) ctl.bind(playIn(media, c)); }
+      // On screen for a moment, it plays (scrolling straight past starts nothing). Off screen it is put away, unless
+      // the visitor paused it: that one is kept where they left it.
+      f._seen = function (on) {
+        seen = on; clearTimeout(dwell);
+        if (on) dwell = setTimeout(start, 250);
+        else if (ctl && ctl.held) { var v = $('video.inl', media); if (v) v.muted = true; }
+        else { stopIn(media); if (ctl) ctl.sync(); }
+      };
+      afterPlayer.push(function () { if (ctl) start(); });
+      var title = $('h3', f); if (title) title.addEventListener('click', function () { controls().open(); });
+      if (filmIO) filmIO.observe(f); else f._seen(true);
+    });
+  }
+  function filmInner(c, label, alt) {
+    return '<div class="media"><img src="' + c.poster + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async">' + (label ? '<span class="lbl">' + esc(label) + '</span>' : '') + '<span class="play">&#9654; ' + (c.dur ? c.dur : 'Watch') + '</span></div>';
+  }
+  function vids() {
+    if (!M.own) return;
+    $$('[data-vid]').forEach(function (el) {
+      var c = M.own(el.dataset.vid); if (!c) return;
+      var t = el.dataset.title, tag = el.dataset.tag, cap = el.dataset.cap;
+      el.classList.add('film'); if (c.v) el.classList.add('v');
+      el.dataset.key = el.dataset.vid;
+      el.innerHTML = filmInner(c, el.dataset.label, t) + (t ? '<h3>' + esc(t) + (tag ? '<em>' + esc(tag) + '</em>' : '') + '</h3>' : '') + (cap ? '<p>' + esc(cap) + '</p>' : '');
+    });
+    // A still for a card that is itself a link: the film's poster, or a photo
+    $$('[data-still]').forEach(function (el) {
+      var k = el.dataset.still, c = M.own(k), src = c ? c.poster : (M.lib && M.pic(k).sm);
+      el.className = 'still'; el.innerHTML = '<img src="' + src + '" alt="" loading="lazy" decoding="async">';
+    });
+    $$('[data-pic]').forEach(function (el) {
+      var p = M.pic(el.dataset.pic);
+      el.classList.add('pic');
+      el.innerHTML = '<img src="' + p.sm + '" srcset="' + p.sm + ' 720w, ' + p.src + ' 1800w" sizes="(max-width: 760px) 100vw, 60vw" alt="' + esc(el.dataset.alt || '') + '" loading="lazy" decoding="async">' + (el.dataset.cap ? '<small>' + esc(el.dataset.cap) + '</small>' : '');
+    });
+    wireFilms(d);
+  }
   /* =================================================================== FILMS */
   function films() {
     var F = C.films, out = '';
@@ -908,43 +1168,48 @@
     d.title = 'Films | Imagined by Akshaan';
     $('[data-subnav]').innerHTML = F.sections.map(function (s) { return '<a href="#' + s.id + '">' + s.n + ' ' + esc(s.label) + '</a>'; }).join('');
     var steps = { hybrid: ['Live shoot', 'AI worlds', 'AI compositing', 'Grade + edit'], vfx: ['Agency shoot', 'AI set design', 'Plate replacement', 'AI VFX'], generated: ['Script', 'AI cast + worlds', 'AI shots', 'Edit + sound'], dramas: ['Series bible', 'AI cast lock', 'AI episodes', 'Subtitles + sound'] };
-    function film(c, label, cls) {
-      return '<div class="film' + (cls || '') + '" data-src="' + c.video + '"><div class="media"><img src="' + c.poster + '" alt="" loading="lazy"><video muted loop playsinline preload="none" data-src="' + c.video + '"></video>' + (label ? '<span class="lbl">' + esc(label) + '</span>' : '') + '<span class="play">&#9654; ' + (c.dur ? c.dur : 'Watch') + '</span></div>';
+    function film(key, c, label, cls) {
+      return '<div class="film' + (cls || '') + '" data-key="' + esc(key) + '">' + filmInner(c, label);
     }
     F.sections.forEach(function (s) {
-      out += '<section class="fsec wrap" id="' + s.id + '"><div class="fsec-head"><div><span class="kicker"><b>' + s.n + '</b>' + esc(s.label) + '</span><h2>' + esc(s.title) + '</h2></div><div><p>' + esc(s.body) + '</p><div class="steps">' + steps[s.id].map(function (x) { return '<span>' + x.toUpperCase() + '</span>'; }).join('') + '</div></div></div>';
-      if (s.id === 'dramas') {
+      var st = steps[s.id] || s.steps || [];
+      out += '<section class="fsec wrap" id="' + s.id + '"><div class="fsec-head"><div><span class="kicker"><b>' + s.n + '</b>' + esc(s.label) + '</span><h2>' + esc(s.title) + '</h2></div><div><p>' + esc(s.body) + '</p>' + (st.length ? '<div class="steps">' + st.map(function (x) { return '<span>' + x.toUpperCase() + '</span>'; }).join('') + '</div>' : '') + '</div></div>';
+      if (s.own) {
+        // Our own films (media/): wide ones three to a row, upright ones four to a row
+        var wide = '', tall = '';
         s.items.forEach(function (it) {
-          var m = M.films[it.id];
-          out += '<div class="series"><h3>' + esc(it.title) + '<em>' + esc(it.tag) + '</em></h3><p>' + esc(it.caption) + '</p><div class="fgrid four">' + m.eps.map(function (e, i) { return film(e, 'EP 0' + (i + 1), ' v') + '</div>'; }).join('') + '</div></div>';
+          var c = M.own(it.vid); if (!c) return;
+          var card = film(it.vid, c, it.label, c.v ? ' v' : '') + '<h3>' + esc(it.title) + (it.tag ? '<em>' + esc(it.tag) + '</em>' : '') + '</h3>' + (it.caption ? '<p>' + esc(it.caption) + '</p>' : '') + (it.link ? '<p><a href="' + it.link + '">Case study &#8599;</a></p>' : '') + '</div>';
+          if (c.v) tall += card; else wide += card;
         });
-      } else {
-        var cols = s.items.length === 1 || s.id === 'hybrid' ? 'two' : 'three';
-        out += '<div class="fgrid ' + cols + '">';
-        s.items.forEach(function (it) {
-          var m = M.films[it.id];
-          if (m.bts && s.items.length === 1) out += film(m.bts, 'Before') + '<h3>' + esc(it.title) + '<em>BTS</em></h3><p>What the camera saw.</p></div>';
-          out += film(m.final, m.bts && s.items.length === 1 ? 'After' : 'Final film') + '<h3>' + esc(it.title) + '<em>' + esc(it.tag) + '</em></h3><p>' + esc(it.caption) + '</p></div>';
-        });
-        out += '</div>';
+        if (wide) out += '<div class="fgrid three">' + wide + '</div>';
+        if (tall) out += '<div class="fgrid five"' + (wide ? ' style="margin-top:18px"' : '') + '>' + tall + '</div>';
       }
       out += '</section>';
     });
     $('[data-films]').innerHTML = out;
 
-    // Hover preview + lightbox
-    $$('.film').forEach(function (f) {
-      var v = $('video', f);
-      f.addEventListener('mouseenter', function () { if (reduce) return; if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', function () { v.classList.add('ready'); }, { once: true }); } v.play().catch(function () {}); });
-      f.addEventListener('mouseleave', function () { v.pause(); });
-      f.addEventListener('click', function () { openPlayer(f.dataset.src); });
-    });
-    var player = $('[data-player]'), pv = $('video', player);
-    function openPlayer(src) { pv.src = src; player.classList.add('open'); pv.muted = false; pv.play().catch(function () {}); $('button', player).focus(); }
-    function closePlayer() { pv.pause(); pv.removeAttribute('src'); pv.load(); player.classList.remove('open'); }
-    $('button', player).addEventListener('click', closePlayer);
-    player.addEventListener('click', function (e) { if (e.target === player) closePlayer(); });
-    addEventListener('keydown', function (e) { if (e.key === 'Escape') closePlayer(); });
+    wireFilms($('[data-films]'));
     started.then(revealAll);
   }
+
+  /* ============================================================ START
+     Everything above is defined by now: build the page. */
+  if (page === 'home') home();
+  // Back (or Forward) returns to where the page was left, without the hello: remember the place on the way out
+  addEventListener('pagehide', function () { try { sessionStorage.setItem('aks-y:' + location.pathname, String(Math.round(scrollY))); } catch (e) {} });
+  (function () {
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (!nav || nav.type !== 'back_forward') return;
+    var y = 0; try { y = +sessionStorage.getItem('aks-y:' + location.pathname) || 0; } catch (e) {}
+    if (y) requestAnimationFrame(function () { requestAnimationFrame(function () { scrollTo(0, y); }); });
+  })();
+  if (page === 'films') films();
+  if (page === 'sub') caseLayout();
+  vids();
+  if (page === 'sub') started.then(revealAll);
+  groupReveal(page === 'home'
+    ? '.show-stage, .show-cap, .grid-note, .sec-head > div:first-child, .work-brands, .series-grid > .scard, .series-sec .more, .sf-main, .sf-side'
+    : page === 'films' ? '.fsec-head, .fgrid > .film, .series > h3, .series > p, .closing > h2, .closing > p, .foot'
+      : '.cs-hero > *:not(.seat), .cs-cover, .cs-side > *, .cs-section > *:not(.seat), .cs-foot > *, .foot');
 })();

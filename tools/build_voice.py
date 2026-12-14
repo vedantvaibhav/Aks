@@ -2,7 +2,9 @@
 """Build voice/manifest.js from voice/lines.json: which recording goes with which caption, and when each word is said.
 
 voice/lines.json holds
-  voices  the voices on offer: id, label and a note on how each was made
+  voices  every voice recorded so far: id, label and a note on how each was made
+  offer   the ids of the voices the site uses (the first is the default). With one voice there is no chooser.
+          Voices left out stay on file, with their recordings, and are not loaded by the site.
   lines   one entry per line Cue says:
             caption  the words shown on the page (must match the text in content.js exactly)
             spoken   what the recording says: the caption plus any "um", "uh" or pause
@@ -100,16 +102,22 @@ def timings(caption, spoken, path):
 
 def main():
     data = json.load(open(os.path.join(VOICE, 'lines.json')))
-    ids = [v['id'] for v in data['voices']]
-    manifest = {'voices': [{'id': v['id'], 'label': v['label']} for v in data['voices']], 'lines': {i: {} for i in ids}}
+    every = [v['id'] for v in data['voices']]
+    ids = [i for i in (data.get('offer') or every) if i in every]
+    label = {v['id']: v['label'] for v in data['voices']}
+    manifest = {'voices': [{'id': i, 'label': label[i]} for i in ids], 'lines': {i: {} for i in ids}}
     keep = set()
     with tempfile.TemporaryDirectory() as tmp:
         for ln in data['lines']:
             cap = ' '.join(ln['caption'].split())
             name = hashlib.sha1(cap.encode()).hexdigest()[:12] + '.mp3'
-            for vid in ids:
+            for vid in every:
                 src = (ln.get('takes') or {}).get(vid)
                 if not src:
+                    continue
+                if vid not in ids:                      # a voice kept on file but not offered: its recording stays, nothing else
+                    if not re.match(r'https?://', src):
+                        keep.add(os.path.abspath(src if os.path.isabs(src) else os.path.join(ROOT, src)))
                     continue
                 src = fetch(src, tmp)
                 rel = 'voice/' + vid + '/' + name
