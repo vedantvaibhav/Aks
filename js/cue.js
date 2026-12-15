@@ -1518,7 +1518,8 @@
     if (spin) {
       var sp = Math.min(1, (now - spin.t0) / (spin.swap ? SWAP_MS : SPIN_MS));
       if (!spin.swap) { yaw += inOut(sp) * 2 * Math.PI; pitch += Math.sin(Math.PI * sp) * -.18; }
-      if (sp < .5) wearS = 1 - inOut(Math.min(1, sp / .46));
+      if (spin.keep) { if (sp >= .5 && !spin.done) { spin.done = true; spin.mid(); } }      // the same clothes, another version: nothing comes off
+      else if (sp < .5) wearS = 1 - inOut(Math.min(1, sp / .46));
       else {
         // a swap on arriving somewhere goes straight to the latest outfit asked for, not through each one on the way
         var spTo = spin.swap && wantWear != null ? wantWear : spin.to;
@@ -1579,7 +1580,7 @@
     if (fixedWear && lookVars > 1) {
       if (spin || !active) return;
       if (reduce) { skinVar = (skinVar + 1) % lookVars; return; }
-      spin = { t0: performance.now(), to: outfit, then: function () {}, mid: function () { skinVar = (skinVar + 1) % lookVars; Sound.pop(); } };
+      spin = { t0: performance.now(), to: outfit, keep: true, then: function () {}, mid: function () { skinVar = (skinVar + 1) % lookVars; Sound.pop(); } };
       hopAt = spin.t0; Sound.whoosh(SPIN_MS / 1000);
       return;
     }

@@ -679,23 +679,73 @@
        while it is on screen; with reduced motion it waits for the click. */
     var macEl = $('[data-hh-mac]'), MACP = M.mac || [];
     if (macEl) {
-      macEl.innerHTML = '<button type="button" class="mac" aria-label="A small computer saying hello. Press it to change what is on its screen">' +
-        '<span class="mac-body"><span class="mac-screen"><span class="mac-glass"><span class="mac-hello"><b>hello</b></span><canvas width="48" height="36" aria-hidden="true"></canvas></span></span>' +
-        '<i class="mac-badge"></i><i class="mac-slot"></i></span><i class="mac-foot"></i></button>';
-      var mac = $('.mac', macEl), macCv = $('canvas', macEl), macCx = macCv.getContext('2d'), macHello = $('.mac-hello', macEl);
-      var macSeq = 0, macPic = 0, macT = 0, macPixT = 0, macSeen = true, macIm = {};
-      var macDraw = function (im) {                      // from a few big blocks to the finished (still blocky) picture
-        var steps = reduce ? [48] : [4, 6, 9, 14, 22, 34, 48], k = 0, off = d.createElement('canvas');
-        (function go() {
-          var w = steps[k], h = Math.max(1, Math.round(w * .75));
-          off.width = w; off.height = h; off.getContext('2d').drawImage(im, 0, 0, w, h);
-          macCx.imageSmoothingEnabled = false; macCx.clearRect(0, 0, 48, 36); macCx.drawImage(off, 0, 0, w, h, 0, 0, 48, 36);
-          if (++k < steps.length) macPixT = setTimeout(go, 90);
-        })();
+      // The computer is one drawing (svg, 657 by 704): a slab that leans back, so its front and its screen are narrower at
+      // the top; a base under it. hello is one line of handwriting in three coloured lengths, shown through a single
+      // stroke that draws itself. Photographs go on a canvas laid over the glass.
+      var HEL = ['M21 121C42 112 62 98 77 73C88 54 99 36 93 25C91 21 88 19.5 84 19.5', 'M84 19.5C77 19.5 72 27 69 36C61 58 57 96 55 127',
+        'M55 127C58 100 68 77 86 75C102 74 100 96 99 110C98 124 108 129 121 126C142 121 162 102 165 86C167 74 158 68 149 70C135 74 127 96 133 111C139 127 162 130 181 119C201 107 218 70 230 40C236 24 227 17 219 22C204 31 196 82 200 106C203 125 223 130 241 118C259 105 277 70 287 40C292 25 284 17 276 22C261 31 251 82 255 107C259 127 284 131 297 117C303 100 312 76 333 74C352 73 361 88 360 102C359 118 347 128 333 128C318 128 307 116 308 101C309 87 320 77 334 76C348 76 364 82 378 71'];
+      var grad = function (id, x1, y1, x2, y2, a) {
+        return '<linearGradient id="mac-' + id + '" gradientUnits="userSpaceOnUse" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '">' +
+          a.map(function (p) { return '<stop offset="' + p[0] + '" stop-color="' + p[1] + '"/>'; }).join('') + '</linearGradient>';
       };
+      var macName = esc((C.heroHead || {}).mac || ''), PORT = '#77726a';
+      var nameAt = function (dy, fill) { return '<text x="613" y="' + (510 + dy) + '" fill="' + fill + '">' + macName + '</text>'; };
+      macEl.innerHTML = '<button type="button" class="mac" aria-label="A small computer saying hello. Press it to change what is on its screen">' +
+        '<svg class="mac-art" viewBox="0 0 657 704" aria-hidden="true"><defs>' +
+        grad('slab', 0, 0, 0, 577, [[0, '#ece6d9'], [.022, '#e1dcd0'], [.4, '#dcd7cb'], [.8, '#d2ccbe'], [.95, '#cbc5b7'], [1, '#aea89b']]) +
+        grad('base', 0, 577, 0, 704, [[0, '#7f7b70'], [.06, '#a39d90'], [.17, '#bdb7a9'], [.7, '#c3bdaf'], [1, '#b9b3a5']]) +
+        grad('glass', 60, 34, 600, 420, [[0, '#d9f4ef'], [.34, '#edf4fc'], [.62, '#eef3fd'], [1, '#dde2ff']]) +
+        grad('sheen', 300, 200, 470, 250, [[0, 'rgba(255,255,255,0)'], [.02, 'rgba(255,255,255,.5)'], [1, 'rgba(255,255,255,0)']]) +
+        grad('flag', 0, 477, 0, 507, [[0, '#62b946'], [.167, '#62b946'], [.167, '#f6c21c'], [.333, '#f6c21c'], [.333, '#f08a1d'], [.5, '#f08a1d'], [.5, '#e2473a'], [.667, '#e2473a'], [.667, '#9a4fc4'], [.833, '#9a4fc4'], [.833, '#3f8fe0'], [1, '#3f8fe0']]) +
+        grad('g1', 0, 125, 0, 18, [[0, '#17809c'], [.55, '#2c9a9c'], [1, '#74c2ae']]) +
+        grad('g2', 0, 20, 0, 128, [[0, '#74c2ae'], [.45, '#a9d58c'], [1, '#e6e41a']]) +
+        grad('g3', 55, 0, 378, 0, [[0, '#e9e21b'], [.12, '#fbdc2a'], [.23, '#fdc23a'], [.34, '#fca23c'], [.42, '#fa8845'], [.455, '#f8584a'], [.54, '#fb8562'], [.61, '#a886d2'], [.71, '#e59cc6'], [.765, '#7c74c6'], [.8, '#7ba0e8'], [.9, '#6b78d4'], [1, '#5fb2e0']]) +
+        '<clipPath id="mac-clip"><path d="M57 34H600L620 420H37Z"/></clipPath>' +
+        '<mask id="mac-m" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="150"><path class="mac-pen" pathLength="1" d="' + HEL[0] + HEL[1].replace('M84 19.5', '') + HEL[2].replace('M55 127', '') + '"/></mask></defs>' +
+        // the base, its row of speaker holes and its panel of sockets
+        '<path fill="url(#mac-base)" d="M7 566H650V692a12 12 0 0 1-12 12H19a12 12 0 0 1-12-12Z"/>' +
+        '<path d="M302 583H494" fill="none" stroke="#4d493f" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.01 5.6"/>' +
+        '<rect x="438" y="615" width="151" height="55" rx="5" fill="#b3ada1"/><path d="M443 616.2H584" stroke="rgba(70,60,40,.42)" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<path d="M443 669.4H584" stroke="rgba(255,255,255,.4)" stroke-width="1.2" stroke-linecap="round"/>' +
+        '<rect x="448" y="631" width="28" height="3.6" rx="1.8" fill="' + PORT + '"/><rect x="517" y="631" width="12" height="3.6" rx="1.8" fill="' + PORT + '"/><rect x="549" y="626.5" width="31" height="11" rx="2" fill="#3b3a37"/>' +
+        [454, 485, 517, 548].map(function (x) { return '<rect x="' + x + '" y="652" width="13" height="3.6" rx="1.8" fill="' + PORT + '"/>'; }).join('') +
+        // the slab, its dark bezel and the pale glass
+        '<path fill="url(#mac-slab)" stroke="url(#mac-slab)" stroke-width="20" stroke-linejoin="round" d="M42 10H615L647 567H10Z"/>' +
+        '<path d="M40 2.5H617" stroke="rgba(255,255,255,.5)" stroke-width="2" stroke-linecap="round"/>' +
+        '<path fill="#1f2120" stroke="#1f2120" stroke-width="10" stroke-linejoin="round" d="M53 32H604L624 447H33Z"/>' +
+        '<path fill="#343434" d="M31 421H626L627.5 446a4 4 0 0 1-4 4H33.5a4 4 0 0 1-4-4Z"/>' +
+        '<path fill="url(#mac-glass)" d="M57 34H600L620 420H37Z"/><path clip-path="url(#mac-clip)" fill="url(#mac-sheen)" d="M400 34H600L620 420H250Z"/>' +
+        '<path class="mac-cam" fill="#1f2120" d="M298 33H359V43a4 4 0 0 1-4 4H302a4 4 0 0 1-4-4Z"/>' +
+        '<g class="mac-hello" transform="translate(128 146)"><g mask="url(#mac-m)"><path stroke="url(#mac-g1)" d="' + HEL[0] + '"/><path stroke="url(#mac-g3)" d="' + HEL[2] + '"/><path stroke="url(#mac-g2)" d="' + HEL[1] + '"/></g></g>' +
+        // on the chin: a small striped badge in its recess, and his name pressed into the plastic
+        '<rect x="47" y="468" width="48" height="48" rx="10" fill="#cbc6b2"/><path d="M53 469.2H89" stroke="rgba(80,70,45,.38)" stroke-width="1.6" stroke-linecap="round"/><path d="M53 515H89" stroke="rgba(255,255,255,.55)" stroke-width="1.2" stroke-linecap="round"/>' +
+        '<rect x="56" y="477" width="30" height="30" rx="7" fill="url(#mac-flag)"/>' +
+        '<g class="mac-name">' + nameAt(1.3, 'rgba(255,255,255,.6)') + nameAt(-.9, 'rgba(95,85,60,.3)') + nameAt(0, '#c6c0b2') + '</g>' +
+        '</svg><canvas aria-hidden="true"></canvas></button>';
+      var mac = $('.mac', macEl), macCv = $('canvas', macEl), macCx = macCv.getContext('2d'), macHello = $('.mac-hello', macEl);
+      var macSeq = 0, macPic = 0, macT = 0, macSeen = true, macIm = {}, macNow = null;
+      // A photograph as plain square pixels: about 36 across, each a flat square of its own colour, set on whole screen
+      // pixels so every edge is hard. The glass is cut to its leaning shape in the stylesheet.
+      var MAC_COLS = 36, GW = 583, GH = 386, macOff = d.createElement('canvas');
+      var macDraw = function (im) {
+        macNow = im;
+        var bw = Math.max(MAC_COLS, Math.round(macCv.clientWidth * Math.min(3, window.devicePixelRatio || 1))), bh = Math.round(bw * GH / GW);
+        if (macCv.width !== bw || macCv.height !== bh) { macCv.width = bw; macCv.height = bh; }
+        var bs = Math.max(1, Math.round(bw / MAC_COLS)), cols = Math.ceil(bw / bs), rows = Math.ceil(bh / bs), x0 = Math.round((bw - cols * bs) / 2), y0 = Math.round((bh - rows * bs) / 2);
+        macOff.width = cols; macOff.height = rows;
+        var ox = macOff.getContext('2d'), iw = im.naturalWidth, ih = im.naturalHeight, f = Math.max(cols / iw, rows / ih), x, y, o;
+        ox.imageSmoothingQuality = 'high'; ox.drawImage(im, (cols - iw * f) / 2, (rows - ih * f) / 2, iw * f, ih * f);
+        var px = ox.getImageData(0, 0, cols, rows).data;
+        for (y = 0; y < rows; y++) for (x = 0; x < cols; x++) {
+          o = (y * cols + x) * 4; macCx.fillStyle = 'rgb(' + px[o] + ',' + px[o + 1] + ',' + px[o + 2] + ')'; macCx.fillRect(x0 + x * bs, y0 + y * bs, bs, bs);
+        }
+        var k = bw / GW; macCx.fillStyle = '#1f2120'; macCx.beginPath();           // the camera notch stays in front of the picture
+        if (macCx.roundRect) macCx.roundRect(261 * k, -5 * k, 61 * k, 18 * k, 4 * k); else macCx.rect(261 * k, -5 * k, 61 * k, 18 * k);
+        macCx.fill();
+      };
+      addEventListener('resize', function () { if (macNow && mac.classList.contains('pic')) macDraw(macNow); });
       var macShow = function () {
-        clearTimeout(macPixT);
-        if (macSeq++ % 3 === 0 || !MACP.length) { mac.classList.remove('pic'); macHello.classList.remove('go'); void macHello.offsetWidth; macHello.classList.add('go'); return; }
+        if (macSeq++ % 3 === 0 || !MACP.length) { mac.classList.remove('pic'); mac.classList.remove('go'); void mac.offsetWidth; mac.classList.add('go'); return; }
         var src = MACP[macPic++ % MACP.length];
         var ready = function (im) { mac.classList.add('pic'); macDraw(im); };
         if (macIm[src]) ready(macIm[src]); else { var im = new Image(); im.onload = function () { macIm[src] = im; ready(im); }; im.src = src; }
@@ -704,6 +754,14 @@
       mac.addEventListener('click', function () { macShow(); Sound.tick(); macTick(); });
       if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { macSeen = es[0].isIntersecting; }, { threshold: .3 }).observe(macEl);
       macShow(); macTick();
+      // it is hidden while the opening plays; when that ends it starts again from hello
+      if (html.classList.contains('intro-on') && 'MutationObserver' in window) {
+        var macMo = new MutationObserver(function () {
+          if (html.classList.contains('intro-on')) return;
+          macMo.disconnect(); setTimeout(function () { macSeq = 0; macShow(); macTick(); }, 500);
+        });
+        macMo.observe(html, { attributes: true, attributeFilter: ['class'] });
+      }
     }
     var stepEl = $('[data-story-step]'), heroSeat = $('[data-hero-seat]'), beat = -1, beatDue = false, pinned = false, heroLive = false;
     // the opening paragraph is already read when the page arrives, so it takes only a short stretch of scroll

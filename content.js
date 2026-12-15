@@ -108,7 +108,8 @@ window.CONTENT = {
     years: [["8+ years", " of professional experience."], ["30 years", " of creative living."]],
     now: "Senior Creative Lead at ShopOS · Bengaluru, India",
     work: "Selected work",
-    cv: "Download CV ↓"
+    cv: "Download CV ↓",
+    mac: "AKSHAAN"                                   // pressed into the front of the small computer
   },
 
   hero: {
