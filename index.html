@@ -26,12 +26,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap">
-<link rel="stylesheet" href="css/site.css?v=1215m">
+<link rel="stylesheet" href="css/site.css?v=1216i">
 <link rel="stylesheet" href="css/sec/reel.css?v=1215d">
-<link rel="stylesheet" href="css/sec/career.css?v=1215d">
-<link rel="stylesheet" href="css/sec/education.css?v=1215d">
-<link rel="stylesheet" href="css/sec/lab.css?v=1215d">
-<link rel="stylesheet" href="css/sec/about.css?v=1215d">
+<link rel="stylesheet" href="css/sec/career.css?v=1216a">
+<link rel="stylesheet" href="css/sec/education.css?v=1216d">
+<link rel="stylesheet" href="css/sec/about.css?v=1216b">
 </head>
 <body data-page="home">
 
@@ -57,7 +56,7 @@
         <svg class="who-arrow" viewBox="0 0 120 70" fill="none" aria-hidden="true"><path pathLength="1" d="M112 40c-10 12-26 20-43 21-19 1-33-7-38-23-2-6-2-11-1-17"/><path pathLength="1" d="M17 35c5-5 9-10 12-17 4 6 9 10 16 13"/></svg>
         <div><h1 data-c="hero.hello"></h1><p><span data-c="hero.rolePrefix"></span> <span class="role" data-role aria-live="polite"></span></p></div>
       </div>
-      <div class="seat" data-look="welcome"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.hero"></p></div>
+      <div class="seat" data-look="welcome"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.hero"></p></div>
     </div>
     <div class="hh-copy reveal">
       <h2 class="hh-title" data-c="heroHead.title"></h2>
@@ -66,6 +65,9 @@
       <p class="hh-now" data-c="heroHead.now"></p>
       <div class="hh-acts"><a class="btn-chrome" href="#films" data-c="heroHead.work"></a><a class="link-arrow" data-cv download data-c="heroHead.cv"></a></div>
     </div>
+    <!-- a small computer at the foot of the first screen, once the opening is over: it writes hello, then shows his
+         photographs -->
+    <div class="hh-mac reveal" data-hh-mac></div>
   </section>
 
   <!-- 02 The journey, after the first scroll: the words in the middle, read a paragraph at a time; his photographs and
@@ -97,7 +99,7 @@
         <div class="launched-more" data-shop-paras></div>
       </div>
       <ul class="launched-stats" data-shop-stats></ul>
-      <div class="grid-note"><div class="gn"><i class="tape"></i><i class="pin"></i><svg class="doodle" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 4c-9 0-16 7-15.500 16.500C5 30 12 36 21 35.500 30 35 36 28 35.500 19 35 11 29 4 19 4.500"/><path d="M14 16v3M26 15v3M12 24c4 6 13 6 17-.500"/></svg><p data-c="carousel.aside"></p></div></div>
+      <div class="grid-note" hidden><div class="gn"><i class="tape"></i><i class="pin"></i><svg class="doodle" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 4c-9 0-16 7-15.500 16.500C5 30 12 36 21 35.500 30 35 36 28 35.500 19 35 11 29 4 19 4.500"/><path d="M14 16v3M26 15v3M12 24c4 6 13 6 17-.500"/></svg><p data-c="carousel.aside"></p></div></div>
       <div class="show" data-show>
         <div class="show-stage" data-show-frame></div>
         <div class="show-cap">
@@ -123,6 +125,7 @@
         <div class="dial-card" data-dial-card></div>
         <div class="dial-line" data-dial-line></div>
       </div>
+      <a class="btn-chrome dial-all" href="films.html"><span data-c="dial.all"></span> &rarr;</a>
     </div>
   </section>
   <!-- 04 Work: a title, then every brand on one side and the films on a turning reel on the other -->
@@ -135,7 +138,6 @@
       <div class="work-grid">
         <div class="work-brands">
           <div class="logo-grid" data-logo-grid aria-label="Brands, agencies and collaborators"></div>
-          <p class="clients-note" data-c="clients.caption"></p>
         </div>
         <div class="reel-side" data-sec="reel"></div>
       </div>
@@ -165,15 +167,6 @@
     <aside class="edu-net" data-edu-net></aside>
   </section>
 
-  <!-- 07 Lab: folders (js/sec/lab.js) -->
-  <section class="lab-sec wrap" id="lab">
-    <div class="sec-head">
-      <div><h2 class="sec-title" data-c="lab.title"></h2><p class="sec-sub" data-c="lab.sub"></p></div>
-      <div class="seat" data-look="dizzy" data-wear="goggles"><div class="seat-slot"></div><p class="seat-say" data-c="buddy.lines.lab"></p></div>
-    </div>
-    <div data-sec="lab"></div>
-  </section>
-
   <!-- 08 About: a scrapbook page, then the people who shaped his thinking (js/sec/about.js) -->
   <section class="about-sec wrap" id="about">
     <div class="sec-head">
@@ -197,7 +190,7 @@
       </div>
       <div class="sf-side">
         <div class="seat" data-look="playful" data-wear="shades"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.contact"></p></div>
-        <nav class="sf-links" aria-label="More"><a href="films.html">Films</a><a href="case-studies.html">Case studies</a><a href="lab.html">Lab</a><a href="#top">Back to top &uarr;</a></nav>
+        <nav class="sf-links" aria-label="More"><a href="films.html">Films</a><a href="case-studies.html">Case studies</a><a href="#top">Back to top &uarr;</a></nav>
       </div>
     </div>
     <div class="sf-outro">
@@ -214,15 +207,14 @@
 
 <div class="player" data-player role="dialog" aria-label="Film player"><button>Close &times;</button><video controls playsinline></video></div>
 
-<script src="content.js?v=1215j"></script>
-<script src="media.js?v=1215d"></script>
-<script src="voice/manifest.js?v=1215f"></script>
-<script src="js/cue.js?v=1215m"></script>
+<script src="content.js?v=1216i"></script>
+<script src="media.js?v=1216i"></script>
+<script src="voice/manifest.js?v=1216j"></script>
+<script src="js/cue.js?v=1216j"></script>
 <script src="js/sec/reel.js?v=1215d"></script>
-<script src="js/sec/career.js?v=1215d"></script>
-<script src="js/sec/education.js?v=1215d"></script>
-<script src="js/sec/lab.js?v=1215d"></script>
-<script src="js/sec/about.js?v=1215d"></script>
-<script src="js/app.js?v=1215k"></script>
+<script src="js/sec/career.js?v=1216d"></script>
+<script src="js/sec/education.js?v=1216d"></script>
+<script src="js/sec/about.js?v=1216b"></script>
+<script src="js/app.js?v=1216j"></script>
 </body>
 </html>

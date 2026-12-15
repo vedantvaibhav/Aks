@@ -48,6 +48,12 @@ This rewrites the case study, Lab and 404 pages. The home page is not generated:
 
 ## Cue's voice and look
 
+For now everyone gets the Steve Jobs look (`DEFAULT_LOOK` in `js/cue.js`): a clay caricature in round glasses and a black
+polo neck, in six versions. It comes to each section as the next version, the journey's paragraphs each pick one, and a
+click turns it round into the next. The sound button only turns the sound off and on: the list of voices and looks
+described below is hidden, not removed. Set `window.CUE_CHOOSER = true` in `js/cue.js` to bring it back. `?cue=aura`
+(or any other look) on the address still opens the page in that look.
+
 Cue's look is Aura. Three more looks are being tried beside it: Pearl (a milky see-through orb with two soft lights
 for eyes, which wears only sunglasses), Ghost (a sheet of cloth whose folds and hem keep moving) Sprout (a small sage-green
 clay bunny with no arms or legs) and Bot (an orange toy robot whose eyes are lights on a dark screen, with metal arms and claw hands). Those three have no mouth until they speak, and Ghost and Sprout wear the section outfits in soft, matte
@@ -59,7 +65,7 @@ sound menu (every page) forgets what the site remembers (the hello, the lines al
 voice, and opens the home page from the top. Captions always show.
 
 All four voices recorded so far are offered again while the voice is being chosen (`offer` in `voice/lines.json`).
-Only Ananya has every line; the others show the caption without sound for the lines they lack. To change the voice, or to offer a choice again, edit `offer` and run:
+Only Ananya has every line; the others show the caption without sound for the lines they lack. A look can have a voice of its own (`looks` in `voice/lines.json`): the Steve Jobs look speaks its own lines in a stock voice with a calm keynote delivery. It is an original voice, not a copy of his. To change the voice, or to offer a choice again, edit `offer` and run:
 
 ```bash
 python3 tools/build_voice.py

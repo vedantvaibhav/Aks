@@ -61,6 +61,8 @@
               '<div class="cx-body' + (i % 2 ? ' cx-alt' : '') + '">' +
                 '<p class="cx-quote">' + withMarks(c.quote, keyPhrase(c), 'cx-k') + '</p>' +
                 '<p class="cx-facts">' + withMarks(c.caption, figure(c.caption), 'cx-fig') + '</p>' +
+                (c.about ? '<p class="cx-about">' + esc(c.about) + '</p>' : '') +
+                (c.brands ? '<ul class="cx-brands" aria-label="Brands in the group">' + c.brands.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' : '') +
                 '<svg class="cx-marks" aria-hidden="true"></svg>' +
               '</div>' +
             '</div>' +
@@ -182,7 +184,7 @@
     function land() {
       landDue = false;
       var p = panels[active];
-      api.landed(null);                                  // the tick and the buzz; the job itself holds still
+      api.landed(null, true);                            // the same firm click as a paragraph of the journey; the job itself holds still
       p.classList.add('cx-drawn');
       var Cue = api.Cue;
       try {
@@ -282,7 +284,7 @@
         if (rr.top <= 2 && rr.bottom >= innerHeight - 2) land(); else { landDue = false; panels[Math.max(0, active)].classList.add('cx-drawn'); }
       }
     });
-    api.stepThrough(root, N, function () { return want != null ? want : Math.max(0, active); }, function () { return pinned; }, function (n) { goTo(n); });
+    // (No stop per swipe any more: the row follows the scroll, as the journey's words do, and settles on a job when the scroll rests.)
 
     // A sideways swipe on a trackpad moves one job along too. It is taken only while the section holds the screen, and one
     // swipe is one job: the rest of the gesture (its momentum) is swallowed.

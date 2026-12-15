@@ -59,6 +59,7 @@
     'float sdEll(vec3 p,vec3 r){float k0=length(p/r),k1=length(p/(r*r));return k0*(k0-1.)/k1;}',
     'vec2 rot2(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}',
     'vec2 un(vec2 a,vec2 b){return a.x<b.x?a:b;}',
+    'float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}',
     // what Cue is wearing, in the orb's own space (radius 1, +z is the face). Returns distance and material.
     'vec2 wearMap(vec3 q){',
     '  vec2 d=vec2(9.,0.);',
@@ -93,6 +94,73 @@
     '    d=un(d,vec2(sdTorusZ(e,.185,.04),8.));',
     '    d=un(d,vec2(sdCap(q,vec3(-.04,.09,1.01),vec3(.04,.09,1.01),.03),8.));',
     '    d=un(d,vec2(max(sdRing(q-vec3(0.,.06,0.),1.02,vec2(.006,.06),.018),q.z-.92),2.));',
+    '  }else if(uWear>8.5){',                                      // round silver glasses, short grey hair, a black polo neck: in six versions (uVar)
+    '    float v=uVar;vec3 m=vec3(abs(q.x),q.y,q.z);',
+    '    vec3 p=q-vec3(0.,.07,1.0);p.z+=.5*p.x*p.x;',
+    '    vec3 e=vec3(abs(p.x)-.285,p.y,p.z);',
+    '    {',                                                                                         // the glasses, in every version
+    '      d=un(d,vec2(sdTorusZ(e,.19,.015),13.));',
+    '      d=un(d,vec2(sdCap(p,vec3(-.1,.03,0.),vec3(.1,.03,0.),.013),13.));',
+    '      d=un(d,vec2(length(vec3(abs(p.x)-.085,p.y+.05,p.z+.03))-.022,13.));',                      // the nose pads
+    '      vec3 a=vec3(abs(q.x),q.y-.07,q.z);',
+    '      d=un(d,vec2(max(max(length(vec2(length(a.xz)-1.012,a.y))-.014,a.z-.86),-a.z-.1),13.));}',
+    '    if(v>1.5&&v<2.5)d=un(d,vec2(max(length(e.xy)-.185,abs(e.z)-.02),9.));',                     // 2: the lenses go dark
+    '    d=un(d,vec2(max(abs(length(q)-1.)-.05,max(q.z-.34+.35*q.y,max(q.y-.74,-q.y-.26))),14.));',     // hair round the back and sides, the crown bare
+    '    {vec3 c=q-vec3(0.,-.84,0.);',
+    '      d=un(d,vec2(length(vec2(length(c.xz)-.6,c.y))-.14,3.));',                                   // the roll of the collar
+    '      d=un(d,vec2(sdCylY(q-vec3(0.,-1.14,0.),.76,.2,.14),3.));}',                                 // and the knit under it
+    '    if(v>2.5&&v<3.5){',                                                                         // 3: white earphones, their wire meeting under the chin
+    '      d=un(d,vec2(length(m-vec3(1.1,-.02,.13))-.075,16.));',
+    '      d=un(d,vec2(sdCap(m,vec3(1.09,-.06,.14),vec3(1.06,-.24,.17),.03),16.));',                    // the bud and its stem
+    '      d=un(d,vec2(sdCap(m,vec3(1.06,-.24,.17),vec3(.93,-.52,.33),.016),16.));',
+    '      d=un(d,vec2(sdCap(m,vec3(.93,-.52,.33),vec3(.46,-.83,.64),.016),16.));',
+    '      d=un(d,vec2(sdCap(m,vec3(.46,-.83,.64),vec3(0.,-.99,.8),.016),16.));',
+    '      d=un(d,vec2(length(q-vec3(0.,-.99,.8))-.035,16.));',
+    '      d=un(d,vec2(sdCap(q,vec3(0.,-.99,.8),vec3(0.,-1.34,.8),.02),16.));}',
+    '    if(v>.5&&v<1.5){',                                                                          // 1: a black cap, its peak forward
+    '      d=un(d,vec2(max(length(q-vec3(0.,.06,0.))-1.07,.4-q.y-.12*q.z),3.));',
+    '      vec3 pk=q-vec3(0.,.47,.92);pk.yz=rot2(pk.yz,-.3);',
+    '      d=un(d,vec2(sdEll(pk,vec3(.62,.05,.52)),3.));',
+    '      d=un(d,vec2(length(q-vec3(0.,1.13,0.))-.06,3.));}',
+    '    if(v>3.5&&v<4.5){',                                                                         // 4: an apple, with a bite out of it
+    '      vec3 ap=q-vec3(0.,1.27,0.);',
+    '      float apl=max(length(ap*vec3(1.,1.12,1.))-.3,-(length(ap-vec3(.3,.08,.12))-.15));',
+    '      d=un(d,vec2(apl,19.));',
+    '      d=un(d,vec2(sdCap(ap,vec3(0.,.2,0.),vec3(.03,.38,0.),.02),18.));',
+    '      d=un(d,vec2(sdEll(ap-vec3(.12,.36,0.),vec3(.11,.03,.06)),20.));}',
+    '    if(v>4.5){',                                                                                // 5: a mortarboard, for the commencement speech
+    '      vec3 g=q;g.xy=rot2(g.xy,.1);',
+    '      d=un(d,vec2(max(length(g)-1.06,.6-g.y),3.));',
+    '      vec3 b=g-vec3(0.,1.1,0.);b.xz=rot2(b.xz,.785);',
+    '      d=un(d,vec2(sdRBox(b,vec3(.8,.035,.8),.02),3.));',
+    '      d=un(d,vec2(length(g-vec3(0.,1.15,0.))-.06,7.));',
+    '      d=un(d,vec2(sdCap(g,vec3(0.,1.15,0.),vec3(.54,1.15,.54),.018),7.));',
+    '      d=un(d,vec2(sdCap(g,vec3(.54,1.15,.54),vec3(.57,.74,.57),.018),7.));',
+    '      d=un(d,vec2(sdCap(g,vec3(.57,.74,.57),vec3(.57,.56,.57),.05),7.));}',
+    '    d=un(d,vec2(sdEll(q-vec3(0.,-.13,1.02),vec3(.115,.2,.15)),12.));',                          // a long nose
+    '    d=un(d,vec2(sdCap(m,vec3(.14,.33,.95),vec3(.43,.31,.85),.03),14.));',       // level brows
+    '    d=un(d,vec2(sdEll(m-vec3(1.01,-.02,.0),vec3(.1,.2,.14)),12.));',                            // ears
+    '  }else if(uWear>7.5){',                                      // a wild white mane, a moustache, round dark glasses
+    '    float hw=.035*sin(q.x*9.+1.)*sin(q.y*8.+q.z*6.);vec3 m=vec3(abs(q.x),q.y,q.z);',
+    '    float mane=sdEll(q-vec3(0.,.28,-.22),vec3(1.2,1.02,1.08));',
+    '    mane=smin(mane,length(m-vec3(1.02,.5,.05))-.4,.18);',
+    '    mane=smin(mane,length(m-vec3(.72,1.,0.))-.4,.18);',
+    '    mane=smin(mane,length(q-vec3(.05,1.2,-.02))-.42,.18);',
+    '    mane=smin(mane,length(m-vec3(1.12,.02,-.2))-.36,.18);',
+    '    mane=max(mane+hw,-(length(q-vec3(0.,-.32,.95))-1.12));',                                    // the face is left clear
+    '    d=un(d,vec2(mane*.8,11.));',
+    '    vec3 mq=vec3(abs(q.x)-.2,q.y+.31,q.z-.95);mq.xy=rot2(mq.xy,.3);',
+    '    d=un(d,vec2(sdEll(mq,vec3(.26,.115,.13)),11.));',                                           // the moustache, drooping at its ends
+    '    d=un(d,vec2(sdCap(m,vec3(.13,.36,.94),vec3(.42,.38,.83),.05),11.));',                       // bushy brows
+    '    d=un(d,vec2(sdEll(q-vec3(0.,-.1,1.03),vec3(.16,.17,.17)),12.));',                           // a round nose
+    '    vec3 p=q-vec3(0.,.07,1.0);p.z+=.5*p.x*p.x;',
+    '    vec3 e=vec3(abs(p.x)-.27,p.y,p.z);',
+    '    d=un(d,vec2(sdTorusZ(e,.2,.022),10.));',
+    '    d=un(d,vec2(sdCap(p,vec3(-.07,.04,0.),vec3(.07,.04,0.),.018),10.));',
+    '    vec3 c=q-vec3(0.,-.84,0.);',
+    '    d=un(d,vec2(length(vec2(length(c.xz)-.58,c.y))-.11,16.));',                                 // the shirt collar
+    '    d=un(d,vec2(sdEll(q-vec3(0.,-.98,.66),vec3(.1,.13,.08)),17.));',                            // the knot of the tie
+    '    d=un(d,vec2(sdCylY(q-vec3(0.,-1.16,0.),.8,.19,.15),15.));',                                 // the jumper
     '  }else if(uWear>6.5){',                                      // black sunglasses, fitted to each face
     // eye x, eye y, how far forward the lenses sit, how much they wrap round; then lens size and the width of the head
     '    vec4 g=uForm>2.5?vec4(.31,.09,.71,0.):uForm>1.5?vec4(.19,.37,.76,.6):uForm>.5?vec4(.27,.08,1.02,.5):vec4(.26,.07,1.03,.5);',
@@ -126,13 +194,25 @@
     '  vec3 nl=wearN(q),n=uRot*nl;',
     '  vec3 base=vec3(.045);float gloss=.55;',
     '  if(m>1.5&&m<2.5){base=vec3(.29,.28,.9);gloss=.5;}',                                    // indigo accent
-    '  else if(m<3.5&&m>2.5){base=vec3(.07,.07,.085);gloss=.08;}',                           // felt
+    '  else if(m<3.5&&m>2.5){base=vec3(.07,.07,.085);gloss=.08;',                            // felt
+    '    if(uWear>8.5&&q.y<-.7)base*=.75+.25*sin(atan(q.z,q.x)*64.);}',                        // (the polo neck is ribbed)
     '  else if(m<4.5&&m>3.5){base=vec3(.9,.9,.92);gloss=.35;',                               // headset shell, dark glass at the front
     '    float g=smoothstep(.55,.8,nl.z);base=mix(base,vec3(.03,.03,.05),g);gloss=mix(gloss,1.,g);}',
     '  else if(m>5.5&&m<6.5){base=vec3(.98,.76,.06);gloss=.6;}',                             // hard-hat yellow
     '  else if(m>6.5&&m<7.5){base=vec3(.85,.62,.16);gloss=.5;}',                             // gold tassel
     '  else if(m>7.5&&m<8.5){base=vec3(.1,.1,.12);gloss=.85;}',                              // goggle rims
     '  else if(m>8.5&&m<9.5){base=vec3(.012);gloss=1.;}',                                    // sunglass lenses: black glass
+    '  else if(m>19.5){base=vec3(.3,.62,.22);gloss=.3;}',                                     // a leaf
+    '  else if(m>18.5){base=mix(vec3(.82,.1,.1),vec3(.95,.3,.16),.5+.5*sin(q.x*9.+q.z*7.));gloss=.75;}',   // a red apple
+    '  else if(m>17.5){base=vec3(.16,.11,.08)*(.85+.15*sin(q.x*60.+q.z*40.));gloss=.12;}',    // dark brown hair
+    '  else if(m>16.5){base=vec3(.2,.3,.5);gloss=.25;}',                                      // the tie
+    '  else if(m>15.5){base=vec3(.95,.95,.93);gloss=.05;}',                                   // a white shirt collar
+    '  else if(m>14.5){base=vec3(.87,.62,.2)*(.93+.07*sin(q.y*70.));gloss=.03;}',            // a mustard jumper, ribbed
+    '  else if(m>13.5){base=vec3(.36,.36,.38)*(.93+.07*sin(q.y*120.+sin(q.x*30.)*2.));gloss=.04;}',     // short grey hair
+    '  else if(m>12.5){base=vec3(.78,.8,.84);gloss=.9;}',                                     // silver rims
+    '  else if(m>11.5){base=vec3(.97,.72,.6);gloss=.05;}',                                   // skin: the nose (lit like the head, below)
+    '  else if(m>10.5){float an=atan(q.y-.15,q.x),st=.6*sin(an*44.+q.z*16.+sin(q.y*6.+q.x*4.)*2.4)+.4*sin(an*91.+q.z*31.);',   // white hair, in fine strands
+    '    base=mix(vec3(.79,.8,.81),vec3(.93,.93,.91),.5+.5*st);gloss=.03;}',
     '  else if(m>9.5){base=vec3(.03,.03,.035);gloss=.6;}',                                    // and their frames
     // on the ghost and the clay character the same things are soft and matte, in a few muted colours of their own
     '  if(uTone>.5&&m<8.5){',
@@ -152,7 +232,6 @@
     '  vec3 rf=env(reflect(rd,n),uTime);',
     '  return base*(.28+.9*dif)+rf*gloss*(.1+.4*fr)+vec3(sp)*gloss*.7;}',
     'vec3 hue(float h){return .5+.5*cos(6.2832*(h+vec3(0.,.33,.67)));}',
-    'float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}',
     // the ghost: a sheet of cloth over a round head. It flares towards the hem, its folds deepen on the way down and
     // travel slowly round, the hem rises and falls in waves and the whole skirt trails a little behind as it floats.
     // Two tall oval eye sockets. The distance is scaled down because the folds make it steeper than a true one.
@@ -298,12 +377,33 @@
     '    if(s.w>.004){float R=z*2.5*(1.+sd*uF[11].y*1.1);ds+=s.w*(max(1.05*R-length(abs(p)-vec2(R)),length(p)-R*.68)-z*.07);}',
     '    d=mix(d,ds/w,min(w,1.));}',
     '  return d;}',
+    // The two caricatures have eyes, not marks: the white stays in its socket and narrows as the eye closes, the iris
+    // follows the gaze. (A smiling, shut or shaped eye is still drawn as its line, in face() below.)
+    'vec3 eyeR(vec3 col,vec2 q,vec4 A,vec4 B,float k){',
+    '  vec2 e0=vec2(sign(B.y)*(uWear>8.5?.3:.262),.07);',                                  // his eyes sit a little wider, in the middle of his glasses
+    '  float open=clamp(A.y/.1,0.,1.1)*(1.-.55*B.x);',                                    // a blink shuts it
+    '  open=mix(open,max(open,.62),step(.012,abs(A.z)));',                                 // a smile only narrows it
+    '  vec2 s=(q-e0)/vec2(.128,.098*max(open,.05));float sd=length(s)-1.;',
+    '  float m=(1.-smoothstep(-.07,.03,sd))*k;',
+    '  vec3 w=vec3(.97,.96,.94)*(1.-.26*smoothstep(-.3,.95,s.y))*(1.-.1*smoothstep(.3,1.,abs(s.x)));',     // the lid shades the top of the white
+    '  vec2 ic=e0+clamp((B.yz-e0)*1.4,vec2(-.055,-.03),vec2(.055,.03));float ir=length(q-ic);',
+    '  vec3 iris=mix(vec3(.5,.3,.15),vec3(.2,.1,.05),smoothstep(.02,.064,ir))*(1.+.25*sin(atan(q.y-ic.y,q.x-ic.x)*18.));',
+    '  w=mix(w,iris,1.-smoothstep(.06,.068,ir));',
+    '  w=mix(w,vec3(.015),1.-smoothstep(.026,.033,ir));',
+    '  w=mix(w,vec3(1.),1.-smoothstep(.011,.018,length(q-ic-vec2(.022,.028))));',
+    '  col=mix(col,w,m);',
+    '  col=mix(col,vec3(.2,.11,.07),(1.-smoothstep(0.,.085,abs(sd)))*smoothstep(-.25,.45,s.y)*.9*k);',     // the lash line
+    '  return mix(col,col*.82,(1.-smoothstep(0.,.2,abs(sd-.22)))*smoothstep(.2,.9,s.y)*.5*k);}',          // and the crease above it
     'vec3 face(vec3 col,vec2 q,float z,float aa){',
     '  float d=min(eyeD(q,uF[0],uF[1],uF[8].y,1.),eyeD(q,uF[2],uF[3],uF[8].z,-1.)),db=1e5;',
+    '  bool real=uSkin>9.5&&uF[10].x+uF[10].y+uF[10].z+uF[10].w<.004;',                // (hearts, stars and spirals stay marks)
     '  if(uF[4].x>.004)db=min(db,feat(q,vec4(uF[4].x,.023,uF[4].zw),vec4(0.,uF[1].y,uF[1].z+uF[4].y,0.),0.));',
     '  if(uF[5].x>.004)db=min(db,feat(q,vec4(uF[5].x,.023,uF[5].zw),vec4(0.,uF[3].y,uF[3].z+uF[5].y,0.),0.));',
     // a dizzy mouth is a wavy line
+    '  if(uSkin>9.5)db=1e5;',                                             // their brows are hair, not marks
+    '  if(real){float kr=smoothstep(0.,.3,z)*uFace;col=eyeR(col,q,uF[0],uF[1],kr);col=eyeR(col,q,uF[2],uF[3],kr);d=1e5;}',
     '  vec2 qm=q;qm.y+=uF[10].z*.021*sin((q.x-uF[7].y)*40.+uF[11].z*2.);',
+    '  if(uSkin>9.5)qm.y+=uWear>8.5?.2:.28;',                             // they speak from under the nose (and the moustache)
     '  float ma=uF[7].w,dm=feat(qm,uF[6],vec4(uF[7].xyz,0.),0.),k=smoothstep(0.,.3,z)*uFace;',
     // on the pearl the eyes are soft lights: larger, with no hard edge
     '  float sf=uSkin>5.5&&uSkin<6.5?1.:0.;d-=.06*sf;float e0=aa+.085*sf,e1=aa+.04*sf;',
@@ -325,6 +425,22 @@
     // 4 the aura's dark heart (its ring is laid over it in main), 5 a glass bubble (uVar 1: a pearl)
     //        6 the pearl: milky glass, 7 the ghost's cloth, 8 the character's clay
     'vec3 skin(vec3 n,vec3 pw,vec3 rd,vec2 p,float t){',
+    '  if(uSkin>9.5){',                                                               // 10 a warm matte clay: the two caricatures
+    '    vec3 L=normalize(vec3(-.45,.75,.55));float dif=dot(n,L)*.5+.5,fr=pow(1.-max(dot(n,-rd),0.),2.2);',
+    '    vec3 c=mix(vec3(.78,.5,.39),vec3(.99,.8,.67),smoothstep(.1,.95,dif));',
+    '    c=mix(c,c*.72+vec3(.3,.25,.22),fr*.3);',
+    '    if(gQ.z>0.){',
+    '      vec2 bq=vec2(abs(gQ.x)-.52,gQ.y+.2);',
+    '      c=mix(c,c*vec3(1.,.8,.78)+vec3(.05,0.,0.),exp(-bq.x*bq.x*26.-bq.y*bq.y*40.)*.55);',                    // warm cheeks
+    '      if(uWear>8.5){',
+    '        float jaw=smoothstep(-.12,-.42,gQ.y)*smoothstep(.95,.5,abs(gQ.x));',
+    '        c=mix(c,c*.86+vec3(.08,.085,.1),jaw*.42*(.8+.2*sin(gQ.x*160.)*sin(gQ.y*170.)));',                    // a day of stubble
+    '        float sm=gQ.y+.47-.4*gQ.x*gQ.x;',
+    '        c=mix(c,vec3(.5,.26,.2),(1.-smoothstep(.006,.02,abs(sm)))*smoothstep(.25,.17,abs(gQ.x))*(1.-uF[7].w)*.85);',   // a thin, closed smile
+    '      }else{',
+    '        float wl=smoothstep(.02,0.,abs(sin((gQ.y-.52)*26.+gQ.x*gQ.x*3.))*.06)*smoothstep(.42,.5,gQ.y)*smoothstep(.8,.7,gQ.y)*smoothstep(.5,.3,abs(gQ.x));',
+    '        c*=1.-.13*wl;}}',                                                                                       // three lines across the brow
+    '    return c+vec3(1.)*pow(max(dot(n,normalize(L-rd)),0.),18.)*.07;}',
     '  if(uSkin>8.5){',
     '    float m=botP(gQ).y;',
     '    vec3 L=normalize(vec3(-.45,.75,.55));float dif=dot(n,L)*.5+.5,fr=pow(1.-max(dot(n,-rd),0.),3.);',
@@ -483,8 +599,13 @@
     '      vec4 f=texture2D(uTex,vec2((fu.x+uBlink)*.5,1.-fu.y));',
     '      vec3 fc=uSkin<.5?f.rgb:mix(vec3(1.),f.rgb,step(.5,dot(f.rgb,vec3(.33))));',
     '      col=mix(col,fc,f.a*uFace*smoothstep(0.,.3,qh.z));}',
+    // the caricatures' glasses have glass in them: a faint sheen over the eyes, and a streak of light
+    '    if(uSkin>9.5&&qh.z>0.&&!(uWear>8.5&&uVar>1.5&&uVar<2.5)){',
+    '      float lens=1.-smoothstep(.165,.18,length(vec2(abs(qh.x)-(uWear>8.5?.285:.27),qh.y-.07)));',
+    '      col=mix(col,col*vec3(.93,.96,1.)+.035,lens*.7);',
+    '      col+=lens*.22*smoothstep(.022,0.,abs(qh.x*.7+qh.y-.14-.1*sign(qh.x)));}',
     // whatever it wears casts a soft contact shadow
-    '    if(uWear>.5){float o=wear(qh).x*hr;col*=mix(uWear>6.5&&uWear<7.5?.85:.5,1.,clamp(o*7.+.25,0.,1.));}',
+    '    if(uWear>.5){float o=wear(qh).x*hr;col*=mix(uWear>6.5?.85:.5,1.,clamp(o*7.+.25,0.,1.));}',
     '    col=clamp(col,0.,1.);',
     '  }',
     // the aura: its dark heart fades out under the ring, and the ring lies over it and past it
@@ -1116,6 +1237,9 @@
 
   /* ---------- Voice: Cue's recorded lines (voice/manifest.js), with each word shown as it is spoken ---------- */
   var talkAt = -1e9;
+  // The list under the sound button (Cue's voices and looks, Start over) is hidden for now: the button only turns the
+  // sound off and on. Set this to true to bring the list back; nothing else needs changing.
+  window.CUE_CHOOSER = false;
   var Voice = window.Voice = (function () {
     var a = new Audio(), timers = [], done = null;
     a.preload = 'auto';
@@ -1123,7 +1247,8 @@
     function stop() { clear(); talking = false; if (!a.paused) a.pause(); if (done) { var d = done; done = null; d(false); } }
     function say(text, onWord) {
       stop();
-      var key = String(text).replace(/\s+/g, ' ').trim(), set = window.VOICE && window.VOICE.lines && window.VOICE.lines[Voice.id], v = set && set[key], n = key.split(' ').length;
+      // a look with a voice of its own (VOICE.looks) speaks only in that voice: a line it has no recording of shows as text
+      var key = String(text).replace(/\s+/g, ' ').trim(), VO = window.VOICE || {}, vid = (VO.looks && VO.looks[styleId]) || Voice.id, set = VO.lines && VO.lines[vid], v = set && set[key], n = key.split(' ').length;
       return new Promise(function (res) {
         done = res; talking = true;                         // Cue's mouth moves for as long as this is true
         function finish(ok) { if (done === res) { done = null; clear(); talking = false; res(ok); } }
@@ -1166,17 +1291,32 @@
       setTimeout(function () { document.dispatchEvent(new CustomEvent('voice-unlocked')); }, 30);
     }
     var list = (window.VOICE && window.VOICE.voices) || [], saved = null;
-    try { saved = localStorage.getItem('cue-voice'); } catch (e) {}
+    if (window.CUE_CHOOSER) try { saved = localStorage.getItem('cue-voice'); } catch (e) {}
     var pick = list.filter(function (x) { return x.id === saved; })[0] || list[0] || { id: '' };
     return { say: say, stop: stop, id: pick.id, list: list, use: function (id) { this.id = id; try { localStorage.setItem('cue-voice', id); } catch (e) {} } };
   })();
 
   /* ---------- Seats & speech ---------- */
   // a line is one span per word: the whole line shows in grey and each word turns dark as it is spoken
+  function lookOwn() { var L = window.CONTENT && window.CONTENT.buddy && window.CONTENT.buddy.looks; return (L && L[styleId]) || null; }
+  function lineFor(say) {
+    var own = lookOwn(), key = (say.getAttribute('data-c') || '').replace('buddy.lines.', '');
+    return (own && own.lines && own.lines[key]) || say.dataset.base || '';
+  }
+  // the look has changed: every seat shows that look's line (or its usual one again)
+  function relabel() {
+    if (typeof seats === 'undefined' || !seats) return;
+    seats.forEach(function (seat) {
+      var say = seat.querySelector('.seat-say'); if (!say || say.dataset.base == null) return;
+      var t = lineFor(say); if (t === say.dataset.line) return;
+      say.dataset.line = t; setLine(say, t); if (seat.classList.contains('said')) showAll(say);
+    });
+  }
   function setLine(say, text) {
-    var m = text.match(/^(.+?[.!?])(\s|$)/), lead = (m ? m[1] : text).split(/\s+/).length;
-    // data-split on a line puts its second sentence on a line of its own
-    var cut = say.dataset.split != null && m && m[1].length < text.length ? lead - 1 : -1;
+    var nl = text.indexOf('\n'), m = text.match(/^(.+?[.!?])(\s|$)/), lead = (nl >= 0 ? text.slice(0, nl).trim() : m ? m[1] : text).split(/\s+/).length;
+    // a line break in the line, or data-split on its element, puts what follows the first part on a line of its own
+    var cut = nl >= 0 || (say.dataset.split != null && m && m[1].length < text.length) ? lead - 1 : -1;
+    text = text.trim();
     say.innerHTML = text.split(/\s+/).map(function (w, i) { return '<span class="w' + (i < lead ? ' lead' : '') + '">' + w + '</span>' + (i === cut ? '<br>' : ''); }).join(' ');
   }
   function showAll(say) { say.querySelectorAll('.w').forEach(function (w) { w.classList.add('on'); }); }
@@ -1197,7 +1337,7 @@
   function prepSeat(seat) {
     var say = seat.querySelector('.seat-say');
     if (!say || say.dataset.line) return;
-    say.dataset.line = say.textContent.trim(); setLine(say, say.dataset.line);
+    say.dataset.base = say.textContent.trim(); say.dataset.line = lineFor(say); setLine(say, say.dataset.line);
   }
   function speak(seat) {
     look(seat.dataset.look || 'normal');
@@ -1233,7 +1373,7 @@
     if (q.say) { setLine(q.say, q.own); showAll(q.say); q.say.classList.remove('swap'); }
   }
   function quip() {
-    var list = window.CONTENT && window.CONTENT.buddy && window.CONTENT.buddy.quips, now = performance.now();
+    var own = lookOwn(), list = (own && own.quips) || (window.CONTENT && window.CONTENT.buddy && window.CONTENT.buddy.quips), now = performance.now();
     if (!list || !list.length || !active || now - quipAt < 320) return false;
     if (active.hasAttribute('data-intro') || document.documentElement.classList.contains('intro-on')) return false;   // the hello has the floor
     var n = Math.floor(Math.random() * list.length);
@@ -1293,7 +1433,11 @@
     requestAnimationFrame(frame);
     var t = (now - t0) / 1000, small = innerWidth < 700, dt = Math.min(.05, (now - (lastNow || now)) / 1000);
     var s = pickSeat();
-    if (s && s !== active) { endQuip(true); active = s; speak(s); }
+    if (s && s !== active) {
+      var was = active; endQuip(true); active = s; speak(s);
+      // a look with versions comes to each section as the next one (in the journey its paragraphs choose: see don)
+      if (was && fixedWear && lookVars > 1 && !s.hasAttribute('data-hero-seat')) turnTo((wantVar != null ? wantVar : skinVar) + 1);
+    }
     var key = null, want = 0;
     if (active) {
       var r = active.querySelector('.seat-slot').getBoundingClientRect();
@@ -1379,14 +1523,18 @@
     if (spin) {
       var sp = Math.min(1, (now - spin.t0) / (spin.swap ? SWAP_MS : SPIN_MS));
       if (!spin.swap) { yaw += inOut(sp) * 2 * Math.PI; pitch += Math.sin(Math.PI * sp) * -.18; }
-      if (sp < .5) wearS = 1 - inOut(Math.min(1, sp / .46));
+      if (spin.keep) { if (sp >= .5 && !spin.done) { spin.done = true; spin.mid(); } }      // the same clothes, another version: nothing comes off
+      else if (sp < .5) wearS = 1 - inOut(Math.min(1, sp / .46));
       else {
         // a swap on arriving somewhere goes straight to the latest outfit asked for, not through each one on the way
         var spTo = spin.swap && wantWear != null ? wantWear : spin.to;
-        if (!spin.done) { spin.done = true; if (outfit !== spTo) { outfit = spTo; spin.then(); } }
+        if (!spin.done) { spin.done = true; if (spin.mid) spin.mid(); if (outfit !== spTo) { outfit = spTo; spin.then(); } }
         wearS = spin.swap ? outSoft(Math.min(1, (sp - .5) / .5)) : outBack(Math.min(1, (sp - .5) / .5));
       }
-      if (sp >= 1) { spin = null; wearS = 1; if (wantWear != null && wantWear !== outfit) don(wantWear); }
+      if (sp >= 1) {
+        spin = null; wearS = 1; if (wantWear != null && wantWear !== outfit) don(wantWear);
+        if (fixedWear && wantVar != null) { var wv = wantVar; wantVar = null; if (wv !== skinVar) turnTo(wv); }   // asked for another version meanwhile
+      }
     }
     var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), spp = Math.sin(pitch);
     rotM[0] = cy; rotM[1] = 0; rotM[2] = -sy; rotM[3] = sy * spp; rotM[4] = cp; rotM[5] = cy * spp; rotM[6] = sy * cp; rotM[7] = -spp; rotM[8] = cy * cp;
@@ -1424,9 +1572,21 @@
 
   /* ---------- Outfits: click Cue and it turns right round in 3D into the next one, then says a line about it ---------- */
   var SPIN_MS = 1250, SWAP_MS = 860, OUTFITS = (window.CONTENT && window.CONTENT.buddy.outfits) || [];
-  var WEAR_ID = { none: 0, phones: 1, beret: 2, headset: 3, hardhat: 4, goggles: 5, gradcap: 6, shades: 7 };
-  var wantWear = null, wearOnly = null;
+  var WEAR_ID = { none: 0, phones: 1, beret: 2, headset: 3, hardhat: 4, goggles: 5, gradcap: 6, shades: 7, einstein: 8, jobs: 9 };
+  var lookVars = 0, wantWear = null, wearOnly = null, fixedWear = null;      // fixedWear: what a look wears for good (its hair, its glasses): nothing swaps it
+  // A look that wears its things for good can still have versions (uVar). It turns right round and comes back as the
+  // one asked for; everything stays on. Each outfit of the journey has a version that stands for it.
+  var VAR_OF = { none: 0, hardhat: 1, beret: 1, headset: 2, shades: 2, phones: 3, goggles: 4, gradcap: 5 }, wantVar = null;
+  function turnTo(v, loud) {
+    v = ((v % lookVars) + lookVars) % lookVars; wantVar = v;
+    if (spin) return;                                        // it is turning already: the newest one asked for wins (see frame)
+    if (v === skinVar) { wantVar = null; return; }
+    if (reduce) { skinVar = v; wantVar = null; return; }
+    spin = { t0: performance.now(), to: outfit, keep: true, then: function () {}, mid: function () { skinVar = wantVar == null ? v : wantVar; wantVar = null; if (loud) Sound.pop(); } };
+    if (loud) { hopAt = spin.t0; Sound.whoosh(SPIN_MS / 1000); }
+  }
   function don(id) {
+    if (fixedWear) { if (lookVars > 1 && VAR_OF[id] != null) turnTo(VAR_OF[id]); return; }
     if (WEAR_ID[id] == null || !wearOk || (wearOnly && wearOnly.indexOf(id) < 0)) id = 'none';
     wantWear = id;
     if (spin || id === outfit) return;
@@ -1435,6 +1595,8 @@
     if (outfit === 'none') spin.t0 -= SWAP_MS * .5;                                   // nothing to take off: the new one starts growing at once
   }
   function poke() {
+    // a click turns such a look round into its next version
+    if (fixedWear && lookVars > 1) { if (!spin && active) turnTo(skinVar + 1, true); return; }
     if (!wearOk) { if (!reduce) { hopAt = performance.now(); popAt = hopAt + 60; Sound.pop(); } return; }   // nothing to put on: a little hop
     if (spin || !active || !OUTFITS.length) return;
     wantWear = null;
@@ -1463,23 +1625,32 @@
     { id: 'pearl', label: 'Pearl', form: 0, skin: 6, face: 'aura', mouth: false, wear: ['shades'] },
     { id: 'ghost', label: 'Ghost', form: 1, skin: 7, face: 'ghost', ink: [.02, .022, .04], glow: 0, mouth: false, tone: 1 },
     { id: 'sprout', label: 'Sprout', form: 2, skin: 8, face: 'dot', ink: [.05, .06, .05], glow: 0, mouth: false, tone: 2 },
-    { id: 'bot', label: 'Bot', form: 3, skin: 9, face: 'dot', ink: [.84, .93, 1], glow: 1, mouth: false }
+    { id: 'bot', label: 'Bot', form: 3, skin: 9, face: 'dot', ink: [.84, .93, 1], glow: 1, mouth: false },
+    // two caricatures to test (?cue=einstein, ?cue=jobs): a clay head with what each is known by, worn for good
+    { id: 'einstein', label: 'Einstein', form: 0, skin: 10, face: 'dot', ink: [.17, .1, .07], glow: 0, mouth: false, always: 'einstein' },
+    { id: 'jobs', label: 'Jobs', form: 0, skin: 10, face: 'dot', ink: [.15, .1, .08], glow: 0, mouth: false, always: 'jobs', vars: 6 }   // six versions, a click each
   ], styleId = '';
   function style(id, keep) {
     var s = LOOKSETS.filter(function (x) { return x.id === id; })[0] || LOOKSETS[0];
     styleId = s.id; form = s.form; skinId = s.skin; skinVar = s.v || 0;
     faceKind = s.face || 'aura'; inkCol = s.ink || [1, 1, 1]; glowAmt = s.glow == null ? 1 : s.glow;
     mouthless = s.mouth === false; tone = s.tone || 0; wearOk = s.wear !== false; wearOnly = Array.isArray(s.wear) ? s.wear : null;
-    if (!wearOk || (wearOnly && wearOnly.indexOf(outfit) < 0)) { outfit = 'none'; wantWear = null; spin = null; wearS = 1; }
+    if (fixedWear || !wearOk || (wearOnly && wearOnly.indexOf(outfit) < 0)) { outfit = 'none'; wantWear = null; spin = null; wearS = 1; }
+    fixedWear = s.always || null; lookVars = s.vars || 0;
+    if (fixedWear) { wearOk = false; outfit = fixedWear; wantWear = null; spin = null; wearS = 1; }
+    wantVar = null;
     if (keep !== false) try { localStorage.setItem('cue-look', s.id); } catch (e) {}
+    relabel();
     return s.id;
   }
-  // someone with no saved choice gets the first look (Aura); nothing is stored until they pick one
-  style(LOOKSETS[0].id, false);
+  // Everyone gets the Steve Jobs look for now (DEFAULT_LOOK; 'aura' is the one before it). The list for choosing a look
+  // and a voice is hidden (CUE_CHOOSER), so a choice saved earlier is not read either; ?cue=aura and the rest still work.
+  var DEFAULT_LOOK = 'jobs';
+  style(DEFAULT_LOOK, false);
   (function () {
     var q = /[?&]cue=([\w-]+)/.exec(location.search), saved = null;
-    try { saved = localStorage.getItem('cue-look'); } catch (e) {}
-    if (q || saved) style(q ? q[1] : saved);
+    if (window.CUE_CHOOSER) try { saved = localStorage.getItem('cue-look'); } catch (e) {}
+    if (q || saved) style(q ? q[1] : saved, false);
   })();
   window.Cue = {
     init: function () {

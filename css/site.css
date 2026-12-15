@@ -205,10 +205,34 @@ section { position: relative; }
 .hh-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 26px; }
 .hh-acts .link-arrow { font-size: 15px; color: var(--ink); border-bottom: 1px solid currentColor; }
 @media (max-width: 640px) { .hero-head { min-height: 0; padding: 88px 0 56px; gap: 56px; } }
+/* a small computer at the foot of the first screen, on the right, once the opening is over: a picture of a putty
+   all-in-one with the screen drawn over it. It writes hello, then shows his photographs (js: macShow). */
+.hero-head { position: relative; }
+.hh-mac { position: absolute; right: 2.5%; bottom: 52px; width: min(24vw, 310px); }
+html.intro-on .hh-mac { visibility: hidden; }
+.mac { position: relative; display: block; width: 100%; padding: 0; cursor: pointer; transition: translate .45s var(--ease); -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 10px 11px rgba(70, 60, 40, .2)) drop-shadow(0 1px 1.5px rgba(70, 60, 40, .18)); }
+.mac:focus-visible { outline: 2px solid var(--ink); outline-offset: 8px; border-radius: 12px; }
+@media (hover: hover) { .mac:hover { translate: 0 -3px; } }
+.mac-art { display: block; width: 100%; height: auto; overflow: visible; }
+.mac-photo { opacity: 0; transition: opacity .45s var(--ease); }
+.mac.pic .mac-photo.on { opacity: 1; }
+.mac-hello { transition: opacity .3s var(--ease); }
+.mac-hello path { fill: none; stroke-width: 11.5; stroke-linecap: round; stroke-linejoin: round; }
+.mac-pen { fill: none; stroke: #fff; stroke-width: 11.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+html.motion .mac.go .mac-pen { animation: mac-write 1.7s cubic-bezier(.45, 0, .25, 1) both; }
+@keyframes mac-write { 0% { stroke-dashoffset: 1; } 100% { stroke-dashoffset: 0; } }
+.mac-name text { font: 800 40px/1 var(--font-sans); letter-spacing: .01em; text-anchor: end; }
+@media (max-width: 900px) { .hh-mac { display: none; } }
+@media (max-height: 620px) { .hh-mac { display: none; } }
 .hero { position: relative; }
 .hero-pin { min-height: 100svh; padding: 100px 0 36px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 28px; }
 .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
 .hero-top .seat { width: auto; flex: 0 1 460px; }
+/* on the first screen Cue is a little larger than at the other seats */
+.hero-top .seat .seat-slot { width: 76px; height: 76px; }
+@media (max-width: 1100px) { .hero-top .seat .seat-slot { width: 64px; height: 64px; } }
+@media (max-width: 640px) { .hero-top .seat .seat-slot { width: 56px; height: 56px; } }
 .who { display: flex; gap: 18px; align-items: center; }
 .avatar {
   width: 46px; height: 46px; border-radius: 50%; background: #0d0d0d; color: #fff; flex: none;
@@ -253,6 +277,7 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .launched-grid > .launched-copy { grid-column: 1; grid-row: 1; padding-bottom: 34px; }
 .launched-grid > .launched-stats { grid-column: 1; grid-row: 2; }
 .launched-grid > .grid-note { grid-column: 1 / -1; grid-row: 4; justify-self: center; margin: 72px 0 0; }   /* the note, on its own, in the middle */
+.launched-grid > .grid-note[hidden] { display: none; }
 @media (min-width: 901px) {
   .launched .show { display: contents; }
   .launched .show-stage { grid-column: 2; grid-row: 1; align-self: end; margin-top: 146px; }       /* room for Cue and its line above the picture */
@@ -348,7 +373,7 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .dial-face { position: absolute; inset: 0; border-radius: 50%; will-change: transform; }
 .dial-face .tick { position: absolute; left: 50%; top: 0; width: 1px; height: 10px; background: #c8c7c0; transform-origin: 50% calc(min(1500px, 122vw) / 2); }
 .dial-face .tick.major { height: 22px; width: 1.5px; background: #9d9c95; }
-.dial-face .lab { transition: opacity .4s var(--ease); position: absolute; left: 50%; top: 46px; height: 30px; display: flex; align-items: center; transform-origin: 0 calc(min(1500px, 122vw) / 2 - 46px); font-size: 15px; color: var(--muted); white-space: nowrap; }
+.dial-face .lab { transition: opacity .4s var(--ease); position: absolute; left: 50%; top: 46px; height: 30px; display: flex; align-items: center; transform-origin: 0 calc(min(1500px, 122vw) / 2 - 46px); font-size: 17px; color: var(--muted); white-space: nowrap; }
 .dial-face .lab span { display: inline-block; transform: translateX(-50%) rotate(calc(-1 * (var(--a, 0deg) + var(--rot, 0deg)))); transition: color .3s, font-weight .3s; }   /* centred under its mark on the rim, and level */
 .dial-face .lab.on span { color: var(--ink); font-weight: 400; }
 .dial-knob { position: absolute; left: 50%; top: calc(14vh - 26px); transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; }
@@ -386,10 +411,17 @@ video.inl.on { opacity: 1; }
 .vc-time { margin-left: 6px; font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: 0; white-space: nowrap; }
 .vc-full { margin-left: auto; }
 @container (max-width: 250px) { .vctl { padding: 24px 6px 4px; } .vc-time { display: none; } .vc-row button { width: 30px; height: 30px; } .vc-row button svg { width: 20px; height: 20px; } }
+.dial-card .dpics img { opacity: 0; transition: opacity 1s var(--ease); }
+.dial-card .dpics img.on { opacity: 1; }
+.dial-card .dempty { background: #141414; }                     /* a film still to come: an empty screen */
+.dbadge { position: absolute; z-index: 2; left: 14px; top: 14px; padding: 5px 11px; border-radius: 999px; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font-size: 12px; letter-spacing: .01em; white-space: nowrap; }
+.dial-all { position: absolute; z-index: 3; right: max(28px, (100vw - 1200px) / 2); bottom: 7vh; box-shadow: none; }
+.dial-all:hover { box-shadow: none; }
 .dial-card .wordcard { display: grid; place-items: center; font-size: 34px; font-weight: 400; letter-spacing: -.035em; background: #fff; }
 .dial-stage small { display: block; margin-top: 26px; font-size: 15px; color: var(--muted); }
 .dial-line { font-size: 17px; line-height: 1.4; letter-spacing: -.01em; color: var(--ink); min-height: 24px; margin-top: 10px; }
-.dial-sec .seat { position: absolute; left: auto; right: max(28px, (100vw - 1200px) / 2); top: auto; bottom: 6vh; z-index: 3; width: auto; max-width: 300px; }   /* low on the right, clear of the names on the rim */
+.dial-sec .seat { position: absolute; left: max(28px, (100vw - 1200px) / 2); right: auto; top: auto; bottom: 6vh; z-index: 3; width: auto; max-width: 300px; }   /* low on the left, clear of the names on the rim (View all films takes the right) */
+.dial-sec .seat { align-items: flex-start; text-align: left; }
 
 /* ---------- Brands: Cue and a few words on the left, the grid of names on the right ---------- */
 .clients { padding: 16vh 0 14vh; }
@@ -421,6 +453,10 @@ video.inl.on { opacity: 1; }
 .blogo[data-brand="indian-oil"] { height: 40px; }
 .blogo[data-brand="amazon-basics"] { height: 34px; }
 .blogo[data-brand="pwc"] { height: 28px; }
+.blogo[data-brand="cred"] { height: 34px; }
+.blogo[data-brand="dabur"] { height: 46px; }
+.blogo[data-brand="kookaburra"] { height: 46px; }
+.blogo[data-brand="swarovski"] { height: 15px; }
 .blogo[data-brand="coca-cola"] { height: 28px; }
 .blogo[data-brand="prime-video"] { height: 26px; }
 .blogo[data-brand="accenture"] { height: 23px; }
@@ -429,16 +465,16 @@ video.inl.on { opacity: 1; }
 .blogo[data-brand="l-or-al"], .blogo[data-brand="samsung"] { height: 16px; }
 .blogo[data-brand="shein"] { height: 15px; }
 .blogo[data-brand="porsche"] { height: 12px; }
-.dial-face .lab .blogo { height: 16px; opacity: .55; }
-.dial-face .lab .blogo[data-brand="shein"] { height: 12px; }
-.dial-face .lab .blogo[data-brand="van-heusen"] { height: 19px; }
+.dial-face .lab .blogo { height: 20px; opacity: .55; }
+.dial-face .lab .blogo[data-brand="shein"] { height: 15px; }
+.dial-face .lab .blogo[data-brand="van-heusen"] { height: 24px; }
 .dial-face .lab .blogo[data-brand="l-or-al"], .dial-face .lab .blogo[data-brand="samsung"] { height: 13px; }
-.dial-face .lab .blogo[data-brand="bmw"], .dial-face .lab .blogo[data-brand="lego"] { height: 38px; }
+.dial-face .lab .blogo[data-brand="bmw"], .dial-face .lab .blogo[data-brand="lego"] { height: 46px; }
 .dial-face .lab .blogo[data-brand="prime-video"] { height: 24px; }
 .dial-face .lab .blogo[data-brand="levi-s"] { height: 26px; }
 .dial-face .lab .blogo[data-brand="nothing"] { height: 13px; }
 .dial-face .lab .blogo[data-brand="jockey"] { height: 13px; }
-.dial-face .lab .blogo[data-brand="teachmint"] { height: 15px; }
+.dial-face .lab .blogo[data-brand="teachmint"] { height: 19px; }
 .dial-face .lab .blogo[data-brand="metabloqs"] { height: 24px; }
 .dial-face .lab.on .blogo { scale: 1.12; opacity: 1; }
 .dial-card .wordcard .blogo.big { height: auto; width: 38%; max-height: 40%; filter: none; opacity: 1; object-fit: contain; }
@@ -503,21 +539,33 @@ video.inl.on { opacity: 1; }
 .foot .npx b { color: #1f7a43; font-weight: 400; }
 
 /* ---------- Films page ---------- */
-.page-head { padding: 22vh 0 6vh; }
-.page-head h1 { font-size: 15px; line-height: 1.5; font-weight: 400; margin: 14px 0 6px; max-width: 760px; }
-.page-head p { color: var(--muted); max-width: 520px; font-size: 15px; margin: 0; }
-.subnav { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 26px; }
-.subnav a { font-family: var(--font-mono); font-size: 12px; background: var(--well); border-radius: 999px; padding: 6px 12px; color: var(--ink-2); }
+/* the films page: a title with Cue beside it, one film large, then the kinds of film as pills */
+.page-head { padding: 132px 0 20px; }
+.page-head .sec-head { margin-bottom: 44px; }
+.page-head h1.sec-title { font-size: clamp(32px, 3.8vw, 50px); line-height: 1.06; }
+.page-head .sec-sub { max-width: 36em; }
+.ffeat .film { width: min(100%, calc(72svh * var(--ar, 2))); margin: 0 auto; }
+.ffeat .media { aspect-ratio: var(--ar, 2 / 1); border-radius: 26px; box-shadow: 0 30px 60px -34px rgba(0,0,0,.4); }
+.ffeat h3 { font-size: 20px; letter-spacing: -.015em; margin-top: 16px; }
+.ffeat .film p a { border-bottom: 1px solid currentColor; }
+.subnav { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 56px; }
+.subnav a { font-size: 14px; background: var(--well); border-radius: 999px; padding: 8px 16px; color: var(--ink-2); transition: background .2s var(--ease), color .2s var(--ease); }
 .subnav a:hover { background: #111; color: #fff; }
-.fsec { padding: 10vh 0 4vh; border-top: 1px solid var(--line); }
+.fsec { padding: 76px 0 36px; border-top: 1px solid var(--line); }
 .fsec-head { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; margin-bottom: 34px; }
-.fsec-head h2 { font-size: 15px; line-height: 1.5; font-weight: 400; margin: 12px 0 0; }
+.fsec-head h2 { font-size: clamp(22px, 2.2vw, 28px); line-height: 1.2; font-weight: 400; letter-spacing: -.025em; margin: 12px 0 0; }
 .fsec-head p { color: var(--muted); margin: 0; font-size: 15px; max-width: 460px; }
 .steps { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
 .steps span { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; color: var(--ink-2); }
 .fgrid { display: grid; gap: 18px; }
 .fgrid.two { grid-template-columns: 1fr 1fr; }
 .fgrid.three { grid-template-columns: repeat(3, 1fr); }
+/* wide films: three to a row, the first few larger at two to a row */
+.fgrid.six { grid-template-columns: repeat(6, 1fr); }
+.fgrid.six > .film { grid-column: span 2; }
+.fgrid.six > .film.big { grid-column: span 3; }
+.fgrid .film.big .media { border-radius: 24px; }
+.fgrid .film.big h3 { font-size: 17px; }
 .fgrid.four { grid-template-columns: repeat(4, 1fr); }
 .fgrid.five { grid-template-columns: repeat(5, 1fr); }
 .film h3 { cursor: pointer; }      /* the title opens the film in the player; the picture has its own controls */
@@ -552,7 +600,10 @@ video.inl.on { opacity: 1; }
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .cards { grid-template-columns: 1fr 1fr; }
-  .fgrid.three, .fgrid.four, .fgrid.five { grid-template-columns: 1fr 1fr; }
+  .fgrid.three, .fgrid.four, .fgrid.five, .fgrid.six { grid-template-columns: 1fr 1fr; }
+  .fgrid.six > .film { grid-column: auto; }
+  .fgrid.six > .film.big { grid-column: 1 / -1; }
+  .page-head { padding-top: 104px; }
   .fsec-head { grid-template-columns: 1fr; gap: 14px; }
 }
 @media (max-width: 640px) {
@@ -623,13 +674,6 @@ html.asking .voice-pill { display: none; }
 .roll i { display: inline-block; font-style: normal; transition: translate .5s var(--ease) calc(var(--i) * 16ms); }
 .roll > span + span i { translate: 0 110%; }
 .intro-ask .ask-yes svg { transition: scale .35s cubic-bezier(.34,1.56,.64,1), rotate .35s var(--ease); }
-@media (hover: hover) {
-  button:hover > .roll > span:first-child i { translate: 0 -110%; }
-  button:hover > .roll > span + span i { translate: 0 0; }
-  .intro-ask .ask-yes:hover svg { scale: 1.18; rotate: -8deg; }
-}
-button:focus-visible > .roll > span:first-child i { translate: 0 -110%; }
-button:focus-visible > .roll > span + span i { translate: 0 0; }
 
 /* The first screen: the introduction on the left, read a paragraph at a time; the record on the right; small groups of
    photos drop in between them on some paragraphs. `.pinned` is set while the screen is big enough to hold still. */
@@ -903,6 +947,7 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
 .work { padding: 14vh 0 12vh; overflow-x: clip; }
 .work-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
 .work-brands .logo-grid { grid-template-columns: repeat(3, 1fr); }
+
 .work-brands .lcell { aspect-ratio: 1.45; }
 .work .clients-note { margin: 20px 0 0; font-size: 13px; line-height: 1.5; color: var(--faint); text-align: left; }
 /* ---------- 05 Cases, a numbered series ---------- */
@@ -938,9 +983,9 @@ main { overflow-x: clip; }
 /* after the books: the learning that is not a qualification, as one compact card */
 /* a handwritten note under the books, taped up like the one in the ShopOS section (.grid-note, further down) */
 .edu-net { display: flex; justify-content: center; margin-top: 64px; }
-.edu-net .grid-note { width: 430px; margin: 0; rotate: 1.8deg; }
-.edu-net .grid-note p { padding: 38px 30px 30px 34px; font-size: 24px; }
-.edu-net .grid-note p b { display: block; margin-bottom: 8px; font-weight: 600; font-size: 28px; line-height: 1.08; }
+.edu-net .grid-note { width: min(760px, 100%); margin: 0; rotate: 1.2deg; }
+.edu-net .grid-note p { padding: 52px 56px 48px 60px; font-size: 30px; line-height: 1.2; }
+.edu-net .grid-note p b { display: block; margin-bottom: 12px; font-weight: 600; font-size: 36px; line-height: 1.08; }
 .edu-net .grid-note p small { display: block; margin-top: 12px; font-size: 19px; line-height: 1.2; color: #5b6170; }
 @media (hover: hover) { .edu-net .grid-note:hover { rotate: .4deg; } }
 @media (max-width: 640px) { .edu-net { margin-top: 48px; } .edu-net .grid-note { width: auto; max-width: 100%; } .edu-net .grid-note p { font-size: 21px; padding: 36px 22px 26px 26px; } .edu-net .grid-note p b { font-size: 24px; } .edu-net .grid-note p small { font-size: 17px; } }

@@ -185,7 +185,7 @@
   if (HH && hhY) hhY.innerHTML = HH.years.map(function (y) { return '<span>' + esc(y[0]) + '</span>' + esc(y[1]); }).join(' ');
   var netEl = $('[data-edu-net]'), NET = C.education && C.education.internet;
   if (netEl && NET) netEl.innerHTML = '<div class="grid-note"><div class="gn"><i class="tape"></i>' +
-    '<p><b>' + esc(NET.title) + '</b>' + esc(NET.text) + '<small>' + NET.tags.map(esc).join(' &middot; ') + '</small></p></div></div>';
+    '<p><b>' + esc(NET.title) + '</b>' + esc(NET.text) + '</p></div></div>';
   else if (netEl) netEl.hidden = true;
 
   /* ---------- Nav: on hover each button's icon rolls away and a second one rolls in ---------- */
@@ -238,7 +238,8 @@
   /* ---------- Sound: the button in the nav turns Cue's voice and the small sounds on and off; captions always show.
      (With more than one voice or look on offer, in voice/lines.json or cue.js, it opens a short list of them instead.) ---------- */
   var sndBtn = $('.nav [data-sound-toggle]'), pop = $('[data-voice-pop]');
-  if (pop && Voice.list.length < 2 && (!window.Cue || Cue.styles.length < 2)) pop = null;
+  if (pop && (!window.CUE_CHOOSER || (Voice.list.length < 2 && (!window.Cue || Cue.styles.length < 2)))) pop = null;   // hidden for now (CUE_CHOOSER in cue.js): the button just mutes
+  if (!pop) sndBtn.setAttribute('aria-label', 'Sound on or off');
   function soundLabel() {
     sndBtn.setAttribute('aria-pressed', String(Sound.on));
     if (!pop) return;
@@ -270,7 +271,7 @@
   d.addEventListener('sound-change', soundLabel);
 
   // Cue says hello from the middle of the page on every load, and it always introduces him. Someone back for a new visit
-  // then hears "you're back" at the first screen, in place of the Aristotle line.
+  // then hears "you're back" at the first screen, in place of its opening line.
   var stage = $('[data-intro]'), back = false;
   try {
     back = !!localStorage.getItem('akshaanVisited') && !sessionStorage.getItem('aks-visit');
@@ -674,6 +675,65 @@
       return '<figure data-b="' + k + '" style="--x:' + sl.x + ';--y:' + sl.y + ';--w:' + sl.w + ';--r:' + sl.r + 'deg;--d:0ms;aspect-ratio:' + (SHAPE[sh[1]] || '1 / 1') + '"><div class="print"><img src="' + sh[0] + '" alt="" decoding="async" loading="lazy"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></div></figure>';
     }).join('');
     var shotEls = $$('figure', shotsEl);
+    /* The small computer on the first screen. It writes "hello", then shows two of his photographs in big pixels (each
+       one resolves from a few blocks), then says hello again, and so on. A click moves it on at once. It only runs
+       while it is on screen; with reduced motion it waits for the click. */
+    var macEl = $('[data-hh-mac]'), MACP = M.mac || [];
+    if (macEl) {
+      // The computer is a picture of one (assets/mac.webp, 734 by 644, its screen dark) with the screen drawn over it: pale
+      // glass, hello, and his photographs, as they are. hello is one line of handwriting in three coloured lengths, shown
+      // through a single stroke that draws itself.
+      var HEL = ['M21 121C42 112 62 98 77 73C88 54 99 36 93 25C91 21 88 19.5 84 19.5', 'M84 19.5C77 19.5 72 27 69 36C61 58 57 96 55 127',
+        'M55 127C58 100 68 77 86 75C102 74 100 96 99 110C98 124 108 129 121 126C142 121 162 102 165 86C167 74 158 68 149 70C135 74 127 96 133 111C139 127 162 130 181 119C201 107 218 70 230 40C236 24 227 17 219 22C204 31 196 82 200 106C203 125 223 130 241 118C259 105 277 70 287 40C292 25 284 17 276 22C261 31 251 82 255 107C259 127 284 131 297 117C303 100 312 76 333 74C352 73 361 88 360 102C359 118 347 128 333 128C318 128 307 116 308 101C309 87 320 77 334 76C348 76 364 82 378 71'];
+      var grad = function (id, x1, y1, x2, y2, a) {
+        return '<linearGradient id="mac-' + id + '" gradientUnits="userSpaceOnUse" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '">' +
+          a.map(function (p) { return '<stop offset="' + p[0] + '" stop-color="' + p[1] + '"/>'; }).join('') + '</linearGradient>';
+      };
+      var macName = esc((C.heroHead || {}).mac || ''), GLASS = 'M58 38H676L685 418H49Z';
+      var nameAt = function (dy, fill) { return '<text x="684" y="' + (512 + dy) + '" fill="' + fill + '">' + macName + '</text>'; };
+      var macPhoto = '<image class="mac-photo" x="46" y="35" width="642" height="386" preserveAspectRatio="xMidYMid slice"/>';
+      macEl.innerHTML = '<button type="button" class="mac" aria-label="A small computer saying hello. Press it to change what is on its screen">' +
+        '<svg class="mac-art" viewBox="0 0 734 644" aria-hidden="true"><defs>' +
+        grad('glass', 60, 35, 680, 421, [[0, '#d9f4ef'], [.34, '#edf4fc'], [.62, '#eef3fd'], [1, '#dde2ff']]) +
+        grad('sheen', 330, 200, 520, 256, [[0, 'rgba(255,255,255,0)'], [.02, 'rgba(255,255,255,.5)'], [1, 'rgba(255,255,255,0)']]) +
+        grad('g1', 0, 125, 0, 18, [[0, '#17809c'], [.55, '#2c9a9c'], [1, '#74c2ae']]) +
+        grad('g2', 0, 20, 0, 128, [[0, '#74c2ae'], [.45, '#a9d58c'], [1, '#e6e41a']]) +
+        grad('g3', 55, 0, 378, 0, [[0, '#e9e21b'], [.12, '#fbdc2a'], [.23, '#fdc23a'], [.34, '#fca23c'], [.42, '#fa8845'], [.455, '#f8584a'], [.54, '#fb8562'], [.61, '#a886d2'], [.71, '#e59cc6'], [.765, '#7c74c6'], [.8, '#7ba0e8'], [.9, '#6b78d4'], [1, '#5fb2e0']]) +
+        '<clipPath id="mac-clip"><path d="M55 35H679L688 421H46Z"/></clipPath>' +
+        '<mask id="mac-m" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="150"><path class="mac-pen" pathLength="1" d="' + HEL[0] + HEL[1].replace('M84 19.5', '') + HEL[2].replace('M55 127', '') + '"/></mask></defs>' +
+        '<image href="' + ROOT + 'assets/mac.webp" width="734" height="644"/>' +
+        '<path fill="url(#mac-glass)" stroke="url(#mac-glass)" stroke-width="6" stroke-linejoin="round" d="' + GLASS + '"/>' +
+        '<g clip-path="url(#mac-clip)"><path fill="url(#mac-sheen)" d="M430 30H700V425H270Z"/>' +
+        '<g class="mac-hello" transform="translate(159 150) scale(1.04)"><g mask="url(#mac-m)"><path stroke="url(#mac-g1)" d="' + HEL[0] + '"/><path stroke="url(#mac-g3)" d="' + HEL[2] + '"/><path stroke="url(#mac-g2)" d="' + HEL[1] + '"/></g></g>' +
+        macPhoto + macPhoto + '</g>' +
+        '<g class="mac-name">' + nameAt(1.4, 'rgba(255,255,255,.75)') + nameAt(-1, 'rgba(80,72,60,.3)') + nameAt(0, '#c9c3bb') + '</g>' +   // his name, pressed into the plastic
+        '</svg></button>';
+      var mac = $('.mac', macEl), macPh = $$('.mac-photo', macEl);
+      var macSeq = 0, macPic = 0, macT = 0, macSeen = true, macIm = {}, macTop = 0;
+      var macShow = function () {
+        if (macSeq++ % 3 === 0 || !MACP.length) {            // every third screen is hello, written afresh
+          mac.classList.remove('pic'); mac.classList.remove('go'); void mac.offsetWidth; mac.classList.add('go'); return;
+        }
+        var src = MACP[macPic++ % MACP.length];
+        var ready = function () {                           // the two pictures take turns: the new one fades in over the old
+          macTop = 1 - macTop; macPh[macTop].setAttribute('href', src);
+          macPh[macTop].classList.add('on'); macPh[1 - macTop].classList.remove('on'); mac.classList.add('pic');
+        };
+        if (macIm[src]) ready(); else { var im = new Image(); im.onload = function () { macIm[src] = 1; ready(); }; im.src = src; }
+      };
+      var macTick = function () { clearTimeout(macT); if (!reduce) macT = setTimeout(function () { if (macSeen && !d.hidden) macShow(); macTick(); }, 3200); };
+      mac.addEventListener('click', function () { macShow(); Sound.tick(); macTick(); });
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { macSeen = es[0].isIntersecting; }, { threshold: .3 }).observe(macEl);
+      macShow(); macTick();
+      // it is hidden while the opening plays; when that ends it starts again from hello
+      if (html.classList.contains('intro-on') && 'MutationObserver' in window) {
+        var macMo = new MutationObserver(function () {
+          if (html.classList.contains('intro-on')) return;
+          macMo.disconnect(); setTimeout(function () { macSeq = 0; macShow(); macTick(); }, 500);
+        });
+        macMo.observe(html, { attributes: true, attributeFilter: ['class'] });
+      }
+    }
     var stepEl = $('[data-story-step]'), heroSeat = $('[data-hero-seat]'), beat = -1, beatDue = false, pinned = false, heroLive = false;
     // the opening paragraph is already read when the page arrives, so it takes only a short stretch of scroll
     var W = story.map(function (s, i) { return i ? 1 : .4; }), CUM = [0], TOTAL = 0;
@@ -861,6 +921,7 @@
       return w.clip ? '<div class="slide" style="' + box + '" aria-label="' + esc(it.name) + '"><span class="slide-pic"><img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async"' + (w.clip.zoom ? ' style="scale:' + w.clip.zoom + '"' : '') + '></span></div>'
         : '<a class="slide" style="' + box + '" href="' + ROOT + it.href + '" tabindex="-1" aria-label="' + esc(it.name) + '"><span class="show-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span></a>';
     }).join('');
+    $('.show-bar', showEl).hidden = $('.show-cap', showEl).hidden = HXN < 2;     // a single film stands by itself: no words, count, arrows or dots
     dotsEl.innerHTML = hxItems.map(function (it, i) { return '<button type="button" aria-label="' + esc(it.name) + '" data-show-go="' + i + '"></button>'; }).join('');
     hxCount.innerHTML = '<span class="num"><b></b></span> / ' + (HXN < 10 ? '0' : '') + HXN;
     var shows = [].slice.call(frameEl.children), dots = $$('button', dotsEl), numEl = $('.num', hxCount), showAt = -1, showHold = false, showT = 0;
@@ -878,7 +939,7 @@
       // the film of the slide on show plays in place once it has arrived; the others go back to their still
       clearTimeout(showVT); shows.forEach(function (el, j) { if (j !== i) { stopIn($('.slide-pic', el)); if (showCtl[j]) showCtl[j].reset(); } });
       showVT = setTimeout(showPlay, first ? 300 : 650);
-      hxOpen.href = ROOT + it.href;
+      hxOpen.href = ROOT + it.href; hxOpen.hidden = !it.href;       // the ShopOS frame itself opens nothing
       hxInfo.classList.add('swap'); hxOpen.classList.add('swap');
       setTimeout(function () {
         hxOpen.innerHTML = /^films\.html/.test(it.href) ? esc(C.showreel.linkLabel) : 'Open case study &rarr;';     // the two that are films, not cases, say so
@@ -938,10 +999,13 @@
     dItems.forEach(function (b, i) { fh += '<div class="lab" data-lab="' + i + '" style="--a:' + (i * step) + 'deg;transform:rotate(' + (i * step) + 'deg)"><span>' + brandMark(b.brand) + '</span></div>'; });
     face.innerHTML = fh;
     var card = $('[data-dial-card]');
-    card.innerHTML = dItems.map(function (b) {
-      var m = M.dial[b.brand];
-      return m && m.poster ? '<div class="dcard"><img src="' + m.poster + '"' + (m.zoom ? ' style="scale:' + m.zoom + '"' : '') + ' alt="" loading="lazy"></div>'
-        : '<div class="wordcard">' + brandMark(b.brand, 'big') + '</div>';
+    // each brand on the dial brings its film, or stills that take turns, or an empty screen until its film arrives
+    function dialItem(i) { var b = dItems[i]; return b.vid ? M.own(b.vid) : null; }
+    card.innerHTML = dItems.map(function (b, i) {
+      var c = dialItem(i), badge = b.badge ? '<span class="dbadge">' + esc(b.badge) + '</span>' : '';
+      if (c) return '<div class="dcard"><img src="' + c.poster + '" alt="" loading="lazy">' + badge + '</div>';
+      if (b.pics) return '<div class="dcard dpics">' + b.pics.map(function (k, j) { return '<img src="' + M.pic(k).sm + '" alt=""' + (j ? '' : ' class="on"') + ' loading="lazy">'; }).join('') + badge + '</div>';
+      return '<div class="dcard dempty">' + badge + '</div>';
     }).join('');
     var cards = [].slice.call(card.children), labs = $$('[data-lab]', face), dialSec = $('[data-dial-sec]'), lineEl = $('[data-dial-line]'), curD = -1, rot = 0;
     function dialVid() { return curD >= 0 ? $('video.inl', cards[curD]) : null; }
@@ -949,7 +1013,7 @@
     // the card takes the shape of what it shows: wide for a wide film, tall for a vertical one
     function dialBox() {
       if (curD < 0) return;
-      var m = M.dial[dItems[curD].brand] || {}, r = m.w && m.h ? m.w / m.h : 16 / 9, st = card.parentNode;
+      var m = dialItem(curD) || {}, r = m.w && m.h && m.h > m.w ? m.w / m.h : 16 / 9, st = card.parentNode;      // every wide film in the same 16:9 box; an upright one keeps its shape
       var W = st.clientWidth, room = st.parentNode.clientHeight - st.offsetTop - 100;          // leave the line of words under it, and a margin
       var H = Math.max(140, Math.min(room, W * (r < 1 ? .86 : 1))), w = Math.min(W, H * r);
       card.style.width = Math.round(w) + 'px'; card.style.height = Math.round(w / r) + 'px';
@@ -968,11 +1032,22 @@
       else { card.removeAttribute('role'); card.removeAttribute('aria-label'); }
       dialBox();
       clearTimeout(dialVT); cards.forEach(function (c, j) { if (j !== i) stopIn(c); });
-      dialCtl.reset();
+      dialCtl.reset(); dialPics();
       dialVT = setTimeout(dialPlay, 420);
     }
     var dialVT = 0, dialSeen = !('IntersectionObserver' in window);
-    function dialClip(i) { var m = M.dial[dItems[i].brand]; return m && m.video ? m : null; }
+    function dialClip(i) { var m = dialItem(i); return m && m.video ? m : null; }
+    // stills take turns while the dial rests on them
+    var picT = 0;
+    function dialPics() {
+      clearInterval(picT);
+      var ims = curD >= 0 ? $$('.dpics img', cards[curD]) : [];
+      if (ims.length > 1 && !reduce) picT = setInterval(function () {
+        if (!dialSeen || d.hidden) return;
+        var k = ims.findIndex(function (im) { return im.classList.contains('on'); });
+        ims[k].classList.remove('on'); ims[(k + 1) % ims.length].classList.add('on');
+      }, 2600);
+    }
     function dialPlay() {
       if (curD < 0) return;
       var m = dialClip(curD); if (!m) return;
@@ -1002,11 +1077,9 @@
 
 
     /* 04 Work, the brands: a grid of squares, after mysa.io. Twelve names show at a time; every couple of seconds one
-       square lets its name go and takes one that is not on show, so all of them come round. Cue looks at the square
-       that changes. */
+       square lets its name go and takes one that is not on show, so all of them come round. The owner's first seven
+       lead (content.js clients). Cue looks at the square that changes. */
     var gridEl = $('[data-logo-grid]'), allBrands = [].concat.apply([], C.clients.rows), CELLS = 12;
-    // logos first in the opening set, then the rest wait their turn
-    allBrands.sort(function (a, b) { return (LOGOS[b] ? 1 : 0) - (LOGOS[a] ? 1 : 0); });
     var shown = allBrands.slice(0, CELLS), waiting = allBrands.slice(CELLS), lastCell = -1, gridSeen = false;
     function mark(name) { return '<span class="lmark">' + brandMark(name) + '</span>'; }
     gridEl.innerHTML = shown.map(function (n) { return '<div class="lcell">' + mark(n).replace('lmark', 'lmark in') + '</div>'; }).join('');
@@ -1168,7 +1241,12 @@
     var F = C.films, out = '';
     $('[data-films-title]').textContent = F.title; $('[data-films-sub]').textContent = F.sub;
     d.title = 'Films | Imagined by Akshaan';
-    $('[data-subnav]').innerHTML = F.sections.map(function (s) { return '<a href="#' + s.id + '">' + s.n + ' ' + esc(s.label) + '</a>'; }).join('');
+    $('[data-subnav]').innerHTML = F.sections.map(function (s) { return '<a href="#' + s.id + '">' + esc(s.label) + '</a>'; }).join('');
+    // the page opens on one film, large
+    var FF = F.featured, ffc = FF && M.own(FF.vid), featEl = $('[data-films-feat]');
+    if (featEl && ffc) featEl.innerHTML = '<div class="film" data-key="' + esc(FF.vid) + '" style="--ar:' + ffc.w + ' / ' + ffc.h + '">' + filmInner(ffc, '', FF.title) +
+      '<h3>' + esc(FF.title) + (FF.tag ? '<em>' + esc(FF.tag) + '</em>' : '') + '</h3>' + (FF.link ? '<p><a href="' + FF.link + '">Case study &#8599;</a></p>' : '') + '</div>';
+    else if (featEl) featEl.hidden = true;
     var steps = { hybrid: ['Live shoot', 'AI worlds', 'AI compositing', 'Grade + edit'], vfx: ['Agency shoot', 'AI set design', 'Plate replacement', 'AI VFX'], generated: ['Script', 'AI cast + worlds', 'AI shots', 'Edit + sound'], dramas: ['Series bible', 'AI cast lock', 'AI episodes', 'Subtitles + sound'] };
     function film(key, c, label, cls) {
       return '<div class="film' + (cls || '') + '" data-key="' + esc(key) + '">' + filmInner(c, label);
@@ -1178,13 +1256,16 @@
       out += '<section class="fsec wrap" id="' + s.id + '"><div class="fsec-head"><div><span class="kicker"><b>' + s.n + '</b>' + esc(s.label) + '</span><h2>' + esc(s.title) + '</h2></div><div><p>' + esc(s.body) + '</p>' + (st.length ? '<div class="steps">' + st.map(function (x) { return '<span>' + x.toUpperCase() + '</span>'; }).join('') + '</div>' : '') + '</div></div>';
       if (s.own) {
         // Our own films (media/): wide ones three to a row, upright ones four to a row
+        // Wide films sit three to a row; so that no row is left with one film alone, the first few are larger, two to a row.
+        var list = s.items.filter(function (it) { var c = M.own(it.vid); return c && !(FF && it.vid === FF.vid); });      // (the featured film is not shown twice)
+        var nWide = list.filter(function (it) { return !M.own(it.vid).v; }).length, big = nWide < 3 ? nWide : nWide % 3 === 1 ? 4 : nWide % 3 === 2 ? 2 : 0, wi = 0;
         var wide = '', tall = '';
-        s.items.forEach(function (it) {
-          var c = M.own(it.vid); if (!c) return;
-          var card = film(it.vid, c, it.label, c.v ? ' v' : '') + '<h3>' + esc(it.title) + (it.tag ? '<em>' + esc(it.tag) + '</em>' : '') + '</h3>' + (it.caption ? '<p>' + esc(it.caption) + '</p>' : '') + (it.link ? '<p><a href="' + it.link + '">Case study &#8599;</a></p>' : '') + '</div>';
+        list.forEach(function (it) {
+          var c = M.own(it.vid);
+          var card = film(it.vid, c, it.label, c.v ? ' v' : wi++ < big ? ' big' : '') + '<h3>' + esc(it.title) + (it.tag ? '<em>' + esc(it.tag) + '</em>' : '') + '</h3>' + (it.caption ? '<p>' + esc(it.caption) + '</p>' : '') + (it.link ? '<p><a href="' + it.link + '">Case study &#8599;</a></p>' : '') + '</div>';
           if (c.v) tall += card; else wide += card;
         });
-        if (wide) out += '<div class="fgrid three">' + wide + '</div>';
+        if (wide) out += '<div class="fgrid six">' + wide + '</div>';
         if (tall) out += '<div class="fgrid five"' + (wide ? ' style="margin-top:18px"' : '') + '>' + tall + '</div>';
       }
       out += '</section>';

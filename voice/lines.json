@@ -1,5 +1,13 @@
 {
-  "offer": ["gemini", "ananya", "alice", "seed"],
+  "offer": [
+    "gemini",
+    "ananya",
+    "alice",
+    "seed"
+  ],
+  "looks": {
+    "jobs": "keynote"
+  },
   "voices": [
     {
       "id": "ananya",
@@ -20,6 +28,11 @@
       "id": "seed",
       "label": "Bengaluru-London (Seed)",
       "note": "Seed Audio 1.5, a described voice; the hello and the first four section lines are recorded so far"
+    },
+    {
+      "id": "keynote",
+      "label": "Keynote (ElevenLabs)",
+      "note": "ElevenLabs v4, stock voice Brian, asked for a calm, measured keynote delivery. An original voice for the Steve Jobs look: not a copy of his or of anyone's. Recorded so far: that look's own lines, and the contact and closing lines."
     }
   ],
   "lines": [
@@ -53,17 +66,9 @@
     },
     {
       "id": "hero",
-      "caption": "Aristotle believed all knowledge was connected. LinkedIn would prefer a single job title.",
-      "spoken": "So... Aristotle believed all knowledge was connected. LinkedIn, um, would prefer a single job title.",
-      "takes": {
-        "alice": "voice/alice/d65c04bc52fa.mp3",
-        "ananya": "voice/ananya/d65c04bc52fa.mp3",
-        "gemini": "voice/gemini/d65c04bc52fa.mp3",
-        "seed": "voice/seed/d65c04bc52fa.mp3"
-      },
-      "spokenBy": {
-        "ananya": "Aristotle believed all knowledge was connected. LinkedIn would prefer a single job title."
-      }
+      "caption": "Hi. I'm Cue. Akshaan made a portfolio. I seem to have become part of the cast.",
+      "spoken": "Hi. I'm Cue. Akshaan made a portfolio. I seem to have become part of the cast.",
+      "takes": {}
     },
     {
       "id": "heroBack",
@@ -192,10 +197,12 @@
       "takes": {
         "alice": "voice/alice/4b086fec7271.mp3",
         "ananya": "voice/ananya/4b086fec7271.mp3",
-        "gemini": "voice/gemini/4b086fec7271.mp3"
+        "gemini": "voice/gemini/4b086fec7271.mp3",
+        "keynote": "voice/keynote/4b086fec7271.mp3"
       },
       "spokenBy": {
-        "ananya": "If you've made it this far, we should probably stop pretending this is a casual encounter."
+        "ananya": "If you've made it this far, we should probably stop pretending this is a casual encounter.",
+        "keynote": "If you've made it this far, we should probably stop pretending this is a casual encounter."
       }
     },
     {
@@ -205,10 +212,12 @@
       "takes": {
         "alice": "voice/alice/615e6a6e797a.mp3",
         "ananya": "voice/ananya/615e6a6e797a.mp3",
-        "gemini": "voice/gemini/615e6a6e797a.mp3"
+        "gemini": "voice/gemini/615e6a6e797a.mp3",
+        "keynote": "voice/keynote/615e6a6e797a.mp3"
       },
       "spokenBy": {
-        "ananya": "You know enough about him now, to introduce him at a dinner party."
+        "ananya": "You know enough about him now, to introduce him at a dinner party.",
+        "keynote": "You know enough about him now to introduce him at a dinner party."
       }
     },
     {
@@ -319,6 +328,110 @@
       },
       "spokenBy": {
         "ananya": "Still clicking? He'd call that audience engagement."
+      }
+    },
+    {
+      "id": "jobs_hero",
+      "caption": "Why Steve Jobs? Why is he a part of this? I seem to have become part of the cast.",
+      "spoken": "Why Steve Jobs? Why is he a part of this? I seem to have become part of the cast.",
+      "takes": {
+        "keynote": "voice/keynote/953f1ca84e82.mp3"
+      }
+    },
+    {
+      "id": "jobs_quip_01",
+      "caption": "One more thing. Actually, that was it.",
+      "spoken": "One more thing. Actually, that was it.",
+      "takes": {
+        "keynote": "voice/keynote/1206043284ab.mp3"
+      }
+    },
+    {
+      "id": "jobs_quip_02",
+      "caption": "Stay hungry. Stay foolish. Stay on this page a little longer.",
+      "spoken": "Stay hungry. Stay foolish. Stay on this page a little longer.",
+      "takes": {
+        "keynote": "voice/keynote/f142315d8fe1.mp3"
+      }
+    },
+    {
+      "id": "jobs_quip_03",
+      "caption": "This portfolio has no headphone jack. Courage.",
+      "spoken": "This portfolio has no headphone jack. Courage.",
+      "takes": {
+        "keynote": "voice/keynote/8ecd437f042e.mp3"
+      }
+    },
+    {
+      "id": "jobs_quip_04",
+      "caption": "You're scrolling it wrong.",
+      "spoken": "You're scrolling it wrong.",
+      "takes": {
+        "keynote": "voice/keynote/5b842d54ae7d.mp3"
+      }
+    },
+    {
+      "id": "jobs_quip_05",
+      "caption": "It just works. Mostly. He's still adjusting a pixel.",
+      "spoken": "It just works. Mostly. He's still adjusting a pixel.",
+      "takes": {
+        "keynote": "voice/keynote/2d9839f317fc.mp3"
+      }
+    },
+    {
+      "id": "jobs_quip_06",
+      "caption": "Think different. He did. Look at his degrees.",
+      "spoken": "Think different. He did. Look at his degrees.",
+      "takes": {
+        "keynote": "voice/keynote/3c5728b1e87a.mp3"
+      }
+    },
+    {
+      "id": "jobs_quip_07",
+      "caption": "Insanely great? He'd settle for hired.",
+      "spoken": "Insanely great? He'd settle for hired.",
+      "takes": {
+        "keynote": "voice/keynote/b4e769db9a97.mp3"
+      }
+    },
+    {
+      "id": "jobs_quip_08",
+      "caption": "A thousand songs in your pocket. A thousand films in his Drive.",
+      "spoken": "A thousand songs in your pocket. A thousand films in his Drive.",
+      "takes": {
+        "keynote": "voice/keynote/2a309349d071.mp3"
+      }
+    },
+    {
+      "id": "jobs_quip_09",
+      "caption": "Real artists ship. This one also makes the slides.",
+      "spoken": "Real artists ship. This one also makes the slides.",
+      "takes": {
+        "keynote": "voice/keynote/29f77ecbaf0d.mp3"
+      }
+    },
+    {
+      "id": "jobs_quip_10",
+      "caption": "I only own one outfit. It's the turtleneck.",
+      "spoken": "I only own one outfit. It's the turtleneck.",
+      "takes": {
+        "keynote": "voice/keynote/32cf3f26c30e.mp3"
+      }
+    },
+    {
+      "id": "jobs_quip_11",
+      "caption": "Here's to the crazy ones. He has three degrees to prove it.",
+      "spoken": "Here's to the crazy ones. He has three degrees to prove it.",
+      "takes": {
+        "keynote": "voice/keynote/7ff16310c6a5.mp3"
+      }
+    },
+    {
+      "id": "jobs_quip_12",
+      "caption": "Design is how it works. I'm how it talks.",
+      "spoken": "Design is how it works. I'm how it talks.",
+      "takes": {
+        "keynote": "voice/keynote/366ef227c1a4.mp3"
       }
     }
   ]
