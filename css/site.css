@@ -228,7 +228,7 @@ html.motion .mac.go .mac-pen { animation: mac-write 1.7s cubic-bezier(.45, 0, .2
 .hero { position: relative; }
 .hero-pin { min-height: 100svh; padding: 100px 0 36px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 28px; }
 .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
-.hero-top .seat { width: auto; flex: 0 1 460px; }
+.hero-top .seat { width: auto; flex: 0 1 460px; gap: 6px; }
 /* on the first screen Cue is a little larger than at the other seats */
 .hero-top .seat .seat-slot { width: 76px; height: 76px; }
 @media (max-width: 1100px) { .hero-top .seat .seat-slot { width: 64px; height: 64px; } }
@@ -1052,6 +1052,10 @@ main { overflow-x: clip; }
 .show-plate { display: grid !important; place-items: center; background: #f1f0ec; color: var(--ink); font-size: 28px; }
 .show-plate img { width: 40%; height: auto; }
 .show-cap { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin: 20px 4px 0; }
+.show-bar[hidden], .show-cap[hidden] { display: none !important; }
+.show.one .show-cap { margin-top: 14px; }
+.show.one .show-info { min-height: 0; }
+.show.one .helix-blurb { max-width: 440px; margin: 0; font-size: 15px; line-height: 1.45; letter-spacing: 0; color: var(--muted); }
 .show-info { min-height: 106px; transition: opacity .2s var(--ease), translate .2s var(--ease); }
 .show-info.swap { opacity: 0; translate: 0 4px; }
 .show-info h3 { margin: 0 0 4px; font-size: 22px; line-height: 1.15; font-weight: 400; letter-spacing: -.02em; }

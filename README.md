@@ -50,7 +50,8 @@ This rewrites the case study, Lab and 404 pages. The home page is not generated:
 
 For now everyone gets the Steve Jobs look (`DEFAULT_LOOK` in `js/cue.js`): a clay caricature in round glasses and a black
 polo neck, in six versions. It comes to each section as the next version, the journey's paragraphs each pick one, and a
-click turns it round into the next. The sound button only turns the sound off and on: the list of voices and looks
+click turns it round into the next and gets a joke, once it has finished the line it was saying. It does not call itself
+Cue: its hello is one line, and it has no line of its own on the first screen. The sound button only turns the sound off and on: the list of voices and looks
 described below is hidden, not removed. Set `window.CUE_CHOOSER = true` in `js/cue.js` to bring it back. `?cue=aura`
 (or any other look) on the address still opens the page in that look.
 

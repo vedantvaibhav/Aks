@@ -1236,7 +1236,7 @@
 
 
   /* ---------- Voice: Cue's recorded lines (voice/manifest.js), with each word shown as it is spoken ---------- */
-  var talkAt = -1e9;
+  var talkAt = -1e9, unlockedAt = -1e9;
   // The list under the sound button (Cue's voices and looks, Start over) is hidden for now: the button only turns the
   // sound off and on. Set this to true to bring the list back; nothing else needs changing.
   window.CUE_CHOOSER = false;
@@ -1282,7 +1282,7 @@
       document.documentElement.classList.add('voice-held');
     }
     function unlock() {
-      if (!waiting) return; waiting = false;
+      if (!waiting) return; waiting = false; unlockedAt = performance.now();
       EVS.forEach(function (ev) { removeEventListener(ev, unlock, true); });
       document.documentElement.classList.remove('voice-held');
       Sound.unlock();
@@ -1301,7 +1301,7 @@
   function lookOwn() { var L = window.CONTENT && window.CONTENT.buddy && window.CONTENT.buddy.looks; return (L && L[styleId]) || null; }
   function lineFor(say) {
     var own = lookOwn(), key = (say.getAttribute('data-c') || '').replace('buddy.lines.', '');
-    return (own && own.lines && own.lines[key]) || say.dataset.base || '';
+    return own && own.lines && own.lines[key] != null ? own.lines[key] : say.dataset.base || '';      // a look may leave a seat without a line ("")
   }
   // the look has changed: every seat shows that look's line (or its usual one again)
   function relabel() {
@@ -1336,7 +1336,7 @@
   }
   function prepSeat(seat) {
     var say = seat.querySelector('.seat-say');
-    if (!say || say.dataset.line) return;
+    if (!say || say.dataset.base != null) return;
     say.dataset.base = say.textContent.trim(); say.dataset.line = lineFor(say); setLine(say, say.dataset.line);
   }
   function speak(seat) {
@@ -1349,9 +1349,13 @@
     // a line is said once: not again on the way back up the page, nor after a reload or a visit to another page in the
     // same sitting. Then it simply stands there, complete.
     var line = say.dataset.line || say.textContent.trim();
+    if (!line) return;
     if (heard(line)) { showAll(say); return; }
-    heard(line, true); sayLine(say);
+    heard(line, true); sayOwn(seat, say);
   }
+  // The seat's own line has the floor while it is being said: a click on Cue waits for it (see the click, in init).
+  var ownBusy = null;
+  function sayOwn(seat, say) { ownBusy = seat; sayLine(say).then(function () { if (ownBusy === seat) ownBusy = null; }); }
   // A reload is a fresh start: everything is said again. Going to another page and back in the same sitting is not.
   try { var navs = performance.getEntriesByType && performance.getEntriesByType('navigation'); if (navs && navs[0] && navs[0].type === 'reload') sessionStorage.removeItem('cue-said'); } catch (e) {}
   function heard(line, mark) {
@@ -1613,7 +1617,7 @@
     endQuip();
     if (!active) return;
     var say = active.querySelector('.seat-say');
-    if (say) { setLine(say, say.dataset.line); sayLine(say); }
+    if (say && say.dataset.line) { setLine(say, say.dataset.line); sayOwn(active, say); }
   }
   // Cue's looks: a shape (orb or ghost) and a fill. The first four have the drawn face: a dark heart inside a slowly
   // turning ring of colour (Aura, and a quieter blue one), and a glass bubble (dark, and a pale pearl with ink eyes).
@@ -1661,14 +1665,19 @@
       if (rays.ctx) { rays.cv.className = 'buddy-rays'; root.appendChild(rays.cv); rayInk(); }
       root.appendChild(canvas);
       hit = document.createElement('div'); hit.className = 'buddy-hit'; root.appendChild(hit);
-      hit.setAttribute('aria-label', 'Cue. Click for a new outfit and a line.'); hit.addEventListener('click', function () { poke(); quip(); });
+      hit.setAttribute('aria-label', 'Cue. Click for a new outfit and a line.'); hit.addEventListener('click', function () {
+        // its own line comes first: a click while that is being said, or the tap that has just turned the voice on (the
+        // line follows at once), changes nothing. After the line, a click is a new version and a joke.
+        if ((ownBusy && ownBusy === active) || performance.now() - unlockedAt < 700) return;
+        poke(); quip();
+      });
       acc = document.createElement('div'); acc.className = 'buddy-acc'; root.appendChild(acc);
       var css = document.createElement('style'); css.textContent = ACC_CSS; document.head.appendChild(css);
       (function () { var layer = document.createElement('div'); layer.className = 'buddy-layer'; layer.appendChild(root); document.body.appendChild(layer); })();
       var pill = document.createElement('button');
       pill.type = 'button'; pill.className = 'voice-pill';
       pill.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>' +
-        (matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click') + ' to turn on Cue\'s voice';
+        (matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click') + ' to turn on the voice';
       document.body.appendChild(pill);
       look('normal');
       seats = [].slice.call(document.querySelectorAll('.seat'));

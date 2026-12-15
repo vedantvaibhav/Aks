@@ -439,7 +439,8 @@
   function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
   function hello() {
     return new Promise(function (res) {
-      var say = $('.seat-say', stage), who = $('.who'), lines = C.buddy.intro, over = false;
+      var lookIs = (C.buddy.looks || {})[Cue.currentStyle()] || {}, VO = window.VOICE || {};
+      var say = $('.seat-say', stage), who = $('.who'), lines = lookIs.intro || C.buddy.intro, over = false;      // a look can say hello in its own words
       var token = 0, at = -1, safety, box = null, picked = false;
       function skipKey(e) {
         if (e.target && e.target.closest && e.target.closest('.intro-ask') && e.key !== 'Escape') return;   // Space and Enter press the buttons
@@ -520,7 +521,7 @@
       d.addEventListener('voice-unlocked', again);
       scrollTo(0, 0);
       Cue.fx({ a: 0, s: .4 });
-      var set = window.VOICE && VOICE.lines && VOICE.lines[Voice.id];
+      var set = VO.lines && VO.lines[(VO.looks && VO.looks[Cue.currentStyle()]) || Voice.id];
       lines.forEach(function (l) { var v = set && set[l]; if (v) { var a = new Audio(); a.preload = 'auto'; a.src = ROOT + v.src; } });
       wait(120).then(function () {
         if (over) return;
@@ -921,7 +922,7 @@
       return w.clip ? '<div class="slide" style="' + box + '" aria-label="' + esc(it.name) + '"><span class="slide-pic"><img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async"' + (w.clip.zoom ? ' style="scale:' + w.clip.zoom + '"' : '') + '></span></div>'
         : '<a class="slide" style="' + box + '" href="' + ROOT + it.href + '" tabindex="-1" aria-label="' + esc(it.name) + '"><span class="show-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span></a>';
     }).join('');
-    $('.show-bar', showEl).hidden = $('.show-cap', showEl).hidden = HXN < 2;     // a single film stands by itself: no words, count, arrows or dots
+    $('.show-bar', showEl).hidden = HXN < 2; showEl.classList.toggle('one', HXN < 2);     // a single film: no count, arrows or dots, just a line under it saying what it is
     dotsEl.innerHTML = hxItems.map(function (it, i) { return '<button type="button" aria-label="' + esc(it.name) + '" data-show-go="' + i + '"></button>'; }).join('');
     hxCount.innerHTML = '<span class="num"><b></b></span> / ' + (HXN < 10 ? '0' : '') + HXN;
     var shows = [].slice.call(frameEl.children), dots = $$('button', dotsEl), numEl = $('.num', hxCount), showAt = -1, showHold = false, showT = 0;
@@ -947,8 +948,8 @@
         hxLogo.innerHTML = w.logo ? '<img src="' + ROOT + w.logo + '" alt="' + esc(it.name) + '">' : '';
         hxLogo.hidden = !w.logo;
         hxName.innerHTML = (w.mark ? '<img class="mark" src="' + ROOT + 'assets/brands/shopos-dark.svg" alt="">' : '') + esc(it.name);   // the ShopOS mark sits beside the name
-        hxName.hidden = !!w.logo;
-        hxBlurb.textContent = it.blurb;
+        hxName.hidden = !!w.logo || !!it.about;
+        hxBlurb.textContent = it.about || it.blurb;
         hxInfo.classList.remove('swap');
       }, 200);
     }
