@@ -1237,6 +1237,9 @@
 
   /* ---------- Voice: Cue's recorded lines (voice/manifest.js), with each word shown as it is spoken ---------- */
   var talkAt = -1e9;
+  // The list under the sound button (Cue's voices and looks, Start over) is hidden for now: the button only turns the
+  // sound off and on. Set this to true to bring the list back; nothing else needs changing.
+  window.CUE_CHOOSER = false;
   var Voice = window.Voice = (function () {
     var a = new Audio(), timers = [], done = null;
     a.preload = 'auto';
@@ -1288,7 +1291,7 @@
       setTimeout(function () { document.dispatchEvent(new CustomEvent('voice-unlocked')); }, 30);
     }
     var list = (window.VOICE && window.VOICE.voices) || [], saved = null;
-    try { saved = localStorage.getItem('cue-voice'); } catch (e) {}
+    if (window.CUE_CHOOSER) try { saved = localStorage.getItem('cue-voice'); } catch (e) {}
     var pick = list.filter(function (x) { return x.id === saved; })[0] || list[0] || { id: '' };
     return { say: say, stop: stop, id: pick.id, list: list, use: function (id) { this.id = id; try { localStorage.setItem('cue-voice', id); } catch (e) {} } };
   })();
@@ -1430,7 +1433,11 @@
     requestAnimationFrame(frame);
     var t = (now - t0) / 1000, small = innerWidth < 700, dt = Math.min(.05, (now - (lastNow || now)) / 1000);
     var s = pickSeat();
-    if (s && s !== active) { endQuip(true); active = s; speak(s); }
+    if (s && s !== active) {
+      var was = active; endQuip(true); active = s; speak(s);
+      // a look with versions comes to each section as the next one (in the journey its paragraphs choose: see don)
+      if (was && fixedWear && lookVars > 1 && !s.hasAttribute('data-hero-seat')) turnTo((wantVar != null ? wantVar : skinVar) + 1);
+    }
     var key = null, want = 0;
     if (active) {
       var r = active.querySelector('.seat-slot').getBoundingClientRect();
@@ -1524,7 +1531,10 @@
         if (!spin.done) { spin.done = true; if (spin.mid) spin.mid(); if (outfit !== spTo) { outfit = spTo; spin.then(); } }
         wearS = spin.swap ? outSoft(Math.min(1, (sp - .5) / .5)) : outBack(Math.min(1, (sp - .5) / .5));
       }
-      if (sp >= 1) { spin = null; wearS = 1; if (wantWear != null && wantWear !== outfit) don(wantWear); }
+      if (sp >= 1) {
+        spin = null; wearS = 1; if (wantWear != null && wantWear !== outfit) don(wantWear);
+        if (fixedWear && wantVar != null) { var wv = wantVar; wantVar = null; if (wv !== skinVar) turnTo(wv); }   // asked for another version meanwhile
+      }
     }
     var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), spp = Math.sin(pitch);
     rotM[0] = cy; rotM[1] = 0; rotM[2] = -sy; rotM[3] = sy * spp; rotM[4] = cp; rotM[5] = cy * spp; rotM[6] = sy * cp; rotM[7] = -spp; rotM[8] = cy * cp;
@@ -1564,8 +1574,19 @@
   var SPIN_MS = 1250, SWAP_MS = 860, OUTFITS = (window.CONTENT && window.CONTENT.buddy.outfits) || [];
   var WEAR_ID = { none: 0, phones: 1, beret: 2, headset: 3, hardhat: 4, goggles: 5, gradcap: 6, shades: 7, einstein: 8, jobs: 9 };
   var lookVars = 0, wantWear = null, wearOnly = null, fixedWear = null;      // fixedWear: what a look wears for good (its hair, its glasses): nothing swaps it
+  // A look that wears its things for good can still have versions (uVar). It turns right round and comes back as the
+  // one asked for; everything stays on. Each outfit of the journey has a version that stands for it.
+  var VAR_OF = { none: 0, hardhat: 1, beret: 1, headset: 2, shades: 2, phones: 3, goggles: 4, gradcap: 5 }, wantVar = null;
+  function turnTo(v, loud) {
+    v = ((v % lookVars) + lookVars) % lookVars; wantVar = v;
+    if (spin) return;                                        // it is turning already: the newest one asked for wins (see frame)
+    if (v === skinVar) { wantVar = null; return; }
+    if (reduce) { skinVar = v; wantVar = null; return; }
+    spin = { t0: performance.now(), to: outfit, keep: true, then: function () {}, mid: function () { skinVar = wantVar == null ? v : wantVar; wantVar = null; if (loud) Sound.pop(); } };
+    if (loud) { hopAt = spin.t0; Sound.whoosh(SPIN_MS / 1000); }
+  }
   function don(id) {
-    if (fixedWear) return;
+    if (fixedWear) { if (lookVars > 1 && VAR_OF[id] != null) turnTo(VAR_OF[id]); return; }
     if (WEAR_ID[id] == null || !wearOk || (wearOnly && wearOnly.indexOf(id) < 0)) id = 'none';
     wantWear = id;
     if (spin || id === outfit) return;
@@ -1574,14 +1595,8 @@
     if (outfit === 'none') spin.t0 -= SWAP_MS * .5;                                   // nothing to take off: the new one starts growing at once
   }
   function poke() {
-    // a look that wears its things for good can still have versions: a click turns it right round into the next one
-    if (fixedWear && lookVars > 1) {
-      if (spin || !active) return;
-      if (reduce) { skinVar = (skinVar + 1) % lookVars; return; }
-      spin = { t0: performance.now(), to: outfit, keep: true, then: function () {}, mid: function () { skinVar = (skinVar + 1) % lookVars; Sound.pop(); } };
-      hopAt = spin.t0; Sound.whoosh(SPIN_MS / 1000);
-      return;
-    }
+    // a click turns such a look round into its next version
+    if (fixedWear && lookVars > 1) { if (!spin && active) turnTo(skinVar + 1, true); return; }
     if (!wearOk) { if (!reduce) { hopAt = performance.now(); popAt = hopAt + 60; Sound.pop(); } return; }   // nothing to put on: a little hop
     if (spin || !active || !OUTFITS.length) return;
     wantWear = null;
@@ -1623,16 +1638,19 @@
     if (fixedWear || !wearOk || (wearOnly && wearOnly.indexOf(outfit) < 0)) { outfit = 'none'; wantWear = null; spin = null; wearS = 1; }
     fixedWear = s.always || null; lookVars = s.vars || 0;
     if (fixedWear) { wearOk = false; outfit = fixedWear; wantWear = null; spin = null; wearS = 1; }
+    wantVar = null;
     if (keep !== false) try { localStorage.setItem('cue-look', s.id); } catch (e) {}
     relabel();
     return s.id;
   }
-  // someone with no saved choice gets the first look (Aura); nothing is stored until they pick one
-  style(LOOKSETS[0].id, false);
+  // Everyone gets the Steve Jobs look for now (DEFAULT_LOOK; 'aura' is the one before it). The list for choosing a look
+  // and a voice is hidden (CUE_CHOOSER), so a choice saved earlier is not read either; ?cue=aura and the rest still work.
+  var DEFAULT_LOOK = 'jobs';
+  style(DEFAULT_LOOK, false);
   (function () {
     var q = /[?&]cue=([\w-]+)/.exec(location.search), saved = null;
-    try { saved = localStorage.getItem('cue-look'); } catch (e) {}
-    if (q || saved) style(q ? q[1] : saved);
+    if (window.CUE_CHOOSER) try { saved = localStorage.getItem('cue-look'); } catch (e) {}
+    if (q || saved) style(q ? q[1] : saved, false);
   })();
   window.Cue = {
     init: function () {

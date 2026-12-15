@@ -32,7 +32,7 @@
     {
       "id": "keynote",
       "label": "Keynote (ElevenLabs)",
-      "note": "ElevenLabs v4, stock voice Brian, asked for a calm, measured keynote delivery. An original voice for the Steve Jobs look: not a copy of his or of anyone's. Only that look's own lines are recorded."
+      "note": "ElevenLabs v4, stock voice Brian, asked for a calm, measured keynote delivery. An original voice for the Steve Jobs look: not a copy of his or of anyone's. Recorded so far: that look's own lines, and the contact and closing lines."
     }
   ],
   "lines": [
@@ -197,10 +197,12 @@
       "takes": {
         "alice": "voice/alice/4b086fec7271.mp3",
         "ananya": "voice/ananya/4b086fec7271.mp3",
-        "gemini": "voice/gemini/4b086fec7271.mp3"
+        "gemini": "voice/gemini/4b086fec7271.mp3",
+        "keynote": "voice/keynote/4b086fec7271.mp3"
       },
       "spokenBy": {
-        "ananya": "If you've made it this far, we should probably stop pretending this is a casual encounter."
+        "ananya": "If you've made it this far, we should probably stop pretending this is a casual encounter.",
+        "keynote": "If you've made it this far, we should probably stop pretending this is a casual encounter."
       }
     },
     {
@@ -210,10 +212,12 @@
       "takes": {
         "alice": "voice/alice/615e6a6e797a.mp3",
         "ananya": "voice/ananya/615e6a6e797a.mp3",
-        "gemini": "voice/gemini/615e6a6e797a.mp3"
+        "gemini": "voice/gemini/615e6a6e797a.mp3",
+        "keynote": "voice/keynote/615e6a6e797a.mp3"
       },
       "spokenBy": {
-        "ananya": "You know enough about him now, to introduce him at a dinner party."
+        "ananya": "You know enough about him now, to introduce him at a dinner party.",
+        "keynote": "You know enough about him now to introduce him at a dinner party."
       }
     },
     {

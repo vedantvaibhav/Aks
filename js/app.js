@@ -238,7 +238,8 @@
   /* ---------- Sound: the button in the nav turns Cue's voice and the small sounds on and off; captions always show.
      (With more than one voice or look on offer, in voice/lines.json or cue.js, it opens a short list of them instead.) ---------- */
   var sndBtn = $('.nav [data-sound-toggle]'), pop = $('[data-voice-pop]');
-  if (pop && Voice.list.length < 2 && (!window.Cue || Cue.styles.length < 2)) pop = null;
+  if (pop && (!window.CUE_CHOOSER || (Voice.list.length < 2 && (!window.Cue || Cue.styles.length < 2)))) pop = null;   // hidden for now (CUE_CHOOSER in cue.js): the button just mutes
+  if (!pop) sndBtn.setAttribute('aria-label', 'Sound on or off');
   function soundLabel() {
     sndBtn.setAttribute('aria-pressed', String(Sound.on));
     if (!pop) return;
