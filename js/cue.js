@@ -59,6 +59,7 @@
     'float sdEll(vec3 p,vec3 r){float k0=length(p/r),k1=length(p/(r*r));return k0*(k0-1.)/k1;}',
     'vec2 rot2(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}',
     'vec2 un(vec2 a,vec2 b){return a.x<b.x?a:b;}',
+    'float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}',
     // what Cue is wearing, in the orb's own space (radius 1, +z is the face). Returns distance and material.
     'vec2 wearMap(vec3 q){',
     '  vec2 d=vec2(9.,0.);',
@@ -93,6 +94,36 @@
     '    d=un(d,vec2(sdTorusZ(e,.185,.04),8.));',
     '    d=un(d,vec2(sdCap(q,vec3(-.04,.09,1.01),vec3(.04,.09,1.01),.03),8.));',
     '    d=un(d,vec2(max(sdRing(q-vec3(0.,.06,0.),1.02,vec2(.006,.06),.018),q.z-.92),2.));',
+    '  }else if(uWear>8.5){',                                      // round silver glasses, short grey hair, a black polo neck
+    '    vec3 p=q-vec3(0.,.07,1.0);p.z+=.5*p.x*p.x;',
+    '    vec3 e=vec3(abs(p.x)-.27,p.y,p.z);',
+    '    d=un(d,vec2(sdTorusZ(e,.19,.015),13.));',
+    '    d=un(d,vec2(sdCap(p,vec3(-.085,.03,0.),vec3(.085,.03,0.),.013),13.));',
+    '    vec3 a=vec3(abs(q.x),q.y-.07,q.z);',
+    '    d=un(d,vec2(max(max(length(vec2(length(a.xz)-1.012,a.y))-.014,a.z-.86),-a.z-.1),13.));',
+    '    d=un(d,vec2(max(abs(length(q)-1.)-.05,max(q.z-.34+.35*q.y,max(q.y-.74,-q.y-.26))),14.));',     // hair round the back and sides, the crown bare
+    '    vec3 c=q-vec3(0.,-.84,0.);',
+    '    d=un(d,vec2(length(vec2(length(c.xz)-.6,c.y))-.14,3.));',                                   // the roll of the collar
+    '    d=un(d,vec2(sdCylY(q-vec3(0.,-1.14,0.),.76,.2,.14),3.));',                                  // and the knit under it
+    '    d=un(d,vec2(sdEll(q-vec3(0.,-.13,1.02),vec3(.115,.2,.15)),12.));',                          // a long nose
+    '    d=un(d,vec2(sdCap(vec3(abs(q.x),q.y,q.z),vec3(.14,.33,.95),vec3(.4,.31,.86),.03),14.));',   // level brows
+    '  }else if(uWear>7.5){',                                      // a wild white mane, a moustache, round dark glasses
+    '    float hw=.035*sin(q.x*9.+1.)*sin(q.y*8.+q.z*6.);vec3 m=vec3(abs(q.x),q.y,q.z);',
+    '    float mane=sdEll(q-vec3(0.,.28,-.22),vec3(1.2,1.02,1.08));',
+    '    mane=smin(mane,length(m-vec3(1.02,.5,.05))-.4,.18);',
+    '    mane=smin(mane,length(m-vec3(.72,1.,0.))-.4,.18);',
+    '    mane=smin(mane,length(q-vec3(.05,1.2,-.02))-.42,.18);',
+    '    mane=smin(mane,length(m-vec3(1.12,.02,-.2))-.36,.18);',
+    '    mane=max(mane+hw,-(length(q-vec3(0.,-.32,.95))-1.12));',                                    // the face is left clear
+    '    d=un(d,vec2(mane*.8,11.));',
+    '    vec3 mq=vec3(abs(q.x)-.2,q.y+.31,q.z-.95);mq.xy=rot2(mq.xy,.3);',
+    '    d=un(d,vec2(sdEll(mq,vec3(.26,.115,.13)),11.));',                                           // the moustache, drooping at its ends
+    '    d=un(d,vec2(sdCap(m,vec3(.13,.36,.94),vec3(.42,.38,.83),.05),11.));',                       // bushy brows
+    '    d=un(d,vec2(sdEll(q-vec3(0.,-.1,1.03),vec3(.16,.17,.17)),12.));',                           // a round nose
+    '    vec3 p=q-vec3(0.,.07,1.0);p.z+=.5*p.x*p.x;',
+    '    vec3 e=vec3(abs(p.x)-.27,p.y,p.z);',
+    '    d=un(d,vec2(sdTorusZ(e,.2,.022),10.));',
+    '    d=un(d,vec2(sdCap(p,vec3(-.07,.04,0.),vec3(.07,.04,0.),.018),10.));',
     '  }else if(uWear>6.5){',                                      // black sunglasses, fitted to each face
     // eye x, eye y, how far forward the lenses sit, how much they wrap round; then lens size and the width of the head
     '    vec4 g=uForm>2.5?vec4(.31,.09,.71,0.):uForm>1.5?vec4(.19,.37,.76,.6):uForm>.5?vec4(.27,.08,1.02,.5):vec4(.26,.07,1.03,.5);',
@@ -133,6 +164,10 @@
     '  else if(m>6.5&&m<7.5){base=vec3(.85,.62,.16);gloss=.5;}',                             // gold tassel
     '  else if(m>7.5&&m<8.5){base=vec3(.1,.1,.12);gloss=.85;}',                              // goggle rims
     '  else if(m>8.5&&m<9.5){base=vec3(.012);gloss=1.;}',                                    // sunglass lenses: black glass
+    '  else if(m>13.5){base=vec3(.34,.34,.36);gloss=.04;}',                                   // short grey hair
+    '  else if(m>12.5){base=vec3(.78,.8,.84);gloss=.9;}',                                     // silver rims
+    '  else if(m>11.5){base=vec3(.97,.72,.6);gloss=.05;}',                                   // skin: the nose (lit like the head, below)
+    '  else if(m>10.5){base=vec3(.82,.82,.8);gloss=.03;}',                                    // white hair
     '  else if(m>9.5){base=vec3(.03,.03,.035);gloss=.6;}',                                    // and their frames
     // on the ghost and the clay character the same things are soft and matte, in a few muted colours of their own
     '  if(uTone>.5&&m<8.5){',
@@ -152,7 +187,6 @@
     '  vec3 rf=env(reflect(rd,n),uTime);',
     '  return base*(.28+.9*dif)+rf*gloss*(.1+.4*fr)+vec3(sp)*gloss*.7;}',
     'vec3 hue(float h){return .5+.5*cos(6.2832*(h+vec3(0.,.33,.67)));}',
-    'float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}',
     // the ghost: a sheet of cloth over a round head. It flares towards the hem, its folds deepen on the way down and
     // travel slowly round, the hem rises and falls in waves and the whole skirt trails a little behind as it floats.
     // Two tall oval eye sockets. The distance is scaled down because the folds make it steeper than a true one.
@@ -325,6 +359,11 @@
     // 4 the aura's dark heart (its ring is laid over it in main), 5 a glass bubble (uVar 1: a pearl)
     //        6 the pearl: milky glass, 7 the ghost's cloth, 8 the character's clay
     'vec3 skin(vec3 n,vec3 pw,vec3 rd,vec2 p,float t){',
+    '  if(uSkin>9.5){',                                                               // 10 a warm matte clay: the two caricatures
+    '    vec3 L=normalize(vec3(-.45,.75,.55));float dif=dot(n,L)*.5+.5,fr=pow(1.-max(dot(n,-rd),0.),2.2);',
+    '    vec3 c=mix(vec3(.78,.5,.39),vec3(.99,.8,.67),smoothstep(.1,.95,dif));',
+    '    c=mix(c,c*.72+vec3(.3,.25,.22),fr*.3);',
+    '    return c+vec3(1.)*pow(max(dot(n,normalize(L-rd)),0.),18.)*.07;}',
     '  if(uSkin>8.5){',
     '    float m=botP(gQ).y;',
     '    vec3 L=normalize(vec3(-.45,.75,.55));float dif=dot(n,L)*.5+.5,fr=pow(1.-max(dot(n,-rd),0.),3.);',
@@ -484,7 +523,7 @@
     '      vec3 fc=uSkin<.5?f.rgb:mix(vec3(1.),f.rgb,step(.5,dot(f.rgb,vec3(.33))));',
     '      col=mix(col,fc,f.a*uFace*smoothstep(0.,.3,qh.z));}',
     // whatever it wears casts a soft contact shadow
-    '    if(uWear>.5){float o=wear(qh).x*hr;col*=mix(uWear>6.5&&uWear<7.5?.85:.5,1.,clamp(o*7.+.25,0.,1.));}',
+    '    if(uWear>.5){float o=wear(qh).x*hr;col*=mix(uWear>6.5?.85:.5,1.,clamp(o*7.+.25,0.,1.));}',
     '    col=clamp(col,0.,1.);',
     '  }',
     // the aura: its dark heart fades out under the ring, and the ring lies over it and past it
@@ -1424,9 +1463,10 @@
 
   /* ---------- Outfits: click Cue and it turns right round in 3D into the next one, then says a line about it ---------- */
   var SPIN_MS = 1250, SWAP_MS = 860, OUTFITS = (window.CONTENT && window.CONTENT.buddy.outfits) || [];
-  var WEAR_ID = { none: 0, phones: 1, beret: 2, headset: 3, hardhat: 4, goggles: 5, gradcap: 6, shades: 7 };
-  var wantWear = null, wearOnly = null;
+  var WEAR_ID = { none: 0, phones: 1, beret: 2, headset: 3, hardhat: 4, goggles: 5, gradcap: 6, shades: 7, einstein: 8, jobs: 9 };
+  var wantWear = null, wearOnly = null, fixedWear = null;      // fixedWear: what a look wears for good (its hair, its glasses): nothing swaps it
   function don(id) {
+    if (fixedWear) return;
     if (WEAR_ID[id] == null || !wearOk || (wearOnly && wearOnly.indexOf(id) < 0)) id = 'none';
     wantWear = id;
     if (spin || id === outfit) return;
@@ -1463,14 +1503,19 @@
     { id: 'pearl', label: 'Pearl', form: 0, skin: 6, face: 'aura', mouth: false, wear: ['shades'] },
     { id: 'ghost', label: 'Ghost', form: 1, skin: 7, face: 'ghost', ink: [.02, .022, .04], glow: 0, mouth: false, tone: 1 },
     { id: 'sprout', label: 'Sprout', form: 2, skin: 8, face: 'dot', ink: [.05, .06, .05], glow: 0, mouth: false, tone: 2 },
-    { id: 'bot', label: 'Bot', form: 3, skin: 9, face: 'dot', ink: [.84, .93, 1], glow: 1, mouth: false }
+    { id: 'bot', label: 'Bot', form: 3, skin: 9, face: 'dot', ink: [.84, .93, 1], glow: 1, mouth: false },
+    // two caricatures to test (?cue=einstein, ?cue=jobs): a clay head with what each is known by, worn for good
+    { id: 'einstein', label: 'Einstein', form: 0, skin: 10, face: 'dot', ink: [.17, .1, .07], glow: 0, mouth: false, always: 'einstein' },
+    { id: 'jobs', label: 'Jobs', form: 0, skin: 10, face: 'dot', ink: [.15, .1, .08], glow: 0, mouth: false, always: 'jobs' }
   ], styleId = '';
   function style(id, keep) {
     var s = LOOKSETS.filter(function (x) { return x.id === id; })[0] || LOOKSETS[0];
     styleId = s.id; form = s.form; skinId = s.skin; skinVar = s.v || 0;
     faceKind = s.face || 'aura'; inkCol = s.ink || [1, 1, 1]; glowAmt = s.glow == null ? 1 : s.glow;
     mouthless = s.mouth === false; tone = s.tone || 0; wearOk = s.wear !== false; wearOnly = Array.isArray(s.wear) ? s.wear : null;
-    if (!wearOk || (wearOnly && wearOnly.indexOf(outfit) < 0)) { outfit = 'none'; wantWear = null; spin = null; wearS = 1; }
+    if (fixedWear || !wearOk || (wearOnly && wearOnly.indexOf(outfit) < 0)) { outfit = 'none'; wantWear = null; spin = null; wearS = 1; }
+    fixedWear = s.always || null;
+    if (fixedWear) { wearOk = false; outfit = fixedWear; wantWear = null; spin = null; wearS = 1; }
     if (keep !== false) try { localStorage.setItem('cue-look', s.id); } catch (e) {}
     return s.id;
   }
