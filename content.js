@@ -74,7 +74,9 @@ window.CONTENT = {
     // a mortarboard). The jokes are Cue's, in its own voice: nods to things he said, not quotations.
     looks: {
       jobs: {
-        lines: { hero: "Why Steve Jobs? Why is he a part of this?\nI seem to have become part of the cast." },
+        // He does not introduce himself as Cue, and has no line of his own on the first screen: he waits there for a click.
+        intro: ["This is Akshaan. A creative scientist, among other things."],
+        lines: { hero: "" },
         quips: [
           "One more thing. Actually, that was it.",
           "Stay hungry. Stay foolish. Stay on this page a little longer.",
@@ -145,7 +147,8 @@ window.CONTENT = {
     kicker: "ShopOS",
     items: [
       { id: "shopos", name: "ShopOS", status: "Now",
-        blurb: "An AI-native creative and commerce company, backed by Binny Bansal's 3STATE Ventures.", meta: "", href: "" },
+        blurb: "An AI-native creative and commerce company, backed by Binny Bansal's 3STATE Ventures.", meta: "", href: "",
+        about: "The micro-drama launch film for Sloosh, ShopOS's own product." },      // what the film is, said under it in place of the name
     ],
 title: "Building a creative business inside an AI company.",
     footSoft: "A $20M-funded AI-native creative and commerce startup, backed by Binny Bansal's 3STATE Ventures.",
