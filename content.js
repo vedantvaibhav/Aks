@@ -124,18 +124,6 @@ window.CONTENT = {
     items: [
       { id: "shopos", name: "ShopOS", status: "Now",
         blurb: "An AI-native creative and commerce company, backed by Binny Bansal's 3STATE Ventures.", meta: "", href: "" },
-      { id: "shopos-films", name: "ShopOS Films", status: "Ongoing",
-        blurb: "Hybrid, VFX and fully generated films for brands.", meta: "Generative and hybrid films", href: "films.html" },
-      { id: "ai-dramas", name: "AI Dramas", status: "Shipped",
-        blurb: "Vertical micro-dramas. Forty episodes, same faces throughout.", meta: "Series made for phones", href: "films.html#brands" },
-      { id: "van-heusen", name: "Van Heusen", status: "Case study",
-        blurb: "One brand. Thousands of local stories.", meta: "12,476 personalised films", href: "case-studies/van-heusen.html" },
-      { id: "shein", name: "SHEIN", status: "Case study",
-        blurb: "Fashion moves fast. So does the pipeline.", meta: "5,000+ SKUs a month", href: "case-studies/shein.html" },
-      { id: "fizzy-goblet", name: "Fizzy Goblet", status: "Case study",
-        blurb: "A castle without the cost.", meta: "3.8M views", href: "case-studies/fizzy-goblet.html" },
-      { id: "amazon-basics", name: "Amazon Basics", status: "In progress",
-        blurb: "One operating system. Ten thousand products.", meta: "BrandOS", href: "case-studies/amazon-basics.html" }
     ],
 title: "Building a creative business inside an AI company.",
     footSoft: "A $20M-funded AI-native creative and commerce startup, backed by Binny Bansal's 3STATE Ventures.",
@@ -172,38 +160,20 @@ title: "Building a creative business inside an AI company.",
     ]
   },
 
-  // Selected work: the films shown first, one at a time as the page scrolls, in the owner's order (15 December 2026).
-  // `vid` is a film in media/ (media.js LIB); `pics` a run of stills instead. Diljit × BMW Joytown goes second once its
-  // film is in media/. `badge` is a small label on the frame.
-  selected: {
-    title: "Selected work.",
-    sub: "The films I'd show you first. Each one plays as you reach it.",
-    items: [
-      { vid: "ai-jutti", brand: "Fizzy Goblet", title: "A festive film with Kareena Kapoor", meta: "Hybrid AI film · ShopOS", link: "case-studies/fizzy-goblet.html" },
-      { vid: "ai-rhea", brand: "Van Heusen", title: "An AI film for Onam", meta: "Generative film · ShopOS", badge: "Seedance 2.5 · Best showcase", link: "case-studies/van-heusen.html" },
-      { vid: "glucon-dance", brand: "Glucon-D", title: "TV commercial", meta: "TVC", link: "case-studies/glucon-d.html" },
-      { vid: "teachmint-x", brand: "Teachmint", title: "One product. Eight films.", meta: "Product film · Creatiwe Global", link: "case-studies/teachmint.html" },
-      { vid: "gail-fire", brand: "GAIL", title: "Interactive fire simulation", meta: "VR safety training", link: "case-studies/gail-fire-simulation.html" },
-      { vid: "sp-van-heusen-diwali", brand: "Van Heusen", title: "12,000 videos", meta: "Personalised films at scale · ShopOS", link: "case-studies/van-heusen.html" },
-      { pics: ["bmw-x7", "bmw-i3", "bmw-white-blue", "bmw-x3x5x7"], brand: "BMW", title: "Graphic banners and ads", meta: "Automotive CGI · Creatiwe Global", link: "case-studies/bmw-official-renders.html" }
-    ],
-    // quiet CGI clips beside the films on a wide screen: texture, not more films to watch (none of these is used elsewhere on the page)
-    side: ["cgi-suroskie-2", "cgi-jiomart-2", "cgi-gulp", "cgi-dhara-oil", "cgi-lf-bakery", "cgi-mobile-case", "cgi-export-connect"]
-  },
-
   // 03 Brands: the dial, then the train of names
   dial: {
+    all: "View all films",
     items: [
-      { brand: "Prime Video", line: "AI-led creative, via ShopOS, 2026" },
-      { brand: "SHEIN", line: "Catalogue and lifestyle production at scale, via ShopOS, 2026" },
-      { brand: "Van Heusen", line: "Personalisation at scale, via ShopOS, 2026" },
-      { brand: "Levi's", line: "Editorial and lifestyle films, via ShopOS" },
-      { brand: "Fizzy Goblet", line: "Hybrid film with celebrity likeness, via ShopOS, 2026" },
-      { brand: "BMW", line: "3D visualisation, via Creatiwe Global, Jul 2022 to Oct 2025" },
-      { brand: "Teachmint", line: "Eight product films in two shooting days, via Creatiwe Global" },
-      { brand: "Nothing", line: "Teaser film, via ShopOS" },
-      { brand: "Jockey", line: "Brand film, via ShopOS" },
-      { brand: "Metabloqs", line: "Virtual worlds and films, as Creative Head, Jan 2021 to Jun 2022" }
+      // the owner's order (15 December 2026). `vid` is a film in media/; `pics` stills that take turns; neither, an empty
+      // screen until the film arrives. `badge` is a small label on the screen.
+      { brand: "Fizzy Goblet", vid: "ai-jutti", line: "A festive film with Kareena Kapoor, via ShopOS" },
+      { brand: "Diljit × BMW", line: "Diljit Dosanjh at BMW Joytown" },
+      { brand: "Van Heusen", vid: "ai-rhea", badge: "Seedance 2.5 · Best showcase", line: "An AI film for Onam, via ShopOS" },
+      { brand: "Glucon-D", vid: "glucon-parents", line: "TV commercial" },
+      { brand: "Teachmint", vid: "teachmint-x2", line: "Eight product films in two shooting days, via Creatiwe Global" },
+      { brand: "GAIL", vid: "gail-fire", line: "Interactive fire simulation" },
+      { brand: "Van Heusen", vid: "sp-van-heusen-diwali", line: "12,000 personalised videos, via ShopOS" },
+      { brand: "BMW", pics: ["bmw-x7", "bmw-i3", "bmw-white-blue", "bmw-x3x5x7"], line: "Graphic banners and ads, via Creatiwe Global" }
     ]
   },
 
@@ -211,11 +181,10 @@ title: "Building a creative business inside an AI company.",
     kicker: "Brands",
     label: "Brands, agencies & collaborators",
     caption: "Selected engagements and collaborations across my career.",
-    // the owner's first seven, held still; then two rows that keep moving, the next six leading the first row
-    first: ["Indian Oil", "BMW", "WLDD", "CRED", "Van Heusen", "Porsche", "Mothercare"],
+    // the grid shows twelve at a time and the rest come round; the owner's first seven lead (14 December 2026)
     rows: [
-      ["Dabur", "Samsung", "PwC", "Saudi Ministry of Investment", "Rediffusion", "One Hand Clap", "Kookaburra", "SHEIN"],
-      ["Amazon Basics", "L'Oréal", "Emami", "Schbang", "RX Global", "Swarovski"]
+      ["Indian Oil", "BMW", "WLDD", "CRED", "Van Heusen", "Porsche", "Mothercare", "Dabur", "Samsung", "PwC", "Kookaburra", "SHEIN"],
+      ["Saudi Ministry of Investment", "Rediffusion", "One Hand Clap", "Amazon Basics", "L'Oréal", "Swarovski", "Emami", "Schbang", "RX Global"]
     ]
   },
 
@@ -240,15 +209,14 @@ title: "Building a creative business inside an AI company.",
     sub: "Selected work from across my career: films, systems and the businesses behind them.",
     allCta: "Explore all case studies →",
     cta: "Read the case →",
-    // the owner's featured seven, in order (14 December 2026)
+    // the owner's featured six, in order (15 December 2026)
     cards: [
       { id: "van-heusen", brand: "Van Heusen", title: "One brand. Thousands of local stories.", meta: "Personalised films at scale · ShopOS" },
       { id: "glucon-d", brand: "Glucon-D", title: "Campaign filmmaking.", meta: "TV commercials" },
       { id: "fizzy-goblet", brand: "Fizzy Goblet", title: "A castle without the cost.", meta: "Hybrid AI film · ShopOS" },
       { id: "gail-fire-simulation", brand: "GAIL / ONGC", title: "Making dangerous situations safe to experience.", meta: "VR · Simulation · Safety training" },
       { id: "kookaburra", brand: "Kookaburra India", title: "Built for the game. Designed for growth.", meta: "Brand strategy · Creative leadership" },
-      { id: "bmw-official-renders", brand: "BMW India", title: "Before generative AI, there was craft.", meta: "Automotive CGI · Creative direction" },
-      { id: "diljit-dosanjh", brand: "Diljit × BMW Joytown", title: "The show couldn't wait. Neither could the content.", meta: "Diljit Dosanjh · Live content · Two days" }
+      { id: "bmw-official-renders", brand: "BMW India", title: "Before generative AI, there was craft.", meta: "Automotive CGI · Creative direction" }
     ]
   },
 
@@ -277,19 +245,19 @@ title: "Building a creative business inside an AI company.",
   education: {
     title: "An unusual education.",
     closing: "Apparently, it all connects.",
-    // in the order they happened, left to right (owner, 14 December 2026)
+    // the latest first (owner, 15 December 2026); the pen lines run back from the earliest
     items: [
       // place: the short name on the book; full / credential / notes: the full wording under it (designer brief v2.6;
       // Akshaan to confirm against the certificates, and Prof. Karna's permission, before launch)
-      { place: "Prayag Sangeet Samiti", detail: "B.A. Hindustani Classical Music · Emotion & expression", years: "2012",
-        full: "Prayag Sangeet Samiti", credential: "Bachelor of Arts, Hindustani Classical Music",
-        notes: ["Five-year programme", "First Division with Distinction"] },
-      { place: "Thapar Institute", detail: "Mechanical Engineering · Logic & systems", years: "Apr 2014–Jun 2018",
+      { place: "IIM Ahmedabad", detail: "Management in Creative Businesses · Strategy & scale", years: "2026", logo: "assets/edu/iima-logo.svg",
+        full: "Indian Institute of Management Ahmedabad", credential: "Management in Creative Businesses, Creative & Cultural Business Programme (CCBP)",
+        notes: ["Mentored by Prof. Amit Karna", "CreativeOS concept selected by IIMA Ventures"] },
+      { place: "Thapar Institute", detail: "Mechanical Engineering · Logic & systems", years: "Apr 2014–Jun 2018", logo: "assets/edu/thapar-logo.png",
         full: "Thapar Institute of Engineering & Technology", credential: "Bachelor of Engineering (B.E.), Mechanical Engineering",
         notes: ["Engineering taught me to think in systems: how design decisions, constraints and components shape the whole."] },
-      { place: "IIM Ahmedabad", detail: "Management in Creative Businesses · Strategy & scale", years: "2026",
-        full: "Indian Institute of Management Ahmedabad", credential: "Management in Creative Businesses, Creative & Cultural Business Programme (CCBP)",
-        notes: ["Mentored by Prof. Amit Karna", "CreativeOS concept selected by IIMA Ventures"] }
+      { place: "Prayag Sangeet Samiti", detail: "B.A. Hindustani Classical Music · Emotion & expression", years: "2012",
+        full: "Prayag Sangeet Samiti", credential: "Bachelor of Arts, Hindustani Classical Music",
+        notes: ["Five-year programme", "First Division with Distinction"] }
     ],
     // learning that is not a qualification: a card after the books
     internet: {
@@ -326,10 +294,10 @@ title: "Building a creative business inside an AI company.",
     // How I work: exactly four principles (designer brief v2.6, section 10). Each has one of his own photographs (media.js, principles).
     howTitle: "How I work.",
     how: [
-      { t: "Thinking through making.", b: "I understand ideas better when I can make something out of them. A prototype is often my way of asking a question. The joy is in discovering something I hadn't anticipated when I began." },
-      { t: "Finding the missing dot.", b: "I enjoy finding connections between things that seemingly have nothing to do with each other. Sometimes the answer isn't a new invention. It's a relationship between things that already exist, which nobody has thought to connect." },
-      { t: "The business of beautiful ideas.", b: "Shakespeare was a shareholder. Michelangelo worked on commission. Art and commerce have been sharing a room for centuries. I believe entrepreneurship is about creating value worth sharing: the more meaningful the problem we solve, the greater the opportunity." },
-      { t: "Making possibilities tangible.", b: "I like making the future a little less hypothetical. A film, a prototype or a working business model can move a conversation further than a hundred slides. Although, admittedly, I do enjoy making those slides." }
+      { t: "Thinking through making.", b: "A prototype is often my way of asking a question." },
+      { t: "Finding the missing dot.", b: "Sometimes the answer isn't a new invention. It's a relationship between things that already exist." },
+      { t: "The business of beautiful ideas.", b: "Shakespeare was a shareholder. Michelangelo worked on commission." },
+      { t: "Making possibilities tangible.", b: "A film, a prototype or a working business model can move a conversation further than a hundred slides." }
     ],
     mentorsTitle: "People who shaped my thinking.",
     mentors: ["Prof. Amit Karna", "Aanchal Jain", "Nitin Saluja", "Chitra Malik", "Megha", "Marc"]

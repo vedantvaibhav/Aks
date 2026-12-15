@@ -26,12 +26,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap">
-<link rel="stylesheet" href="css/site.css?v=1216a">
+<link rel="stylesheet" href="css/site.css?v=1216c">
 <link rel="stylesheet" href="css/sec/reel.css?v=1215d">
 <link rel="stylesheet" href="css/sec/career.css?v=1216a">
-<link rel="stylesheet" href="css/sec/education.css?v=1216a">
+<link rel="stylesheet" href="css/sec/education.css?v=1216b">
 <link rel="stylesheet" href="css/sec/lab.css?v=1215d">
-<link rel="stylesheet" href="css/sec/about.css?v=1215d">
+<link rel="stylesheet" href="css/sec/about.css?v=1216b">
 </head>
 <body data-page="home">
 
@@ -64,7 +64,7 @@
       <p class="hh-roles" data-c="heroHead.roles"></p>
       <p class="hh-years" data-hh-years></p>
       <p class="hh-now" data-c="heroHead.now"></p>
-      <div class="hh-acts"><a class="btn-chrome" href="#selected" data-c="heroHead.work"></a><a class="link-arrow" data-cv download data-c="heroHead.cv"></a></div>
+      <div class="hh-acts"><a class="btn-chrome" href="#films" data-c="heroHead.work"></a><a class="link-arrow" data-cv download data-c="heroHead.cv"></a></div>
     </div>
   </section>
 
@@ -114,14 +114,6 @@
     </div>
   </section>
 
-  <!-- Selected work: the films shown first, one at a time as the page scrolls (content.js selected) -->
-  <section class="sw-sec" id="selected" aria-labelledby="sw-title">
-    <div class="wrap">
-      <div class="sec-head"><div><h2 class="sec-title" id="sw-title" data-c="selected.title"></h2><p class="sec-sub" data-c="selected.sub"></p></div></div>
-      <ol class="sw-list" data-sw></ol>
-    </div>
-  </section>
-
   <!-- 03 Brands: the dial, then the grid of names -->
   <section class="dial-sec" id="brands" data-dial-sec>
     <div class="dial-sticky">
@@ -132,6 +124,7 @@
         <div class="dial-card" data-dial-card></div>
         <div class="dial-line" data-dial-line></div>
       </div>
+      <a class="btn-chrome dial-all" href="films.html"><span data-c="dial.all"></span> &rarr;</a>
     </div>
   </section>
   <!-- 04 Work: a title, then every brand on one side and the films on a turning reel on the other -->
@@ -223,15 +216,15 @@
 
 <div class="player" data-player role="dialog" aria-label="Film player"><button>Close &times;</button><video controls playsinline></video></div>
 
-<script src="content.js?v=1216a"></script>
-<script src="media.js?v=1216a"></script>
+<script src="content.js?v=1216b"></script>
+<script src="media.js?v=1216b"></script>
 <script src="voice/manifest.js?v=1216a"></script>
 <script src="js/cue.js?v=1215m"></script>
 <script src="js/sec/reel.js?v=1215d"></script>
 <script src="js/sec/career.js?v=1216a"></script>
-<script src="js/sec/education.js?v=1215d"></script>
+<script src="js/sec/education.js?v=1216c"></script>
 <script src="js/sec/lab.js?v=1215d"></script>
-<script src="js/sec/about.js?v=1216a"></script>
-<script src="js/app.js?v=1216a"></script>
+<script src="js/sec/about.js?v=1216b"></script>
+<script src="js/app.js?v=1216b"></script>
 </body>
 </html>

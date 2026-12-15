@@ -63,14 +63,16 @@
 
 /* the pen lines from one book to the next */
 .ed-link { align-self: start; margin-top: calc(var(--ed-h) * .3); padding: 0 9%; pointer-events: none; }
-.ed-link svg { display: block; width: 100%; height: auto; overflow: visible; }      /* the books are in the order they happened, so the arrows point left to right */
+.ed-link svg { display: block; width: 100%; height: auto; overflow: visible; transform: scaleX(-1); }   /* mirrored: the arrows point from the earlier book to the later one, right to left */
+/* the institutions' own marks, the same height for each, above the name (Prayag keeps the space) */
+.ed-logo { display: block; height: 44px; width: auto; max-width: 70%; margin: 0 0 14px; object-fit: contain; object-position: left center; }
 .ed-link .ed-pen { stroke: var(--mark-2, rgba(132, 76, 238, .62)); stroke-width: 1.8; }
 .ed-link-2 .ed-pen { stroke: var(--mark, rgba(240, 186, 20, .78)); }
 /* drawn in the order of the years: first the line from the earliest book, then the one into the latest */
-.ed-in .ed-link .ed-pen { stroke-dashoffset: 0; transition: stroke-dashoffset 1.1s cubic-bezier(.6, .05, .3, 1) .5s; }
-.ed-in .ed-link .ed-tip { transition-duration: .3s; transition-delay: 1.5s; }
-.ed-in .ed-link-2 .ed-pen { transition-delay: 1.1s; }
-.ed-in .ed-link-2 .ed-tip { transition-delay: 2.1s; }
+.ed-in .ed-link .ed-pen { stroke-dashoffset: 0; transition: stroke-dashoffset 1.1s cubic-bezier(.6, .05, .3, 1) 1.1s; }
+.ed-in .ed-link .ed-tip { transition-duration: .3s; transition-delay: 2.1s; }
+.ed-in .ed-link-2 .ed-pen { transition-delay: .5s; }
+.ed-in .ed-link-2 .ed-tip { transition-delay: 1.5s; }
 
 /* without motion: the pen lines are simply there, and a book does not move under the pointer */
 .ed-still .ed-pen { stroke-dashoffset: 0; transition: none; }

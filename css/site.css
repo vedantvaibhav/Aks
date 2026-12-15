@@ -209,10 +209,10 @@ section { position: relative; }
 .hero-pin { min-height: 100svh; padding: 100px 0 36px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 28px; }
 .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
 .hero-top .seat { width: auto; flex: 0 1 460px; }
-/* on the first screen Cue is a presence, not an icon: much larger here than at any other seat (it shrinks back as the page moves on) */
-.hero-top .seat .seat-slot { width: 160px; height: 160px; }
-@media (max-width: 1100px) { .hero-top .seat .seat-slot { width: 104px; height: 104px; } }
-@media (max-width: 640px) { .hero-top .seat .seat-slot { width: 88px; height: 88px; } }
+/* on the first screen Cue is a little larger than at the other seats */
+.hero-top .seat .seat-slot { width: 76px; height: 76px; }
+@media (max-width: 1100px) { .hero-top .seat .seat-slot { width: 64px; height: 64px; } }
+@media (max-width: 640px) { .hero-top .seat .seat-slot { width: 56px; height: 56px; } }
 .who { display: flex; gap: 18px; align-items: center; }
 .avatar {
   width: 46px; height: 46px; border-radius: 50%; background: #0d0d0d; color: #fff; flex: none;
@@ -372,41 +372,6 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .tile .tag { position: absolute; left: 10px; bottom: 10px; font-size: 12px; font-family: var(--font-mono); color: #fff; background: rgba(0,0,0,.62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); padding: 3px 7px; border-radius: 6px; }
 .reel .seat.bubble { position: absolute; right: max(28px, (100vw - 1200px) / 2); bottom: 5vh; z-index: 2; }
 
-/* ---------- Selected work: one film at a time, about a screen per film; normal scrolling ---------- */
-.sw-sec { padding: 120px 0 40px; }
-.sw-list { list-style: none; margin: 0; padding: 0; }
-.sw-beat { position: relative; min-height: 88svh; display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 56px; align-items: center; padding: 6svh 0; }
-.sw-cap { align-self: center; }
-.sw-n { display: block; margin-bottom: 18px; font-size: 14px; color: var(--ink); font-variant-numeric: tabular-nums; }
-.sw-n i { font-style: normal; color: var(--faint); }
-.sw-cap h3 { margin: 0; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.18; font-weight: 400; letter-spacing: -.03em; text-wrap: balance; }
-.sw-cap h3 b { display: block; margin-bottom: 4px; font-weight: 400; color: var(--muted); font-size: 16px; letter-spacing: -.01em; }
-.sw-cap p { margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
-.sw-cap .link-arrow { display: inline-block; margin-top: 20px; font-size: 15px; color: var(--ink); border-bottom: 1px solid currentColor; }
-.sw-stage { position: relative; display: flex; justify-content: center; }
-/* the frame keeps the film's own shape, as large as the screen allows */
-.sw-film { width: min(100%, calc(76svh * var(--ar))); }
-.sw-film .media { aspect-ratio: var(--ar); border-radius: 22px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.35); }
-.sw-film .play { display: none; }
-.sw-badge { position: absolute; z-index: 4; left: 50%; top: -14px; translate: -50% 0; padding: 6px 13px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; letter-spacing: .01em; white-space: nowrap; box-shadow: 0 6px 16px -6px rgba(0,0,0,.4); }
-.sw-pics { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: #111; box-shadow: 0 30px 60px -30px rgba(0,0,0,.35); }
-.sw-pics img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1s var(--ease); }
-.sw-pics img.on { opacity: 1; }
-/* a quiet CGI clip in the margin beside each film, on wide screens only */
-.sw-side { position: absolute; z-index: 0; top: calc(50% + 6svh); width: 150px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; opacity: 0; rotate: -3deg; pointer-events: none;
-  transition: opacity .9s var(--ease), translate .9s var(--ease); translate: 0 30px; box-shadow: 0 16px 30px -16px rgba(0,0,0,.3); }
-.sw-beat:not(.r) .sw-side { left: calc((100vw - 100%) / -2 + 24px); }
-.sw-beat.r .sw-side { right: calc((100vw - 100%) / -2 + 24px); rotate: 3deg; }
-.sw-beat.sw-on .sw-side { opacity: .9; translate: 0 0; }
-@media (max-width: 1360px) { .sw-side { display: none; } }
-@media (max-width: 900px) {
-  .sw-sec { padding: 88px 0 20px; }
-  .sw-beat { grid-template-columns: 1fr; gap: 22px; min-height: 76svh; align-content: center; padding: 36px 0; }      /* about a screen each, so one film plays at a time */
-  .sw-cap { order: 2; }
-  .sw-film { width: min(100%, calc(70svh * var(--ar))); }
-  .sw-film .media, .sw-pics { border-radius: 16px; }
-}
-
 /* ---------- Logo dial ---------- */
 .dial-sec { height: 300vh; }   /* two or three swipes carry it past */
 .dial-sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; }
@@ -455,10 +420,16 @@ video.inl.on { opacity: 1; }
 .vc-time { margin-left: 6px; font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: 0; white-space: nowrap; }
 .vc-full { margin-left: auto; }
 @container (max-width: 250px) { .vctl { padding: 24px 6px 4px; } .vc-time { display: none; } .vc-row button { width: 30px; height: 30px; } .vc-row button svg { width: 20px; height: 20px; } }
+.dial-card .dpics img { opacity: 0; transition: opacity 1s var(--ease); }
+.dial-card .dpics img.on { opacity: 1; }
+.dial-card .dempty { background: #141414; }                     /* a film still to come: an empty screen */
+.dbadge { position: absolute; z-index: 2; left: 14px; top: 14px; padding: 5px 11px; border-radius: 999px; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font-size: 12px; letter-spacing: .01em; white-space: nowrap; }
+.dial-all { position: absolute; z-index: 3; right: max(28px, (100vw - 1200px) / 2); bottom: 7vh; }
 .dial-card .wordcard { display: grid; place-items: center; font-size: 34px; font-weight: 400; letter-spacing: -.035em; background: #fff; }
 .dial-stage small { display: block; margin-top: 26px; font-size: 15px; color: var(--muted); }
 .dial-line { font-size: 17px; line-height: 1.4; letter-spacing: -.01em; color: var(--ink); min-height: 24px; margin-top: 10px; }
-.dial-sec .seat { position: absolute; left: auto; right: max(28px, (100vw - 1200px) / 2); top: auto; bottom: 6vh; z-index: 3; width: auto; max-width: 300px; }   /* low on the right, clear of the names on the rim */
+.dial-sec .seat { position: absolute; left: max(28px, (100vw - 1200px) / 2); right: auto; top: auto; bottom: 6vh; z-index: 3; width: auto; max-width: 300px; }   /* low on the left, clear of the names on the rim (View all films takes the right) */
+.dial-sec .seat .seat-say { text-align: left; }
 
 /* ---------- Brands: Cue and a few words on the left, the grid of names on the right ---------- */
 .clients { padding: 16vh 0 14vh; }
@@ -469,7 +440,9 @@ video.inl.on { opacity: 1; }
 .clients-note { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
 .logo-grid { display: grid; grid-template-columns: repeat(4, 1fr); overflow: hidden; }
 .lcell { position: relative; aspect-ratio: 1.55; margin: 0 -1px -1px 0; border-right: 1px solid var(--line, rgba(0,0,0,.09)); border-bottom: 1px solid var(--line, rgba(0,0,0,.09)); overflow: hidden; }
-.lmark { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 14px; text-align: center; font-size: 17px; letter-spacing: -.01em; color: var(--ink); transition: opacity .5s var(--ease), translate .65s var(--ease), filter .5s var(--ease); }
+.lmark { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 14px; text-align: center; font-size: 17px; letter-spacing: -.01em; color: var(--ink); opacity: 0; translate: 0 46%; filter: blur(6px); transition: opacity .5s var(--ease), translate .65s var(--ease), filter .5s var(--ease); }
+.lmark.in { opacity: 1; translate: 0 0; filter: none; }
+.lmark.out { opacity: 0; translate: 0 -46%; filter: blur(6px); }
 .lmark .blogo { scale: 1.3; }
 @media (max-width: 900px) {
   .clients-grid { grid-template-columns: 1fr; gap: 34px; }
@@ -488,6 +461,10 @@ video.inl.on { opacity: 1; }
 .blogo[data-brand="indian-oil"] { height: 40px; }
 .blogo[data-brand="amazon-basics"] { height: 34px; }
 .blogo[data-brand="pwc"] { height: 28px; }
+.blogo[data-brand="cred"] { height: 34px; }
+.blogo[data-brand="dabur"] { height: 46px; }
+.blogo[data-brand="kookaburra"] { height: 46px; }
+.blogo[data-brand="swarovski"] { height: 15px; }
 .blogo[data-brand="coca-cola"] { height: 28px; }
 .blogo[data-brand="prime-video"] { height: 26px; }
 .blogo[data-brand="accenture"] { height: 23px; }
@@ -690,13 +667,6 @@ html.asking .voice-pill { display: none; }
 .roll i { display: inline-block; font-style: normal; transition: translate .5s var(--ease) calc(var(--i) * 16ms); }
 .roll > span + span i { translate: 0 110%; }
 .intro-ask .ask-yes svg { transition: scale .35s cubic-bezier(.34,1.56,.64,1), rotate .35s var(--ease); }
-@media (hover: hover) {
-  button:hover > .roll > span:first-child i { translate: 0 -110%; }
-  button:hover > .roll > span + span i { translate: 0 0; }
-  .intro-ask .ask-yes:hover svg { scale: 1.18; rotate: -8deg; }
-}
-button:focus-visible > .roll > span:first-child i { translate: 0 -110%; }
-button:focus-visible > .roll > span + span i { translate: 0 0; }
 
 /* The first screen: the introduction on the left, read a paragraph at a time; the record on the right; small groups of
    photos drop in between them on some paragraphs. `.pinned` is set while the screen is big enough to hold still. */
@@ -969,27 +939,8 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
 /* ---------- 04 Work ---------- */
 .work { padding: 14vh 0 12vh; overflow-x: clip; }
 .work-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
-.work-brands .logo-grid { grid-template-columns: repeat(4, 1fr); }
-/* the first seven stand still, each mark kept inside its cell */
-.work-brands .lcell .blogo { scale: 1; max-width: 80%; object-fit: contain; }
-/* then two rows that keep moving, the second the other way; they fade out at the edges */
-.bw-marq { position: relative; margin-top: 28px; display: grid; gap: 6px; }
-.bw-row { overflow: hidden; display: flex; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-.bw-track { list-style: none; margin: 0; padding: 0; display: flex; flex: none; align-items: center; animation: bw-move var(--bw-t, 30s) linear infinite; }
-.bw-row.back .bw-track { animation-direction: reverse; }
-.bw-marq.paused .bw-track, .bw-marq.off .bw-track, .bw-marq:hover .bw-track, .bw-marq:focus-within .bw-track { animation-play-state: paused; }
-.bw-track li { position: relative; flex: none; width: 150px; height: 64px; }
-.bw-track li.bw-gap { width: 0; }
-.bw-track .lmark { padding: 0 10px; font-size: 16px; }
-.bw-track .lmark .blogo { scale: 1; }
-@keyframes bw-move { from { translate: 0 0; } to { translate: -100% 0; } }
-.bw-marq.still .bw-row { -webkit-mask-image: none; mask-image: none; }
-.bw-marq.still .bw-track { flex-wrap: wrap; animation: none; }
-.bw-pause { position: absolute; right: 0; top: -34px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; color: var(--muted); transition: background .2s var(--ease), color .2s var(--ease); }
-.bw-pause svg { width: 16px; height: 16px; pointer-events: none; }
-.bw-pause:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-@media (hover: hover) { .bw-pause:hover { background: var(--well-2); color: var(--ink); } }
-@media (max-width: 640px) { .bw-track li { width: 128px; height: 56px; } }
+.work-brands .logo-grid { grid-template-columns: repeat(3, 1fr); }
+
 .work-brands .lcell { aspect-ratio: 1.45; }
 .work .clients-note { margin: 20px 0 0; font-size: 13px; line-height: 1.5; color: var(--faint); text-align: left; }
 /* ---------- 05 Cases, a numbered series ---------- */
@@ -1025,9 +976,9 @@ main { overflow-x: clip; }
 /* after the books: the learning that is not a qualification, as one compact card */
 /* a handwritten note under the books, taped up like the one in the ShopOS section (.grid-note, further down) */
 .edu-net { display: flex; justify-content: center; margin-top: 64px; }
-.edu-net .grid-note { width: 430px; margin: 0; rotate: 1.8deg; }
-.edu-net .grid-note p { padding: 38px 30px 30px 34px; font-size: 24px; }
-.edu-net .grid-note p b { display: block; margin-bottom: 8px; font-weight: 600; font-size: 28px; line-height: 1.08; }
+.edu-net .grid-note { width: min(760px, 100%); margin: 0; rotate: 1.2deg; }
+.edu-net .grid-note p { padding: 52px 56px 48px 60px; font-size: 30px; line-height: 1.2; }
+.edu-net .grid-note p b { display: block; margin-bottom: 12px; font-weight: 600; font-size: 36px; line-height: 1.08; }
 .edu-net .grid-note p small { display: block; margin-top: 12px; font-size: 19px; line-height: 1.2; color: #5b6170; }
 @media (hover: hover) { .edu-net .grid-note:hover { rotate: .4deg; } }
 @media (max-width: 640px) { .edu-net { margin-top: 48px; } .edu-net .grid-note { width: auto; max-width: 100%; } .edu-net .grid-note p { font-size: 21px; padding: 36px 22px 26px 26px; } .edu-net .grid-note p b { font-size: 24px; } .edu-net .grid-note p small { font-size: 17px; } }

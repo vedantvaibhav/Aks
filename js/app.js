@@ -103,7 +103,6 @@
     full: '<path d="M5 10V5h5M19 10V5h-5M5 14v5h5M19 14v5h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>'
   };
   function vico(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + VICO[k] + '</svg>'; }
-  var api0icon = vico;
   function clock(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
   var touchOnly = matchMedia('(hover: none)').matches;
   function filmControls(host, o) {
@@ -186,7 +185,7 @@
   if (HH && hhY) hhY.innerHTML = HH.years.map(function (y) { return '<span>' + esc(y[0]) + '</span>' + esc(y[1]); }).join(' ');
   var netEl = $('[data-edu-net]'), NET = C.education && C.education.internet;
   if (netEl && NET) netEl.innerHTML = '<div class="grid-note"><div class="gn"><i class="tape"></i>' +
-    '<p><b>' + esc(NET.title) + '</b>' + esc(NET.text) + '<small>' + NET.tags.map(esc).join(' &middot; ') + '</small></p></div></div>';
+    '<p><b>' + esc(NET.title) + '</b>' + esc(NET.text) + '</p></div></div>';
   else if (netEl) netEl.hidden = true;
 
   /* ---------- Nav: on hover each button's icon rolls away and a second one rolls in ---------- */
@@ -863,6 +862,7 @@
       return w.clip ? '<div class="slide" style="' + box + '" aria-label="' + esc(it.name) + '"><span class="slide-pic"><img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async"' + (w.clip.zoom ? ' style="scale:' + w.clip.zoom + '"' : '') + '></span></div>'
         : '<a class="slide" style="' + box + '" href="' + ROOT + it.href + '" tabindex="-1" aria-label="' + esc(it.name) + '"><span class="show-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span></a>';
     }).join('');
+    $('.show-bar', showEl).hidden = HXN < 2;                      // a single frame needs no count, arrows or dots
     dotsEl.innerHTML = hxItems.map(function (it, i) { return '<button type="button" aria-label="' + esc(it.name) + '" data-show-go="' + i + '"></button>'; }).join('');
     hxCount.innerHTML = '<span class="num"><b></b></span> / ' + (HXN < 10 ? '0' : '') + HXN;
     var shows = [].slice.call(frameEl.children), dots = $$('button', dotsEl), numEl = $('.num', hxCount), showAt = -1, showHold = false, showT = 0;
@@ -937,45 +937,6 @@
     // films open in the site's one player; those playing in place wait while it is open and carry on afterwards
     afterPlayer.push(function () { showPlay(); dialPlay(); });
 
-    /* Selected work: one film at a time. Each beat is about a screen tall, so only the one being looked at plays; the
-       page scrolls as normal. A film keeps its own shape (wide or upright). Beside them on a wide screen, small CGI
-       clips play quietly while their beat is on screen. */
-    var SW = C.selected, swEl = $('[data-sw]');
-    if (SW && swEl) {
-      var swN = SW.items.length;
-      swEl.innerHTML = SW.items.map(function (it, i) {
-        var c = it.vid && M.own(it.vid), frame;
-        if (c) frame = '<div class="film sw-film' + (c.v ? ' v' : '') + '" data-key="' + esc(it.vid) + '" style="--ar:' + c.w + ' / ' + c.h + '">' + filmInner(c, '', it.brand + ', ' + it.title) + '</div>';
-        else if (it.pics) frame = '<div class="sw-pics" role="img" aria-label="' + esc(it.brand + ', ' + it.title) + '">' + it.pics.map(function (k, j) { return '<img src="' + M.pic(k).sm + '" alt="" loading="lazy" decoding="async"' + (j ? '' : ' class="on"') + '>'; }).join('') + '</div>';
-        else return '';
-        var side = SW.side && SW.side[i % SW.side.length] && M.own(SW.side[i % SW.side.length]);
-        return '<li class="sw-beat' + (i % 2 ? ' r' : '') + '">' +
-          '<div class="sw-cap"><span class="sw-n">' + (i < 9 ? '0' : '') + (i + 1) + ' <i>/ ' + (swN < 10 ? '0' : '') + swN + '</i></span>' +
-            '<h3><b>' + esc(it.brand) + '</b> ' + esc(it.title) + '</h3><p>' + esc(it.meta) + '</p>' +
-            (it.link ? '<a class="link-arrow" href="' + ROOT + it.link + '">Case study &rarr;</a>' : '') + '</div>' +
-          '<div class="sw-stage">' + frame + (it.badge ? '<span class="sw-badge">' + esc(it.badge) + '</span>' : '') + '</div>' +
-          (side ? '<video class="sw-side" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" poster="' + side.poster + '" data-src="' + side.preview + '"></video>' : '') +
-        '</li>';
-      }).join('');
-      // the stills of a beat with no film take turns while it is on screen; the side clips play only while theirs is
-      var swBeats = $$('.sw-beat', swEl);
-      if ('IntersectionObserver' in window && !reduce) {
-        var swIO = new IntersectionObserver(function (es) {
-          es.forEach(function (e) {
-            var b = e.target, sv = $('.sw-side', b), pics = $$('.sw-pics img', b);
-            b.classList.toggle('sw-on', e.isIntersecting);
-            if (sv) { if (e.isIntersecting && sv.offsetParent) { if (!sv.src) sv.src = sv.dataset.src; safePlay(sv); } else sv.pause(); }      // (hidden on a narrow screen: then never loaded)
-            clearInterval(b._picT);
-            if (e.isIntersecting && pics.length > 1) b._picT = setInterval(function () {
-              var k = pics.findIndex(function (p) { return p.classList.contains('on'); });
-              pics[k].classList.remove('on'); pics[(k + 1) % pics.length].classList.add('on');
-            }, 2600);
-          });
-        }, { threshold: .35 });
-        swBeats.forEach(function (b) { swIO.observe(b); });
-      } else swBeats.forEach(function (b) { b.classList.add('sw-on'); });
-    }
-
     /* Brand dial */
     var dItems = C.dial.items, nD = dItems.length, step = 12, face = $('[data-dial-face]'), fh = '';
     for (var t = -120; t < 120; t++) fh += '<i class="tick' + (t % 8 === 0 ? ' major' : '') + '" style="transform:rotate(' + (t * 1.5) + 'deg)"></i>';
@@ -987,10 +948,13 @@
     dItems.forEach(function (b, i) { fh += '<div class="lab" data-lab="' + i + '" style="--a:' + (i * step) + 'deg;transform:rotate(' + (i * step) + 'deg)"><span>' + brandMark(b.brand) + '</span></div>'; });
     face.innerHTML = fh;
     var card = $('[data-dial-card]');
-    card.innerHTML = dItems.map(function (b) {
-      var m = M.dial[b.brand];
-      return m && m.poster ? '<div class="dcard"><img src="' + m.poster + '"' + (m.zoom ? ' style="scale:' + m.zoom + '"' : '') + ' alt="" loading="lazy"></div>'
-        : '<div class="wordcard">' + brandMark(b.brand, 'big') + '</div>';
+    // each brand on the dial brings its film, or stills that take turns, or an empty screen until its film arrives
+    function dialItem(i) { var b = dItems[i]; return b.vid ? M.own(b.vid) : null; }
+    card.innerHTML = dItems.map(function (b, i) {
+      var c = dialItem(i), badge = b.badge ? '<span class="dbadge">' + esc(b.badge) + '</span>' : '';
+      if (c) return '<div class="dcard"><img src="' + c.poster + '" alt="" loading="lazy">' + badge + '</div>';
+      if (b.pics) return '<div class="dcard dpics">' + b.pics.map(function (k, j) { return '<img src="' + M.pic(k).sm + '" alt=""' + (j ? '' : ' class="on"') + ' loading="lazy">'; }).join('') + badge + '</div>';
+      return '<div class="dcard dempty">' + badge + '</div>';
     }).join('');
     var cards = [].slice.call(card.children), labs = $$('[data-lab]', face), dialSec = $('[data-dial-sec]'), lineEl = $('[data-dial-line]'), curD = -1, rot = 0;
     function dialVid() { return curD >= 0 ? $('video.inl', cards[curD]) : null; }
@@ -998,7 +962,7 @@
     // the card takes the shape of what it shows: wide for a wide film, tall for a vertical one
     function dialBox() {
       if (curD < 0) return;
-      var m = M.dial[dItems[curD].brand] || {}, r = m.w && m.h ? m.w / m.h : 16 / 9, st = card.parentNode;
+      var m = dialItem(curD) || {}, r = m.w && m.h ? m.w / m.h : 16 / 9, st = card.parentNode;
       var W = st.clientWidth, room = st.parentNode.clientHeight - st.offsetTop - 100;          // leave the line of words under it, and a margin
       var H = Math.max(140, Math.min(room, W * (r < 1 ? .86 : 1))), w = Math.min(W, H * r);
       card.style.width = Math.round(w) + 'px'; card.style.height = Math.round(w / r) + 'px';
@@ -1017,11 +981,22 @@
       else { card.removeAttribute('role'); card.removeAttribute('aria-label'); }
       dialBox();
       clearTimeout(dialVT); cards.forEach(function (c, j) { if (j !== i) stopIn(c); });
-      dialCtl.reset();
+      dialCtl.reset(); dialPics();
       dialVT = setTimeout(dialPlay, 420);
     }
     var dialVT = 0, dialSeen = !('IntersectionObserver' in window);
-    function dialClip(i) { var m = M.dial[dItems[i].brand]; return m && m.video ? m : null; }
+    function dialClip(i) { var m = dialItem(i); return m && m.video ? m : null; }
+    // stills take turns while the dial rests on them
+    var picT = 0;
+    function dialPics() {
+      clearInterval(picT);
+      var ims = curD >= 0 ? $$('.dpics img', cards[curD]) : [];
+      if (ims.length > 1 && !reduce) picT = setInterval(function () {
+        if (!dialSeen || d.hidden) return;
+        var k = ims.findIndex(function (im) { return im.classList.contains('on'); });
+        ims[k].classList.remove('on'); ims[(k + 1) % ims.length].classList.add('on');
+      }, 2600);
+    }
     function dialPlay() {
       if (curD < 0) return;
       var m = dialClip(curD); if (!m) return;
@@ -1050,33 +1025,34 @@
     addEventListener('scroll', function () { clearTimeout(dialIdle); dialIdle = setTimeout(dialRest, 260); }, { passive: true });
 
 
-    /* 04 Work, the brands: the owner's first seven held still, so each can be read; then two rows that keep moving at
-       a readable pace (about 55 px a second), with a pause button; a pointer or the keyboard on them pauses them too.
-       With reduced motion the rows stand still and wrap. A brand with no logo file shows its name in type. */
-    var gridEl = $('[data-logo-grid]'), CL = C.clients;
+    /* 04 Work, the brands: a grid of squares, after mysa.io. Twelve names show at a time; every couple of seconds one
+       square lets its name go and takes one that is not on show, so all of them come round. The owner's first seven
+       lead (content.js clients). Cue looks at the square that changes. */
+    var gridEl = $('[data-logo-grid]'), allBrands = [].concat.apply([], C.clients.rows), CELLS = 12;
+    var shown = allBrands.slice(0, CELLS), waiting = allBrands.slice(CELLS), lastCell = -1, gridSeen = false;
     function mark(name) { return '<span class="lmark">' + brandMark(name) + '</span>'; }
-    gridEl.innerHTML = CL.first.map(function (n) { return '<div class="lcell">' + mark(n) + '</div>'; }).join('');
-    var marq = d.createElement('div'); marq.className = 'bw-marq' + (reduce ? ' still' : '');
-    marq.innerHTML = CL.rows.map(function (row, r) {
-      var one = row.map(function (n) { return '<li>' + mark(n) + '</li>'; }).join('');
-      return '<div class="bw-row' + (r % 2 ? ' back' : '') + '"><ul class="bw-track">' + one + (reduce ? '' : '<li class="bw-gap" aria-hidden="true"></li></ul><ul class="bw-track" aria-hidden="true">' + one + '<li class="bw-gap"></li>') + '</ul></div>';
-    }).join('') + (reduce ? '' : '<button type="button" class="bw-pause" aria-pressed="false" aria-label="Pause the moving logos">' + api0icon('pause') + '</button>');
-    gridEl.parentNode.insertBefore(marq, gridEl.nextSibling);
-    if (!reduce) {
-      var bwBtn = $('.bw-pause', marq);
-      // the speed is a distance a second, whatever the length of the row
-      var setSpeed = function () { $$('.bw-row', marq).forEach(function (row) { var w = row.firstChild.scrollWidth; row.style.setProperty('--bw-t', Math.max(8, w / 55).toFixed(1) + 's'); }); };
-      setSpeed(); addEventListener('resize', setSpeed);
-      if (d.fonts && d.fonts.ready) d.fonts.ready.then(setSpeed);
-      $$('img', marq).forEach(function (im) { im.addEventListener('load', setSpeed, { once: true }); });
-      bwBtn.addEventListener('click', function () {
-        var on = !marq.classList.toggle('paused');
-        bwBtn.setAttribute('aria-pressed', String(!on)); bwBtn.setAttribute('aria-label', on ? 'Pause the moving logos' : 'Play the moving logos');
-        bwBtn.innerHTML = api0icon(on ? 'pause' : 'play');
-      });
-      // only moving while on screen
-      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { marq.classList.toggle('off', !es[0].isIntersecting); }).observe(marq);
+    gridEl.innerHTML = shown.map(function (n) { return '<div class="lcell">' + mark(n).replace('lmark', 'lmark in') + '</div>'; }).join('');
+    var lcells = [].slice.call(gridEl.children);
+    function swapLogo() {
+      if (d.hidden || !gridSeen || !waiting.length) return;
+      var open = []; lcells.forEach(function (c, i) { if (i !== lastCell && c.offsetParent) open.push(i); });
+      if (!open.length) return;
+      var i = open[Math.floor(Math.random() * open.length)], cell = lcells[i], old = cell.querySelector('.lmark.in');
+      var next = waiting.shift(); waiting.push(shown[i]); shown[i] = next; lastCell = i;
+      cell.insertAdjacentHTML('beforeend', mark(next));
+      var neu = cell.lastChild;
+      requestAnimationFrame(function () { requestAnimationFrame(function () { if (old) { old.classList.remove('in'); old.classList.add('out'); } neu.classList.add('in'); }); });
+      setTimeout(function () { if (old && old.parentNode) old.parentNode.removeChild(old); }, 700);
+      // Cue glances at it, if it is sitting here
+      var seat = $('#films .seat');
+      if (cueOk && Cue.at() === seat) {
+        var a = seat.querySelector('.seat-slot').getBoundingClientRect(), b2 = cell.getBoundingClientRect();
+        var dx = b2.left + b2.width / 2 - (a.left + a.width / 2), dy = b2.top + b2.height / 2 - (a.top + a.height / 2), len = Math.sqrt(dx * dx + dy * dy) || 1;
+        Cue.gaze(dx / len * .9, dy / len * .7, 320, 1300);
+      }
     }
+    new IntersectionObserver(function (es) { gridSeen = es[0].isIntersecting; }, { threshold: .15 }).observe(gridEl);
+    if (!reduce) setInterval(swapLogo, 1700);
 
     /* 05 Cases: a numbered series, edge to edge. Until a case has a picture (media.js, cases) its frame shows the brand's
        logo, or its name in type, on a soft ground. */
@@ -1257,7 +1233,7 @@
   vids();
   if (page === 'sub') started.then(revealAll);
   groupReveal(page === 'home'
-    ? '.show-stage, .show-cap, .grid-note, .sec-head > div:first-child, .sw-cap, .sw-stage, .work-brands, .series-grid > .scard, .series-sec .more, .sf-main, .sf-side'
+    ? '.show-stage, .show-cap, .grid-note, .sec-head > div:first-child, .work-brands, .series-grid > .scard, .series-sec .more, .sf-main, .sf-side'
     : page === 'films' ? '.fsec-head, .fgrid > .film, .series > h3, .series > p, .closing > h2, .closing > p, .foot'
       : '.cs-hero > *:not(.seat), .cs-cover, .cs-side > *, .cs-section > *:not(.seat), .cs-foot > *, .foot');
 })();
