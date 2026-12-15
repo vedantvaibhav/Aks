@@ -209,6 +209,10 @@ section { position: relative; }
 .hero-pin { min-height: 100svh; padding: 100px 0 36px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 28px; }
 .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
 .hero-top .seat { width: auto; flex: 0 1 460px; }
+/* on the first screen Cue is a presence, not an icon: much larger here than at any other seat (it shrinks back as the page moves on) */
+.hero-top .seat .seat-slot { width: 160px; height: 160px; }
+@media (max-width: 1100px) { .hero-top .seat .seat-slot { width: 104px; height: 104px; } }
+@media (max-width: 640px) { .hero-top .seat .seat-slot { width: 88px; height: 88px; } }
 .who { display: flex; gap: 18px; align-items: center; }
 .avatar {
   width: 46px; height: 46px; border-radius: 50%; background: #0d0d0d; color: #fff; flex: none;
@@ -253,6 +257,36 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .launched-grid > .launched-copy { grid-column: 1; grid-row: 1; padding-bottom: 34px; }
 .launched-grid > .launched-stats { grid-column: 1; grid-row: 2; }
 .launched-grid > .grid-note { grid-column: 1 / -1; grid-row: 4; justify-self: center; margin: 72px 0 0; }   /* the note, on its own, in the middle */
+.launched-grid > .grid-note[hidden] { display: none; }
+/* From making films to building the systems that make them: the steps in a row, then real output and one number */
+.launched-grid > .flow { grid-column: 1 / -1; grid-row: 4; margin-top: 110px; }
+.flow-title { margin: 0 0 40px; max-width: 16em; font-size: clamp(26px, 3vw, 38px); line-height: 1.14; font-weight: 400; letter-spacing: -.035em; text-wrap: balance; }
+.flow-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 18px; position: relative; }
+.flow-steps::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 1px; background: var(--line); }
+.flow-steps li { position: relative; padding-top: 30px; }
+.flow-steps li::before { content: ""; position: absolute; left: 0; top: 3px; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px var(--ink); }
+.flow-steps li:last-child::before { background: var(--ink); }
+.flow-steps span { display: block; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.flow-steps b { display: block; margin-top: 4px; font-weight: 400; font-size: 17px; letter-spacing: -.015em; }
+.flow-steps p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.flow-out { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 260px); gap: 18px; align-items: end; margin-top: 48px; }
+.flow-film .play { display: none; }
+.flow-proof { padding-left: 8px; }
+.flow-proof b { display: block; font-weight: 400; font-size: clamp(40px, 4vw, 56px); line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.flow-proof span { display: block; margin-top: 8px; font-size: 15px; line-height: 1.4; }
+.flow-proof small { display: block; margin-top: 10px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.flow-proof .link-arrow { display: inline-block; margin-top: 14px; font-size: 14px; color: var(--ink); border-bottom: 1px solid currentColor; }
+@media (max-width: 1000px) {
+  .flow-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 18px; }
+  .flow-steps::before { display: none; }
+  .flow-out { grid-template-columns: 1fr 1fr; }
+  .flow-proof { grid-column: 1 / -1; padding: 8px 0 0; }
+}
+@media (max-width: 640px) {
+  .launched-grid > .flow { margin-top: 72px; }
+  .flow-steps { grid-template-columns: 1fr 1fr; }
+  .flow-out { grid-template-columns: 1fr; }
+}
 @media (min-width: 901px) {
   .launched .show { display: contents; }
   .launched .show-stage { grid-column: 2; grid-row: 1; align-self: end; margin-top: 146px; }       /* room for Cue and its line above the picture */
@@ -338,6 +372,41 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .tile .tag { position: absolute; left: 10px; bottom: 10px; font-size: 12px; font-family: var(--font-mono); color: #fff; background: rgba(0,0,0,.62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); padding: 3px 7px; border-radius: 6px; }
 .reel .seat.bubble { position: absolute; right: max(28px, (100vw - 1200px) / 2); bottom: 5vh; z-index: 2; }
 
+/* ---------- Selected work: one film at a time, about a screen per film; normal scrolling ---------- */
+.sw-sec { padding: 120px 0 40px; }
+.sw-list { list-style: none; margin: 0; padding: 0; }
+.sw-beat { position: relative; min-height: 88svh; display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 56px; align-items: center; padding: 6svh 0; }
+.sw-cap { align-self: center; }
+.sw-n { display: block; margin-bottom: 18px; font-size: 14px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.sw-n i { font-style: normal; color: var(--faint); }
+.sw-cap h3 { margin: 0; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.18; font-weight: 400; letter-spacing: -.03em; text-wrap: balance; }
+.sw-cap h3 b { display: block; margin-bottom: 4px; font-weight: 400; color: var(--muted); font-size: 16px; letter-spacing: -.01em; }
+.sw-cap p { margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.sw-cap .link-arrow { display: inline-block; margin-top: 20px; font-size: 15px; color: var(--ink); border-bottom: 1px solid currentColor; }
+.sw-stage { position: relative; display: flex; justify-content: center; }
+/* the frame keeps the film's own shape, as large as the screen allows */
+.sw-film { width: min(100%, calc(76svh * var(--ar))); }
+.sw-film .media { aspect-ratio: var(--ar); border-radius: 22px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.35); }
+.sw-film .play { display: none; }
+.sw-badge { position: absolute; z-index: 4; left: 50%; top: -14px; translate: -50% 0; padding: 6px 13px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; letter-spacing: .01em; white-space: nowrap; box-shadow: 0 6px 16px -6px rgba(0,0,0,.4); }
+.sw-pics { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: #111; box-shadow: 0 30px 60px -30px rgba(0,0,0,.35); }
+.sw-pics img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1s var(--ease); }
+.sw-pics img.on { opacity: 1; }
+/* a quiet CGI clip in the margin beside each film, on wide screens only */
+.sw-side { position: absolute; z-index: 0; top: calc(50% + 6svh); width: 150px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; opacity: 0; rotate: -3deg; pointer-events: none;
+  transition: opacity .9s var(--ease), translate .9s var(--ease); translate: 0 30px; box-shadow: 0 16px 30px -16px rgba(0,0,0,.3); }
+.sw-beat:not(.r) .sw-side { left: calc((100vw - 100%) / -2 + 24px); }
+.sw-beat.r .sw-side { right: calc((100vw - 100%) / -2 + 24px); rotate: 3deg; }
+.sw-beat.sw-on .sw-side { opacity: .9; translate: 0 0; }
+@media (max-width: 1360px) { .sw-side { display: none; } }
+@media (max-width: 900px) {
+  .sw-sec { padding: 88px 0 20px; }
+  .sw-beat { grid-template-columns: 1fr; gap: 22px; min-height: 76svh; align-content: center; padding: 36px 0; }      /* about a screen each, so one film plays at a time */
+  .sw-cap { order: 2; }
+  .sw-film { width: min(100%, calc(70svh * var(--ar))); }
+  .sw-film .media, .sw-pics { border-radius: 16px; }
+}
+
 /* ---------- Logo dial ---------- */
 .dial-sec { height: 300vh; }   /* two or three swipes carry it past */
 .dial-sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; }
@@ -400,9 +469,7 @@ video.inl.on { opacity: 1; }
 .clients-note { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
 .logo-grid { display: grid; grid-template-columns: repeat(4, 1fr); overflow: hidden; }
 .lcell { position: relative; aspect-ratio: 1.55; margin: 0 -1px -1px 0; border-right: 1px solid var(--line, rgba(0,0,0,.09)); border-bottom: 1px solid var(--line, rgba(0,0,0,.09)); overflow: hidden; }
-.lmark { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 14px; text-align: center; font-size: 17px; letter-spacing: -.01em; color: var(--ink); opacity: 0; translate: 0 46%; filter: blur(6px); transition: opacity .5s var(--ease), translate .65s var(--ease), filter .5s var(--ease); }
-.lmark.in { opacity: 1; translate: 0 0; filter: none; }
-.lmark.out { opacity: 0; translate: 0 -46%; filter: blur(6px); }
+.lmark { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 14px; text-align: center; font-size: 17px; letter-spacing: -.01em; color: var(--ink); transition: opacity .5s var(--ease), translate .65s var(--ease), filter .5s var(--ease); }
 .lmark .blogo { scale: 1.3; }
 @media (max-width: 900px) {
   .clients-grid { grid-template-columns: 1fr; gap: 34px; }
@@ -902,7 +969,27 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
 /* ---------- 04 Work ---------- */
 .work { padding: 14vh 0 12vh; overflow-x: clip; }
 .work-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
-.work-brands .logo-grid { grid-template-columns: repeat(3, 1fr); }
+.work-brands .logo-grid { grid-template-columns: repeat(4, 1fr); }
+/* the first seven stand still, each mark kept inside its cell */
+.work-brands .lcell .blogo { scale: 1; max-width: 80%; object-fit: contain; }
+/* then two rows that keep moving, the second the other way; they fade out at the edges */
+.bw-marq { position: relative; margin-top: 28px; display: grid; gap: 6px; }
+.bw-row { overflow: hidden; display: flex; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.bw-track { list-style: none; margin: 0; padding: 0; display: flex; flex: none; align-items: center; animation: bw-move var(--bw-t, 30s) linear infinite; }
+.bw-row.back .bw-track { animation-direction: reverse; }
+.bw-marq.paused .bw-track, .bw-marq.off .bw-track, .bw-marq:hover .bw-track, .bw-marq:focus-within .bw-track { animation-play-state: paused; }
+.bw-track li { position: relative; flex: none; width: 150px; height: 64px; }
+.bw-track li.bw-gap { width: 0; }
+.bw-track .lmark { padding: 0 10px; font-size: 16px; }
+.bw-track .lmark .blogo { scale: 1; }
+@keyframes bw-move { from { translate: 0 0; } to { translate: -100% 0; } }
+.bw-marq.still .bw-row { -webkit-mask-image: none; mask-image: none; }
+.bw-marq.still .bw-track { flex-wrap: wrap; animation: none; }
+.bw-pause { position: absolute; right: 0; top: -34px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; color: var(--muted); transition: background .2s var(--ease), color .2s var(--ease); }
+.bw-pause svg { width: 16px; height: 16px; pointer-events: none; }
+.bw-pause:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (hover: hover) { .bw-pause:hover { background: var(--well-2); color: var(--ink); } }
+@media (max-width: 640px) { .bw-track li { width: 128px; height: 56px; } }
 .work-brands .lcell { aspect-ratio: 1.45; }
 .work .clients-note { margin: 20px 0 0; font-size: 13px; line-height: 1.5; color: var(--faint); text-align: left; }
 /* ---------- 05 Cases, a numbered series ---------- */
@@ -1006,6 +1093,15 @@ main { overflow-x: clip; }
 .slide.gone-r { z-index: 1; transform: translateX(40px) scale(.985); }
 .show-plate { display: grid !important; place-items: center; background: #f1f0ec; color: var(--ink); font-size: 28px; }
 .show-plate img { width: 40%; height: auto; }
+/* the opening frame: the ShopOS mark turns in, then the name */
+.show-brand { background: #0f0f10; color: #fff; }
+.show-brand > span { display: flex; align-items: center; gap: 20px; }
+.show-brand img { width: 64px; height: auto; }
+.show-brand b { font-weight: 400; font-size: clamp(34px, 4vw, 52px); letter-spacing: -.04em; }
+html.motion .slide.on .show-brand img { animation: brand-turn 1.4s cubic-bezier(.2, .8, .2, 1) both; }
+html.motion .slide.on .show-brand b { animation: brand-in .9s cubic-bezier(.2, .8, .2, 1) .45s both; }
+@keyframes brand-turn { 0% { rotate: -120deg; scale: .4; opacity: 0; } 100% { rotate: 0deg; scale: 1; opacity: 1; } }
+@keyframes brand-in { 0% { opacity: 0; translate: -14px 0; } 100% { opacity: 1; translate: 0 0; } }
 .show-cap { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin: 20px 4px 0; }
 .show-info { min-height: 106px; transition: opacity .2s var(--ease), translate .2s var(--ease); }
 .show-info.swap { opacity: 0; translate: 0 4px; }

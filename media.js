@@ -103,6 +103,7 @@
     // 02 ShopOS deck: each engagement's film (video + poster) and the brand's logo. A logo of null shows the name set in type;
     // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
     work: {
+      'shopos': { brand: true },                         // the opening frame: the ShopOS mark, drawn and animated on the page
       'shopos-films': { clip: own('ai-rhea'), mark: true },
       'ai-dramas': { clip: own('sp-sloosh-micro-drama'), mark: true },
       'van-heusen': { clip: own('ai-vh'), logo: 'assets/brands/van-heusen.png' },
@@ -127,7 +128,7 @@
       'teachmint-x', 'sp-aristocrat-femme', 'cgi-dabur-ram-mandir', 'sp-agilitas-25hrs', 'meta-ecloset', 'best-esdee', 'ai-fodl-abluka'],
     // Case cards: a real still where one exists
     // (stills not already used by the dial above, so nothing repeats on the page)
-    cases: { 'fizzy-goblet': own('ai-jutti').poster, 'van-heusen': own('ai-vh').poster,
+    cases: { 'fizzy-goblet': own('ai-jutti').poster, 'glucon-d': own('glucon-cycling').poster, 'van-heusen': own('ai-vh').poster,
       'bmw-official-renders': pic('bmw-x5x7-zoe').sm, 'teachmint': own('teachmint-x').poster,
       'metabloqs': own('meta-kempinski').poster, 'gail-fire-simulation': own('gail-walkthrough').poster },
     // Education: the art on each record sleeve (made for this site). A place with no entry gets a drawn sleeve.

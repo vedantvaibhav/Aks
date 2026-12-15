@@ -103,6 +103,7 @@
     full: '<path d="M5 10V5h5M19 10V5h-5M5 14v5h5M19 14v5h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>'
   };
   function vico(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + VICO[k] + '</svg>'; }
+  var api0icon = vico;
   function clock(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
   var touchOnly = matchMedia('(hover: none)').matches;
   function filmControls(host, o) {
@@ -270,7 +271,7 @@
   d.addEventListener('sound-change', soundLabel);
 
   // Cue says hello from the middle of the page on every load, and it always introduces him. Someone back for a new visit
-  // then hears "you're back" at the first screen, in place of the Aristotle line.
+  // then hears "you're back" at the first screen, in place of its opening line.
   var stage = $('[data-intro]'), back = false;
   try {
     back = !!localStorage.getItem('akshaanVisited') && !sessionStorage.getItem('aks-visit');
@@ -858,6 +859,7 @@
       // the frame takes the shape of its film, as large as fits the stage (1.5 wide to 1 tall), standing on the stage's foot
       var sr = w.clip && w.clip.w ? w.clip.w / w.clip.h : 1.5, box = sr >= 1.5 ? '--sw:100%;--sh:' + (150 / sr).toFixed(2) + '%' : '--sh:100%;--sw:' + (sr / 1.5 * 100).toFixed(2) + '%';
       // a film slide is a small player (the link to its case study is under it); a slide with no film is a link
+      if (w.brand) return '<div class="slide" style="' + box + '" aria-label="' + esc(it.name) + '"><span class="show-plate show-brand"><span><img src="' + ROOT + 'assets/brands/shopos-light.svg" alt=""><b>ShopOS</b></span></span></div>';
       return w.clip ? '<div class="slide" style="' + box + '" aria-label="' + esc(it.name) + '"><span class="slide-pic"><img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async"' + (w.clip.zoom ? ' style="scale:' + w.clip.zoom + '"' : '') + '></span></div>'
         : '<a class="slide" style="' + box + '" href="' + ROOT + it.href + '" tabindex="-1" aria-label="' + esc(it.name) + '"><span class="show-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span></a>';
     }).join('');
@@ -878,7 +880,7 @@
       // the film of the slide on show plays in place once it has arrived; the others go back to their still
       clearTimeout(showVT); shows.forEach(function (el, j) { if (j !== i) { stopIn($('.slide-pic', el)); if (showCtl[j]) showCtl[j].reset(); } });
       showVT = setTimeout(showPlay, first ? 300 : 650);
-      hxOpen.href = ROOT + it.href;
+      hxOpen.href = ROOT + it.href; hxOpen.hidden = !it.href;       // the ShopOS frame itself opens nothing
       hxInfo.classList.add('swap'); hxOpen.classList.add('swap');
       setTimeout(function () {
         hxOpen.innerHTML = /^films\.html/.test(it.href) ? esc(C.showreel.linkLabel) : 'Open case study &rarr;';     // the two that are films, not cases, say so
@@ -917,6 +919,14 @@
     $$('[data-show-step]', showEl).forEach(function (b) { b.addEventListener('click', function () { hxShow(showAt + (+b.dataset.showStep)); landed(hxCount); showRestart(); }); });
     hxShow(0); showRestart();
 
+    // how a film is made there, step by step, with real output under it (content.js carousel.flow)
+    var FL = C.carousel.flow, flowEl = $('[data-flow]');
+    if (FL && flowEl) flowEl.innerHTML = '<h3 class="flow-title">' + esc(FL.title) + '</h3>' +
+      '<ol class="flow-steps">' + FL.steps.map(function (st, i) { return '<li><span>' + (i < 9 ? '0' : '') + (i + 1) + '</span><b>' + esc(st.t) + '</b><p>' + esc(st.b) + '</p></li>'; }).join('') + '</ol>' +
+      '<div class="flow-out">' + FL.films.map(function (k) { var c = M.own(k); return c ? '<div class="film flow-film" data-key="' + esc(k) + '">' + filmInner(c, '', 'Peter England film') + '</div>' : ''; }).join('') +
+      '<div class="flow-proof"><b>' + esc(FL.proof) + '</b><span>' + esc(FL.proofLabel) + '</span><small>' + esc(FL.credit) + '</small><a class="link-arrow" href="' + ROOT + FL.link + '">Peter England case study &rarr;</a></div></div>';
+    else if (flowEl) flowEl.hidden = true;
+
     $('[data-shop-paras]').innerHTML = C.carousel.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
     var shopStats = $('[data-shop-stats]'), okStats = (C.carousel.metrics || []).filter(function (m) { return m.approved; });
     if (shopStats) { shopStats.innerHTML = okStats.map(function (m) { return '<li><b>' + esc(m.value) + '</b><span>' + esc(m.label) + '</span></li>'; }).join(''); shopStats.hidden = !okStats.length; }
@@ -926,6 +936,45 @@
     var pool = (M.reel || []).map(function (k) { var c = M.own(k); return c ? Object.assign({ key: k, title: FT[k] || '' }, c) : null; }).filter(Boolean);
     // films open in the site's one player; those playing in place wait while it is open and carry on afterwards
     afterPlayer.push(function () { showPlay(); dialPlay(); });
+
+    /* Selected work: one film at a time. Each beat is about a screen tall, so only the one being looked at plays; the
+       page scrolls as normal. A film keeps its own shape (wide or upright). Beside them on a wide screen, small CGI
+       clips play quietly while their beat is on screen. */
+    var SW = C.selected, swEl = $('[data-sw]');
+    if (SW && swEl) {
+      var swN = SW.items.length;
+      swEl.innerHTML = SW.items.map(function (it, i) {
+        var c = it.vid && M.own(it.vid), frame;
+        if (c) frame = '<div class="film sw-film' + (c.v ? ' v' : '') + '" data-key="' + esc(it.vid) + '" style="--ar:' + c.w + ' / ' + c.h + '">' + filmInner(c, '', it.brand + ', ' + it.title) + '</div>';
+        else if (it.pics) frame = '<div class="sw-pics" role="img" aria-label="' + esc(it.brand + ', ' + it.title) + '">' + it.pics.map(function (k, j) { return '<img src="' + M.pic(k).sm + '" alt="" loading="lazy" decoding="async"' + (j ? '' : ' class="on"') + '>'; }).join('') + '</div>';
+        else return '';
+        var side = SW.side && SW.side[i % SW.side.length] && M.own(SW.side[i % SW.side.length]);
+        return '<li class="sw-beat' + (i % 2 ? ' r' : '') + '">' +
+          '<div class="sw-cap"><span class="sw-n">' + (i < 9 ? '0' : '') + (i + 1) + ' <i>/ ' + (swN < 10 ? '0' : '') + swN + '</i></span>' +
+            '<h3><b>' + esc(it.brand) + '</b> ' + esc(it.title) + '</h3><p>' + esc(it.meta) + '</p>' +
+            (it.link ? '<a class="link-arrow" href="' + ROOT + it.link + '">Case study &rarr;</a>' : '') + '</div>' +
+          '<div class="sw-stage">' + frame + (it.badge ? '<span class="sw-badge">' + esc(it.badge) + '</span>' : '') + '</div>' +
+          (side ? '<video class="sw-side" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" poster="' + side.poster + '" data-src="' + side.preview + '"></video>' : '') +
+        '</li>';
+      }).join('');
+      // the stills of a beat with no film take turns while it is on screen; the side clips play only while theirs is
+      var swBeats = $$('.sw-beat', swEl);
+      if ('IntersectionObserver' in window && !reduce) {
+        var swIO = new IntersectionObserver(function (es) {
+          es.forEach(function (e) {
+            var b = e.target, sv = $('.sw-side', b), pics = $$('.sw-pics img', b);
+            b.classList.toggle('sw-on', e.isIntersecting);
+            if (sv) { if (e.isIntersecting && sv.offsetParent) { if (!sv.src) sv.src = sv.dataset.src; safePlay(sv); } else sv.pause(); }      // (hidden on a narrow screen: then never loaded)
+            clearInterval(b._picT);
+            if (e.isIntersecting && pics.length > 1) b._picT = setInterval(function () {
+              var k = pics.findIndex(function (p) { return p.classList.contains('on'); });
+              pics[k].classList.remove('on'); pics[(k + 1) % pics.length].classList.add('on');
+            }, 2600);
+          });
+        }, { threshold: .35 });
+        swBeats.forEach(function (b) { swIO.observe(b); });
+      } else swBeats.forEach(function (b) { b.classList.add('sw-on'); });
+    }
 
     /* Brand dial */
     var dItems = C.dial.items, nD = dItems.length, step = 12, face = $('[data-dial-face]'), fh = '';
@@ -1001,36 +1050,33 @@
     addEventListener('scroll', function () { clearTimeout(dialIdle); dialIdle = setTimeout(dialRest, 260); }, { passive: true });
 
 
-    /* 04 Work, the brands: a grid of squares, after mysa.io. Twelve names show at a time; every couple of seconds one
-       square lets its name go and takes one that is not on show, so all of them come round. Cue looks at the square
-       that changes. */
-    var gridEl = $('[data-logo-grid]'), allBrands = [].concat.apply([], C.clients.rows), CELLS = 12;
-    // logos first in the opening set, then the rest wait their turn
-    allBrands.sort(function (a, b) { return (LOGOS[b] ? 1 : 0) - (LOGOS[a] ? 1 : 0); });
-    var shown = allBrands.slice(0, CELLS), waiting = allBrands.slice(CELLS), lastCell = -1, gridSeen = false;
+    /* 04 Work, the brands: the owner's first seven held still, so each can be read; then two rows that keep moving at
+       a readable pace (about 55 px a second), with a pause button; a pointer or the keyboard on them pauses them too.
+       With reduced motion the rows stand still and wrap. A brand with no logo file shows its name in type. */
+    var gridEl = $('[data-logo-grid]'), CL = C.clients;
     function mark(name) { return '<span class="lmark">' + brandMark(name) + '</span>'; }
-    gridEl.innerHTML = shown.map(function (n) { return '<div class="lcell">' + mark(n).replace('lmark', 'lmark in') + '</div>'; }).join('');
-    var lcells = [].slice.call(gridEl.children);
-    function swapLogo() {
-      if (d.hidden || !gridSeen || !waiting.length) return;
-      var open = []; lcells.forEach(function (c, i) { if (i !== lastCell && c.offsetParent) open.push(i); });
-      if (!open.length) return;
-      var i = open[Math.floor(Math.random() * open.length)], cell = lcells[i], old = cell.querySelector('.lmark.in');
-      var next = waiting.shift(); waiting.push(shown[i]); shown[i] = next; lastCell = i;
-      cell.insertAdjacentHTML('beforeend', mark(next));
-      var neu = cell.lastChild;
-      requestAnimationFrame(function () { requestAnimationFrame(function () { if (old) { old.classList.remove('in'); old.classList.add('out'); } neu.classList.add('in'); }); });
-      setTimeout(function () { if (old && old.parentNode) old.parentNode.removeChild(old); }, 700);
-      // Cue glances at it, if it is sitting here
-      var seat = $('#films .seat');
-      if (cueOk && Cue.at() === seat) {
-        var a = seat.querySelector('.seat-slot').getBoundingClientRect(), b2 = cell.getBoundingClientRect();
-        var dx = b2.left + b2.width / 2 - (a.left + a.width / 2), dy = b2.top + b2.height / 2 - (a.top + a.height / 2), len = Math.sqrt(dx * dx + dy * dy) || 1;
-        Cue.gaze(dx / len * .9, dy / len * .7, 320, 1300);
-      }
+    gridEl.innerHTML = CL.first.map(function (n) { return '<div class="lcell">' + mark(n) + '</div>'; }).join('');
+    var marq = d.createElement('div'); marq.className = 'bw-marq' + (reduce ? ' still' : '');
+    marq.innerHTML = CL.rows.map(function (row, r) {
+      var one = row.map(function (n) { return '<li>' + mark(n) + '</li>'; }).join('');
+      return '<div class="bw-row' + (r % 2 ? ' back' : '') + '"><ul class="bw-track">' + one + (reduce ? '' : '<li class="bw-gap" aria-hidden="true"></li></ul><ul class="bw-track" aria-hidden="true">' + one + '<li class="bw-gap"></li>') + '</ul></div>';
+    }).join('') + (reduce ? '' : '<button type="button" class="bw-pause" aria-pressed="false" aria-label="Pause the moving logos">' + api0icon('pause') + '</button>');
+    gridEl.parentNode.insertBefore(marq, gridEl.nextSibling);
+    if (!reduce) {
+      var bwBtn = $('.bw-pause', marq);
+      // the speed is a distance a second, whatever the length of the row
+      var setSpeed = function () { $$('.bw-row', marq).forEach(function (row) { var w = row.firstChild.scrollWidth; row.style.setProperty('--bw-t', Math.max(8, w / 55).toFixed(1) + 's'); }); };
+      setSpeed(); addEventListener('resize', setSpeed);
+      if (d.fonts && d.fonts.ready) d.fonts.ready.then(setSpeed);
+      $$('img', marq).forEach(function (im) { im.addEventListener('load', setSpeed, { once: true }); });
+      bwBtn.addEventListener('click', function () {
+        var on = !marq.classList.toggle('paused');
+        bwBtn.setAttribute('aria-pressed', String(!on)); bwBtn.setAttribute('aria-label', on ? 'Pause the moving logos' : 'Play the moving logos');
+        bwBtn.innerHTML = api0icon(on ? 'pause' : 'play');
+      });
+      // only moving while on screen
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { marq.classList.toggle('off', !es[0].isIntersecting); }).observe(marq);
     }
-    new IntersectionObserver(function (es) { gridSeen = es[0].isIntersecting; }, { threshold: .15 }).observe(gridEl);
-    if (!reduce) setInterval(swapLogo, 1700);
 
     /* 05 Cases: a numbered series, edge to edge. Until a case has a picture (media.js, cases) its frame shows the brand's
        logo, or its name in type, on a soft ground. */
@@ -1211,7 +1257,7 @@
   vids();
   if (page === 'sub') started.then(revealAll);
   groupReveal(page === 'home'
-    ? '.show-stage, .show-cap, .grid-note, .sec-head > div:first-child, .work-brands, .series-grid > .scard, .series-sec .more, .sf-main, .sf-side'
+    ? '.show-stage, .show-cap, .grid-note, .sec-head > div:first-child, .sw-cap, .sw-stage, .work-brands, .series-grid > .scard, .series-sec .more, .sf-main, .sf-side'
     : page === 'films' ? '.fsec-head, .fgrid > .film, .series > h3, .series > p, .closing > h2, .closing > p, .foot'
       : '.cs-hero > *:not(.seat), .cs-cover, .cs-side > *, .cs-section > *:not(.seat), .cs-foot > *, .foot');
 })();

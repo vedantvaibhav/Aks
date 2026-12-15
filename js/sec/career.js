@@ -61,6 +61,8 @@
               '<div class="cx-body' + (i % 2 ? ' cx-alt' : '') + '">' +
                 '<p class="cx-quote">' + withMarks(c.quote, keyPhrase(c), 'cx-k') + '</p>' +
                 '<p class="cx-facts">' + withMarks(c.caption, figure(c.caption), 'cx-fig') + '</p>' +
+                (c.about ? '<p class="cx-about">' + esc(c.about) + '</p>' : '') +
+                (c.brands ? '<ul class="cx-brands" aria-label="Brands in the group">' + c.brands.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' : '') +
                 '<svg class="cx-marks" aria-hidden="true"></svg>' +
               '</div>' +
             '</div>' +

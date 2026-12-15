@@ -1,5 +1,10 @@
 {
-  "offer": ["gemini", "ananya", "alice", "seed"],
+  "offer": [
+    "gemini",
+    "ananya",
+    "alice",
+    "seed"
+  ],
   "voices": [
     {
       "id": "ananya",
@@ -53,17 +58,9 @@
     },
     {
       "id": "hero",
-      "caption": "Aristotle believed all knowledge was connected. LinkedIn would prefer a single job title.",
-      "spoken": "So... Aristotle believed all knowledge was connected. LinkedIn, um, would prefer a single job title.",
-      "takes": {
-        "alice": "voice/alice/d65c04bc52fa.mp3",
-        "ananya": "voice/ananya/d65c04bc52fa.mp3",
-        "gemini": "voice/gemini/d65c04bc52fa.mp3",
-        "seed": "voice/seed/d65c04bc52fa.mp3"
-      },
-      "spokenBy": {
-        "ananya": "Aristotle believed all knowledge was connected. LinkedIn would prefer a single job title."
-      }
+      "caption": "Hi. I'm Cue. Akshaan made a portfolio. I seem to have become part of the cast.",
+      "spoken": "Hi. I'm Cue. Akshaan made a portfolio. I seem to have become part of the cast.",
+      "takes": {}
     },
     {
       "id": "heroBack",

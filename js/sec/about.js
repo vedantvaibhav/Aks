@@ -121,7 +121,7 @@
     });
 
     /* The photographs drop onto the sheet one after another when it is scrolled to; one soft landing for the lot. */
-    var GAP = 100, LEAD = 220;
+    var GAP = 650, LEAD = 220;                          // one photograph at a time, each given a moment of its own
     var pics = [].slice.call(sheet.querySelectorAll('.ab-img img'));
     pics.forEach(function (im) { var on = function () { im.classList.add('ab-ld'); }; if (im.complete && im.naturalWidth) on(); else im.addEventListener('load', on); });
     function eager() { pics.forEach(function (im) { im.loading = 'eager'; }); }
