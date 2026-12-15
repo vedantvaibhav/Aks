@@ -858,11 +858,10 @@
       // the frame takes the shape of its film, as large as fits the stage (1.5 wide to 1 tall), standing on the stage's foot
       var sr = w.clip && w.clip.w ? w.clip.w / w.clip.h : 1.5, box = sr >= 1.5 ? '--sw:100%;--sh:' + (150 / sr).toFixed(2) + '%' : '--sh:100%;--sw:' + (sr / 1.5 * 100).toFixed(2) + '%';
       // a film slide is a small player (the link to its case study is under it); a slide with no film is a link
-      if (w.brand) return '<div class="slide" style="' + box + '" aria-label="' + esc(it.name) + '"><span class="show-plate show-brand"><span><img src="' + ROOT + 'assets/brands/shopos-light.svg" alt=""><b>ShopOS</b></span></span></div>';
       return w.clip ? '<div class="slide" style="' + box + '" aria-label="' + esc(it.name) + '"><span class="slide-pic"><img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async"' + (w.clip.zoom ? ' style="scale:' + w.clip.zoom + '"' : '') + '></span></div>'
         : '<a class="slide" style="' + box + '" href="' + ROOT + it.href + '" tabindex="-1" aria-label="' + esc(it.name) + '"><span class="show-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span></a>';
     }).join('');
-    $('.show-bar', showEl).hidden = HXN < 2;                      // a single frame needs no count, arrows or dots
+    $('.show-bar', showEl).hidden = $('.show-cap', showEl).hidden = HXN < 2;     // a single film stands by itself: no words, count, arrows or dots
     dotsEl.innerHTML = hxItems.map(function (it, i) { return '<button type="button" aria-label="' + esc(it.name) + '" data-show-go="' + i + '"></button>'; }).join('');
     hxCount.innerHTML = '<span class="num"><b></b></span> / ' + (HXN < 10 ? '0' : '') + HXN;
     var shows = [].slice.call(frameEl.children), dots = $$('button', dotsEl), numEl = $('.num', hxCount), showAt = -1, showHold = false, showT = 0;
@@ -919,14 +918,6 @@
     $$('[data-show-step]', showEl).forEach(function (b) { b.addEventListener('click', function () { hxShow(showAt + (+b.dataset.showStep)); landed(hxCount); showRestart(); }); });
     hxShow(0); showRestart();
 
-    // how a film is made there, step by step, with real output under it (content.js carousel.flow)
-    var FL = C.carousel.flow, flowEl = $('[data-flow]');
-    if (FL && flowEl) flowEl.innerHTML = '<h3 class="flow-title">' + esc(FL.title) + '</h3>' +
-      '<ol class="flow-steps">' + FL.steps.map(function (st, i) { return '<li><span>' + (i < 9 ? '0' : '') + (i + 1) + '</span><b>' + esc(st.t) + '</b><p>' + esc(st.b) + '</p></li>'; }).join('') + '</ol>' +
-      '<div class="flow-out">' + FL.films.map(function (k) { var c = M.own(k); return c ? '<div class="film flow-film" data-key="' + esc(k) + '">' + filmInner(c, '', 'Peter England film') + '</div>' : ''; }).join('') +
-      '<div class="flow-proof"><b>' + esc(FL.proof) + '</b><span>' + esc(FL.proofLabel) + '</span><small>' + esc(FL.credit) + '</small><a class="link-arrow" href="' + ROOT + FL.link + '">Peter England case study &rarr;</a></div></div>';
-    else if (flowEl) flowEl.hidden = true;
-
     $('[data-shop-paras]').innerHTML = C.carousel.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
     var shopStats = $('[data-shop-stats]'), okStats = (C.carousel.metrics || []).filter(function (m) { return m.approved; });
     if (shopStats) { shopStats.innerHTML = okStats.map(function (m) { return '<li><b>' + esc(m.value) + '</b><span>' + esc(m.label) + '</span></li>'; }).join(''); shopStats.hidden = !okStats.length; }
@@ -962,7 +953,7 @@
     // the card takes the shape of what it shows: wide for a wide film, tall for a vertical one
     function dialBox() {
       if (curD < 0) return;
-      var m = dialItem(curD) || {}, r = m.w && m.h ? m.w / m.h : 16 / 9, st = card.parentNode;
+      var m = dialItem(curD) || {}, r = m.w && m.h && m.h > m.w ? m.w / m.h : 16 / 9, st = card.parentNode;      // every wide film in the same 16:9 box; an upright one keeps its shape
       var W = st.clientWidth, room = st.parentNode.clientHeight - st.offsetTop - 100;          // leave the line of words under it, and a margin
       var H = Math.max(140, Math.min(room, W * (r < 1 ? .86 : 1))), w = Math.min(W, H * r);
       card.style.width = Math.round(w) + 'px'; card.style.height = Math.round(w / r) + 'px';
@@ -1190,7 +1181,12 @@
     var F = C.films, out = '';
     $('[data-films-title]').textContent = F.title; $('[data-films-sub]').textContent = F.sub;
     d.title = 'Films | Imagined by Akshaan';
-    $('[data-subnav]').innerHTML = F.sections.map(function (s) { return '<a href="#' + s.id + '">' + s.n + ' ' + esc(s.label) + '</a>'; }).join('');
+    $('[data-subnav]').innerHTML = F.sections.map(function (s) { return '<a href="#' + s.id + '">' + esc(s.label) + '</a>'; }).join('');
+    // the page opens on one film, large
+    var FF = F.featured, ffc = FF && M.own(FF.vid), featEl = $('[data-films-feat]');
+    if (featEl && ffc) featEl.innerHTML = '<div class="film" data-key="' + esc(FF.vid) + '" style="--ar:' + ffc.w + ' / ' + ffc.h + '">' + filmInner(ffc, '', FF.title) +
+      '<h3>' + esc(FF.title) + (FF.tag ? '<em>' + esc(FF.tag) + '</em>' : '') + '</h3>' + (FF.link ? '<p><a href="' + FF.link + '">Case study &#8599;</a></p>' : '') + '</div>';
+    else if (featEl) featEl.hidden = true;
     var steps = { hybrid: ['Live shoot', 'AI worlds', 'AI compositing', 'Grade + edit'], vfx: ['Agency shoot', 'AI set design', 'Plate replacement', 'AI VFX'], generated: ['Script', 'AI cast + worlds', 'AI shots', 'Edit + sound'], dramas: ['Series bible', 'AI cast lock', 'AI episodes', 'Subtitles + sound'] };
     function film(key, c, label, cls) {
       return '<div class="film' + (cls || '') + '" data-key="' + esc(key) + '">' + filmInner(c, label);
@@ -1200,13 +1196,16 @@
       out += '<section class="fsec wrap" id="' + s.id + '"><div class="fsec-head"><div><span class="kicker"><b>' + s.n + '</b>' + esc(s.label) + '</span><h2>' + esc(s.title) + '</h2></div><div><p>' + esc(s.body) + '</p>' + (st.length ? '<div class="steps">' + st.map(function (x) { return '<span>' + x.toUpperCase() + '</span>'; }).join('') + '</div>' : '') + '</div></div>';
       if (s.own) {
         // Our own films (media/): wide ones three to a row, upright ones four to a row
+        // Wide films sit three to a row; so that no row is left with one film alone, the first few are larger, two to a row.
+        var list = s.items.filter(function (it) { var c = M.own(it.vid); return c && !(FF && it.vid === FF.vid); });      // (the featured film is not shown twice)
+        var nWide = list.filter(function (it) { return !M.own(it.vid).v; }).length, big = nWide < 3 ? nWide : nWide % 3 === 1 ? 4 : nWide % 3 === 2 ? 2 : 0, wi = 0;
         var wide = '', tall = '';
-        s.items.forEach(function (it) {
-          var c = M.own(it.vid); if (!c) return;
-          var card = film(it.vid, c, it.label, c.v ? ' v' : '') + '<h3>' + esc(it.title) + (it.tag ? '<em>' + esc(it.tag) + '</em>' : '') + '</h3>' + (it.caption ? '<p>' + esc(it.caption) + '</p>' : '') + (it.link ? '<p><a href="' + it.link + '">Case study &#8599;</a></p>' : '') + '</div>';
+        list.forEach(function (it) {
+          var c = M.own(it.vid);
+          var card = film(it.vid, c, it.label, c.v ? ' v' : wi++ < big ? ' big' : '') + '<h3>' + esc(it.title) + (it.tag ? '<em>' + esc(it.tag) + '</em>' : '') + '</h3>' + (it.caption ? '<p>' + esc(it.caption) + '</p>' : '') + (it.link ? '<p><a href="' + it.link + '">Case study &#8599;</a></p>' : '') + '</div>';
           if (c.v) tall += card; else wide += card;
         });
-        if (wide) out += '<div class="fgrid three">' + wide + '</div>';
+        if (wide) out += '<div class="fgrid six">' + wide + '</div>';
         if (tall) out += '<div class="fgrid five"' + (wide ? ' style="margin-top:18px"' : '') + '>' + tall + '</div>';
       }
       out += '</section>';

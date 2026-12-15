@@ -48,7 +48,7 @@ def head(r, title, icon):
 
 def tail(r):
     return f'''<footer class="foot wrap">
-  <span>&copy; 2026 Akshaan Kumar &middot; <a href="{r}index.html">Home</a> &middot; <a href="{r}case-studies.html">Case studies</a> &middot; <a href="{r}lab.html">Lab</a></span>
+  <span>&copy; 2026 Akshaan Kumar &middot; <a href="{r}index.html">Home</a> &middot; <a href="{r}case-studies.html">Case studies</a></span>
   <span class="npx">AK. / Imagined by Akshaan</span>
 </footer>
 

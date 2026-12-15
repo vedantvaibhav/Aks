@@ -105,7 +105,7 @@
     // 02 ShopOS deck: each engagement's film (video + poster) and the brand's logo. A logo of null shows the name set in type;
     // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
     work: {
-      'shopos': { brand: true }                          // the ShopOS mark, drawn and animated on the page
+      'shopos': { clip: own('sp-sloosh-micro-drama') }   // one film and no words: the launch film of Sloosh, ShopOS's own product
     },
     // Career images, most recent job first (placeholders from the current site, confirm with Akshaan)
     // People who shaped his thinking: a picture for each, by name as written in content.js. Empty until they are given.

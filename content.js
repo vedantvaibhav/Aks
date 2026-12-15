@@ -21,9 +21,8 @@ window.CONTENT = {
   // the menu, in the wireframe's order
   nav: [
     { label: "Home", href: "index.html#top" },
-    { label: "Films", href: "index.html#films" },
+    { label: "Films", href: "films.html" },
     { label: "Case Studies", href: "case-studies.html" },
-    { label: "Lab", href: "lab.html" },
     { label: "Career", href: "index.html#career" },
     { label: "About", href: "index.html#about" },
     { label: "CV ↓", cv: true }
@@ -132,23 +131,6 @@ title: "Building a creative business inside an AI company.",
       "At ShopOS, I'm building a creative business within a technology company. My work spans business development, enterprise client relationships, account management, filmmaking and AI-powered production systems. I bring together commercial thinking, creative ambition and technological possibilities, from the first client conversation through delivery and account growth."
     ],
     aside: "AI has made production faster. Getting everyone to agree on the brief remains a human problem.",   // (no longer shown: the flow below took its place)
-    // From making films to building the systems that make them: how a film is made at ShopOS, step by step, with real
-    // output from the Peter England launch (its case study has the detail). Team work, said so.
-    flow: {
-      title: "From making films to building the systems that make them.",
-      steps: [
-        { t: "Brief", b: "What the brand needs, and by when." },
-        { t: "Brand context", b: "Its rules, products and past work, loaded once and kept." },
-        { t: "Concept", b: "Scripts and frames written with the brand in mind." },
-        { t: "Approval", b: "People decide. Nothing goes out unseen." },
-        { t: "Production", b: "Generated shots, live footage and edits, in parallel." },
-        { t: "Final edit", b: "Editors finish what the system starts." }
-      ],
-      films: ["pe-lifestyle", "pe-vapour-tee", "pe-logo-reveal"],
-      proof: "10", proofLabel: "films for one Peter England launch, through one pipeline",
-      credit: "Built and run with the ShopOS creative and production team.",
-      link: "case-studies/peter-england.html"
-    },
     footCta: "Explore selected engagements →",
     pill: "Senior Creative Lead · Jul 2026 to present",
     // figures under the copy. Each shows only once `approved` is true: Akshaan confirms scope, as-of date and permission.
@@ -318,7 +300,9 @@ title: "Building a creative business inside an AI company.",
   },
 
   films: {
-    title: "Films from the studio.",
+    title: "All films.",
+    // the film the page opens on, large
+    featured: { vid: "ai-jutti", title: "Fizzy Goblet", tag: "With Kareena Kapoor", link: "case-studies/fizzy-goblet.html" },
     sub: "Work from the AI film studio at ShopOS, where I'm Senior Creative Lead, and from the years before it: brand films, CGI and virtual worlds. I shape the story and the look. Teams of artists, editors and technologists make the frames, and the credit is theirs.",
     sections: [
       { id: "brands", n: "01", label: "Brand films", own: true,

@@ -258,35 +258,6 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .launched-grid > .launched-stats { grid-column: 1; grid-row: 2; }
 .launched-grid > .grid-note { grid-column: 1 / -1; grid-row: 4; justify-self: center; margin: 72px 0 0; }   /* the note, on its own, in the middle */
 .launched-grid > .grid-note[hidden] { display: none; }
-/* From making films to building the systems that make them: the steps in a row, then real output and one number */
-.launched-grid > .flow { grid-column: 1 / -1; grid-row: 4; margin-top: 110px; }
-.flow-title { margin: 0 0 40px; max-width: 16em; font-size: clamp(26px, 3vw, 38px); line-height: 1.14; font-weight: 400; letter-spacing: -.035em; text-wrap: balance; }
-.flow-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 18px; position: relative; }
-.flow-steps::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 1px; background: var(--line); }
-.flow-steps li { position: relative; padding-top: 30px; }
-.flow-steps li::before { content: ""; position: absolute; left: 0; top: 3px; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px var(--ink); }
-.flow-steps li:last-child::before { background: var(--ink); }
-.flow-steps span { display: block; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
-.flow-steps b { display: block; margin-top: 4px; font-weight: 400; font-size: 17px; letter-spacing: -.015em; }
-.flow-steps p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
-.flow-out { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 260px); gap: 18px; align-items: end; margin-top: 48px; }
-.flow-film .play { display: none; }
-.flow-proof { padding-left: 8px; }
-.flow-proof b { display: block; font-weight: 400; font-size: clamp(40px, 4vw, 56px); line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.flow-proof span { display: block; margin-top: 8px; font-size: 15px; line-height: 1.4; }
-.flow-proof small { display: block; margin-top: 10px; font-size: 13px; line-height: 1.45; color: var(--muted); }
-.flow-proof .link-arrow { display: inline-block; margin-top: 14px; font-size: 14px; color: var(--ink); border-bottom: 1px solid currentColor; }
-@media (max-width: 1000px) {
-  .flow-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 18px; }
-  .flow-steps::before { display: none; }
-  .flow-out { grid-template-columns: 1fr 1fr; }
-  .flow-proof { grid-column: 1 / -1; padding: 8px 0 0; }
-}
-@media (max-width: 640px) {
-  .launched-grid > .flow { margin-top: 72px; }
-  .flow-steps { grid-template-columns: 1fr 1fr; }
-  .flow-out { grid-template-columns: 1fr; }
-}
 @media (min-width: 901px) {
   .launched .show { display: contents; }
   .launched .show-stage { grid-column: 2; grid-row: 1; align-self: end; margin-top: 146px; }       /* room for Cue and its line above the picture */
@@ -382,7 +353,7 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .dial-face { position: absolute; inset: 0; border-radius: 50%; will-change: transform; }
 .dial-face .tick { position: absolute; left: 50%; top: 0; width: 1px; height: 10px; background: #c8c7c0; transform-origin: 50% calc(min(1500px, 122vw) / 2); }
 .dial-face .tick.major { height: 22px; width: 1.5px; background: #9d9c95; }
-.dial-face .lab { transition: opacity .4s var(--ease); position: absolute; left: 50%; top: 46px; height: 30px; display: flex; align-items: center; transform-origin: 0 calc(min(1500px, 122vw) / 2 - 46px); font-size: 15px; color: var(--muted); white-space: nowrap; }
+.dial-face .lab { transition: opacity .4s var(--ease); position: absolute; left: 50%; top: 46px; height: 30px; display: flex; align-items: center; transform-origin: 0 calc(min(1500px, 122vw) / 2 - 46px); font-size: 17px; color: var(--muted); white-space: nowrap; }
 .dial-face .lab span { display: inline-block; transform: translateX(-50%) rotate(calc(-1 * (var(--a, 0deg) + var(--rot, 0deg)))); transition: color .3s, font-weight .3s; }   /* centred under its mark on the rim, and level */
 .dial-face .lab.on span { color: var(--ink); font-weight: 400; }
 .dial-knob { position: absolute; left: 50%; top: calc(14vh - 26px); transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; }
@@ -424,12 +395,13 @@ video.inl.on { opacity: 1; }
 .dial-card .dpics img.on { opacity: 1; }
 .dial-card .dempty { background: #141414; }                     /* a film still to come: an empty screen */
 .dbadge { position: absolute; z-index: 2; left: 14px; top: 14px; padding: 5px 11px; border-radius: 999px; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font-size: 12px; letter-spacing: .01em; white-space: nowrap; }
-.dial-all { position: absolute; z-index: 3; right: max(28px, (100vw - 1200px) / 2); bottom: 7vh; }
+.dial-all { position: absolute; z-index: 3; right: max(28px, (100vw - 1200px) / 2); bottom: 7vh; box-shadow: none; }
+.dial-all:hover { box-shadow: none; }
 .dial-card .wordcard { display: grid; place-items: center; font-size: 34px; font-weight: 400; letter-spacing: -.035em; background: #fff; }
 .dial-stage small { display: block; margin-top: 26px; font-size: 15px; color: var(--muted); }
 .dial-line { font-size: 17px; line-height: 1.4; letter-spacing: -.01em; color: var(--ink); min-height: 24px; margin-top: 10px; }
 .dial-sec .seat { position: absolute; left: max(28px, (100vw - 1200px) / 2); right: auto; top: auto; bottom: 6vh; z-index: 3; width: auto; max-width: 300px; }   /* low on the left, clear of the names on the rim (View all films takes the right) */
-.dial-sec .seat .seat-say { text-align: left; }
+.dial-sec .seat { align-items: flex-start; text-align: left; }
 
 /* ---------- Brands: Cue and a few words on the left, the grid of names on the right ---------- */
 .clients { padding: 16vh 0 14vh; }
@@ -473,16 +445,16 @@ video.inl.on { opacity: 1; }
 .blogo[data-brand="l-or-al"], .blogo[data-brand="samsung"] { height: 16px; }
 .blogo[data-brand="shein"] { height: 15px; }
 .blogo[data-brand="porsche"] { height: 12px; }
-.dial-face .lab .blogo { height: 16px; opacity: .55; }
-.dial-face .lab .blogo[data-brand="shein"] { height: 12px; }
-.dial-face .lab .blogo[data-brand="van-heusen"] { height: 19px; }
+.dial-face .lab .blogo { height: 20px; opacity: .55; }
+.dial-face .lab .blogo[data-brand="shein"] { height: 15px; }
+.dial-face .lab .blogo[data-brand="van-heusen"] { height: 24px; }
 .dial-face .lab .blogo[data-brand="l-or-al"], .dial-face .lab .blogo[data-brand="samsung"] { height: 13px; }
-.dial-face .lab .blogo[data-brand="bmw"], .dial-face .lab .blogo[data-brand="lego"] { height: 38px; }
+.dial-face .lab .blogo[data-brand="bmw"], .dial-face .lab .blogo[data-brand="lego"] { height: 46px; }
 .dial-face .lab .blogo[data-brand="prime-video"] { height: 24px; }
 .dial-face .lab .blogo[data-brand="levi-s"] { height: 26px; }
 .dial-face .lab .blogo[data-brand="nothing"] { height: 13px; }
 .dial-face .lab .blogo[data-brand="jockey"] { height: 13px; }
-.dial-face .lab .blogo[data-brand="teachmint"] { height: 15px; }
+.dial-face .lab .blogo[data-brand="teachmint"] { height: 19px; }
 .dial-face .lab .blogo[data-brand="metabloqs"] { height: 24px; }
 .dial-face .lab.on .blogo { scale: 1.12; opacity: 1; }
 .dial-card .wordcard .blogo.big { height: auto; width: 38%; max-height: 40%; filter: none; opacity: 1; object-fit: contain; }
@@ -547,21 +519,33 @@ video.inl.on { opacity: 1; }
 .foot .npx b { color: #1f7a43; font-weight: 400; }
 
 /* ---------- Films page ---------- */
-.page-head { padding: 22vh 0 6vh; }
-.page-head h1 { font-size: 15px; line-height: 1.5; font-weight: 400; margin: 14px 0 6px; max-width: 760px; }
-.page-head p { color: var(--muted); max-width: 520px; font-size: 15px; margin: 0; }
-.subnav { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 26px; }
-.subnav a { font-family: var(--font-mono); font-size: 12px; background: var(--well); border-radius: 999px; padding: 6px 12px; color: var(--ink-2); }
+/* the films page: a title with Cue beside it, one film large, then the kinds of film as pills */
+.page-head { padding: 132px 0 20px; }
+.page-head .sec-head { margin-bottom: 44px; }
+.page-head h1.sec-title { font-size: clamp(32px, 3.8vw, 50px); line-height: 1.06; }
+.page-head .sec-sub { max-width: 36em; }
+.ffeat .film { width: min(100%, calc(72svh * var(--ar, 2))); margin: 0 auto; }
+.ffeat .media { aspect-ratio: var(--ar, 2 / 1); border-radius: 26px; box-shadow: 0 30px 60px -34px rgba(0,0,0,.4); }
+.ffeat h3 { font-size: 20px; letter-spacing: -.015em; margin-top: 16px; }
+.ffeat .film p a { border-bottom: 1px solid currentColor; }
+.subnav { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 56px; }
+.subnav a { font-size: 14px; background: var(--well); border-radius: 999px; padding: 8px 16px; color: var(--ink-2); transition: background .2s var(--ease), color .2s var(--ease); }
 .subnav a:hover { background: #111; color: #fff; }
-.fsec { padding: 10vh 0 4vh; border-top: 1px solid var(--line); }
+.fsec { padding: 76px 0 36px; border-top: 1px solid var(--line); }
 .fsec-head { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; margin-bottom: 34px; }
-.fsec-head h2 { font-size: 15px; line-height: 1.5; font-weight: 400; margin: 12px 0 0; }
+.fsec-head h2 { font-size: clamp(22px, 2.2vw, 28px); line-height: 1.2; font-weight: 400; letter-spacing: -.025em; margin: 12px 0 0; }
 .fsec-head p { color: var(--muted); margin: 0; font-size: 15px; max-width: 460px; }
 .steps { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
 .steps span { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; color: var(--ink-2); }
 .fgrid { display: grid; gap: 18px; }
 .fgrid.two { grid-template-columns: 1fr 1fr; }
 .fgrid.three { grid-template-columns: repeat(3, 1fr); }
+/* wide films: three to a row, the first few larger at two to a row */
+.fgrid.six { grid-template-columns: repeat(6, 1fr); }
+.fgrid.six > .film { grid-column: span 2; }
+.fgrid.six > .film.big { grid-column: span 3; }
+.fgrid .film.big .media { border-radius: 24px; }
+.fgrid .film.big h3 { font-size: 17px; }
 .fgrid.four { grid-template-columns: repeat(4, 1fr); }
 .fgrid.five { grid-template-columns: repeat(5, 1fr); }
 .film h3 { cursor: pointer; }      /* the title opens the film in the player; the picture has its own controls */
@@ -596,7 +580,10 @@ video.inl.on { opacity: 1; }
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .cards { grid-template-columns: 1fr 1fr; }
-  .fgrid.three, .fgrid.four, .fgrid.five { grid-template-columns: 1fr 1fr; }
+  .fgrid.three, .fgrid.four, .fgrid.five, .fgrid.six { grid-template-columns: 1fr 1fr; }
+  .fgrid.six > .film { grid-column: auto; }
+  .fgrid.six > .film.big { grid-column: 1 / -1; }
+  .page-head { padding-top: 104px; }
   .fsec-head { grid-template-columns: 1fr; gap: 14px; }
 }
 @media (max-width: 640px) {
@@ -1044,15 +1031,6 @@ main { overflow-x: clip; }
 .slide.gone-r { z-index: 1; transform: translateX(40px) scale(.985); }
 .show-plate { display: grid !important; place-items: center; background: #f1f0ec; color: var(--ink); font-size: 28px; }
 .show-plate img { width: 40%; height: auto; }
-/* the opening frame: the ShopOS mark turns in, then the name */
-.show-brand { background: #0f0f10; color: #fff; }
-.show-brand > span { display: flex; align-items: center; gap: 20px; }
-.show-brand img { width: 64px; height: auto; }
-.show-brand b { font-weight: 400; font-size: clamp(34px, 4vw, 52px); letter-spacing: -.04em; }
-html.motion .slide.on .show-brand img { animation: brand-turn 1.4s cubic-bezier(.2, .8, .2, 1) both; }
-html.motion .slide.on .show-brand b { animation: brand-in .9s cubic-bezier(.2, .8, .2, 1) .45s both; }
-@keyframes brand-turn { 0% { rotate: -120deg; scale: .4; opacity: 0; } 100% { rotate: 0deg; scale: 1; opacity: 1; } }
-@keyframes brand-in { 0% { opacity: 0; translate: -14px 0; } 100% { opacity: 1; translate: 0 0; } }
 .show-cap { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin: 20px 4px 0; }
 .show-info { min-height: 106px; transition: opacity .2s var(--ease), translate .2s var(--ease); }
 .show-info.swap { opacity: 0; translate: 0 4px; }

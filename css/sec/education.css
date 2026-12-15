@@ -63,7 +63,15 @@
 
 /* the pen lines from one book to the next */
 .ed-link { align-self: start; margin-top: calc(var(--ed-h) * .3); padding: 0 9%; pointer-events: none; }
-.ed-link svg { display: block; width: 100%; height: auto; overflow: visible; transform: scaleX(-1); }   /* mirrored: the arrows point from the earlier book to the later one, right to left */
+.ed-link svg { display: block; width: 100%; height: auto; overflow: visible; }      /* drawn right to left: from the earlier book to the later one */
+.ed-link .ed-pen { stroke-linecap: round; stroke-linejoin: round; }
+/* "click me", written by hand beside the book the pointer is on */
+.ed-hint { position: absolute; z-index: 3; right: -9%; top: -15%; font-family: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; font-size: 25px; font-weight: 500; line-height: 1; color: #20232c; white-space: nowrap;
+  rotate: 7deg; opacity: 0; translate: 0 8px; transition: opacity .3s var(--ease), translate .45s cubic-bezier(.3, 1.5, .5, 1); pointer-events: none; }
+.ed-hint svg { display: block; width: 34px; height: 30px; margin: 3px 0 0 -16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .ed-stage:hover .ed-hint { opacity: 1; translate: 0 0; } }
+.ed-book:focus-visible ~ .ed-hint { opacity: 1; translate: 0 0; }
+.ed-away .ed-hint { display: none; }
 /* the institutions' own marks, the same height for each, above the name (Prayag keeps the space) */
 .ed-logo { display: block; height: 44px; width: auto; max-width: 70%; margin: 0 0 14px; object-fit: contain; object-position: left center; }
 .ed-link .ed-pen { stroke: var(--mark-2, rgba(132, 76, 238, .62)); stroke-width: 1.8; }

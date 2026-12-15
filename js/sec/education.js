@@ -10,9 +10,10 @@
     var KIND = { 'Prayag Sangeet Samiti': 'music', 'Thapar Institute': 'eng', 'IIM Ahmedabad': 'mgmt' }, SPARE = ['music', 'eng', 'mgmt'];
     var items = (C.education.items || []).slice();      // as content.js lists them: IIM Ahmedabad, then Thapar, then Prayag Sangeet Samiti
     var who = (C.person && C.person.short) || '';
+    // pen lines from the earlier book (on the right) to the later one: a loop, then a wave, each ending in its arrowhead
     var LINKS = [
-      '<path class="ed-pen" pathLength="1" d="M6 68c20-28 50-42 78-33 22 8 24 37 5 41-17 3-22-24-2-39 28-21 70-18 112 10"/><path class="ed-pen ed-tip" pathLength="1" d="M185 36l15 11-18 7"/>',
-      '<path class="ed-pen" pathLength="1" d="M6 44c28 28 58 38 90 28 16-5 30-17 46-21 22-6 40 0 58 12"/><path class="ed-pen ed-tip" pathLength="1" d="M184 51l16 12-20 4"/>'
+      '<path class="ed-pen" pathLength="1" d="M204 58C170 84 132 86 112 66C98 50 108 30 124 34C140 38 138 62 118 72C84 88 44 78 10 52"/><path class="ed-pen ed-tip" pathLength="1" d="M16.2 65.6L10 52L24.8 54.5"/>',
+      '<path class="ed-pen" pathLength="1" d="M204 44C168 70 128 74 104 58C80 42 46 44 10 62"/><path class="ed-pen ed-tip" pathLength="1" d="M25 62.4L10 62L18.7 49.8"/>'
     ];
     var data = items.map(function (e, i) {
       var parts = String(e.detail || '').split(' · ');
@@ -36,7 +37,7 @@
           '<div class="ed-stage"><button type="button" class="ed-book" aria-haspopup="dialog" aria-label="' + esc(d.course + ', ' + d.place + ', ' + d.years + '. Open the book') + '">' +
             '<span class="ed-back"></span><span class="ed-pages"></span><span class="ed-ribbon"></span>' +
             '<span class="ed-cover" aria-hidden="true">' + front(d) + '</span>' +
-          '</button></div>' +
+          '</button><span class="ed-hint" aria-hidden="true">click me<svg viewBox="0 0 34 30"><path d="M30 3C22 5 12 10 8 24"/><path d="M2 16L8 25L15 18"/></svg></span></div>' +
           '<div class="ed-cap">' + (d.logo ? '<img class="ed-logo" src="' + api.ROOT + d.logo + '" alt="">' : '<span class="ed-logo"></span>') + '<p class="ed-yr">' + esc(d.years) + '</p><h3 class="ed-place">' + esc(d.full) + '</h3><p class="ed-course">' + esc(d.cred) + '</p>' +
             (d.notes.length ? '<ul class="ed-notes">' + d.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
             (d.gave ? '<p class="ed-gave">' + esc(d.gave) + '<svg viewBox="0 0 200 8" preserveAspectRatio="none" fill="none" aria-hidden="true"><path class="ed-pen" pathLength="1" d="M2 5c32-3 64-4 98-3 34 1 66 1 98-1"/></svg></p>' : '') + '</div>' +
