@@ -32,7 +32,7 @@
     {
       "id": "keynote",
       "label": "Keynote (ElevenLabs)",
-      "note": "ElevenLabs v4, stock voice Brian, asked for a calm, measured keynote delivery. An original voice for the Steve Jobs look: not a copy of his or of anyone's. Recorded so far: that look's own lines, and the contact and closing lines."
+      "note": "ElevenLabs v4, stock voice Brian, asked for a calm, measured keynote delivery. An original voice for the Steve Jobs look: not a copy of his or of anyone's. Every line that look says is recorded."
     }
   ],
   "lines": [
@@ -44,10 +44,12 @@
         "alice": "voice/alice/bbf0d481904d.mp3",
         "ananya": "voice/ananya/bbf0d481904d.mp3",
         "gemini": "voice/gemini/bbf0d481904d.mp3",
-        "seed": "voice/seed/bbf0d481904d.mp3"
+        "seed": "voice/seed/bbf0d481904d.mp3",
+        "keynote": "voice/keynote/bbf0d481904d.mp3"
       },
       "spokenBy": {
-        "ananya": "Hey! I'm Cue."
+        "ananya": "Hey! I'm Cue.",
+        "keynote": "Hey, I'm Cue."
       }
     },
     {
@@ -58,10 +60,12 @@
         "alice": "voice/alice/d23a48db9845.mp3",
         "ananya": "voice/ananya/d23a48db9845.mp3",
         "gemini": "voice/gemini/d23a48db9845.mp3",
-        "seed": "voice/seed/d23a48db9845.mp3"
+        "seed": "voice/seed/d23a48db9845.mp3",
+        "keynote": "voice/keynote/d23a48db9845.mp3"
       },
       "spokenBy": {
-        "ananya": "This is Akshaan. A creative scientist... among other things."
+        "ananya": "This is Akshaan. A creative scientist... among other things.",
+        "keynote": "This is Akshaan. A creative scientist, among other things."
       }
     },
     {
@@ -78,10 +82,12 @@
         "alice": "voice/alice/1c77c75bab02.mp3",
         "ananya": "voice/ananya/1c77c75bab02.mp3",
         "gemini": "voice/gemini/1c77c75bab02.mp3",
-        "seed": "voice/seed/1c77c75bab02.mp3"
+        "seed": "voice/seed/1c77c75bab02.mp3",
+        "keynote": "voice/keynote/1c77c75bab02.mp3"
       },
       "spokenBy": {
-        "ananya": "Oh, you're back! Either you liked it, or forgot something. Both are acceptable."
+        "ananya": "Oh, you're back! Either you liked it, or forgot something. Both are acceptable.",
+        "keynote": "Oh, you're back! Either you liked it or forgot something. Both are acceptable."
       }
     },
     {
@@ -92,10 +98,12 @@
         "alice": "voice/alice/8c061c3a0a35.mp3",
         "ananya": "voice/ananya/8c061c3a0a35.mp3",
         "gemini": "voice/gemini/8c061c3a0a35.mp3",
-        "seed": "voice/seed/8c061c3a0a35.mp3"
+        "seed": "voice/seed/8c061c3a0a35.mp3",
+        "keynote": "voice/keynote/8c061c3a0a35.mp3"
       },
       "spokenBy": {
-        "ananya": "Every renaissance begins with a new way of seeing the world. At Shop O.S., he's helping build the next one for e-commerce."
+        "ananya": "Every renaissance begins with a new way of seeing the world. At Shop O.S., he's helping build the next one for e-commerce.",
+        "keynote": "Every renaissance begins with a new way of seeing the world. At Shop O.S., he's helping build the next one for e-commerce."
       }
     },
     {
@@ -106,10 +114,12 @@
         "alice": "voice/alice/8e3185f28f1c.mp3",
         "ananya": "voice/ananya/8e3185f28f1c.mp3",
         "gemini": "voice/gemini/8e3185f28f1c.mp3",
-        "seed": "voice/seed/8e3185f28f1c.mp3"
+        "seed": "voice/seed/8e3185f28f1c.mp3",
+        "keynote": "voice/keynote/8e3185f28f1c.mp3"
       },
       "spokenBy": {
-        "ananya": "He insisted this wasn't showing off. Then asked me to make the logos bigger."
+        "ananya": "He insisted this wasn't showing off. Then asked me to make the logos bigger.",
+        "keynote": "He insisted this wasn't showing off. Then asked me to make the logos bigger."
       }
     },
     {
@@ -119,10 +129,12 @@
       "takes": {
         "alice": "voice/alice/351ee7fe4f8a.mp3",
         "ananya": "voice/ananya/351ee7fe4f8a.mp3",
-        "gemini": "voice/gemini/351ee7fe4f8a.mp3"
+        "gemini": "voice/gemini/351ee7fe4f8a.mp3",
+        "keynote": "voice/keynote/351ee7fe4f8a.mp3"
       },
       "spokenBy": {
-        "ananya": "He spent eight years learning how to tell stories visually. Then wrote an entire website about it."
+        "ananya": "He spent eight years learning how to tell stories visually. Then wrote an entire website about it.",
+        "keynote": "He spent eight years learning how to tell stories visually. Then wrote an entire website about it."
       }
     },
     {
@@ -132,10 +144,12 @@
       "takes": {
         "alice": "voice/alice/eaef20554b67.mp3",
         "ananya": "voice/ananya/eaef20554b67.mp3",
-        "gemini": "voice/gemini/eaef20554b67.mp3"
+        "gemini": "voice/gemini/eaef20554b67.mp3",
+        "keynote": "voice/keynote/eaef20554b67.mp3"
       },
       "spokenBy": {
-        "ananya": "Behind every beautiful frame is a business problem. And usually, someone asking for another revision."
+        "ananya": "Behind every beautiful frame is a business problem. And usually, someone asking for another revision.",
+        "keynote": "Behind every beautiful frame is a business problem. And usually someone asking for another revision."
       }
     },
     {
@@ -145,10 +159,12 @@
       "takes": {
         "alice": "voice/alice/d1e52b90c90e.mp3",
         "ananya": "voice/ananya/d1e52b90c90e.mp3",
-        "gemini": "voice/gemini/d1e52b90c90e.mp3"
+        "gemini": "voice/gemini/d1e52b90c90e.mp3",
+        "keynote": "voice/keynote/d1e52b90c90e.mp3"
       },
       "spokenBy": {
-        "ananya": "Radio, films, virtual worlds, entrepreneurship, and A.I. Apparently, career progression is not a linear concept."
+        "ananya": "Radio, films, virtual worlds, entrepreneurship, and A.I. Apparently, career progression is not a linear concept.",
+        "keynote": "Radio, films, virtual worlds, entrepreneurship and A.I. Apparently, career progression is not a linear concept."
       }
     },
     {
@@ -158,10 +174,12 @@
       "takes": {
         "alice": "voice/alice/e20f3ac1b694.mp3",
         "ananya": "voice/ananya/e20f3ac1b694.mp3",
-        "gemini": "voice/gemini/e20f3ac1b694.mp3"
+        "gemini": "voice/gemini/e20f3ac1b694.mp3",
+        "keynote": "voice/keynote/e20f3ac1b694.mp3"
       },
       "spokenBy": {
-        "ananya": "Da Vinci never had to choose between art and engineering."
+        "ananya": "Da Vinci never had to choose between art and engineering.",
+        "keynote": "Da Vinci never had to choose between art and engineering."
       }
     },
     {
@@ -184,10 +202,12 @@
       "takes": {
         "alice": "voice/alice/d71da6329ade.mp3",
         "ananya": "voice/ananya/d71da6329ade.mp3",
-        "gemini": "voice/gemini/d71da6329ade.mp3"
+        "gemini": "voice/gemini/d71da6329ade.mp3",
+        "keynote": "voice/keynote/d71da6329ade.mp3"
       },
       "spokenBy": {
-        "ananya": "Some lovely people he met along the way. Each left him a little more curious about the world."
+        "ananya": "Some lovely people he met along the way. Each left him a little more curious about the world.",
+        "keynote": "Some lovely people he met along the way. Each left him a little more curious about the world."
       }
     },
     {
