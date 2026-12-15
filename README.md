@@ -59,7 +59,7 @@ sound menu (every page) forgets what the site remembers (the hello, the lines al
 voice, and opens the home page from the top. Captions always show.
 
 All four voices recorded so far are offered again while the voice is being chosen (`offer` in `voice/lines.json`).
-Only Ananya has every line; the others show the caption without sound for the lines they lack. To change the voice, or to offer a choice again, edit `offer` and run:
+Only Ananya has every line; the others show the caption without sound for the lines they lack. A look can have a voice of its own (`looks` in `voice/lines.json`): the Steve Jobs look speaks its own lines in a stock voice with a calm keynote delivery. It is an original voice, not a copy of his. To change the voice, or to offer a choice again, edit `offer` and run:
 
 ```bash
 python3 tools/build_voice.py

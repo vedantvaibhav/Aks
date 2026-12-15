@@ -70,7 +70,7 @@ window.CONTENT = {
       "Still clicking? He'd call that audience engagement."
     ],
     // A look can have lines of its own: another opener (a line break puts the rest on a second line) and its own
-    // quips for a click. The Jobs look turns into its next version on each click (cap, dark glasses, 1984, an apple,
+    // quips for a click. The Jobs look turns into its next version on each click (cap, dark glasses, white earphones, an apple,
     // a mortarboard). The jokes are Cue's, in its own voice: nods to things he said, not quotations.
     looks: {
       jobs: {

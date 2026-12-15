@@ -205,27 +205,24 @@ section { position: relative; }
 .hh-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 26px; }
 .hh-acts .link-arrow { font-size: 15px; color: var(--ink); border-bottom: 1px solid currentColor; }
 @media (max-width: 640px) { .hero-head { min-height: 0; padding: 88px 0 56px; gap: 56px; } }
-/* a small computer at the foot of the first screen, on the right, once the opening is over: a putty slab that leans back,
-   a dark bezel with a camera notch, a pale screen that writes hello and then shows photographs as plain square pixels,
-   and a shorter base under it. One svg drawing and a canvas over its glass (js: macShow, macDraw). */
+/* a small computer at the foot of the first screen, on the right, once the opening is over: a picture of a putty
+   all-in-one with the screen drawn over it. It writes hello, then shows his photographs (js: macShow). */
 .hero-head { position: relative; }
-.hh-mac { position: absolute; right: 2.5%; bottom: 56px; width: min(23vw, 290px); }
+.hh-mac { position: absolute; right: 2.5%; bottom: 52px; width: min(24vw, 310px); }
 html.intro-on .hh-mac { visibility: hidden; }
 .mac { position: relative; display: block; width: 100%; padding: 0; cursor: pointer; transition: translate .45s var(--ease); -webkit-tap-highlight-color: transparent;
-  filter: drop-shadow(0 9px 10px rgba(70, 60, 40, .2)) drop-shadow(0 1px 1.5px rgba(70, 60, 40, .18)); }
+  filter: drop-shadow(0 10px 11px rgba(70, 60, 40, .2)) drop-shadow(0 1px 1.5px rgba(70, 60, 40, .18)); }
 .mac:focus-visible { outline: 2px solid var(--ink); outline-offset: 8px; border-radius: 12px; }
 @media (hover: hover) { .mac:hover { translate: 0 -3px; } }
 .mac-art { display: block; width: 100%; height: auto; overflow: visible; }
-.mac canvas { position: absolute; left: 5.632%; top: 4.83%; width: 88.737%; height: 54.83%; opacity: 0; transition: opacity .3s var(--ease);
-  image-rendering: pixelated; clip-path: polygon(3.43% 0, 96.57% 0, 100% 100%, 0 100%); }
-.mac.pic canvas { opacity: 1; }
+.mac-photo { opacity: 0; transition: opacity .45s var(--ease); }
+.mac.pic .mac-photo.on { opacity: 1; }
 .mac-hello { transition: opacity .3s var(--ease); }
 .mac-hello path { fill: none; stroke-width: 11.5; stroke-linecap: round; stroke-linejoin: round; }
 .mac-pen { fill: none; stroke: #fff; stroke-width: 11.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.mac.pic .mac-hello { opacity: 0; }
 html.motion .mac.go .mac-pen { animation: mac-write 1.7s cubic-bezier(.45, 0, .25, 1) both; }
 @keyframes mac-write { 0% { stroke-dashoffset: 1; } 100% { stroke-dashoffset: 0; } }
-.mac-name text { font: 800 38px/1 var(--font-sans); letter-spacing: .01em; text-anchor: end; }
+.mac-name text { font: 800 40px/1 var(--font-sans); letter-spacing: .01em; text-anchor: end; }
 @media (max-width: 900px) { .hh-mac { display: none; } }
 @media (max-height: 620px) { .hh-mac { display: none; } }
 .hero { position: relative; }
