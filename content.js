@@ -69,6 +69,28 @@ window.CONTENT = {
       "He has strong opinions about fonts. Please don't ask.",
       "Still clicking? He'd call that audience engagement."
     ],
+    // A look can have lines of its own: another opener (a line break puts the rest on a second line) and its own
+    // quips for a click. The Jobs look turns into its next version on each click (cap, dark glasses, 1984, an apple,
+    // a mortarboard). The jokes are Cue's, in its own voice: nods to things he said, not quotations.
+    looks: {
+      jobs: {
+        lines: { hero: "Why Steve Jobs? Why is he a part of this?\nI seem to have become part of the cast." },
+        quips: [
+          "One more thing. Actually, that was it.",
+          "Stay hungry. Stay foolish. Stay on this page a little longer.",
+          "This portfolio has no headphone jack. Courage.",
+          "You're scrolling it wrong.",
+          "It just works. Mostly. He's still adjusting a pixel.",
+          "Think different. He did. Look at his degrees.",
+          "Insanely great? He'd settle for hired.",
+          "A thousand songs in your pocket. A thousand films in his Drive.",
+          "Real artists ship. This one also makes the slides.",
+          "I only own one outfit. It's the turtleneck.",
+          "Here's to the crazy ones. He has three degrees to prove it.",
+          "Design is how it works. I'm how it talks."
+        ]
+      }
+    },
     // click Cue and it turns round in 3D into the next outfit. Each one is a part of Akshaan's work. It says nothing new.
     outfits: [
       { id: "phones", look: "happy" }, { id: "shades", look: "smug" }, { id: "beret", look: "wink" }, { id: "headset", look: "surprised" },

@@ -87,6 +87,8 @@
       4: [[me('p-2011'), 'square', '50% 55%']],        // Florence: a renaissance
       5: [[me('p-6044'), 'wide', '50% 50%']]           // a room where people do their best work
     },
+    // The small computer on the first screen: his own photographs, tiny (128 x 96), shown in big pixels
+    mac: ['px-7009', 'px-2543', 'px-0903', 'px-3054', 'px-2011', 'px-1651', 'px-6690', 'px-3066'].map(function (k) { return V + 'photos/' + k + '.webp'; }),
     showreelVimeo: '1149425273',
     showreel: own('ai-prime-day'),
     // Ring icon art: a poster, or a glyph class (see .g-* in site.css)

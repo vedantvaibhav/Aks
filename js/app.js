@@ -674,6 +674,37 @@
       return '<figure data-b="' + k + '" style="--x:' + sl.x + ';--y:' + sl.y + ';--w:' + sl.w + ';--r:' + sl.r + 'deg;--d:0ms;aspect-ratio:' + (SHAPE[sh[1]] || '1 / 1') + '"><div class="print"><img src="' + sh[0] + '" alt="" decoding="async" loading="lazy"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></div></figure>';
     }).join('');
     var shotEls = $$('figure', shotsEl);
+    /* The small computer on the first screen. It writes "hello", then shows two of his photographs in big pixels (each
+       one resolves from a few blocks), then says hello again, and so on. A click moves it on at once. It only runs
+       while it is on screen; with reduced motion it waits for the click. */
+    var macEl = $('[data-hh-mac]'), MACP = M.mac || [];
+    if (macEl) {
+      macEl.innerHTML = '<button type="button" class="mac" aria-label="A small computer saying hello. Press it to change what is on its screen">' +
+        '<span class="mac-body"><span class="mac-screen"><span class="mac-glass"><span class="mac-hello"><b>hello</b></span><canvas width="48" height="36" aria-hidden="true"></canvas></span></span>' +
+        '<i class="mac-badge"></i><i class="mac-slot"></i></span><i class="mac-foot"></i></button>';
+      var mac = $('.mac', macEl), macCv = $('canvas', macEl), macCx = macCv.getContext('2d'), macHello = $('.mac-hello', macEl);
+      var macSeq = 0, macPic = 0, macT = 0, macPixT = 0, macSeen = true, macIm = {};
+      var macDraw = function (im) {                      // from a few big blocks to the finished (still blocky) picture
+        var steps = reduce ? [48] : [4, 6, 9, 14, 22, 34, 48], k = 0, off = d.createElement('canvas');
+        (function go() {
+          var w = steps[k], h = Math.max(1, Math.round(w * .75));
+          off.width = w; off.height = h; off.getContext('2d').drawImage(im, 0, 0, w, h);
+          macCx.imageSmoothingEnabled = false; macCx.clearRect(0, 0, 48, 36); macCx.drawImage(off, 0, 0, w, h, 0, 0, 48, 36);
+          if (++k < steps.length) macPixT = setTimeout(go, 90);
+        })();
+      };
+      var macShow = function () {
+        clearTimeout(macPixT);
+        if (macSeq++ % 3 === 0 || !MACP.length) { mac.classList.remove('pic'); macHello.classList.remove('go'); void macHello.offsetWidth; macHello.classList.add('go'); return; }
+        var src = MACP[macPic++ % MACP.length];
+        var ready = function (im) { mac.classList.add('pic'); macDraw(im); };
+        if (macIm[src]) ready(macIm[src]); else { var im = new Image(); im.onload = function () { macIm[src] = im; ready(im); }; im.src = src; }
+      };
+      var macTick = function () { clearTimeout(macT); if (!reduce) macT = setTimeout(function () { if (macSeen && !d.hidden) macShow(); macTick(); }, 3200); };
+      mac.addEventListener('click', function () { macShow(); Sound.tick(); macTick(); });
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { macSeen = es[0].isIntersecting; }, { threshold: .3 }).observe(macEl);
+      macShow(); macTick();
+    }
     var stepEl = $('[data-story-step]'), heroSeat = $('[data-hero-seat]'), beat = -1, beatDue = false, pinned = false, heroLive = false;
     // the opening paragraph is already read when the page arrives, so it takes only a short stretch of scroll
     var W = story.map(function (s, i) { return i ? 1 : .4; }), CUM = [0], TOTAL = 0;
