@@ -476,7 +476,7 @@ video.inl.on { opacity: 1; }
 .blogo[data-brand="mothercare"] { height: 17px; }
 .blogo[data-brand="l-or-al"], .blogo[data-brand="samsung"] { height: 16px; }
 .blogo[data-brand="shein"] { height: 15px; }
-.blogo[data-brand="porsche"] { height: 12px; }
+.blogo[data-brand="porsche"] { height: 42px; }
 .blogo[data-brand="rediffusion"], .blogo[data-brand="one-hand-clap"] { height: 23px; }
 .blogo[data-brand="one-hand-clap"] { border-radius: 3px; }
 .blogo[data-brand="rx-global"] { height: 31px; }
