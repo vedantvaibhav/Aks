@@ -276,24 +276,22 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .launched-grid > .seat { grid-column: 2; grid-row: 1; justify-self: end; }
 .launched-grid > .launched-copy { grid-column: 1; grid-row: 1; padding-bottom: 34px; }
 .launched-grid > .launched-stats { grid-column: 1; grid-row: 2; }
-.launched-grid > .grid-note { grid-column: 1 / -1; grid-row: 4; justify-self: center; margin: 72px 0 0; }   /* the note, on its own, in the middle */
-.launched-grid > .grid-note[hidden] { display: none; }
 @media (min-width: 901px) {
   .launched .show { display: contents; }
   .launched .show-stage { grid-column: 2; grid-row: 1; align-self: end; margin-top: 146px; }       /* room for Cue and its line above the picture */
   .launched .show-cap { grid-column: 2; grid-row: 2; }
   .launched .show-bar { grid-column: 2; grid-row: 3; align-self: start; }
 }
-.kicker-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 22px; }
-.kicker-logo { width: 24px; height: 26px; display: block; }
-.kicker-line .kicker { font-size: 17px; gap: 9px; }
-.kicker-line .pill { margin: 0; padding: 5px 12px; font-size: 11.5px; line-height: 1.3; }
-.launched-soft, .launched-more p { margin: 0 0 1.25em; font-size: 22px; line-height: 1.55; letter-spacing: -.02em; color: var(--ink); }   /* set like the introduction above */
-.launched-title { margin: 18px 0 22px; font-size: clamp(26px, 3vw, 38px); line-height: 1.14; font-weight: 400; letter-spacing: -.035em; text-wrap: balance; max-width: 14em; }
+.launched-role { margin: 0 0 12px; font: 12px/1.4 var(--font-mono); color: var(--muted); }
+.launched-title { display: flex; align-items: center; gap: .14em; margin: 0; font-size: clamp(60px, 8vw, 112px); line-height: .98; font-weight: 600; letter-spacing: -.085em; }
+.launched-title img { width: .46em; height: auto; flex: none; }
+.launched-subtitle { margin: 16px 0 0; max-width: 20ch; font-size: clamp(21px, 2.6vw, 34px); line-height: 1.15; letter-spacing: -.035em; text-wrap: balance; }
+.launched-note { margin: clamp(25px, 4vw, 42px) 0 0; max-width: 28ch; rotate: -2deg; transform-origin: left center; color: #303b63; font: 500 clamp(23px, 3vw, 31px)/1.08 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; }
+.launched-note h3 { margin: 0 0 3px; font: inherit; text-decoration: underline; text-decoration-color: #a6aece; text-underline-offset: .14em; }
+.launched-note p { margin: 0; text-wrap: pretty; }
 .launched-stats { list-style: none; margin: 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 28px; }
 .launched-stats b { display: block; font-weight: 400; font-size: 32px; line-height: 1.1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .launched-stats span { display: block; margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--muted); }
-.launched-copy .aside { margin: 22px 0 0; font-size: 13px; color: var(--faint); }
 .helix { position: sticky; top: 96px; height: min(calc(100svh - 180px), 640px); min-height: 420px; margin-right: calc(-1 * max(28px, (100vw - 1200px) / 2)); }   /* runs out to the edge of the screen */
 .helix-canvas { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--paper); color: var(--ink); outline: none; touch-action: pan-y; cursor: grab; }
 .helix-canvas:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
@@ -869,7 +867,6 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
   .helix-info h3 { font-size: 20px; }
   .helix-nav { right: 18px; bottom: 16px; }
   .helix-nav button { display: none; }
-  .launched-soft { font-size: 16px; }
   .dial-sec { height: 280vh; }
   .dial { top: max(20vh, 252px); width: 150vw; }                 /* clear of Cue's line above it */
   .dial-face .tick { transform-origin: 50% 75vw; }

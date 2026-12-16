@@ -980,7 +980,6 @@
     $$('[data-show-step]', showEl).forEach(function (b) { b.addEventListener('click', function () { hxShow(showAt + (+b.dataset.showStep)); landed(hxCount); showRestart(); }); });
     hxShow(0); showRestart();
 
-    $('[data-shop-paras]').innerHTML = C.carousel.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
     var shopStats = $('[data-shop-stats]'), okStats = (C.carousel.metrics || []).filter(function (m) { return m.approved; });
     if (shopStats) { shopStats.innerHTML = okStats.map(function (m) { return '<li><b>' + esc(m.value) + '</b><span>' + esc(m.label) + '</span></li>'; }).join(''); shopStats.hidden = !okStats.length; }
 

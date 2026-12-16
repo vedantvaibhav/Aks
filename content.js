@@ -144,25 +144,19 @@ window.CONTENT = {
 
   // 02 ShopOS: the ring holds the ShopOS work; the words below it are the wireframe's
   carousel: {
-    kicker: "ShopOS",
+    name: "ShopOS",
     items: [
       { id: "shopos", name: "ShopOS", status: "Now",
         blurb: "An AI-native creative and commerce company, backed by Binny Bansal's 3STATE Ventures.", meta: "", href: "",
         about: "The micro-drama launch film for Sloosh, ShopOS's own product." },      // what the film is, said under it in place of the name
     ],
-title: "Building a creative business inside an AI company.",
-    footSoft: "A $20M-funded AI-native creative and commerce startup, backed by Binny Bansal's 3STATE Ventures.",
-    // the mandate (designer brief v2.6): no money figures, no P&L claim, no growth percentage until one is approved
-    paragraphs: [
-      "At ShopOS, I'm building a creative business within a technology company. My work spans business development, enterprise client relationships, account management, filmmaking and AI-powered production systems. I bring together commercial thinking, creative ambition and technological possibilities, from the first client conversation through delivery and account growth."
-    ],
-    aside: "AI has made production faster. Getting everyone to agree on the brief remains a human problem.",   // (no longer shown: the flow below took its place)
-    footCta: "Explore selected engagements →",
-    pill: "Senior Creative Lead · Jul 2026 to present",
+    title: "Building a creative business inside an AI company.",
+    focus: "I bring in enterprise work and lead it from pitch to delivery.",
+    pill: "Senior Creative Lead",
     // figures under the copy. Each shows only once `approved` is true: Akshaan confirms scope, as-of date and permission.
     metrics: [
-      { value: "29", label: "Creative professionals across Bengaluru and Chennai", approved: true },
-      { value: "15,000", label: "Individual ads for a distributor network", approved: true },
+      { value: "29", label: "Creative team members", approved: true },
+      { value: "15,000", label: "Personalised distributor ads", approved: true },
       { value: "~67%", label: "Selected production budget reduction", approved: false },
       { value: "75%", label: "Shorter microdrama turnaround", approved: false }
     ]
