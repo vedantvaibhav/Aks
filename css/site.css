@@ -97,6 +97,9 @@ html.menu-open .buddy-layer { display: none; }
   will-change: transform;
 }
 .buddy canvas { display: block; position: absolute; left: 0; top: 0; }
+/* a look made of pictures (js/cue.js: picStep): the picture of the version, and over it the open mouth and the closed eyes */
+.buddy-pic { position: absolute; pointer-events: none; transform-origin: 50% 52%; will-change: transform; }
+.buddy-pic img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
 .buddy-face {
   position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none;
   transition: opacity .35s var(--ease);

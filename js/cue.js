@@ -1577,8 +1577,8 @@
     var shut = faceStep(now, dt, lx, ly) > .5;
     // a poke: one full turn in 3D; the old outfit sinks into the orb on the way round and the new one grows out
     if (spin) {
-      var sp = Math.min(1, (now - spin.t0) / (spin.swap ? SWAP_MS : SPIN_MS));
-      if (!spin.swap) { yaw += inOut(sp) * 2 * Math.PI; pitch += Math.sin(Math.PI * sp) * -.18; }
+      var sp = Math.min(1, (now - spin.t0) / (spin.ms || (spin.swap ? SWAP_MS : SPIN_MS)));
+      if (!spin.swap && !picSet) { yaw += inOut(sp) * 2 * Math.PI; pitch += Math.sin(Math.PI * sp) * -.18; }
       if (spin.keep) { if (sp >= .5 && !spin.done) { spin.done = true; spin.mid(); } }      // the same clothes, another version: nothing comes off
       else if (sp < .5) wearS = 1 - inOut(Math.min(1, sp / .46));
       else {
@@ -1606,6 +1606,7 @@
     hit.style.pointerEvents = shown > .5 ? 'auto' : 'none';
     if (fx.a * shown < .01) return;
     raysStep(now, dt);
+    if (picSet) { picStep(now, shut, yaw, pitch); return; }
     gl.uniform2f(uni.uRes, canvas.width, canvas.height);
     gl.uniform1f(uni.uTime, reduce ? 1.0 : flow);
     gl.uniform1f(uni.uR, st.r * dpr);
@@ -1629,6 +1630,37 @@
   /* ---------- Outfits: click Cue and it turns right round in 3D into the next one, then says a line about it ---------- */
   var SPIN_MS = 1250, SWAP_MS = 860, OUTFITS = (window.CONTENT && window.CONTENT.buddy.outfits) || [];
   var WEAR_ID = { none: 0, phones: 1, beret: 2, headset: 3, hardhat: 4, goggles: 5, gradcap: 6, shades: 7, einstein: 8, jobs: 9 };
+  /* A look made of pictures (its `pics` in LOOKSETS): one picture for each version, with the head in the same place in
+     every one, and two thin layers over it, a mouth open in speech and a pair of closed eyes. It sits where the drawn
+     head would: it leans a little towards the pointer, opens its mouth on each spoken word, blinks, and flips over on its
+     upright axis to change version. The drawn head (form 4) stays underneath as the look's fallback. */
+  var picSet = null, picEl = null, picImg = [], picNow = '', picLoaded = {};
+  function picSrc(n) { return ROOT + picSet.dir + n + '.webp'; }
+  function picApply() {
+    if (!picEl) return;
+    picEl.style.display = picSet ? '' : 'none';
+    if (typeof canvas !== 'undefined' && canvas) canvas.style.visibility = picSet ? 'hidden' : '';
+    picNow = '';
+    if (!picSet) return;
+    picImg[1].src = picSrc(picSet.talk); picImg[2].src = picSrc(picSet.blink);
+    picSet.v.forEach(function (n) { if (!picLoaded[n]) { picLoaded[n] = new Image(); picLoaded[n].src = picSrc(n); } });   // have every version ready
+  }
+  function picStep(now, shut, yaw, pitch) {
+    var size = st.r * picSet.size, flip = 0;
+    if (spin && spin.keep) {                                // a version change: turn edge-on, swap, turn back
+      var sp = Math.min(1, (now - spin.t0) / (spin.ms || SPIN_MS));
+      flip = sp < .5 ? 90 * inOut(sp * 2) : -90 * (1 - outSoft((sp - .5) * 2));
+    }
+    var name = picSet.v[skinVar] || picSet.v[0];
+    if (name !== picNow) { picNow = name; picImg[0].src = picSrc(name); }
+    picEl.style.width = picEl.style.height = size.toFixed(1) + 'px';
+    picEl.style.left = (cssSize / 2 - size / 2).toFixed(1) + 'px'; picEl.style.top = (cssSize / 2 - st.r * picSet.up).toFixed(1) + 'px';
+    picEl.style.transform = 'perspective(' + Math.round(size * 3) + 'px) rotateY(' + (yaw * 20 + flip).toFixed(2) + 'deg) rotateX(' + (-pitch * 14).toFixed(2) + 'deg)';
+    picEl.style.filter = fx.b > .05 ? 'blur(' + fx.b.toFixed(1) + 'px)' : '';
+    var open = !reduce && now - talkAt < 115 && !flip;      // the mouth opens on each word as it is spoken
+    picImg[1].style.opacity = open ? 1 : 0;
+    picImg[2].style.opacity = shut && !flip && picSet.noBlink.indexOf(name) < 0 ? 1 : 0;
+  }
   var lookVars = 0, wantWear = null, wearOnly = null, fixedWear = null;      // fixedWear: what a look wears for good (its hair, its glasses): nothing swaps it
   // A look that wears its things for good can still have versions (uVar). It turns right round and comes back as the
   // one asked for; everything stays on. Each outfit of the journey has a version that stands for it.
@@ -1638,8 +1670,8 @@
     if (spin) return;                                        // it is turning already: the newest one asked for wins (see frame)
     if (v === skinVar) { wantVar = null; return; }
     if (reduce) { skinVar = v; wantVar = null; return; }
-    spin = { t0: performance.now(), to: outfit, keep: true, then: function () {}, mid: function () { skinVar = wantVar == null ? v : wantVar; wantVar = null; if (loud) Sound.pop(); } };
-    if (loud) { hopAt = spin.t0; Sound.whoosh(SPIN_MS / 1000); }
+    spin = { t0: performance.now(), to: outfit, keep: true, ms: picSet ? 620 : 0, then: function () {}, mid: function () { skinVar = wantVar == null ? v : wantVar; wantVar = null; if (loud) Sound.pop(); } };
+    if (loud) { hopAt = spin.t0; Sound.whoosh((spin.ms || SPIN_MS) / 1000); }
   }
   function don(id) {
     if (fixedWear) { if (lookVars > 1 && VAR_OF[id] != null) turnTo(VAR_OF[id]); return; }
@@ -1689,7 +1721,7 @@
     { id: 'bot', label: 'Bot', form: 3, skin: 9, face: 'dot', ink: [.84, .93, 1], glow: 1, mouth: false },
     // two caricatures to test (?cue=einstein, ?cue=jobs): a clay head with what each is known by, worn for good
     { id: 'einstein', label: 'Einstein', form: 0, skin: 10, face: 'dot', ink: [.17, .1, .07], glow: 0, mouth: false, always: 'einstein' },
-    { id: 'jobs', label: 'Jobs', form: 4, skin: 10, face: 'dot', ink: [.15, .1, .08], glow: 0, mouth: false, always: 'jobs', vars: 6 }   // six versions, a click each
+    { id: 'jobs', label: 'Jobs', pics: { dir: 'assets/cue/jobs/', v: ['front', 'cap', 'shades', 'shades', 'apple', 'grad'], talk: 'talk', blink: 'blink', noBlink: ['shades'], size: 3.05, up: 1.42 }, form: 4, skin: 10, face: 'dot', ink: [.15, .1, .08], glow: 0, mouth: false, always: 'jobs', vars: 6 }   // six versions, a click each
   ], styleId = '';
   function style(id, keep) {
     var s = LOOKSETS.filter(function (x) { return x.id === id; })[0] || LOOKSETS[0];
@@ -1700,6 +1732,7 @@
     fixedWear = s.always || null; lookVars = s.vars || 0;
     if (fixedWear) { wearOk = false; outfit = fixedWear; wantWear = null; spin = null; wearS = 1; }
     wantVar = null;
+    picSet = s.pics || null; picApply();
     if (keep !== false) try { localStorage.setItem('cue-look', s.id); } catch (e) {}
     relabel();
     return s.id;
@@ -1721,6 +1754,9 @@
       rays.cv = document.createElement('canvas'); rays.ctx = rays.cv.getContext('2d');
       if (rays.ctx) { rays.cv.className = 'buddy-rays'; root.appendChild(rays.cv); rayInk(); }
       root.appendChild(canvas);
+      picEl = document.createElement('div'); picEl.className = 'buddy-pic'; root.appendChild(picEl);
+      for (var pi = 0; pi < 3; pi++) { picImg[pi] = document.createElement('img'); picImg[pi].alt = ''; picImg[pi].decoding = 'async'; picImg[pi].draggable = false; picEl.appendChild(picImg[pi]); }
+      picImg[1].style.opacity = picImg[2].style.opacity = 0; picApply();
       hit = document.createElement('div'); hit.className = 'buddy-hit'; root.appendChild(hit);
       hit.setAttribute('aria-label', 'Cue. Click for a new outfit and a line.'); hit.addEventListener('click', function () {
         // its own line comes first: a click while that is being said, or the tap that has just turned the voice on (the
