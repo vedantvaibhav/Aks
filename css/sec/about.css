@@ -328,3 +328,57 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
   .ab-people .ab-track .ab-tag { flex-basis: 80%; }
 }
 .ab-people .ab-brand-face.on-dark { background: #1d1c21; }
+
+/* ---------- the scrapbook as a page of prints: black and white, torn at the edges, held by coloured clips,
+   with notes and doodles in blue ink (after the reference the owner chose, 16 December 2026) ---------- */
+.ab-sheet { --ink: #1f2f8c; --scrawl: 'Covered By Your Grace', 'Caveat', 'Segoe Print', cursive; }
+.ab-ph { padding: 0 !important; background: none; box-shadow: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.16)) drop-shadow(0 calc(10 * var(--u)) calc(12 * var(--u)) rgba(0,0,0,.14)); }
+.ab-card { display: block; padding: calc(9 * var(--u)); background: #fbfaf7; clip-path: var(--torn); }
+.ab-pol .ab-card { padding-bottom: calc(26 * var(--u)); }
+.ab-img img { filter: grayscale(1) contrast(1.1) brightness(1.03); }
+.ab-p0 .ab-clip, .ab-p5 .ab-clip { --clip: #b3272d; }
+.ab-p2 .ab-clip { --clip: #d8a521; }
+.ab-clip { width: calc(30 * var(--u)); top: calc(-24 * var(--u)); }
+.ab-clip path { stroke: var(--clip, #b3272d); stroke-width: 3; }
+.ab-clip .hi { stroke: rgba(255,255,255,.5); }
+.ab-ink { position: absolute; margin: 0; z-index: 6; font-family: var(--scrawl); color: var(--ink); text-transform: uppercase; letter-spacing: .06em; line-height: 1.15; font-size: max(17px, calc(26 * var(--u))); pointer-events: none; }
+.ab-ink span { display: block; }
+.ab-ink s { text-decoration-thickness: 2px; text-decoration-color: var(--ink); }
+.ab-ink-under { display: block; width: 100%; height: calc(10 * var(--u)); margin-top: calc(2 * var(--u)); overflow: visible; }
+.ab-ink-under path, .ab-ink-svg path, .ab-ink-svg circle { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ab-ink-label { display: inline-block !important; border-bottom: 2px solid var(--ink); margin-bottom: calc(6 * var(--u)); }
+.ab-ink-svg { position: absolute; z-index: 6; overflow: visible; pointer-events: none; }
+.ab-n0 { left: calc(470 * var(--u)); top: calc(10 * var(--u)); rotate: -1.5deg; }
+.ab-n1 { left: calc(420 * var(--u)); top: calc(26 * var(--u)); width: calc(44 * var(--u)); rotate: -8deg; }
+.ab-n2 { left: calc(40 * var(--u)); top: calc(708 * var(--u)); rotate: -1deg; }
+.ab-n3 { left: calc(780 * var(--u)); top: calc(690 * var(--u)); width: calc(84 * var(--u)); rotate: 8deg; }
+.ab-n4 { left: calc(866 * var(--u)); top: calc(330 * var(--u)); width: calc(52 * var(--u)); }
+.ab-n5 { left: calc(30 * var(--u)); top: calc(380 * var(--u)); width: calc(26 * var(--u)); rotate: 12deg; }
+/* room for the notes: the prints sit a little lower on a taller page */
+.ab-sheet { --dh: 800; }
+.ab-p0 { --y: 148; } .ab-p1 { --y: 136; } .ab-p2 { --y: 156; }
+.ab-p3 { --y: 456; } .ab-p4 { --y: 470; } .ab-p5 { --y: 452; }
+html.motion .ab-sheet:not(.ab-in) .ab-ink, html.motion .ab-sheet:not(.ab-in) .ab-ink-svg { opacity: 0; }
+html.motion .ab-sheet.ab-in .ab-ink, html.motion .ab-sheet.ab-in .ab-ink-svg { transition: opacity .6s var(--ease) calc(var(--lead, 0ms) + 6 * var(--gap, 100ms)); }
+@media (max-width: 720px) {
+  .ab-sheet { --dh: 1110; }
+  .ab-p1 { --y: 110; } .ab-p0 { --y: 350; } .ab-p2 { --y: 372; } .ab-p4 { --y: 580; } .ab-p3 { --y: 804; } .ab-p5 { --y: 822; }
+  .ab-n0 { left: calc(40 * var(--u)); top: calc(4 * var(--u)); font-size: max(16px, calc(24 * var(--u))); }
+  .ab-n1 { left: calc(250 * var(--u)); top: calc(40 * var(--u)); width: calc(36 * var(--u)); rotate: 40deg; }
+  .ab-n2 { left: calc(24 * var(--u)); top: calc(1030 * var(--u)); font-size: max(15px, calc(22 * var(--u))); }
+  .ab-n3 { left: calc(280 * var(--u)); top: calc(1010 * var(--u)); width: calc(64 * var(--u)); }
+  .ab-n4 { left: calc(300 * var(--u)); top: calc(300 * var(--u)); width: calc(44 * var(--u)); }
+  .ab-n5 { left: calc(14 * var(--u)); top: calc(560 * var(--u)); width: calc(22 * var(--u)); }
+}
+
+/* the kind words: the row starts on the page's left edge and runs to the edge of the screen */
+.ab-people { max-width: none; }
+.ab-people .ab-tags.ab-track { margin: 0 calc(50% - 50vw) 0 -8px; padding: 8px calc(50vw - 50% + 8px) 22px 8px; scroll-padding-inline: 8px; }
+.ab-people .ab-clip-face { position: relative; }
+.ab-people .ab-clip-face .ab-off-camera { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ab-sound { position: absolute; left: 50%; bottom: 12px; translate: -50% 0; z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px 9px 12px; border-radius: 999px;
+  background: rgba(17,17,19,.72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font-size: 14px; font-weight: 500; }
+.ab-sound svg { width: 18px; height: 18px; }
+.ab-sound[hidden] { display: none; }
+@media (hover: hover) { .ab-sound:hover { background: rgba(17,17,19,.9); } }
+.ab-sound:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

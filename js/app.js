@@ -540,9 +540,11 @@
         // who this site is about: a card of its own at the foot of the screen, with his photograph, apart from Cue (who
         // is someone else), so the page says something before anything is chosen
         if (AK.name && !whoCard) {
+          // a black and white print inside pencil lines, his introduction written over its edge by hand
           whoCard = d.createElement('div'); whoCard.className = 'ask-who';
-          whoCard.innerHTML = (M && M.portrait ? '<img src="' + ROOT + M.portrait + '" alt="Akshaan Kumar">' : '') +
-            '<div><b>' + esc(AK.name) + '</b>' + (AK.line ? '<p>' + esc(AK.line) + '</p>' : '') +
+          whoCard.innerHTML = (M && M.portrait ? '<figure class="aw-photo"><img src="' + ROOT + M.portrait + '" alt="Akshaan Kumar">' +
+              '<svg class="aw-lines" viewBox="0 0 200 240" preserveAspectRatio="none" aria-hidden="true"><path d="M-14 11C40 9 120 12 214 8M9 -14C10 60 7 160 11 254M190 -12C191 80 188 170 192 252M-12 228C60 230 140 227 212 231"/></svg></figure>' : '') +
+            '<div class="aw-note"><b>' + esc(AK.name) + '<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5c50-3 110-3 196 0M10 10c60-2 120-2 180 1"/></svg></b>' + (AK.line ? '<p>' + esc(AK.line) + '</p>' : '') +
             ((AK.facts || []).length ? '<ul>' + AK.facts.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
           d.body.appendChild(whoCard);
           requestAnimationFrame(function () { requestAnimationFrame(function () { whoCard.classList.add('in'); }); });
@@ -1068,7 +1070,7 @@
     // the reel's films: media.js reel (keys of his own films), each with its title from the films page
     var FT = {}; ((C.films || {}).sections || []).forEach(function (s) { (s.items || []).forEach(function (it) { if (it.vid) FT[it.vid] = it.title + (it.tag ? ' · ' + it.tag : ''); }); });
     var featured = new Set(C.dial.items.map(function (item) { return item.vid; }));
-    ['ai-prime-day', 'sp-sloosh-micro-drama'].forEach(function (key) { featured.add(key); });
+    ['ai-prime-day', 'sp-sloosh-micro-drama', 'shopos-story'].forEach(function (key) { featured.add(key); });
     var reelKeys = new Set((M.reel || []).concat(Object.keys(M.lib || {})));
     var pool = Array.from(reelKeys).filter(function (key) { return !featured.has(key); }).map(function (key) {
       return Object.assign({ key: key, title: FT[key] || '' }, M.own(key));
@@ -1118,12 +1120,7 @@
       labs.forEach(function (l, j) { l.classList.toggle('on', j === i); l.style.opacity = Math.abs(j - i) > 3 ? '0' : ''; });
       var item = dItems[i];
       dialBadge.hidden = !item.badge;
-      lineEl.textContent = '';
-      if (item.heading) {
-        var heading = d.createElement('strong');
-        heading.textContent = item.heading;
-        lineEl.appendChild(heading);
-      }
+      lineEl.textContent = '';      // one line under the film: the brand is already on the dial above it
       var caption = d.createElement('span');
       caption.textContent = item.line;
       lineEl.appendChild(caption);
@@ -1243,12 +1240,24 @@
        logo, or its name in type, on a soft ground. */
     var CASE_TINTS = ['#eef0f4', '#f4efe7', '#ecf2ee', '#f5eeee', '#efeef6', '#f4f2e6'];
     $('[data-series]').innerHTML = C.cases.cards.map(function (c, i) {
-      var lg = /^BMW/.test(c.brand) ? M.logos.BMW : M.logos[c.brand], pic = (M.cases || {})[c.id];
+      var lg = /^BMW/.test(c.brand) ? M.logos.BMW : M.logos[c.brand], pic = (M.cases || {})[c.id], lp = (M.caseLoops || {})[c.id], V = ROOT + 'media/';
       return '<a class="scard" href="case-studies/' + c.id + '.html"><div class="scard-art" style="--tint:' + CASE_TINTS[i % CASE_TINTS.length] + '"><i>' + (i < 9 ? '0' : '') + (i + 1) + '</i>' +
-        (pic ? '<img class="scard-pic" src="' + pic + '" alt="" loading="lazy" decoding="async">' : lg ? '<img class="scard-logo" src="' + ROOT + lg + '" alt="">' : '<b>' + esc(c.brand.replace(/ India$/, '')) + '</b>') +
-        '</div><p class="scard-brand">' + esc(c.brand) + '</p>' +
-        '<h3>' + esc(c.title) + '</h3><p>' + esc(c.meta) + '</p><span class="go">' + esc(C.cases.cta) + '</span></a>';
+        (lp ? '<img class="scard-pic" src="' + V + 'posters/' + lp + '.webp" alt="" loading="lazy" decoding="async"><video class="scard-pic scard-vid" muted loop playsinline preload="none" data-src="' + V + 'previews/' + lp + '.mp4" aria-hidden="true"></video>'
+          : pic ? '<img class="scard-pic" src="' + pic + '" alt="" loading="lazy" decoding="async">' : lg ? '<img class="scard-logo" src="' + ROOT + lg + '" alt="">' : '<b>' + esc(c.brand.replace(/ India$/, '')) + '</b>') +
+        '</div><h3>' + esc(c.title) + '</h3><span class="go">' + esc(C.cases.cta) + '</span></a>';      // one line under each: the cover says whose it is
     }).join('');
+    // the covers that move: each loop plays while its card is on screen
+    var caseVids = $$('[data-series] .scard-vid');
+    if (!reduce && 'IntersectionObserver' in window) {
+      var caseIO = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          var v = e.target;
+          if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.addEventListener('playing', function () { v.classList.add('on'); }, { once: true }); safePlay(v); }
+          else v.pause();
+        });
+      }, { threshold: .2 });
+      caseVids.forEach(function (v) { caseIO.observe(v); });
+    }
 
     /* The sections that live in their own files (js/sec/<name>.js, css/sec/<name>.css): each registers a function on
        window.AKS.sections and is handed its slot in the page and the helpers below. */

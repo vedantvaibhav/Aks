@@ -51,7 +51,8 @@
     'sp-nothing-teaser': [10.0, 1280, 720], 'sp-rani-jeans': [14.0, 720, 1280], 'sp-shasta-jeans': [14.4, 720, 1280],
     'sp-shein-1': [20.0, 720, 1280], 'sp-sloosh-micro-drama': [136.9, 1280, 720], 'sp-stacie-jeans': [12.4, 720, 1280],
     'sp-thanksgiving': [23.9, 720, 1280], 'sp-van-heusen-diwali': [100.9, 720, 1280], 'sp-video-1': [21.9, 720, 1280],
-    'sp-video-1b': [17.2, 720, 1280], 'teachmint-x': [96.8, 1280, 720], 'teachmint-x2': [41.2, 1280, 720]
+    'sp-video-1b': [17.2, 720, 1280], 'teachmint-x': [96.8, 1280, 720], 'teachmint-x2': [41.2, 1280, 720],
+    'shopos-story': [29, 1280, 720]
   };
   var PICS = {
     'bmw-bts': [1800, 980], 'bmw-i3': [1200, 1500], 'bmw-white-blue': [1800, 1012], 'bmw-x3x5x7': [1800, 1350], 'bmw-x5x7-zoe': [1800, 1012],
@@ -59,7 +60,7 @@
     'pe-wa-img-4': [1188, 1325], 'kookaburra-activation': [1600, 898], 'glucon-campaign': [1120, 640], 'amazon-brandos-workflow': [1200, 680]
   };
   function mmss(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
-  var posterTimes = { 'ai-jutti': 42.28, 'ai-rhea': 14.47, 'glucon-dance': 4.65, 'teachmint-x': 22.34, 'gail-fire': 16.81 };
+  var posterTimes = { 'shopos-story': 0, 'ai-jutti': 42.28, 'ai-rhea': 14.47, 'glucon-dance': 4.65, 'teachmint-x': 22.34, 'gail-fire': 16.81 };
   function own(k) {
     var e = LIB[k];
     if (!e) return null;
@@ -150,7 +151,7 @@
     // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
     work: {
       // `pic`: a still in place of a film. First the ShopOS mark, then its studios (pictures from the ShopOS site), the Sloosh film last
-      'shopos': { pic: 'assets/shopos/mark-3d.webp', mark: true },
+      'shopos': { clip: Object.assign(own('shopos-story'), { silent: true }), mark: true },
       'herdunherd': { pic: 'assets/shopos/card-herdunherd.webp' },
       'content-factory': { pic: 'assets/shopos/card-content-factory.webp' },
       'crafeed': { pic: 'assets/shopos/card-crafeed.webp' },
@@ -173,6 +174,8 @@
     cases: { 'fizzy-goblet': own('ai-jutti').poster, 'glucon-d': pic('glucon-campaign').sm, 'kookaburra': pic('kookaburra-activation').sm, 'van-heusen': own('ai-vh').poster,
       'bmw-official-renders': pic('bmw-x5x7-zoe').sm, 'teachmint': own('teachmint-x').poster,
       'metabloqs': own('meta-kempinski').poster, 'gail-fire-simulation': own('gail-fire').poster },
+    // Cases on the home page: a short silent loop over the cover (previews/<key>.mp4, posters/<key>.webp)
+    caseLoops: { 'van-heusen': 'case-van-heusen', 'glucon-d': 'case-glucon-d', 'fizzy-goblet': 'case-fizzy-goblet', 'gail-fire-simulation': 'case-gail-fire-simulation', 'bmw-official-renders': 'bmw-render-dial' },
     // Education: the art on each record sleeve (made for this site). A place with no entry gets a drawn sleeve.
     sleeves: { 'Prayag Sangeet Samiti': 'assets/edu/music.webp', 'Thapar Institute': 'assets/edu/engineering.webp', 'IIM Ahmedabad': 'assets/edu/iima.webp' },
     // About, How I work: one of his own photographs per principle, in content.js order (none used elsewhere on the page)

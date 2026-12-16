@@ -15,6 +15,13 @@
     { kind: 'pol', hold: 'clip', r: -2.6, pos: '50% 55%' },
     { kind: 'print', hold: 'tape', r: 2, pos: '50% 40%', side: 1 }
   ];
+  // the torn edge of each print: a few rough points along every side, different for each
+  var TORN = [
+    'polygon(0 2%,9% 0,22% 1.5%,37% 0,52% 1%,68% 0,83% 1.6%,100% 0,99% 18%,100% 39%,98.6% 61%,100% 82%,99% 100%,81% 98.6%,63% 100%,44% 98.8%,26% 100%,9% 98.5%,0 100%,1.2% 79%,0 57%,1.4% 34%,0 15%)',
+    'polygon(1% 0,18% 1.4%,34% 0,49% 1.8%,66% .4%,84% 1.6%,100% 0,98.8% 21%,100% 43%,98.4% 64%,100% 86%,98% 100%,80% 98.4%,61% 100%,42% 98.2%,24% 100%,6% 98.8%,0 99%,1.4% 77%,0 55%,1.6% 31%,0 11%)',
+    'polygon(0 0,15% 1.8%,31% .4%,47% 1.6%,64% 0,79% 1.4%,98% 0,100% 16%,98.6% 36%,100% 58%,98.8% 79%,100% 98%,84% 100%,66% 98.6%,47% 100%,30% 98.4%,12% 100%,0 98%,1.6% 74%,0 52%,1.2% 29%,0 9%)'
+  ];
+  var SCRIBBLE_LINE = '<svg class="ab-ink-under" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6c40-3 90-4 194-1M8 11c50-3 110-3 186 0"/></svg>';
   var CLIP_D ='M8 17v29a5 5 0 0 0 10 0V13a8.5 8.5 0 0 0-17 0v35a12 12 0 0 0 24 0V20';
   var CLIP = '<svg class="ab-clip" viewBox="-2 -2 30 68" aria-hidden="true"><path d="' + CLIP_D + '"/><path class="hi" d="' + CLIP_D + '"/></svg>';
   // a pen circle: a little more than one turn, never quite round (the same hand as the marks on the first screen)
@@ -42,8 +49,17 @@
       var s = SLOTS[i];
       var hold = s.hold === 'clip' ? CLIP : s.hold === 'pin' ? '<i class="pin ab-pin"></i>' : '<i class="ab-tape"></i>';
       h += '<figure class="ab-ph ab-it ab-p' + i + ' ab-' + s.kind + '" style="--r:' + s.r + 'deg;--i:' + i + '">' + hold +
-        '<span class="ab-img"><img src="' + esc(t[0]) + '" alt="' + esc(t[1]) + '" loading="lazy" decoding="async" draggable="false" style="object-position:' + esc(t[2] || s.pos) + '"></span></figure>';
+        '<span class="ab-card" style="--torn:' + TORN[i % TORN.length] + '"><span class="ab-img"><img src="' + esc(t[0]) + '" alt="' + esc(t[1]) + '" loading="lazy" decoding="async" draggable="false" style="object-position:' + esc(t[2] || s.pos) + '"></span></span></figure>';
     });
+    // blue ink round the photographs: who, where, and a few doodles
+    var INK = A.ink || {};
+    if (INK.name) h += '<p class="ab-ink ab-n0" aria-hidden="true"><span>' + esc(INK.name) + '</span>' + SCRIBBLE_LINE + '</p>' +
+      '<svg class="ab-ink-svg ab-n1" viewBox="0 0 60 70" aria-hidden="true"><path d="M48 4C30 10 16 26 18 62"/><path d="M8 50l10 13 9-14"/></svg>';
+    if (INK.place) h += '<p class="ab-ink ab-n2"><span class="ab-ink-label">' + esc(INK.placeLabel || '') + '</span>' +
+      '<span>' + (INK.placeStruck ? '<s>' + esc(INK.placeStruck) + '</s> ' : '') + esc(INK.place) + '</span></p>';
+    h += '<svg class="ab-ink-svg ab-n3" viewBox="0 0 90 90" aria-hidden="true"><path d="M44 8c-2 14-10 30-22 44M44 8c6 16 16 28 26 38M44 8c8-4 16-3 22 2-6 4-14 4-22-2z"/><circle cx="20" cy="62" r="10"/><circle cx="70" cy="56" r="10"/></svg>' +
+      '<svg class="ab-ink-svg ab-n4" viewBox="0 0 70 60" aria-hidden="true"><path d="' + ring(3) + '" transform="translate(4 -2) scale(.9)"/><path d="' + ring(8) + '" transform="translate(10 4) scale(.7)"/></svg>' +
+      '<svg class="ab-ink-svg ab-n5" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v32M6 12l28 16M34 12L6 28"/></svg>';
     h += '</div>';
 
     // How I work: four short cards, a photograph of his own over each (content.js about.how, media.js principles)
@@ -66,11 +82,10 @@
         var portrait = faces[person.name], media;
         if (person.video) {
           var still = esc(R + 'media/posters/people-off-camera-smile.webp');
-          media = '<div class="ab-face ab-clip-face"><button class="ab-video-preview" type="button" data-mentor-play aria-label="Play full clip with ' + esc(person.name) + '">' +
-            '<img src="' + still + '" alt="" loading="lazy"><img class="ab-hover-still" src="' + esc(R + 'media/posters/people-off-camera.webp') + '" alt="" loading="lazy">' +
-            '<span class="ab-play-label" aria-hidden="true">▶ Play full clip</span></button>' +
-            '<video class="ab-off-camera" src="' + esc(R + 'media/films/people-off-camera.mp4') + '" poster="' + still +
-            '" controls playsinline preload="none" tabindex="0" aria-label="' + esc(person.name) + ' and Akshaan off camera" hidden></video></div>';
+          // the clip plays by itself, without sound, while the card is on screen; one tap turns the sound on
+          media = '<div class="ab-face ab-clip-face"><video class="ab-off-camera" src="' + esc(R + 'media/films/people-off-camera.mp4') + '" poster="' + still +
+            '" muted loop playsinline preload="metadata" tabindex="-1" aria-label="' + esc(person.name) + ' and Akshaan off camera"></video>' +
+            '<button class="ab-sound" type="button" data-mentor-play aria-label="Turn the sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Sound on</span></button></div>';
         } else if (portrait) media = '<span class="ab-face"><img src="' + esc(portrait) + '" alt="' + esc(person.photoAlt || person.name) + '" loading="lazy" decoding="async"></span>';
         else media = '<span class="ab-face ab-brand-face' + (person.logoDark ? ' on-dark' : '') + '"><img src="' + esc(R + person.logo) + '" alt="' + esc(person.logoAlt || '') + '" loading="lazy" decoding="async"></span>';
         var logo = person.logo && (portrait || person.video) ? '<img class="ab-affiliation" src="' + esc(R + person.logo) + '" alt="' + esc(person.logoAlt) + '" loading="lazy">' : '';
@@ -105,14 +120,18 @@
     dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
     dialog.addEventListener('close', function () { if (opener) opener.focus({ preventScroll: true }); });
 
-    var play = root.querySelector('[data-mentor-play]');
-    if (play) play.addEventListener('click', function () {
-      var video = play.parentNode.querySelector('video');
-      video.hidden = false;
-      play.hidden = true;
-      video.focus({ preventScroll: true });
-      video.play().catch(function () { /* Native controls remain available if playback is blocked. */ });
-    });
+    var play = root.querySelector('[data-mentor-play]'), clipV = play && play.parentNode.querySelector('video');
+    function clipGo() { var pr = clipV.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    if (play) {
+      play.addEventListener('click', function () {
+        clipV.muted = false; clipV.loop = false; clipV.currentTime = 0; clipV.controls = true; clipV.tabIndex = 0;
+        play.hidden = true; clipGo(); clipV.focus({ preventScroll: true });
+      });
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) clipGo(); else { clipV.pause(); if (!clipV.muted) { clipV.muted = true; } }
+      }, { threshold: .4 }).observe(clipV);
+      else clipGo();
+    }
 
     // the arrows move the row by one card; each greys out at its end
     var track = root.querySelector('.ab-track'), tmBtns = root.querySelectorAll('[data-tm]');
@@ -129,7 +148,7 @@
     });
 
     /* The photographs drop onto the sheet one after another when it is scrolled to; one soft landing for the lot. */
-    var GAP = 650, LEAD = 220;                          // one photograph at a time, each given a moment of its own
+    var GAP = 260, LEAD = 60;                          // one photograph at a time, each given a moment of its own
     var pics = [].slice.call(sheet.querySelectorAll('.ab-img img'));
     pics.forEach(function (im) { var on = function () { im.classList.add('ab-ld'); }; if (im.complete && im.naturalWidth) on(); else im.addEventListener('load', on); });
     function eager() { pics.forEach(function (im) { im.loading = 'eager'; }); }
@@ -149,9 +168,9 @@
           // the prints drop once their pictures are ready (or after half a second, whichever is first)
           var ready = window.Promise ? Promise.all(pics.map(function (im) { return im.decode ? im.decode().catch(function () {}) : null; })) : null, went = false;
           var go = function () { if (!went) { went = true; drop(); } };
-          if (ready) ready.then(go); setTimeout(go, 500);
+          if (ready) ready.then(go); setTimeout(go, 250);
         }
-      }, { threshold: innerHeight < sheet.offsetHeight * 1.6 ? .16 : .34 });
+      }, { threshold: .06 });
       io.observe(sheet);
     }
     api.reveal('.ab-ptitle, .ab-tag');
