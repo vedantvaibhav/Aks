@@ -112,7 +112,7 @@
     },
     // Career images, most recent job first (placeholders from the current site, confirm with Akshaan)
     // People who shaped his thinking: a picture for each, by name as written in content.js. Empty until they are given.
-    people: {},
+    people: { 'Nitin Saluja': V + 'photos/nitin-saluja.webp' },
     // ShopOS and Creatiwe use his photographs, and Metabloqs uses a frame from its virtual Paris.
     // Radio Mirchi uses the chrome figure.
     chapters: [me('p-6529'), me('p-2949'), own('meta-metabloqs-2').poster, photos.vr, 'assets/fork-fiction-department.svg', photos.chrome],
