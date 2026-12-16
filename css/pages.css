@@ -210,3 +210,6 @@ a.cs-card h3 { font-size: 17px; line-height: 1.3; letter-spacing: -.01em; margin
 .hybrid-panels figure { margin: 0; }
 .hybrid-panels img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 9px; }
 .hybrid-panels figcaption { margin-top: 7px; font-size: 13px; color: var(--muted); }
+
+.cs-team { max-width: 720px; margin: 44px 0; }
+.cs-team figcaption { margin-top: 12px; max-width: 62ch; font-size: 14px; line-height: 1.5; color: var(--muted); }

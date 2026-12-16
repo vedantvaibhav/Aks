@@ -167,14 +167,17 @@
 
       var sheet = '<span class="ed-sheet"><span class="ed-gist"><span>' + esc(d.gave).replace(/ (&amp;) /g, ' $1 ') + '</span><svg viewBox="0 0 200 14" preserveAspectRatio="none" fill="none" aria-hidden="true"><path class="ed-pen" pathLength="1" d="M3 9c30-5 62-6 96-4 34 2 66 1 98-3"/></svg></span>' +
         '<span class="ed-fine"><span>' + esc(d.course) + '</span><span>' + esc(d.place + ', ' + d.years) + '</span></span></span>';
-      if (d.book) {
-        sheet = '<span class="ed-sheet ed-journal"><span class="ed-gist">' + esc(d.book.title) + '</span>' +
-          '<span class="ed-journal-photos">' + d.book.photos.map(function (photo) {
-            return '<img src="' + esc(api.ROOT + 'assets/edu/iima/' + photo[0]) + '" alt="' + esc(photo[1]) + '" decoding="async">';
-          }).join('') + '</span><span class="ed-journal-text">' + esc(d.book.journal) + '</span>' +
-          '<span class="ed-fine">' + esc(d.place + ', ' + d.years) + '</span></span>';
-      }
+      var pages = d.book && d.book.pages.map(function (photos) {
+        return '<span class="ed-sheet ed-photo-page">' + photos.map(function (photo) {
+          return '<img src="' + esc(api.ROOT + photo[0]) + '" alt="' + esc(photo[1]) + '" decoding="async">';
+        }).join('') + '</span>';
+      });
+      var step = narrow ? 1 : 2, spread = 0;
       var signed = '<span class="ed-end ed-end-v"><span class="ed-sign">' + esc((who ? who + ', ' : '') + d.years) + '</span></span>';
+      if (pages) {
+        sheet = pages[step - 1];
+        signed = narrow ? '<span class="ed-end"></span>' : pages[0];
+      }
       var bx = left + W * 1.028 + 16, by = topY - 4;                                     // the way out: beside the top of the page, or above it where there is no room
       if (narrow || bx + 40 > vw - 12) { bx = left + W * 1.028 - 40; by = topY - 54; }
 
@@ -195,6 +198,30 @@
         '</div>' +
         '<button type="button" class="ed-x" aria-label="Close the book" style="left:' + Math.round(bx) + 'px;top:' + Math.round(Math.max(10, by)) + 'px"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l8 8M11.5 3.5l-8 8"/></svg></button>';
 
+      if (pages) {
+        veil.insertAdjacentHTML('beforeend', '<nav class="ed-turn" aria-label="Photo pages">' +
+          '<button type="button" data-ed-turn="-1" aria-label="Previous page" disabled>‹</button>' +
+          '<button type="button" data-ed-turn="1" aria-label="Next page">›</button></nav>');
+        var prev = veil.querySelector('[data-ed-turn="-1"]'), next = veil.querySelector('[data-ed-turn="1"]');
+        function turn(direction) {
+          if (!veil.classList.contains('is-rest')) return;
+          var to = spread + direction * step;
+          if (to < 0 || to >= pages.length) return;
+          spread = to;
+          veil.querySelector('.ed-page').innerHTML = pages[spread + step - 1];
+          if (!narrow) veil.querySelector('.ed-verso').innerHTML = pages[spread];
+          prev.disabled = spread === 0;
+          next.disabled = spread + step >= pages.length;
+          if (document.activeElement === prev && prev.disabled) next.focus();
+          else if (document.activeElement === next && next.disabled) prev.focus();
+        }
+        prev.addEventListener('click', function () { turn(-1); });
+        next.addEventListener('click', function () { turn(1); });
+        veil.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); turn(e.key === 'ArrowLeft' ? -1 : 1); }
+        });
+      }
+
       var tw = function (v) { return { v: v, a: v, b: v, t0: 0, d: 0, q: 1, e: EASE }; }, at = api.reduce ? 1 : 0;
       live = {
         k: k, veil: veil, closing: false, landed: false, at: performance.now(), y0: scrollY, wheel: 0, wheelAt: 0, tx: 0, ty: 0,
@@ -212,7 +239,7 @@
       veil.addEventListener('click', function (e) {
         if (!live || live.closing) return;
         if (e.target.closest('.ed-x')) close();
-        else if (!e.target.closest('.ed-tome') && performance.now() - live.at > 350) close();   // the second half of a double click is not a goodbye
+        else if (!e.target.closest('.ed-tome, .ed-turn') && performance.now() - live.at > 350) close();   // the second half of a double click is not a goodbye
       });
       veil.addEventListener('touchstart', function (e) { if (live && e.touches[0]) { live.tx = e.touches[0].clientX; live.ty = e.touches[0].clientY; } }, { passive: true });
       veil.addEventListener('touchmove', function (e) {
@@ -285,7 +312,13 @@
     function onKey(e) {
       if (!live) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
-      else if (e.key === 'Tab') { e.preventDefault(); live.x.focus({ preventScroll: true }); }   // one thing to reach in here
+      else if (e.key === 'Tab') {
+        var buttons = Array.from(live.veil.querySelectorAll('button:not(:disabled)')).filter(function (button) {
+          return button === live.x || live.veil.classList.contains('is-rest');
+        });
+        var next = buttons.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1);
+        e.preventDefault(); buttons[(next + buttons.length) % buttons.length].focus({ preventScroll: true });
+      }
     }
     function onFocus(e) { if (live && !live.closing && !live.veil.contains(e.target)) live.x.focus({ preventScroll: true }); }
 

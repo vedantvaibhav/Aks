@@ -223,3 +223,5 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
   .ab-dialog[open] { grid-template-columns: 1fr; gap: 14px; }
   .ab-dialog img { max-width: 155px; }
 }
+
+.ab-off-camera { display: block; width: min(100%, 520px); margin: clamp(30px, 6vw, 70px) auto 0; border-radius: 8px; background: #13111c; }

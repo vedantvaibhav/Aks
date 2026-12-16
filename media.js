@@ -89,14 +89,14 @@
     // Each photo appears once on the page: the journey, the career years and About each have their own.
     shots: {
       0: [[me('p-3054'), 'tall', '50% 40%']],          // a theatre: stories
-      1: [[me('p-iap8674'), 'wide', '50% 45%']],       // IIM Ahmedabad
-      2: [[me('p-1595'), 'wide', '50% 35%']],          // a summit stage: entrepreneurship
+      1: [[me('iima-arrival'), 'tall', '61% 64%']],       // IIM Ahmedabad
+      2: [[me('techsparks-conversation'), 'tall', '50% 43%']],          // a summit stage: entrepreneurship
       3: [[me('p-5187'), 'tall', '50% 45%']],          // the team he built
       4: [[me('p-2011'), 'square', '50% 55%']],        // Florence: a renaissance
       5: [[me('p-2148'), 'tall', '50% 40%']]           // a room where people do their best work
     },
     // The small computer on the first screen: his own photographs (720 x 476), shown on its screen as they are
-    mac: ['mc-7009', 'mc-2543', 'mc-0903', 'mc-3054', 'mc-2011', 'mc-1651', 'mc-6690', 'mc-3066'].map(function (k) { return V + 'photos/' + k + '.webp'; }),
+    mac: ['iima-arrival-sm', 'mc-7009', 'mc-2543', 'mc-0903', 'mc-3054', 'mc-2011', 'mc-1651', 'mc-6690', 'mc-3066'].map(function (k) { return V + 'photos/' + k + '.webp'; }),
     showreelVimeo: '1149425273',
     showreel: own('ai-prime-day'),
     // Ring icon art: a poster, or a glyph class (see .g-* in site.css)
@@ -138,10 +138,13 @@
     sleeves: { 'Prayag Sangeet Samiti': 'assets/edu/music.webp', 'Thapar Institute': 'assets/edu/engineering.webp', 'IIM Ahmedabad': 'assets/edu/iima.webp' },
     // About, How I work: one of his own photographs per principle, in content.js order (none used elsewhere on the page)
     principles: [[me('p-6044'), '50% 50%'], [me('p-2806'), '50% 55%'], [me('p-6690'), '50% 45%'], [me('p-e973f42d'), '50% 35%']],
-    // About: the photographs pinned up. [photo, caption, which part to keep]
-life: [
-      [photos.camera, 'Film sets'], [photos.aurora, 'Chasing the aurora', '60% 60%'], [me('p-3132'), 'The team', '50% 55%'],
-      [me('p-1651'), 'Mountains, often', '50% 60%'], [photos.museum, 'Museums, always', '70% 60%']
+    // The photo-only scrapbook. Each entry has alternative text and a focal point.
+    life: [
+      [me('ranbir'), 'Akshaan with Ranbir Kapoor', '55% 48%'],
+      [me('northern-lights'), 'Akshaan looking up at the northern lights', '58% 50%'],
+      [me('entrepreneur-summit'), 'Akshaan with attendees at the Entrepreneur summit', '50% 35%'],
+      [me('studio-group'), 'A behind-the-scenes group photo', '55% 45%'],
+      [me('venice'), 'Akshaan beside a canal in Venice', '65% 42%']
     ]
   };
 })();

@@ -13,14 +13,8 @@
     { kind: 'print', hold: 'pin', r: -2, pos: '86% 50%', side: 1 },
     { kind: 'pol', hold: 'tape', r: 2.6, pos: '70% 60%' }
   ];
-  var STUCK = { 0: 'camera', 2: 'heart' };               // stickers stuck on a photograph's corner (they move with it)
   var CLIP_D ='M8 17v29a5 5 0 0 0 10 0V13a8.5 8.5 0 0 0-17 0v35a12 12 0 0 0 24 0V20';
   var CLIP = '<svg class="ab-clip" viewBox="-2 -2 30 68" aria-hidden="true"><path d="' + CLIP_D + '"/><path class="hi" d="' + CLIP_D + '"/></svg>';
-  var ARROWS = [
-    '<svg class="ab-arrow" viewBox="0 0 64 46" aria-hidden="true"><path pathLength="1" d="M60 36C42 43 15 36 9 7"/><path pathLength="1" d="M3 17 9 6l9 8"/></svg>',
-    '<svg class="ab-arrow" viewBox="0 0 64 46" aria-hidden="true"><path pathLength="1" d="M4 38C24 44 48 34 54 8"/><path pathLength="1" d="M45 15 55 6l5 12"/></svg>'
-  ];
-
   // a pen circle: a little more than one turn, never quite round (the same hand as the marks on the first screen)
   function rnd(n) { var x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }
   function ring(seed) {
@@ -41,25 +35,13 @@
     var C = api.C, M = api.M, esc = api.esc, A = C.about || {}, R = api.ROOT || '';
     var life = ((M && M.life) || []).filter(function (t) { return t && t[0]; }).slice(0, SLOTS.length);
 
-    // the sticky note: a line of his own from the introduction (content.js, hero.story), nothing new
-    var note = '';
-    ((C.hero && C.hero.story) || []).forEach(function (s) {
-      var t = String(s.text || '').replace(/[*~]/g, ''), k = t.indexOf('I take the work seriously');
-      if (k >= 0) note = t.slice(k);
-    });
-
     var h = '<div class="ab-sheet"><div class="ab-paper"></div>';
-    var sides = 0;
     life.forEach(function (t, i) {
       var s = SLOTS[i];
-      var hold = s.hold === 'clip' ? CLIP : s.hold === 'pin' ? '<i class="pin ab-pin"></i>' : s.hold === 'tapes' ? '<i class="ab-tape a"></i><i class="ab-tape b"></i>' : '<i class="ab-tape"></i>';
+      var hold = s.hold === 'clip' ? CLIP : s.hold === 'pin' ? '<i class="pin ab-pin"></i>' : '<i class="ab-tape"></i>';
       h += '<figure class="ab-ph ab-it ab-p' + i + ' ab-' + s.kind + '" style="--r:' + s.r + 'deg;--i:' + i + '">' + hold +
-        '<span class="ab-img"><img src="' + esc(t[0]) + '" alt="' + (s.side ? esc(t[1]) : '') + '" loading="lazy" decoding="async" draggable="false" style="object-position:' + esc(t[2] || s.pos) + '"></span>' +
-        (s.side ? '' : '<figcaption>' + esc(t[1]) + '</figcaption>') +
-        (STUCK[i] ? '<img class="ab-stk ab-s' + i + '" src="' + R + 'assets/stickers/' + STUCK[i] + '.webp" alt="" draggable="false">' : '') + '</figure>';
-      if (s.side) h += '<p class="ab-cap ab-it ab-c' + i + '" style="--i:' + i + '" aria-hidden="true"><span>' + esc(t[1]) + '</span>' + ARROWS[sides++ % 2] + '</p>';
+        '<span class="ab-img"><img src="' + esc(t[0]) + '" alt="' + esc(t[1]) + '" loading="lazy" decoding="async" draggable="false" style="object-position:' + esc(t[2] || s.pos) + '"></span></figure>';
     });
-    h += '<p class="ab-sticky ab-it" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 4c-9 0-16 7-15.5 16.5C5 30 12 36 21 35.5 30 35 36 28 35.5 19 35 11 29 4 19 4.500"/><path d="M14 16v3M26 15v3M12 24c4 6 13 6 17-.5"/></svg></p>';
     h += '</div>';
 
     // How I work: four short cards, a photograph of his own over each (content.js about.how, media.js principles)
@@ -85,6 +67,7 @@
           (person.testimonial ? 'Read testimonial' : person.note ? 'Read my note' : 'View portrait') + ' ↗</button></li>';
       }).join('') + '</ul>' +
       (others.length ? '<ul class="ab-others">' + others.map(function (person) { return '<li>' + esc(person.name) + '</li>'; }).join('') + '</ul>' : '') +
+      '<video class="ab-off-camera" src="' + esc(R + 'media/films/people-off-camera.mp4') + '" poster="' + esc(R + 'media/posters/people-off-camera.webp') + '" controls playsinline preload="none" aria-label="An off-camera moment with Akshaan"></video>' +
       '<dialog class="ab-dialog" aria-labelledby="ab-dialog-name"><form method="dialog"><button type="submit" aria-label="Close">×</button></form>' +
       '<img alt=""><div><h3 id="ab-dialog-name"></h3><p class="ab-dialog-role"></p><p class="ab-dialog-label"></p><p class="ab-dialog-note"></p></div></dialog></div>';
     root.innerHTML = h;

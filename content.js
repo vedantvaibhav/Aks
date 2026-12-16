@@ -254,14 +254,12 @@ window.CONTENT = {
       { place: "IIM Ahmedabad", detail: "Management in Creative Businesses · Strategy & scale", years: "2026", logo: "assets/edu/iima-logo.svg",
         full: "Indian Institute of Management Ahmedabad", credential: "Management in Creative Businesses, Creative & Cultural Business Programme (CCBP)",
         notes: ["Mentored by Prof. Amit Karna", "CreativeOS concept selected by IIMA Ventures"],
-        book: { title: "The Business of Making", journal: "I came to IIMA with a question: how do you build a business around good creative work? CreativeOS became a way to put that question to work.",
-          photos: [
-            ["workshop.webp", "A workshop in progress at IIM Ahmedabad"],
-            ["campus.webp", "The brick courtyard at IIM Ahmedabad"],
-            ["cohort.webp", "The cohort with its Draw Yourself project"],
-            ["classroom.webp", "A classroom discussion at IIM Ahmedabad"],
-            ["after-class.webp", "Akshaan with Prof. Amit Karna and classmates"]
-          ] } },
+        book: { pages: [
+          [["assets/edu/iima/campus.webp", "The brick courtyard at IIM Ahmedabad"], ["media/photos/iima-arrival-sm.webp", "Akshaan at the IIM Ahmedabad entrance"]],
+          [["assets/edu/iima/workshop.webp", "An IIM Ahmedabad workshop"], ["assets/edu/iima/cohort.webp", "The cohort with its Draw Yourself project"]],
+          [["assets/edu/iima/classroom.webp", "A classroom discussion"], ["assets/edu/iima/after-class.webp", "Akshaan with Prof. Amit Karna and classmates"]],
+          [["media/photos/iima-stage-sm.webp", "Akshaan receiving his programme certificate"], ["media/photos/iima-certificate-sm.webp", "Akshaan with his certificate on campus"]]
+        ] } },
       { place: "Thapar Institute", detail: "Mechanical Engineering · Logic & systems", years: "Apr 2014–Jun 2018", logo: "assets/edu/thapar-logo.png",
         full: "Thapar Institute of Engineering & Technology", credential: "Bachelor of Engineering (B.E.), Mechanical Engineering",
         notes: ["Engineering taught me to think in systems: how design decisions, constraints and components shape the whole."] },
