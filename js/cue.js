@@ -106,9 +106,10 @@
     '    {vec3 a=vec3(m.x,q.y-.07,q.z);',
     '      w=un(w,vec2(max(max(length(vec2(length(a.xz)-1.02,a.y))-.02,a.z-.6),-a.z-.1),13.));}',      // their arms, back to the ears
     '    if(v>1.5&&v<3.5)d=un(d,vec2(max(length(e.xy)-.24,abs(e.z)-.02),9.));',                      // 2 and 3: the lenses go dark
-    '    w=un(w,vec2(max(abs(length(q)-1.02)-.085,max(q.z-.42+.25*q.y,max(q.y-.86,-q.y-.42))),14.));', // black hair, thick at the back and sides and up to the corners of the bare crown
-    '    if(v<.5||(v>1.5&&v<4.5))',                                                                  // and a tuft left at the front of it (hats cover it)
-    '      w=un(w,vec2(max(abs(length(q)-1.01)-.05,length(vec2(q.x*.7,q.z-.44))-.15),14.));',
+    '    w=un(w,vec2(max(abs(length(q)-1.03)-.095,max(q.z-.44+.24*q.y,max(q.y-.88,-q.y-.42))),14.));', // black hair, thick at the back and sides and up to the corners of the bare crown
+    '    if(v<.5||(v>1.5&&v<4.5)){',                                                                 // and a small lock left at the front of it (hats cover it)
+    '      vec3 tq=q-vec3(.02,.99,.42);tq.xz=rot2(tq.xz,.5);',
+    '      w=un(w,vec2(sdEll(tq,vec3(.2,.045,.1)),14.));}',
     '    d=un(d,vec2(sdCylY(qo-vec3(0.,-1.69,0.),.45,.2,.1),3.));',                                  // a tall, smooth polo neck
     '    {vec3 c=qo-vec3(0.,-1.47,0.);d=un(d,vec2(length(vec2(length(c.xz)-.45,c.y))-.08,3.));}',       // and its rim, under the chin
     '    if(v>2.5&&v<3.5){',                                                                         // 3: and white earphones, their wire meeting under the chin
@@ -120,8 +121,8 @@
     '      w=un(w,vec2(length(q-vec3(0.,-1.56,.66))-.045,16.));',
     '      w=un(w,vec2(sdCap(q,vec3(0.,-1.56,.66),vec3(0.,-1.9,.68),.026),16.));}',
     '    if(v>.5&&v<1.5){',                                                                          // 1: a black cap, its peak forward
-    '      w=un(w,vec2(max(length(q-vec3(0.,.06,0.))-1.08,.42-q.y-.12*q.z),3.));',
-    '      vec3 pk=q-vec3(0.,.49,.92);pk.yz=rot2(pk.yz,-.3);',
+    '      w=un(w,vec2(max(length(q-vec3(0.,.06,0.))-1.1,.56-q.y-.1*q.z),3.));',
+    '      vec3 pk=q-vec3(0.,.6,.9);pk.yz=rot2(pk.yz,-.3);',
     '      w=un(w,vec2(sdEll(pk,vec3(.66,.05,.52)),3.));',
     '      w=un(w,vec2(length(q-vec3(0.,1.14,0.))-.06,3.));}',
     '    if(v>3.5&&v<4.5){',                                                                         // 4: an apple, with a bite out of it
@@ -202,7 +203,7 @@
     '  vec3 base=vec3(.045);float gloss=.55;',
     '  if(m>1.5&&m<2.5){base=vec3(.29,.28,.9);gloss=.5;}',                                    // indigo accent
     '  else if(m<3.5&&m>2.5){base=vec3(.07,.07,.085);gloss=.08;',                            // felt
-    '    if(uWear>8.5&&q.y<-.7)base*=.75+.25*sin(atan(q.z,q.x)*64.);}',                        // (the polo neck is ribbed)
+    '    if(uWear>8.5&&q.y<-1.3)base*=.9+.1*sin(atan(q.z,q.x)*64.);}',                         // (the polo neck is finely ribbed)
     '  else if(m<4.5&&m>3.5){base=vec3(.9,.9,.92);gloss=.35;',                               // headset shell, dark glass at the front
     '    float g=smoothstep(.55,.8,nl.z);base=mix(base,vec3(.03,.03,.05),g);gloss=mix(gloss,1.,g);}',
     '  else if(m>5.5&&m<6.5){base=vec3(.98,.76,.06);gloss=.6;}',                             // hard-hat yellow
@@ -218,6 +219,9 @@
     '  else if(m>13.5){base=vec3(.15,.15,.17)*(.86+.14*sin(q.y*120.+sin(q.x*30.)*2.));gloss=.1;}',      // short charcoal hair
     '  else if(m>12.5){base=vec3(.78,.8,.84);gloss=.9;}',                                     // silver rims
     '  else if(m>11.5){base=vec3(.97,.72,.6);gloss=.05;',                                    // skin: the nose (lit like the head, below)
+    '    if(uWear>8.5){',                                                                    // his ears are redder inside, the tip of his nose a little pink
+    '      base=mix(base,vec3(.95,.58,.46),smoothstep(.84,.98,abs(q.x))*smoothstep(-.1,.5,q.z+.3)*.55);',
+    '      base=mix(base,vec3(.97,.62,.54),(1.-smoothstep(-.56,-.4,q.y))*smoothstep(.8,.95,q.z)*.6);}',
     '  }',
     '  else if(m>10.5){float an=atan(q.y-.15,q.x),st=.6*sin(an*44.+q.z*16.+sin(q.y*6.+q.x*4.)*2.4)+.4*sin(an*91.+q.z*31.);',   // white hair, in fine strands
     '    base=mix(vec3(.79,.8,.81),vec3(.93,.93,.91),.5+.5*st);gloss=.03;}',
@@ -459,6 +463,12 @@
     '        float bag=abs(gQ.y+.13+.5*(ax-.49)*(ax-.49));',                                                       // the shadow under each eye
     '        c*=1.-.12*(1.-smoothstep(.006,.03,bag))*(1.-smoothstep(.16,.24,abs(ax-.49)));',
     '        c*=1.-.2*(1.-smoothstep(.006,.02,abs(ax-.05)))*smoothstep(.2,.26,gQ.y)*(1.-smoothstep(.38,.46,gQ.y));',   // a frown between the brows
+    '        float hol=abs(gQ.y+.28+.62*(ax-.5));',                                                               // the hollow under each cheekbone, from the ear towards the mouth
+    '        c*=1.-.07*(1.-smoothstep(.02,.16,hol))*smoothstep(.42,.62,ax)*(1.-smoothstep(.9,1.,ax));',
+    '        c+=.045*exp(-(ax-.58)*(ax-.58)*30.-(gQ.y+.14)*(gQ.y+.14)*90.);',                                     // light on the cheekbones
+    '        c*=1.-.1*smoothstep(.7,1.,ax)*smoothstep(-.1,.5,gQ.y);',                                             // the temples fall away
+    '        c+=.04*exp(-gQ.x*gQ.x*14.-(gQ.y+.84)*(gQ.y+.84)*60.);',                                              // the round of the chin
+    '        c*=1.-.07*(1.-smoothstep(.004,.03,abs(gQ.y-.5-.3*gQ.x*gQ.x)))*(1.-smoothstep(.3,.5,ax));',           // a line across the brow
     '        float sm=gQ.y+.59-.32*gQ.x*gQ.x-.05*gQ.x;',                                                            // a wide, thin, closed smile, higher on one side
     '        c=mix(c,vec3(.42,.24,.2),(1.-smoothstep(.007,.022,abs(sm)))*(1.-smoothstep(.36,.44,ax))*(1.-uF[7].w)*.9);',
     '        c*=1.-.1*(1.-smoothstep(.01,.05,abs(gQ.y+.72-.25*gQ.x*gQ.x)))*(1.-smoothstep(.2,.32,ax));',            // and the dip under the lower lip
