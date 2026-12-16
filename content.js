@@ -48,7 +48,7 @@ window.CONTENT = {
       brands: "He insisted this wasn't showing off. Then asked me to make the logos bigger.",
       films: "He spent eight years learning how to tell stories visually. Then wrote an entire website about it.",
       cases: "Behind every beautiful frame is a business problem. And usually someone asking for another revision.",
-      education: "Da Vinci never had to choose between art and engineering.",
+      education: "Somewhere between a raga and a gearbox, he got very particular about timing.",
       lab: "The trouble with knowing a little about many things is discovering how little you know about everything.",
       about: "Some lovely people he met along the way. Each left him a little more curious about the world.",
       contact: "If you've made it this far, we should probably stop pretending this is a casual encounter.",
@@ -126,7 +126,7 @@ window.CONTENT = {
     story: [
       { text: "For over 8 years, I've turned complex ideas into stories, ~directed films~, built *creative businesses* and led multidisciplinary teams across AI, AR and VR.",
         look: "welcome", wear: "none", record: [{ label: "Years telling stories", value: "8+" }, { label: "Fiction and branded films", value: "100+" }] },
-      { text: "A B.A. in Hindustani Classical Music, a B.E. in Mechanical Engineering from Thapar, and Management in Creative Businesses at *IIM Ahmedabad*. An unusual combination. Surprisingly useful.",
+      { text: "I started with Hindustani classical music, studied mechanical engineering at Thapar, and went to *IIM Ahmedabad* to learn how to grow creative businesses.",
         look: "contemplative", wear: "gradcap", record: [{ label: "Disciplines studied", value: "3" }] },
       { text: "Music taught me emotion. Engineering taught me systems. *Entrepreneurship* taught me that both need to make commercial sense.",
         look: "amused", wear: "phones" },
@@ -224,7 +224,7 @@ window.CONTENT = {
   // 06 Career: the chapter carousel, most recent first, then education
   chapters: {
     kicker: "Career",
-    title: "A career with a plot twist.",
+    title: "It started with a microphone.",
     items: [
       { n: "01", poster: "The Second Renaissance", place: "ShopOS", role: "Senior Creative Lead", years: "Jul 2026–Present",
         quote: "The future arrived. It needed a pitch deck.", caption: "Enterprise AI, 29-member team, BrandOS." },
@@ -239,13 +239,13 @@ window.CONTENT = {
         about: "An ad-tech and digital media group combining advertising technology with content creation and publishing.",
         brands: ["Curly Tales", "Mashable India", "IGN India", "Hauterfly", "AskMen India"] },
       { n: "06", poster: "On Air", place: "Radio Mirchi", role: "Content Creator / Digital Intern", years: "Jul 2018–Sep 2018",
-        quote: "It started with a microphone.", caption: "Early digital content and storytelling." }
+        quote: "The first brief came with a microphone.", caption: "Early digital content and storytelling." }
     ]
   },
 
   education: {
-    title: "An unusual education.",
-    closing: "Apparently, it all connects.",
+    title: "How I learned to make things.",
+    closing: "Music shaped my ear. Engineering shaped how I build. Management taught me how to grow the work.",
     // the latest first (owner, 15 December 2026); the pen lines run back from the earliest
     items: [
       // place: the short name on the book; full / credential / notes: the full wording under it (designer brief v2.6;
