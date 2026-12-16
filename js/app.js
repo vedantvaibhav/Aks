@@ -1107,7 +1107,7 @@
     function dialBox() {
       if (curD < 0) return;
       var m = dialItem(curD) || {}, r = m.w && m.h && m.h > m.w ? m.w / m.h : 16 / 9, st = card.parentNode;      // every wide film in the same 16:9 box; an upright one keeps its shape
-      var W = st.clientWidth, room = st.parentNode.clientHeight - st.offsetTop - 132;          // leave the line of words under it, and a margin
+      var W = st.clientWidth, room = st.parentNode.clientHeight - st.offsetTop - 170;          // leave the line of words under it, and a margin
       var H = Math.max(140, Math.min(room, W * (r < 1 ? .86 : 1))), w = Math.min(W, H * r);
       st.style.setProperty('--dial-half', Math.round(w / 2) + 'px');
       card.style.width = Math.round(w) + 'px'; card.style.height = Math.round(w / r) + 'px';
@@ -1242,7 +1242,7 @@
     $('[data-series]').innerHTML = C.cases.cards.map(function (c, i) {
       var lg = /^BMW/.test(c.brand) ? M.logos.BMW : M.logos[c.brand], pic = (M.cases || {})[c.id], lp = (M.caseLoops || {})[c.id], V = ROOT + 'media/';
       return '<a class="scard" href="case-studies/' + c.id + '.html"><div class="scard-art" style="--tint:' + CASE_TINTS[i % CASE_TINTS.length] + '"><i>' + (i < 9 ? '0' : '') + (i + 1) + '</i>' +
-        (lp ? '<img class="scard-pic" src="' + V + 'posters/' + lp + '.webp" alt="" loading="lazy" decoding="async"><video class="scard-pic scard-vid" muted loop playsinline preload="none" data-src="' + V + 'previews/' + lp + '.mp4" aria-hidden="true"></video>'
+        (lp ? '<img class="scard-pic" src="' + V + 'posters/' + lp + '.webp" alt="" loading="lazy" decoding="async"><video class="scard-pic scard-vid" muted loop playsinline preload="none" data-src="' + V + 'previews/' + lp + '.mp4?v=2" aria-hidden="true"></video>'
           : pic ? '<img class="scard-pic" src="' + pic + '" alt="" loading="lazy" decoding="async">' : lg ? '<img class="scard-logo" src="' + ROOT + lg + '" alt="">' : '<b>' + esc(c.brand.replace(/ India$/, '')) + '</b>') +
         '</div><h3>' + esc(c.title) + '</h3><span class="go">' + esc(C.cases.cta) + '</span></a>';      // one line under each: the cover says whose it is
     }).join('');

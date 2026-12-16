@@ -151,7 +151,7 @@
     // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
     work: {
       // `pic`: a still in place of a film. First the ShopOS mark, then its studios (pictures from the ShopOS site), the Sloosh film last
-      'shopos': { clip: Object.assign(own('shopos-story'), { silent: true }), mark: true },
+      'shopos': { pic: 'assets/shopos/mark-3d.webp', mark: true },
       'herdunherd': { pic: 'assets/shopos/card-herdunherd.webp' },
       'content-factory': { pic: 'assets/shopos/card-content-factory.webp' },
       'crafeed': { pic: 'assets/shopos/card-crafeed.webp' },

@@ -38,7 +38,7 @@
     // star size, [10] how much the eyes are hearts, stars, spirals, four-pointed glints, [11] heart beat, star turn,
     // spiral turn, eye tint (towards pink, or below zero towards yellow)
     'uniform vec4 uF[12];uniform vec3 uInk;',
-    'vec4 gA;vec3 gQ;float gJ;',
+    'vec4 gA;vec3 gQ;',
     'const float D=7.;',
     // the room the chrome reflects: a bright ceiling, a dark floor, two soft lights
     'vec3 env(vec3 r,float t){',
@@ -105,11 +105,11 @@
     '      vec3 a=vec3(abs(q.x),q.y-.07,q.z);',
     '      d=un(d,vec2(max(max(length(vec2(length(a.xz)-1.012,a.y))-.014,a.z-.86),-a.z-.1),13.));}',
     '    if(v>1.5&&v<3.5)d=un(d,vec2(max(length(e.xy)-.185,abs(e.z)-.02),9.));',                     // 2 and 3: the lenses go dark
-    '    d=un(d,vec2(max(abs(sdEll(q-vec3(0.,gJ,0.),vec3(1.,1.+gJ,1.))+.03)-.05,max(q.z-.36+.35*q.y,max(q.y-.76-1.5*gJ,-q.y-.28))),14.));',    // hair round the back and sides, the crown bare
+    '    d=un(d,vec2(max(abs(length(q)-1.)-.055,max(q.z-.36+.35*q.y,max(q.y-.76,-q.y-.28))),14.));',    // hair round the back and sides, the crown bare
     '    {d=un(d,vec2(sdCylY(q-vec3(0.,-1.2,0.),.47,.4,.16),3.));',                                    // his black mock turtleneck: a tall neck under the chin,
     '      vec3 c=q-vec3(0.,-.86,0.);d=un(d,vec2(length(vec2(length(c.xz)-.45,c.y))-.1,3.));',            // its rolled top,
     '      vec3 c2=q-vec3(0.,-1.12,0.);d=un(d,vec2(length(vec2(length(c2.xz)-.48,c2.y))-.05,3.));',       // a soft fold,
-    '      d=un(d,vec2(smin(sdCylY(q-vec3(0.,-1.3,0.),.47,.3,.16),sdEll(q-vec3(0.,-1.86,-.02),vec3(1.,.44,.6)),.16),3.));}',   // and the round of his shoulders
+    '      d=un(d,vec2(smin(sdCylY(q-vec3(0.,-1.3,0.),.47,.3,.16),sdEll(q-vec3(0.,-1.43,-.02),vec3(.92,.29,.6)),.12),3.));}',   // and his shoulders: a soft oval, whole, so the figure ends in a round line
     '    if(v>2.5&&v<3.5){',                                                                         // 3: white earphones, their wire meeting under the chin
     '      d=un(d,vec2(length(m-vec3(1.1,-.02,.13))-.075,16.));',
     '      d=un(d,vec2(sdCap(m,vec3(1.09,-.06,.14),vec3(1.06,-.24,.17),.03),16.));',                    // the bud and its stem
@@ -119,18 +119,18 @@
     '      d=un(d,vec2(length(q-vec3(0.,-.99,.8))-.035,16.));',
     '      d=un(d,vec2(sdCap(q,vec3(0.,-.99,.8),vec3(0.,-1.34,.8),.02),16.));}',
     '    if(v>.5&&v<1.5){',                                                                          // 1: a black cap, its peak forward
-    '      d=un(d,vec2(max(length(q-vec3(0.,.06+2.*gJ,0.))-1.07,.4+2.*gJ-q.y-.12*q.z),3.));',
-    '      vec3 pk=q-vec3(0.,.47+2.*gJ,.92);pk.yz=rot2(pk.yz,-.3);',
+    '      d=un(d,vec2(max(length(q-vec3(0.,.06,0.))-1.07,.4-q.y-.12*q.z),3.));',
+    '      vec3 pk=q-vec3(0.,.47,.92);pk.yz=rot2(pk.yz,-.3);',
     '      d=un(d,vec2(sdEll(pk,vec3(.62,.05,.52)),3.));',
-    '      d=un(d,vec2(length(q-vec3(0.,1.13+2.*gJ,0.))-.06,3.));}',
+    '      d=un(d,vec2(length(q-vec3(0.,1.13,0.))-.06,3.));}',
     '    if(v>3.5&&v<4.5){',                                                                         // 4: an apple, with a bite out of it
-    '      vec3 ap=q-vec3(0.,1.27+2.*gJ,0.);',
+    '      vec3 ap=q-vec3(0.,1.27,0.);',
     '      float apl=max(length(ap*vec3(1.,1.12,1.))-.3,-(length(ap-vec3(.3,.08,.12))-.15));',
     '      d=un(d,vec2(apl,19.));',
     '      d=un(d,vec2(sdCap(ap,vec3(0.,.2,0.),vec3(.03,.38,0.),.02),18.));',
     '      d=un(d,vec2(sdEll(ap-vec3(.12,.36,0.),vec3(.11,.03,.06)),20.));}',
     '    if(v>4.5){',                                                                                // 5: a mortarboard, for the commencement speech
-    '      vec3 g=q-vec3(0.,2.*gJ,0.);g.xy=rot2(g.xy,.1);',
+    '      vec3 g=q;g.xy=rot2(g.xy,.1);',
     '      d=un(d,vec2(max(length(g)-1.06,.6-g.y),3.));',
     '      vec3 b=g-vec3(0.,1.1,0.);b.xz=rot2(b.xz,.785);',
     '      d=un(d,vec2(sdRBox(b,vec3(.8,.035,.8),.02),3.));',
@@ -551,7 +551,7 @@
     '  c+=vec3(1.)*pow(max(dot(n,normalize(vec3(-.4,.62,.68))),0.),64.)*.65;',
     '  return c;}',
     'void main(){',
-    '  vec2 p=(gl_FragCoord.xy-uRes*.5)/uR;gJ=uForm<.5&&uWear>8.5?.12*clamp(uWearS,0.,1.):0.;',
+    '  vec2 p=(gl_FragCoord.xy-uRes*.5)/uR;',
     '  float t=uTime,aa=1.5/uR,k=D/sqrt(D*D-1.);',
     '  gA=vec4(0.);if(uSkin>3.5&&uSkin<4.5)gA=aura(p,t);',
     '  vec3 ro=vec3(0.,0.,D),rd=normalize(vec3(p*k,-D)),lo=ro*uRot,ld=rd*uRot;',
@@ -559,11 +559,9 @@
     '  vec3 hc=uForm>3.5?vec3(0.,.28,0.):uForm>2.5?vec3(0.,.345,0.):uForm>1.5?vec3(0.,-.02,0.):uForm>.5?vec3(0.,.34,0.):vec3(0.);float hr=uForm>3.5?.8:uForm>2.5?.99:uForm>1.5?.9:uForm>.5?.68:1.,ao=1.;',
     '  float ts=1e5,al=0.,out0=1e5;vec3 col=vec3(0.),pw=vec3(0.),n=vec3(0.,0.,1.);',
     '  if(uForm<.5){',
-    // a ball; for the Jobs look an upright oval, drawn up from the chin so the neck and the glasses stay where they are
-    '    vec3 er=vec3(1.,1.+gJ,1.),o2=(lo-vec3(0.,gJ,0.))/er,d2=ld/er;',
-    '    float a2=dot(d2,d2),b=dot(o2,d2),h=b*b-a2*(dot(o2,o2)-1.);out0=length(o2-d2*b/a2)-1.;',
-    '    al=1.-smoothstep(-aa,aa,out0);',
-    '    if(al>0.){ts=(-b-sqrt(max(h,0.)))/a2;vec3 pl=lo+ld*ts;pw=uRot*pl;n=uRot*normalize((pl-vec3(0.,gJ,0.))/(er*er));}',
+    '    float b=dot(ro,rd),h=b*b-(D*D-1.);out0=length(p)-1.;',
+    '    al=1.-smoothstep(1.-aa,1.+aa,length(p));',
+    '    if(al>0.){ts=-b-sqrt(max(h,0.));pw=ro+rd*ts;n=normalize(pw);}',
     '  }else{',
     '    float bb=dot(lo,ld),hh=bb*bb-(dot(lo,lo)-(uForm>2.5?3.6:3.1));',
     '    if(hh>0.){',
@@ -655,7 +653,7 @@
     // the outfit: marched in the head's space, in front of or behind the body
     '  if(uWear>.5){',
     '    vec3 loH=(lo-hc)/hr;',
-    '    float bb=dot(loH,ld),hh=bb*bb-(dot(loH,loH)-(uForm>3.5?5.:gJ>0.?4.:3.2));',
+    '    float bb=dot(loH,ld),hh=bb*bb-(dot(loH,loH)-(uForm>3.5?5.:3.2));',
     '    if(hh>0.){',
     '      float sq=sqrt(hh),tt=-bb-sq,te=min(-bb+sq,ts/hr),md=1e5,tm=tt,mm=0.;bool got=false;',
     '      for(int i=0;i<56;i++){',
