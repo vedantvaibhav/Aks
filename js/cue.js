@@ -94,61 +94,58 @@
     '    d=un(d,vec2(sdTorusZ(e,.185,.04),8.));',
     '    d=un(d,vec2(sdCap(q,vec3(-.04,.09,1.01),vec3(.04,.09,1.01),.03),8.));',
     '    d=un(d,vec2(max(sdRing(q-vec3(0.,.06,0.),1.02,vec2(.006,.06),.018),q.z-.92),2.));',
-    '  }else if(uWear>8.5){',                                      // the Jobs caricature (on the long head, form 4): in six versions (uVar)
-    // His head is narrower than it is deep (x .82, z .9 of the ball it is drawn from). Hair, brows, ears, nose and hats
-    // are placed on that ball (q, squeezed with the head; gathered in w). What must stay round in the world (the lenses,
-    // the collar, the apple) is placed in the head's true space (qo).
-    '    float v=uVar;vec3 qo=q;q.x/=.82;q.z/=.9;vec3 m=vec3(abs(q.x),q.y,q.z);vec2 w=vec2(1e5,0.);',
-    '    vec3 p=qo-vec3(0.,.07,.93);p.z+=.55*p.x*p.x;',
-    '    vec3 e=vec3(abs(p.x)-.4,p.y,p.z);',
-    '    d=un(d,vec2(sdTorusZ(e,.25,.021),13.));',                                                    // big round glasses, grey rims
-    '    d=un(d,vec2(sdCap(p,vec3(-.15,.06,.07),vec3(.15,.06,.07),.02),13.));',                       // the bridge over the nose
-    '    {vec3 a=vec3(m.x,q.y-.07,q.z);',
-    '      w=un(w,vec2(max(max(length(vec2(length(a.xz)-1.02,a.y))-.02,a.z-.6),-a.z-.1),13.));}',      // their arms, back to the ears
-    '    if(v>1.5&&v<3.5)d=un(d,vec2(max(length(e.xy)-.24,abs(e.z)-.02),9.));',                      // 2 and 3: the lenses go dark
-    '    w=un(w,vec2(max(abs(length(q)-1.03)-.095,max(q.z-.44+.24*q.y,max(q.y-.88,-q.y-.42))),14.));', // black hair, thick at the back and sides and up to the corners of the bare crown
-    '    if(v<.5||(v>1.5&&v<4.5)){',                                                                 // and a small lock left at the front of it (hats cover it)
-    '      vec3 tq=q-vec3(.02,.99,.42);tq.xz=rot2(tq.xz,.5);',
-    '      w=un(w,vec2(sdEll(tq,vec3(.2,.045,.1)),14.));}',
-    '    d=un(d,vec2(sdCylY(qo-vec3(0.,-1.69,0.),.45,.2,.1),3.));',                                  // a tall, smooth polo neck
-    '    {vec3 c=qo-vec3(0.,-1.47,0.);d=un(d,vec2(length(vec2(length(c.xz)-.45,c.y))-.08,3.));}',       // and its rim, under the chin
-    '    {vec3 c=qo-vec3(0.,-1.66,0.);d=un(d,vec2(length(vec2(length(c.xz)-.47,c.y))-.06,3.));}',       // and the fold of a mock turtleneck below it
+    '  }else if(uWear>8.5){',                                      // round silver glasses, short grey hair, a black polo neck: in six versions (uVar)
+    '    float v=uVar;vec3 m=vec3(abs(q.x),q.y,q.z);',
+    '    vec3 p=q-vec3(0.,.07,1.0);p.z+=.5*p.x*p.x;',
+    '    vec3 e=vec3(abs(p.x)-.285,p.y,p.z);',
+    '    {',                                                                                         // the glasses, in every version
+    '      d=un(d,vec2(sdTorusZ(e,.19,.015),13.));',
+    '      d=un(d,vec2(sdCap(p,vec3(-.1,.03,0.),vec3(.1,.03,0.),.013),13.));',
+    '      d=un(d,vec2(length(vec3(abs(p.x)-.085,p.y+.05,p.z+.03))-.022,13.));',                      // the nose pads
+    '      vec3 a=vec3(abs(q.x),q.y-.07,q.z);',
+    '      d=un(d,vec2(max(max(length(vec2(length(a.xz)-1.012,a.y))-.014,a.z-.86),-a.z-.1),13.));}',
+    '    if(v>1.5&&v<3.5)d=un(d,vec2(max(length(e.xy)-.185,abs(e.z)-.02),9.));',                     // 2 and 3: the lenses go dark
+    '    d=un(d,vec2(max(abs(length(q)-1.01)-.065,max(q.z-.3+.42*q.y,max(q.y-.8,-q.y-.3))),14.));',     // hair round the back and sides, fuller at the temples, the crown bare
+    '    if(v<.5||(v>1.5&&v<4.5)){',                                                                 // and a tuft left at the front of it (hats cover it)
+    '      d=un(d,vec2(max(abs(length(q)-1.01)-.04,length(vec2(q.x*.75,q.z-.56))-.1),14.));}',
+    '    {vec3 c=q-vec3(0.,-.84,0.);',
+    '      d=un(d,vec2(length(vec2(length(c.xz)-.6,c.y))-.14,3.));',                                   // the roll of the collar
+    '      d=un(d,vec2(sdCylY(q-vec3(0.,-1.14,0.),.76,.2,.14),3.));',                                  // and the knit under it
+    '      d=un(d,vec2(length(vec2(length(c.xz)-.66,c.y+.17))-.1,3.));}',                             // the fold of a mock turtleneck
     '    if(v>2.5&&v<3.5){',                                                                         // 3: and white earphones, their wire meeting under the chin
-    '      w=un(w,vec2(length(m-vec3(1.13,-.14,.12))-.08,16.));',
-    '      w=un(w,vec2(sdCap(m,vec3(1.12,-.18,.13),vec3(1.1,-.42,.17),.032),16.));',                    // the bud and its stem
-    '      w=un(w,vec2(sdCap(m,vec3(1.1,-.42,.17),vec3(1.09,-.9,.24),.022),16.));',
-    '      w=un(w,vec2(sdCap(m,vec3(1.09,-.9,.24),vec3(.98,-1.32,.36),.022),16.));',
-    '      w=un(w,vec2(sdCap(m,vec3(.98,-1.32,.36),vec3(0.,-1.56,.66),.022),16.));',
-    '      w=un(w,vec2(length(q-vec3(0.,-1.56,.66))-.045,16.));',
-    '      w=un(w,vec2(sdCap(q,vec3(0.,-1.56,.66),vec3(0.,-1.9,.68),.026),16.));}',
+    '      d=un(d,vec2(length(m-vec3(1.1,-.02,.13))-.075,16.));',
+    '      d=un(d,vec2(sdCap(m,vec3(1.09,-.06,.14),vec3(1.06,-.24,.17),.03),16.));',                    // the bud and its stem
+    '      d=un(d,vec2(sdCap(m,vec3(1.06,-.24,.17),vec3(.93,-.52,.33),.016),16.));',
+    '      d=un(d,vec2(sdCap(m,vec3(.93,-.52,.33),vec3(.46,-.83,.64),.016),16.));',
+    '      d=un(d,vec2(sdCap(m,vec3(.46,-.83,.64),vec3(0.,-.99,.8),.016),16.));',
+    '      d=un(d,vec2(length(q-vec3(0.,-.99,.8))-.035,16.));',
+    '      d=un(d,vec2(sdCap(q,vec3(0.,-.99,.8),vec3(0.,-1.34,.8),.02),16.));}',
     '    if(v>.5&&v<1.5){',                                                                          // 1: a black cap, its peak forward
-    '      w=un(w,vec2(max(length(q-vec3(0.,.06,0.))-1.1,.56-q.y-.1*q.z),3.));',
-    '      vec3 pk=q-vec3(0.,.6,.9);pk.yz=rot2(pk.yz,-.3);',
-    '      w=un(w,vec2(sdEll(pk,vec3(.66,.05,.52)),3.));',
-    '      w=un(w,vec2(length(q-vec3(0.,1.14,0.))-.06,3.));}',
+    '      d=un(d,vec2(max(length(q-vec3(0.,.06,0.))-1.07,.4-q.y-.12*q.z),3.));',
+    '      vec3 pk=q-vec3(0.,.47,.92);pk.yz=rot2(pk.yz,-.3);',
+    '      d=un(d,vec2(sdEll(pk,vec3(.62,.05,.52)),3.));',
+    '      d=un(d,vec2(length(q-vec3(0.,1.13,0.))-.06,3.));}',
     '    if(v>3.5&&v<4.5){',                                                                         // 4: an apple, with a bite out of it
-    '      vec3 ap=qo-vec3(0.,1.27,0.);',
+    '      vec3 ap=q-vec3(0.,1.27,0.);',
     '      float apl=max(length(ap*vec3(1.,1.12,1.))-.3,-(length(ap-vec3(.3,.08,.12))-.15));',
     '      d=un(d,vec2(apl,19.));',
     '      d=un(d,vec2(sdCap(ap,vec3(0.,.2,0.),vec3(.03,.38,0.),.02),18.));',
     '      d=un(d,vec2(sdEll(ap-vec3(.12,.36,0.),vec3(.11,.03,.06)),20.));}',
     '    if(v>4.5){',                                                                                // 5: a mortarboard, for the commencement speech
     '      vec3 g=q;g.xy=rot2(g.xy,.1);',
-    '      w=un(w,vec2(max(length(g)-1.07,.62-g.y),3.));',
-    '      vec3 b=g-vec3(0.,1.11,0.);b.xz=rot2(b.xz,.785);',
-    '      w=un(w,vec2(sdRBox(b,vec3(.8,.035,.8),.02),3.));',
-    '      w=un(w,vec2(length(g-vec3(0.,1.16,0.))-.06,7.));',
-    '      w=un(w,vec2(sdCap(g,vec3(0.,1.16,0.),vec3(.54,1.16,.54),.018),7.));',
-    '      w=un(w,vec2(sdCap(g,vec3(.54,1.16,.54),vec3(.57,.75,.57),.018),7.));',
-    '      w=un(w,vec2(sdCap(g,vec3(.57,.75,.57),vec3(.57,.57,.57),.05),7.));}',
-    '    w=un(w,vec2(sdEll(q-vec3(0.,-.24,.98),vec3(.095,.42,.17)),12.));',                           // a long, narrow nose,
-    '    w=un(w,vec2(sdEll(q-vec3(0.,-.62,1.04),vec3(.15,.12,.15)),12.));',                           // round at the tip,
-    '    w=un(w,vec2(length(m-vec3(.13,-.66,.97))-.065,12.));',                                       // with its wings
-    '    w=un(w,vec2(sdCap(m,vec3(.1,.33,.938),vec3(.38,.45,.81),.05),14.));',                        // black brows: heavy by the nose, rising outwards over the glasses,
-    '    w=un(w,vec2(sdCap(m,vec3(.38,.45,.81),vec3(.62,.5,.6),.034),14.));',
-    '    w=un(w,vec2(sdCap(m,vec3(.62,.5,.6),vec3(.72,.44,.53),.022),14.));',                         // with a small hook at the end
-    '    w=un(w,vec2(sdEll(m-vec3(1.06,-.1,-.02),vec3(.17,.36,.19)),12.));',                         // big ears
-    '    d=un(d,vec2(w.x*.82,w.y));',
+    '      d=un(d,vec2(max(length(g)-1.06,.6-g.y),3.));',
+    '      vec3 b=g-vec3(0.,1.1,0.);b.xz=rot2(b.xz,.785);',
+    '      d=un(d,vec2(sdRBox(b,vec3(.8,.035,.8),.02),3.));',
+    '      d=un(d,vec2(length(g-vec3(0.,1.15,0.))-.06,7.));',
+    '      d=un(d,vec2(sdCap(g,vec3(0.,1.15,0.),vec3(.54,1.15,.54),.018),7.));',
+    '      d=un(d,vec2(sdCap(g,vec3(.54,1.15,.54),vec3(.57,.74,.57),.018),7.));',
+    '      d=un(d,vec2(sdCap(g,vec3(.57,.74,.57),vec3(.57,.56,.57),.05),7.));}',
+    '    d=un(d,vec2(sdEll(q-vec3(0.,-.1,1.03),vec3(.105,.25,.17)),12.));',                          // a long nose,
+    '    d=un(d,vec2(sdEll(q-vec3(0.,-.3,1.08),vec3(.125,.09,.11)),12.));',                          // broader at the tip
+    '    d=un(d,vec2(sdCap(m,vec3(.1,.27,.975),vec3(.3,.4,.9),.032),14.));',                         // dark brows, set low at the nose and arched
+    '    d=un(d,vec2(sdCap(m,vec3(.3,.4,.9),vec3(.49,.33,.8),.026),14.));',
+    '    d=un(d,vec2(sdEll(m-vec3(1.02,0.,.02),vec3(.12,.26,.16)),12.));',                           // big ears
+    '    d=un(d,vec2(sdEll(q-vec3(0.,-.74,.5),vec3(.38,.25,.36)),12.));',                            // a long chin under the smile
     '  }else if(uWear>7.5){',                                      // a wild white mane, a moustache, round dark glasses
     '    float hw=.035*sin(q.x*9.+1.)*sin(q.y*8.+q.z*6.);vec3 m=vec3(abs(q.x),q.y,q.z);',
     '    float mane=sdEll(q-vec3(0.,.28,-.22),vec3(1.2,1.02,1.08));',
@@ -404,11 +401,10 @@
     // The two caricatures have eyes, not marks: the white stays in its socket and narrows as the eye closes, the iris
     // follows the gaze. (A smiling, shut or shaped eye is still drawn as its line, in face() below.)
     'vec3 eyeR(vec3 col,vec2 q,vec4 A,vec4 B,float k){',
-    '  vec2 e0=vec2(sign(B.y)*(uWear>8.5?.49:.262),.07);',                                  // his eyes sit a little wider, in the middle of his glasses
+    '  vec2 e0=vec2(sign(B.y)*(uWear>8.5?.3:.262),.07);',                                  // his eyes sit a little wider, in the middle of his glasses
     '  float open=clamp(A.y/.1,0.,1.1)*(1.-.55*B.x);',                                    // a blink shuts it
     '  open=mix(open,max(open,.62),step(.012,abs(A.z)));',                                 // a smile only narrows it
-    '  if(uWear>8.5)open*=.8;',
-    '  vec2 s=(q-e0)/vec2(uWear>8.5?.15:.128,.098*max(open,.05));float sd=length(s)-1.;',
+    '  vec2 s=(q-e0)/vec2(.128,.098*max(open,.05));float sd=length(s)-1.;',
     '  float m=(1.-smoothstep(-.07,.03,sd))*k;',
     '  vec3 w=vec3(.97,.96,.94)*(1.-.26*smoothstep(-.3,.95,s.y))*(1.-.1*smoothstep(.3,1.,abs(s.x)));',     // the lid shades the top of the white
     '  vec2 ic=e0+clamp((B.yz-e0)*1.4,vec2(-.055,-.03),vec2(.055,.03));float ir=length(q-ic);',
@@ -428,7 +424,7 @@
     '  if(uSkin>9.5)db=1e5;',                                             // their brows are hair, not marks
     '  if(real){float kr=smoothstep(0.,.3,z)*uFace;col=eyeR(col,q,uF[0],uF[1],kr);col=eyeR(col,q,uF[2],uF[3],kr);d=1e5;}',
     '  vec2 qm=q;qm.y+=uF[10].z*.021*sin((q.x-uF[7].y)*40.+uF[11].z*2.);',
-    '  if(uSkin>9.5)qm.y+=uWear>8.5?.29:.28;',                             // they speak from under the nose (and the moustache)
+    '  if(uSkin>9.5)qm.y+=uWear>8.5?.2:.28;',                             // they speak from under the nose (and the moustache)
     '  float ma=uF[7].w,dm=feat(qm,uF[6],vec4(uF[7].xyz,0.),0.),k=smoothstep(0.,.3,z)*uFace;',
     // on the pearl the eyes are soft lights: larger, with no hard edge
     '  float sf=uSkin>5.5&&uSkin<6.5?1.:0.;d-=.06*sf;float e0=aa+.085*sf,e1=aa+.04*sf;',
@@ -456,25 +452,17 @@
     '    c=mix(c,c*.72+vec3(.3,.25,.22),fr*.3);',
     '    if(gQ.z>0.){',
     '      vec2 bq=vec2(abs(gQ.x)-.52,gQ.y+.2);',
-    '      c=mix(c,c*vec3(1.,.8,.78)+vec3(.05,0.,0.),exp(-bq.x*bq.x*26.-bq.y*bq.y*40.)*(uWear>8.5?.2:.55));',     // warm cheeks
+    '      c=mix(c,c*vec3(1.,.8,.78)+vec3(.05,0.,0.),exp(-bq.x*bq.x*26.-bq.y*bq.y*40.)*.55);',                    // warm cheeks
     '      if(uWear>8.5){',
-    '        float ax=abs(gQ.x),jaw=1.-smoothstep(-.44,-.22,gQ.y-.22*ax*ax);',
-    '        float lum=dot(c,vec3(.34,.4,.26));',
-    '        c=mix(c,vec3(lum)*vec3(1.02,.95,.92)*.93,jaw*.62*(.94+.06*sin(gQ.x*150.)*sin(gQ.y*160.)));',             // the grey of a beard kept short, over the whole lower face
-    '        float nf=abs(ax-.2-1.05*(-.46-gQ.y));',                                                               // a crease from each wing of the nose out past the mouth
-    '        c*=1.-.1*(1.-smoothstep(.006,.026,nf))*(1.-smoothstep(-.5,-.46,gQ.y))*smoothstep(-.74,-.66,gQ.y);',
-    '        float bag=abs(gQ.y+.13+.5*(ax-.49)*(ax-.49));',                                                       // the shadow under each eye
-    '        c*=1.-.12*(1.-smoothstep(.006,.03,bag))*(1.-smoothstep(.16,.24,abs(ax-.49)));',
-    '        c*=1.-.2*(1.-smoothstep(.006,.02,abs(ax-.05)))*smoothstep(.2,.26,gQ.y)*(1.-smoothstep(.38,.46,gQ.y));',   // a frown between the brows
-    '        float hol=abs(gQ.y+.28+.62*(ax-.5));',                                                               // the hollow under each cheekbone, from the ear towards the mouth
-    '        c*=1.-.07*(1.-smoothstep(.02,.16,hol))*smoothstep(.42,.62,ax)*(1.-smoothstep(.9,1.,ax));',
-    '        c+=.045*exp(-(ax-.58)*(ax-.58)*30.-(gQ.y+.14)*(gQ.y+.14)*90.);',                                     // light on the cheekbones
-    '        c*=1.-.1*smoothstep(.7,1.,ax)*smoothstep(-.1,.5,gQ.y);',                                             // the temples fall away
-    '        c+=.04*exp(-gQ.x*gQ.x*14.-(gQ.y+.84)*(gQ.y+.84)*60.);',                                              // the round of the chin
-    '        c*=1.-.07*(1.-smoothstep(.004,.03,abs(gQ.y-.5-.3*gQ.x*gQ.x)))*(1.-smoothstep(.3,.5,ax));',           // a line across the brow
-    '        float sm=gQ.y+.59-.32*gQ.x*gQ.x-.05*gQ.x;',                                                            // a wide, thin, closed smile, higher on one side
-    '        c=mix(c,vec3(.42,.24,.2),(1.-smoothstep(.007,.022,abs(sm)))*(1.-smoothstep(.36,.44,ax))*(1.-uF[7].w)*.9);',
-    '        c*=1.-.1*(1.-smoothstep(.01,.05,abs(gQ.y+.72-.25*gQ.x*gQ.x)))*(1.-smoothstep(.2,.32,ax));',            // and the dip under the lower lip
+    '        float jaw=smoothstep(-.04,-.4,gQ.y)*smoothstep(1.,.55,abs(gQ.x));',
+    '        c=mix(c,c*.8+vec3(.1,.105,.12),jaw*.62*(.8+.2*sin(gQ.x*160.)*sin(gQ.y*170.)));',                     // a grey shadow of stubble
+    '        float nf=abs(abs(gQ.x)-.2+.3*(gQ.y+.22));',                                                           // a crease from each wing of the nose down past the mouth
+    '        c*=1.-.2*(1.-smoothstep(.006,.024,nf))*smoothstep(-.2,-.27,gQ.y)*smoothstep(-.58,-.5,gQ.y);',
+    '        float fl=smoothstep(.016,0.,abs(gQ.y-.54-.22*gQ.x*gQ.x))+smoothstep(.014,0.,abs(gQ.y-.66-.22*gQ.x*gQ.x));',
+    '        c*=1.-.1*fl*smoothstep(.42,.24,abs(gQ.x));',                                                          // two lines across the brow
+    '        c*=1.-.16*(1.-smoothstep(.004,.016,abs(abs(gQ.x)-.045)))*smoothstep(.2,.26,gQ.y)*smoothstep(.42,.36,gQ.y);',   // and a frown between the eyes
+    '        float sm=gQ.y+.47-.4*gQ.x*gQ.x;',
+    '        c=mix(c,vec3(.5,.26,.2),(1.-smoothstep(.006,.02,abs(sm)))*smoothstep(.25,.17,abs(gQ.x))*(1.-uF[7].w)*.85);',   // a thin, closed smile
     '      }else{',
     '        float wl=smoothstep(.02,0.,abs(sin((gQ.y-.52)*26.+gQ.x*gQ.x*3.))*.06)*smoothstep(.42,.5,gQ.y)*smoothstep(.8,.7,gQ.y)*smoothstep(.5,.3,abs(gQ.x));',
     '        c*=1.-.13*wl;}}',                                                                                       // three lines across the brow
@@ -642,9 +630,9 @@
     '      col=mix(col,fc,f.a*uFace*smoothstep(0.,.3,qh.z));}',
     // the caricatures' glasses have glass in them: a faint sheen over the eyes, and a streak of light
     '    if(uSkin>9.5&&qh.z>0.&&!(uWear>8.5&&uVar>1.5&&uVar<3.5)){',
-    '      float lr=uWear>8.5?.225:.165,lens=1.-smoothstep(lr,lr+.015,length(vec2(abs(qh.x)-(uWear>8.5?.4:.27),qh.y-.07)));',
+    '      float lens=1.-smoothstep(.165,.18,length(vec2(abs(qh.x)-(uWear>8.5?.285:.27),qh.y-.07)));',
     '      col=mix(col,col*vec3(.93,.96,1.)+.035,lens*.7);',
-    '      col+=lens*(uWear>8.5?.1:.22)*smoothstep(.022,0.,abs(qh.x*.7+qh.y-.14-(uWear>8.5?.17:.1)*sign(qh.x)));}',
+    '      col+=lens*.22*smoothstep(.022,0.,abs(qh.x*.7+qh.y-.14-.1*sign(qh.x)));}',
     // whatever it wears casts a soft contact shadow
     '    if(uWear>.5){float o=wear(qh).x*hr;col*=mix(uWear>6.5?.85:.5,1.,clamp(o*7.+.25,0.,1.));}',
     '    col=clamp(col,0.,1.);',
@@ -1725,7 +1713,7 @@
     { id: 'bot', label: 'Bot', form: 3, skin: 9, face: 'dot', ink: [.84, .93, 1], glow: 1, mouth: false },
     // two caricatures to test (?cue=einstein, ?cue=jobs): a clay head with what each is known by, worn for good
     { id: 'einstein', label: 'Einstein', form: 0, skin: 10, face: 'dot', ink: [.17, .1, .07], glow: 0, mouth: false, always: 'einstein' },
-    { id: 'jobs', label: 'Jobs', form: 4, skin: 10, face: 'dot', ink: [.15, .1, .08], glow: 0, mouth: false, always: 'jobs', vars: 6 }   // six versions, a click each
+    { id: 'jobs', label: 'Jobs', form: 0, skin: 10, face: 'dot', ink: [.15, .1, .08], glow: 0, mouth: false, always: 'jobs', vars: 6 }   // six versions, a click each
   ], styleId = '';
   function style(id, keep) {
     var s = LOOKSETS.filter(function (x) { return x.id === id; })[0] || LOOKSETS[0];

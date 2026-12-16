@@ -442,13 +442,14 @@
     return new Promise(function (res) {
       var lookIs = (C.buddy.looks || {})[Cue.currentStyle()] || {}, VO = window.VOICE || {};
       var say = $('.seat-say', stage), who = $('.who'), lines = lookIs.intro || C.buddy.intro, over = false;      // a look can say hello in its own words
-      var token = 0, at = -1, safety, box = null, picked = false;
+      var token = 0, at = -1, safety, box = null, picked = false, whoCard = null;
       function skipKey(e) {
         if (e.target && e.target.closest && e.target.closest('.intro-ask') && e.key !== 'Escape') return;   // Space and Enter press the buttons
         if (/^(ArrowDown|ArrowUp|PageDown|PageUp|Space| |End|Home|Escape)$/.test(e.key)) end();
       }
       function end() {
         if (over) return; over = true;
+        dropWho();
         try { localStorage.setItem('aks-hello', '1'); } catch (e) {}          // the hello is for the first visit only
         removeEventListener('wheel', end); removeEventListener('touchmove', end); removeEventListener('keydown', skipKey);
         d.removeEventListener('voice-unlocked', again);
@@ -488,10 +489,17 @@
       function ask() {
         box = d.createElement('div'); box.className = 'intro-ask';
         var AK = C.ask || {};
-        // who this is about, above the two buttons, so the page says something before anything is chosen
-        var who = AK.name ? '<div class="ask-who"><b>' + esc(AK.name) + '</b>' + (AK.line ? '<p>' + esc(AK.line) + '</p>' : '') +
-          ((AK.facts || []).length ? '<ul>' + AK.facts.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '') + '</div>' : '';
-        box.innerHTML = who + '<button type="button" class="ask-yes"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>' + roll('Unlock voice') + '</button>' +
+        // who this site is about: a card of its own at the foot of the screen, with his photograph, apart from Cue (who
+        // is someone else), so the page says something before anything is chosen
+        if (AK.name && !whoCard) {
+          whoCard = d.createElement('div'); whoCard.className = 'ask-who';
+          whoCard.innerHTML = (M && M.portrait ? '<img src="' + ROOT + M.portrait + '" alt="Akshaan Kumar">' : '') +
+            '<div><b>' + esc(AK.name) + '</b>' + (AK.line ? '<p>' + esc(AK.line) + '</p>' : '') +
+            ((AK.facts || []).length ? '<ul>' + AK.facts.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+          d.body.appendChild(whoCard);
+          requestAnimationFrame(function () { requestAnimationFrame(function () { whoCard.classList.add('in'); }); });
+        }
+        box.innerHTML = '<button type="button" class="ask-yes"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>' + roll('Unlock voice') + '</button>' +
           '<button type="button" class="ask-no">' + roll('Continue without it') + '</button>';
         $('.ask-yes', box).setAttribute('aria-label', 'Unlock voice'); $('.ask-no', box).setAttribute('aria-label', 'Continue without it');
         stage.appendChild(box); stage.classList.add('asking'); html.classList.add('asking');
@@ -512,8 +520,10 @@
         box.firstChild.addEventListener('click', function () { pick(true); });
         box.lastChild.addEventListener('click', function () { pick(false); });
       }
+      function dropWho() { if (!whoCard) return; var w = whoCard; whoCard = null; w.classList.remove('in'); setTimeout(function () { if (w.parentNode) w.parentNode.removeChild(w); }, 400); }
       function pick(voice) {
         if (over || picked) return; picked = true;
+        dropWho();
         if (Cue.fidget) Cue.fidget(false);
         box.classList.remove('in');
         setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); stage.classList.remove('asking'); html.classList.remove('asking'); }, 220);
