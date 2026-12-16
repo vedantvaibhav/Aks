@@ -1035,6 +1035,13 @@
       cards.forEach(function (c, j) { c.classList.toggle('on', j === i); });
       labs.forEach(function (l, j) { l.classList.toggle('on', j === i); l.style.opacity = Math.abs(j - i) > 3 ? '0' : ''; });
       lineEl.textContent = dItems[i].line;
+      if (dItems[i].link) {
+        var link = d.createElement('a');
+        link.href = dItems[i].link;
+        link.className = 'dial-after-link';
+        link.textContent = 'Watch the aftermovie ↗';
+        lineEl.appendChild(link);
+      }
       if (!firstD) dialDue = true;
       // the brand's film plays in the card once the dial has come to rest on it
       var m = dialClip(i);
