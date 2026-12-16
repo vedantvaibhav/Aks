@@ -6,7 +6,7 @@ window.CONTENT = {
   person: {
     name: "Akshaan Kumar",
     short: "Akshaan",
-    email: "hello.akshaan@gmail.com",
+    email: "akshaancreative@gmail.com",
     linkedin: "https://www.linkedin.com/in/akshaancreatiwe/",
     location: "HSR, Bangalore",
     domain: "imaginedbyakshaan.com",
