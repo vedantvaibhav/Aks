@@ -405,6 +405,7 @@ video.inl.on { opacity: 1; }
 .vc-bar:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px; }
 .vc-row { display: flex; align-items: center; gap: 2px; }
 .vc-row button { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: #fff; transition: background .2s var(--ease); }
+.vc-row button[hidden] { display: none; }
 .vc-row button svg { width: 22px; height: 22px; display: block; pointer-events: none; }
 .vc-row button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 @media (hover: hover) { .vc-row button:hover { background: rgba(255,255,255,.2); } }
@@ -414,7 +415,8 @@ video.inl.on { opacity: 1; }
 .dial-card .dpics img { opacity: 0; transition: opacity 1s var(--ease); }
 .dial-card .dpics img.on { opacity: 1; }
 .dial-card .dempty { background: #141414; }                     /* a film still to come: an empty screen */
-.dbadge { position: absolute; z-index: 2; left: 14px; top: 14px; padding: 5px 11px; border-radius: 999px; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font-size: 12px; letter-spacing: .01em; white-space: nowrap; }
+.dbadge { position: absolute; z-index: 2; left: 14px; top: 14px; display: grid; gap: 2px; padding: 7px 12px; border: 1px solid #efcf81; border-radius: 8px; background: linear-gradient(135deg, #ffebad, #d7a845); color: #39230a; box-shadow: 0 2px 12px #0005; font-size: 12px; line-height: 1.15; }
+.dbadge small { font-size: 10px; }
 .dial-all { position: absolute; z-index: 3; right: max(28px, (100vw - 1200px) / 2); bottom: 7vh; box-shadow: none; }
 .dial-all:hover { box-shadow: none; }
 .dial-card .wordcard { display: grid; place-items: center; font-size: 34px; font-weight: 400; letter-spacing: -.035em; background: #fff; }

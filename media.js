@@ -72,6 +72,13 @@
   window.MEDIA = {
     films: {},                      // the old ShopOS-website clips are gone; every film is in LIB (own)
     own: own,
+    dialLoop: function (key, film) {
+      return Object.assign({}, film, {
+        video: V + 'previews/' + key + '.mp4',
+        poster: V + 'posters/' + key + '.webp',
+        at: 0, dur: '', silent: true
+      });
+    },
     pic: pic,
     lib: LIB,
     photos: photos,

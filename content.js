@@ -174,12 +174,12 @@ title: "Building a creative business inside an AI company.",
     items: [
       // the owner's order (15 December 2026). `vid` is a film in media/; `pics` stills that take turns; neither, an empty
       // screen until the film arrives. `badge` is a small label on the screen.
-      { brand: "Fizzy Goblet", vid: "ai-jutti", line: "A festive film with Kareena Kapoor, via ShopOS" },
+      { brand: "Fizzy Goblet", vid: "ai-jutti", hold: 1400, line: "A festive film with Kareena Kapoor, via ShopOS" },
       { brand: "Diljit × BMW", pics: ["joytown-diljit", "joytown-stage", "joytown-crowd"], line: "Diljit Dosanjh at BMW JOYTOWN · BMW Group PressClub photography" },
-      { brand: "Van Heusen", vid: "ai-rhea", badge: "Seedance 2.5 · Best showcase", line: "An AI film for Onam, via ShopOS" },
+      { brand: "Van Heusen", vid: "ai-rhea", loop: "onam-dial", badge: "C-Brands 2.5 Select", badgeDetail: "Showcase selection", line: "An AI film for Onam, via ShopOS" },
       { brand: "Glucon-D", vid: "glucon-dance", line: "The dance spot from the Glucon-D campaign" },
-      { brand: "Teachmint", vid: "teachmint-x", line: "Eight product films in two shooting days, via Creatiwe Global" },
-      { brand: "GAIL", vid: "gail-fire", line: "Interactive fire simulation" },
+      { brand: "Teachmint", vid: "teachmint-x", loop: "teachmint-dial", line: "Eight product films in two shooting days, via Creatiwe Global" },
+      { brand: "GAIL", vid: "gail-fire", loop: "gail-dial", line: "Interactive fire simulation" },
       { brand: "Coke Zero Zero", vid: "sp-coke-zero-zero", line: "Coke Zero Zero launch film and social visuals, via ShopOS" },
       { brand: "BMW", pics: ["bmw-x7", "bmw-i3", "bmw-white-blue", "bmw-x3x5x7"], line: "Graphic banners and ads, via Creatiwe Global" }
     ]

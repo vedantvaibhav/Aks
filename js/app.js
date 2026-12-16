@@ -121,6 +121,7 @@
       var v = video(), c = o.clip(), dur = v && isFinite(v.duration) && v.duration ? v.duration : 0, t = v ? v.currentTime : 0;
       host.classList.toggle('no-film', !c); host.classList.toggle('is-paused', !!c && me.held);
       if (!v || v.paused) face(playB, 'play', 'Play'); else face(playB, 'pause', 'Pause');
+      muteB.hidden = !!(c && c.silent);
       if (!v || v.muted) face(muteB, 'mute', 'Turn the sound on'); else face(muteB, 'sound', 'Turn the sound off');
       bar.style.setProperty('--p', dur ? (t / dur).toFixed(4) : 0); bar.setAttribute('aria-valuenow', dur ? Math.round(t / dur * 100) : 0);
       var words = clock(t) + ' / ' + (c && c.dur ? c.dur : clock(dur)); if (timeEl.textContent !== words) timeEl.textContent = words;
@@ -1001,9 +1002,13 @@
     face.innerHTML = fh;
     var card = $('[data-dial-card]');
     // each brand on the dial brings its film, or stills that take turns, or an empty screen until its film arrives
-    function dialItem(i) { var b = dItems[i]; return b.vid ? M.own(b.vid) : null; }
+    function dialItem(i) {
+      var b = dItems[i], film = b.vid ? M.own(b.vid) : null;
+      return b.loop && film ? M.dialLoop(b.loop, film) : film;
+    }
     card.innerHTML = dItems.map(function (b, i) {
-      var c = dialItem(i), badge = b.badge ? '<span class="dbadge">' + esc(b.badge) + '</span>' : '';
+      var c = dialItem(i), badge = b.badge ? '<span class="dbadge"><strong>' + esc(b.badge) + '</strong>' +
+        (b.badgeDetail ? '<small>' + esc(b.badgeDetail) + '</small>' : '') + '</span>' : '';
       if (c) return '<div class="dcard"><img src="' + c.poster + '" alt="" loading="lazy">' + badge + '</div>';
       if (b.pics) return '<div class="dcard dpics">' + b.pics.map(function (k, j) { return '<img src="' + M.pic(k).sm + '" alt=""' + (j ? '' : ' class="on"') + ' loading="lazy">'; }).join('') + badge + '</div>';
       return '<div class="dcard dempty">' + badge + '</div>';
@@ -1032,11 +1037,12 @@
       if (m) { card.setAttribute('role', 'group'); card.setAttribute('aria-label', dItems[i].brand + ' film'); }
       else { card.removeAttribute('role'); card.removeAttribute('aria-label'); }
       dialBox();
-      clearTimeout(dialVT); cards.forEach(function (c, j) { if (j !== i) stopIn(c); });
+      clearTimeout(dialVT); clearTimeout(dialHoldTimer); dialReady = !dItems[i].hold;
+      cards.forEach(function (c, j) { if (j !== i) stopIn(c); });
       dialCtl.reset(); dialPics();
       dialVT = setTimeout(dialPlay, 420);
     }
-    var dialVT = 0, dialSeen = !('IntersectionObserver' in window);
+    var dialVT = 0, dialHoldTimer = 0, dialReady = false, dialSeen = !('IntersectionObserver' in window);
     function dialClip(i) { var m = dialItem(i); return m && m.video ? m : null; }
     // stills take turns while the dial rests on them
     var picT = 0;
@@ -1052,8 +1058,17 @@
     function dialPlay() {
       if (curD < 0) return;
       var m = dialClip(curD); if (!m) return;
-      if (dialCtl.ok(dialSeen)) dialCtl.bind(playIn(cards[curD], m));
-      else { var cur = dialVid(); if (cur) { cur.pause(); if (!dialSeen) cur.muted = true; } dialCtl.sync(); }
+      if (dialCtl.ok(dialSeen)) {
+        if (!dialReady) {
+          if (!dialHoldTimer) dialHoldTimer = setTimeout(function () {
+            dialHoldTimer = 0; dialReady = true; dialPlay();
+          }, dItems[curD].hold);
+          return;
+        }
+        dialCtl.bind(playIn(cards[curD], m));
+      } else {
+        clearTimeout(dialHoldTimer); dialHoldTimer = 0;
+        var cur = dialVid(); if (cur) { cur.pause(); if (!dialSeen) cur.muted = true; } dialCtl.sync(); }
     }
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { dialSeen = es[0].isIntersecting; dialPlay(); }, { threshold: .5 }).observe(card);
     var dialDue = false, dialKnob = $('.dial-knob'), dialPick = 0, shownRot = 1e9;
