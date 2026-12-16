@@ -107,10 +107,10 @@
       'Porsche': 'assets/brands/porsche.svg', 'Mothercare': 'assets/brands/mothercare.svg', 'Amazon Basics': 'assets/brands/amazon-basics.png',
       'Indian Oil': 'assets/brands/indian-oil.svg', 'PwC': 'assets/brands/pwc.svg',
       // Rediffusion, Schbang and RX use their site marks. One Hand Clap is from its Good Ads Matter profile.
-      'IIM Ahmedabad': 'assets/brands/iima.svg', 'Rediffusion': 'assets/brands/rediffusion.png', 'One Hand Clap': 'assets/brands/one-hand-clap.webp',
+      'Rediffusion': 'assets/brands/rediffusion.png', 'One Hand Clap': 'assets/brands/one-hand-clap.webp',
       'Schbang': 'assets/brands/schbang.png', 'RX Global': 'assets/brands/rx-global.svg',
       // from each brand's Wikipedia page (Wikimedia Commons / en.wikipedia uploads)
-      'CRED': 'assets/brands/cred.png', 'Dabur': 'assets/brands/dabur.svg', 'Kookaburra': 'assets/brands/kookaburra.png', 'Swarovski': 'assets/brands/swarovski.svg',
+      'CRED': 'assets/brands/cred.png', 'Dabur': 'assets/brands/dabur.svg', 'Kookaburra': 'assets/brands/kookaburra.png', 'Suroskie': 'assets/brands/suroskie.png', 'Emami': 'assets/brands/emami.png', 'StoryTV': 'assets/brands/storytv.png',
       "Levi's": 'assets/brands/levis.svg', 'Nothing': 'assets/brands/nothing.svg',
       // taken from the end card of the brand's own film (media/films): Jockey, Teachmint X, Metabloqs
       'Jockey': 'assets/brands/jockey.png', 'Teachmint': 'assets/brands/teachmint-x.png', 'Metabloqs': 'assets/brands/metabloqs.png', 'WLDD': 'assets/brands/wldd.svg'
@@ -131,7 +131,7 @@
       'sp-aristocrat-femme', 'sp-agilitas-25hrs', 'meta-ecloset', 'best-esdee', 'ai-fodl-abluka'],
     // Case cards: a real still where one exists
     // (stills not already used by the dial above, so nothing repeats on the page)
-    cases: { 'fizzy-goblet': own('ai-jutti').poster, 'glucon-d': pic('glucon-campaign').sm, 'kookaburra': pic('kookaburra-activation').sm, 'van-heusen': own('ai-vh').poster,
+    cases: { 'fizzy-goblet': V + 'posters/fizzy-comparison.webp', 'glucon-d': pic('glucon-campaign').sm, 'kookaburra': pic('kookaburra-activation').sm, 'van-heusen': own('ai-vh').poster,
       'bmw-official-renders': pic('bmw-x5x7-zoe').sm, 'teachmint': own('teachmint-x').poster,
       'metabloqs': own('meta-kempinski').poster, 'gail-fire-simulation': own('gail-fire').poster },
     // Education: the art on each record sleeve (made for this site). A place with no entry gets a drawn sleeve.

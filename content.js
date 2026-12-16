@@ -151,7 +151,7 @@ window.CONTENT = {
         about: "The micro-drama launch film for Sloosh, ShopOS's own product." },      // what the film is, said under it in place of the name
     ],
     title: "Building a creative business inside an AI company.",
-    focus: "I bring in enterprise work and lead it from pitch to delivery.",
+    focus: "I lead creative strategy and business development for enterprise accounts. I originate opportunities, shape the solution, own the pitch and commercials, and lead the team through production and delivery. The work spans brand films, AI production systems and scalable commerce content.",
     pill: "Senior Creative Lead",
     // figures under the copy. Each shows only once `approved` is true: Akshaan confirms scope, as-of date and permission.
     metrics: [
@@ -168,14 +168,14 @@ window.CONTENT = {
     items: [
       // the owner's order (15 December 2026). `vid` is a film in media/; `pics` stills that take turns; neither, an empty
       // screen until the film arrives. `badge` is a small label on the screen.
-      { brand: "Fizzy Goblet", vid: "ai-jutti", hold: 1400, line: "A festive film with Kareena Kapoor, via ShopOS" },
+      { brand: "Fizzy Goblet", vid: "ai-jutti", loop: "fizzy-comparison", hold: 1400, heading: "Fizzy Goblet · Hybrid filmmaking", line: "Kareena Kapoor Khan, from original green-screen plates to finished AI VFX.", link: "case-studies/fizzy-goblet.html#before-after", linkText: "See the case study ↗" },
       { brand: "Diljit × BMW", pics: ["joytown-aftermovie"], link: "case-studies/diljit-dosanjh.html#films", line: "Live edits for Diljit Dosanjh, BMW social content and The Chainsmokers video" },
       { brand: "Van Heusen", vid: "ai-rhea", loop: "onam-dial", badge: true, heading: "Van Heusen Onam", line: "An AI festive film, selected for the Seedance 2.5 showcase." },
       { brand: "Glucon-D", vid: "glucon-dance", loop: "glucon-summer-dial", loopAudio: true, heading: "Glucon-D Summer Campaign", line: "Four TVCs for a multilingual summer campaign." },
       { brand: "Teachmint", vid: "teachmint-x", loop: "teachmint-dial", heading: "Teachmint X · AI-powered interactive classrooms", line: "Eight product films in two shooting days." },
       { brand: "GAIL", vid: "gail-fire", loop: "gail-dial", line: "Interactive fire simulation" },
       { brand: "Coke Zero Zero", vid: "sp-coke-zero-zero", heading: "Coke Zero Zero · Social launch", line: "3D product films, AI-generated videos and stills for social." },
-      { brand: "BMW", pics: ["bmw-x7", "bmw-i3", "bmw-white-blue", "bmw-x3x5x7"], line: "Graphic banners and ads, via Creatiwe Global" }
+      { brand: "BMW", loop: "bmw-render-dial", heading: "BMW India · Automotive CGI", line: "From the Blender viewport to the finished campaign render.", link: "case-studies/bmw-official-renders.html#visual", linkText: "See the render breakdown ↗" }
     ]
   },
 
@@ -186,7 +186,7 @@ window.CONTENT = {
     // the grid shows twelve at a time and the rest come round; the owner's first seven lead (14 December 2026)
     rows: [
       ["Indian Oil", "BMW", "WLDD", "CRED", "Van Heusen", "Porsche", "Mothercare", "Dabur", "Samsung", "PwC", "Kookaburra", "SHEIN"],
-      ["Saudi Ministry of Investment", "Rediffusion", "One Hand Clap", "Amazon Basics", "L'Oréal", "Swarovski", "Emami", "Schbang", "RX Global", "IIM Ahmedabad"]
+      ["Saudi Ministry of Investment", "Rediffusion", "One Hand Clap", "Amazon Basics", "Prime Video", "L'Oréal", "Suroskie", "Emami", "Schbang", "RX Global", "StoryTV"]
     ]
   },
 

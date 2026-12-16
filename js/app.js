@@ -1008,7 +1008,7 @@
     // each brand on the dial brings its film, or stills that take turns, or an empty screen until its film arrives
     function dialItem(i) {
       var b = dItems[i], film = b.vid ? M.own(b.vid) : null;
-      return b.loop && film ? M.dialLoop(b.loop, film, b.loopAudio) : film;
+      return b.loop ? M.dialLoop(b.loop, film, b.loopAudio) : film;
     }
     card.innerHTML = dItems.map(function (b, i) {
       var c = dialItem(i);
@@ -1049,7 +1049,7 @@
         var link = d.createElement('a');
         link.href = dItems[i].link;
         link.className = 'dial-after-link';
-        link.textContent = 'Watch the aftermovie ↗';
+        link.textContent = dItems[i].linkText || 'Watch the aftermovie ↗';
         lineEl.appendChild(link);
       }
       if (!firstD) dialDue = true;
