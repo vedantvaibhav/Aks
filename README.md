@@ -49,7 +49,7 @@ This rewrites the case study, Lab and 404 pages. The home page is not generated:
 ## Cue's voice and look
 
 For now everyone gets the Steve Jobs look (`DEFAULT_LOOK` in `js/cue.js`): a clay caricature in round glasses and a black
-polo neck, in six versions. He is a set of pictures (`assets/cue/jobs/`, made with Sloosh): one for each version, plus a mouth open in speech and a pair of closed eyes laid over it. They are listed under `pics` in his entry in `LOOKSETS` (`js/cue.js`); a click flips him edge-on and back to change version. The drawn head (form 4) is still there underneath as a fallback: delete `pics` to bring it back. It comes to each section as the next version, the journey's paragraphs each pick one, and a
+polo neck, in six versions. He is drawn on a head of his own (form 4 in `js/cue.js`): round above the eyes, running down to a broad jaw. A set of pictures made with Sloosh is also on file (`assets/cue/jobs/`); adding `pics` to his entry in `LOOKSETS` switches to them (see `picStep`). It comes to each section as the next version, the journey's paragraphs each pick one, and a
 click turns it round into the next of four versions and gets that version's line (`cycle` and `clicks` under `buddy.looks.jobs` in `content.js`), once it has finished the line it was saying. It does not call itself
 Cue: its hello is one line, and it has no line of its own on the first screen. The sound button only turns the sound off and on: the list of voices and looks
 described below is hidden, not removed. Set `window.CUE_CHOOSER = true` in `js/cue.js` to bring it back. `?cue=aura`

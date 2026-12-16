@@ -88,10 +88,10 @@
     // how much lower to sit, in percent].
     // Each photo appears once on the page: the journey, the career years and About each have their own.
     shots: {
-      0: [[me('p-3054'), 'tall', '50% 40%']],          // a theatre: stories
-      1: [[me('iima-arrival'), 'tall', '61% 64%']],       // IIM Ahmedabad
+      0: [[me('p-6953'), 'tall', '62% 45%']],          // on set, headset on: the films
+      1: [[me('p-6898'), 'tall', '50% 62%']],          // IIM Ahmedabad: the certificate, in front of the library
       2: [[me('techsparks-conversation'), 'tall', '50% 43%']],          // a summit stage: entrepreneurship
-      3: [[me('p-5187'), 'tall', '50% 45%']],          // the team he built
+      3: [[me('p-6572'), 'square', '62% 50%']],        // the ShopOS team, at work
       4: [[me('p-2011'), 'square', '50% 55%']],        // Florence: a renaissance
       5: [[me('p-2148'), 'tall', '50% 40%']]           // a room where people do their best work
     },
@@ -143,7 +143,7 @@
     life: [
       [me('ranbir'), 'Akshaan with Ranbir Kapoor', '55% 48%'],
       [me('northern-lights'), 'Akshaan looking up at the northern lights', '58% 50%'],
-      [me('entrepreneur-summit'), 'Akshaan with attendees at the Entrepreneur summit', '50% 35%'],
+      [me('p-2945'), 'A selfie with Rajkummar Rao', '50% 40%'],
       [me('studio-group'), 'A behind-the-scenes group photo', '55% 45%'],
       [me('venice'), 'Akshaan beside a canal in Venice', '65% 42%']
     ]

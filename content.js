@@ -81,9 +81,9 @@ window.CONTENT = {
           heroMore: "You can scroll. We used a lot of AI credits to make this.",          // said once, a few seconds later, if the visitor is still on the first screen
           brands: "You can swipe. The films are here. The other tab is where he explains how he engineered the films. Both tabs think they're the main tab.",
           films: "Keep scrolling. This is the fun part.",
+          filmsMore: "Akshaan wanted the work to speak for itself. Then he hired me to introduce everybody.",   // once the whole wall has been seen
           reel: "I've seen the showreel so many times I now anticipate the cut before the music does.",
-          cases: "Akshaan wanted the work to speak for itself. Then he hired me to introduce everybody.",
-          career: "Well, that's some reading. He needs an espresso before reading it himself.",
+          cases: "Well, that's some reading. He needs an espresso before reading it himself.",
           contact: "Well, as I have famously said, the dots join backwards. But do join the dots. Connect with him here.",
           outro: "I will follow you to whichever page you pick. You can rely on me."
         },
@@ -109,6 +109,13 @@ window.CONTENT = {
   // 01 The hero, at a glance. "Weaving humanity into technology." is borrowed from Everett Katigbak's portfolio at
   // Akshaan's request: confirm permission (or choose another line) before launch. "30 years of creative living" is a
   // personal tagline, not work experience: confirm the age before launch.
+  // The first thing anyone sees, while they choose the voice or not: who this site is about, in a few lines
+  ask: {
+    name: "Akshaan Kumar",
+    line: "Creative scientist. Filmmaker, creative technologist and entrepreneur.",
+    facts: ["8+ years telling stories", "100+ films", "Senior Creative Lead at ShopOS"]
+  },
+
   heroHead: {
     title: "Weaving humanity into technology.",
     roles: "Artist. Engineer. Entrepreneur. Creative Technologist.",

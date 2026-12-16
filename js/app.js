@@ -487,9 +487,13 @@
       // the question, under Cue, once it has appeared: nothing is said or written until one of the two is chosen
       function ask() {
         box = d.createElement('div'); box.className = 'intro-ask';
-        box.innerHTML = '<button type="button" class="ask-yes"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>' + roll('Unlock voice') + '</button>' +
+        var AK = C.ask || {};
+        // who this is about, above the two buttons, so the page says something before anything is chosen
+        var who = AK.name ? '<div class="ask-who"><b>' + esc(AK.name) + '</b>' + (AK.line ? '<p>' + esc(AK.line) + '</p>' : '') +
+          ((AK.facts || []).length ? '<ul>' + AK.facts.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '') + '</div>' : '';
+        box.innerHTML = who + '<button type="button" class="ask-yes"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>' + roll('Unlock voice') + '</button>' +
           '<button type="button" class="ask-no">' + roll('Continue without it') + '</button>';
-        box.firstChild.setAttribute('aria-label', 'Unlock voice'); box.lastChild.setAttribute('aria-label', 'Continue without it');
+        $('.ask-yes', box).setAttribute('aria-label', 'Unlock voice'); $('.ask-no', box).setAttribute('aria-label', 'Continue without it');
         stage.appendChild(box); stage.classList.add('asking'); html.classList.add('asking');
         requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('in'); }); });
         // while it waits Cue is awake: eyes open, looking about, blinking, a small something now and then (Cue.fidget)

@@ -112,6 +112,7 @@
     '      w=un(w,vec2(sdEll(tq,vec3(.2,.045,.1)),14.));}',
     '    d=un(d,vec2(sdCylY(qo-vec3(0.,-1.69,0.),.45,.2,.1),3.));',                                  // a tall, smooth polo neck
     '    {vec3 c=qo-vec3(0.,-1.47,0.);d=un(d,vec2(length(vec2(length(c.xz)-.45,c.y))-.08,3.));}',       // and its rim, under the chin
+    '    {vec3 c=qo-vec3(0.,-1.66,0.);d=un(d,vec2(length(vec2(length(c.xz)-.47,c.y))-.06,3.));}',       // and the fold of a mock turtleneck below it
     '    if(v>2.5&&v<3.5){',                                                                         // 3: and white earphones, their wire meeting under the chin
     '      w=un(w,vec2(length(m-vec3(1.13,-.14,.12))-.08,16.));',
     '      w=un(w,vec2(sdCap(m,vec3(1.12,-.18,.13),vec3(1.1,-.42,.17),.032),16.));',                    // the bud and its stem
@@ -216,7 +217,9 @@
     '  else if(m>16.5){base=vec3(.2,.3,.5);gloss=.25;}',                                      // the tie
     '  else if(m>15.5){base=vec3(.95,.95,.93);gloss=.05;}',                                   // a white shirt collar
     '  else if(m>14.5){base=vec3(.87,.62,.2)*(.93+.07*sin(q.y*70.));gloss=.03;}',            // a mustard jumper, ribbed
-    '  else if(m>13.5){base=vec3(.15,.15,.17)*(.86+.14*sin(q.y*120.+sin(q.x*30.)*2.));gloss=.1;}',      // short charcoal hair
+    '  else if(m>13.5){base=vec3(.15,.15,.17)*(.86+.14*sin(q.y*120.+sin(q.x*30.)*2.));gloss=.1;',       // short charcoal hair
+    '    if(uWear>8.5){float gr=smoothstep(.2,-.3,q.y)*smoothstep(.55,.85,abs(q.x))+.35*step(.5,fract(sin(dot(floor(q*90.),vec3(12.9,78.2,37.7)))*43758.5));',
+    '      base=mix(base,vec3(.55,.55,.57),clamp(gr,0.,1.)*.55);}}',                              // his: salt and pepper, grey at the temples
     '  else if(m>12.5){base=vec3(.78,.8,.84);gloss=.9;}',                                     // silver rims
     '  else if(m>11.5){base=vec3(.97,.72,.6);gloss=.05;',                                    // skin: the nose (lit like the head, below)
     '    if(uWear>8.5){',                                                                    // his ears are redder inside, the tip of his nose a little pink
@@ -1382,13 +1385,14 @@
     setRays(seat.dataset.rays);
     if (!seat.hasAttribute('data-hero-seat')) don(seat.dataset.wear || 'none');      // each section, something new to wear
     seat.classList.add('said');                         // a line only shows once Cue is there to say it
-    if (seat.dataset.spoken) return; seat.dataset.spoken = '1';
+    if (seat.dataset.spoken) { var sy = seat.querySelector('.seat-say'); if (sy) more(seat, sy); return; }
+    seat.dataset.spoken = '1';
     var say = seat.querySelector('.seat-say'); if (!say) return;
     // a line is said once: not again on the way back up the page, nor after a reload or a visit to another page in the
     // same sitting. Then it simply stands there, complete.
     var line = say.dataset.line || say.textContent.trim();
     if (!line) return;
-    if (heard(line)) { showAll(say); return; }
+    if (heard(line)) { showAll(say); more(seat, say); return; }
     heard(line, true); sayOwn(seat, say, function () { more(seat, say); });
   }
   // A look may have a second thing to say at a seat for whoever stays there (lines.<seat>More): said once, a few seconds
@@ -1721,7 +1725,7 @@
     { id: 'bot', label: 'Bot', form: 3, skin: 9, face: 'dot', ink: [.84, .93, 1], glow: 1, mouth: false },
     // two caricatures to test (?cue=einstein, ?cue=jobs): a clay head with what each is known by, worn for good
     { id: 'einstein', label: 'Einstein', form: 0, skin: 10, face: 'dot', ink: [.17, .1, .07], glow: 0, mouth: false, always: 'einstein' },
-    { id: 'jobs', label: 'Jobs', pics: { dir: 'assets/cue/jobs/', v: ['front', 'cap', 'shades', 'shades', 'apple', 'grad'], talk: 'talk', blink: 'blink', noBlink: ['shades'], size: 3.05, up: 1.42 }, form: 4, skin: 10, face: 'dot', ink: [.15, .1, .08], glow: 0, mouth: false, always: 'jobs', vars: 6 }   // six versions, a click each
+    { id: 'jobs', label: 'Jobs', form: 4, skin: 10, face: 'dot', ink: [.15, .1, .08], glow: 0, mouth: false, always: 'jobs', vars: 6 }   // six versions, a click each
   ], styleId = '';
   function style(id, keep) {
     var s = LOOKSETS.filter(function (x) { return x.id === id; })[0] || LOOKSETS[0];
