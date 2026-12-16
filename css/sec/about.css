@@ -3,7 +3,7 @@
    The page is drawn on a fixed design size (920 by 686 on a desk, 360 by 1050 on a phone) and scales with its own
    width: `--u` is one design pixel. Each thing on it is placed with --x, --y and --w in design pixels. */
 .ab-sheet {
-  --dw: 920; --dh: 686; --u: calc(100cqw / var(--dw)); --hand: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; --pen: #20232c;
+  --dw: 920; --dh: 686; --u: calc(100cqw / var(--dw)); --pen: #20232c;
   position: relative; width: min(100%, 920px); aspect-ratio: var(--dw) / var(--dh); margin: 0 auto; container-type: inline-size;
 }
 @supports not (width: 1cqw) { .ab-sheet { --u: min(1px, (100vw - 56px) / var(--dw)); } }
@@ -41,7 +41,7 @@
 .ab-img img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
 .ab-pol { padding: calc(9 * var(--u)) calc(9 * var(--u)) 0; }
 .ab-pol .ab-img { aspect-ratio: 4 / 5; }
-.ab-ph figcaption { padding: calc(8 * var(--u)) 0 calc(11 * var(--u)); text-align: center; font-family: var(--hand); font-weight: 500; font-size: max(17px, calc(22 * var(--u))); line-height: 1.1; color: var(--pen); }
+.ab-ph figcaption { padding: calc(8 * var(--u)) 0 calc(11 * var(--u)); text-align: center; font-family: var(--hand); font-weight: 400; letter-spacing: .06em; font-size: max(16px, calc(20 * var(--u))); line-height: 1.1; color: var(--pen); }
 
 /* what holds them: a strip of tape, a paperclip, a pin */
 .ab-tape {
@@ -68,7 +68,7 @@
 .ab-p6 .ab-tape { rotate: 4deg; left: 58%; }
 
 /* handwriting beside a print, and the arrow that points at it */
-.ab-cap { margin: 0; width: auto; z-index: 1; display: flex; align-items: flex-end; gap: calc(6 * var(--u)); font-family: var(--hand); font-weight: 500; font-size: max(18px, calc(25 * var(--u))); line-height: 1; color: var(--pen); white-space: nowrap; }
+.ab-cap { margin: 0; width: auto; z-index: 1; display: flex; align-items: flex-end; gap: calc(6 * var(--u)); font-family: var(--hand); font-weight: 400; letter-spacing: .06em; font-size: max(18px, calc(25 * var(--u))); line-height: 1; color: var(--pen); white-space: nowrap; }
 .ab-cap span { display: block; rotate: -2.5deg; }
 .ab-arrow { flex: none; width: calc(50 * var(--u)); height: auto; overflow: visible; }
 .ab-arrow path { fill: none; stroke: var(--pen); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
@@ -83,7 +83,7 @@
   --x: 66; --y: 428; --w: 166; margin: 0; aspect-ratio: 1; z-index: 4; display: grid; align-content: center; gap: calc(7 * var(--u)); padding: calc(18 * var(--u)) calc(12 * var(--u)) calc(10 * var(--u)) calc(15 * var(--u)); rotate: 3deg;
   background: linear-gradient(rgba(120, 90, 0, .05) 0 17%, transparent 17%), linear-gradient(178deg, #fff6b8, #ffec8c 78%, #fbe175);
   box-shadow: 0 1px 1px rgba(0,0,0,.1), 0 calc(16 * var(--u)) calc(16 * var(--u)) calc(-12 * var(--u)) rgba(0,0,0,.22);
-  font-family: var(--hand); font-weight: 500; font-size: max(16px, calc(22 * var(--u))); line-height: 1.08; color: #2a2925; text-align: left;
+  font-family: var(--hand); font-weight: 400; letter-spacing: .05em; word-spacing: .1em; font-size: max(15px, calc(20 * var(--u))); line-height: 1.3; color: #2a2925; text-align: left;
 }
 .ab-sticky span { display: block; rotate: -1.5deg; text-wrap: balance; }
 
@@ -130,7 +130,7 @@ html.motion .ab-tag.rv { transition: opacity 1s var(--p4), transform 1s var(--p4
 .ab-mono svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .ab-mono path { fill: none; stroke: var(--mark); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
 .ab-tag.v .ab-mono path { stroke: var(--mark-2); }
-.ab-mono b { position: relative; font-family: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; font-weight: 500; font-size: 27px; line-height: 1; color: #20232c; }
+.ab-mono b { position: relative; font-family: var(--hand); font-weight: 400; letter-spacing: .05em; font-size: 27px; line-height: 1; color: #20232c; }
 .ab-name { font-size: 14px; line-height: 1.3; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
 html.motion .ab-tag.rv:not(.in) .ab-mono path { stroke-dashoffset: 1; }
 html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubic-bezier(.6, .05, .3, 1) .35s; }
@@ -283,7 +283,6 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
 @media (hover: hover) { .ab-video-preview:hover .ab-hover-still { opacity: 1; } }
 .ab-video-preview:focus-visible .ab-hover-still { opacity: 1; }
 .ab-play-label { position: absolute; left: 9px; bottom: 9px; padding: 6px 9px; background: #18181be8; border-radius: 20px; font-size: 12px; }
-.ab-people .ab-video-card .ab-spoken { font-weight: 650; font-size: clamp(19px, 2.4vw, 28px); line-height: 1.15; }
 .ab-video-card .ab-off-camera { aspect-ratio: 16 / 10; border-radius: 8px; }
 .ab-video-preview[hidden], .ab-off-camera[hidden] { display: none; }
 @media (max-width: 750px) {
@@ -320,7 +319,6 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
 .ab-people .ab-brand-face img { width: 52%; height: 42%; object-fit: contain; object-position: center; }
 .ab-topic { margin: 2px 0 -4px !important; font-size: 12px; color: var(--muted); letter-spacing: .01em; }
 .ab-people blockquote.ab-testimonial { margin: 0; font-size: clamp(14px, 1.4vw, 16px); line-height: 1.45; color: var(--ink); }
-.ab-people .ab-video-card blockquote.ab-spoken { font: 600 clamp(26px, 2.6vw, 32px)/1.08 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; }
 .ab-people .ab-tag .ab-mentor-role { margin: 0; font-size: 11.5px; }
 @media (max-width: 720px) {
   .ab-phead { align-items: flex-start; flex-direction: column; gap: 14px; }
@@ -331,7 +329,7 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
 
 /* ---------- the scrapbook as a page of prints: black and white, torn at the edges, held by coloured clips,
    with notes and doodles in blue ink (after the reference the owner chose, 16 December 2026) ---------- */
-.ab-sheet { --ink: #1f2f8c; --scrawl: 'Covered By Your Grace', 'Caveat', 'Segoe Print', cursive; }
+.ab-sheet { --ink: #1f2f8c; }
 .ab-ph { padding: 0 !important; background: none; box-shadow: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.16)) drop-shadow(0 calc(10 * var(--u)) calc(12 * var(--u)) rgba(0,0,0,.14)); }
 .ab-card { display: block; padding: calc(9 * var(--u)); background: #fbfaf7; clip-path: var(--torn); }
 .ab-pol .ab-card { padding-bottom: calc(26 * var(--u)); }
@@ -341,7 +339,7 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
 .ab-clip { width: calc(30 * var(--u)); top: calc(-24 * var(--u)); }
 .ab-clip path { stroke: var(--clip, #b3272d); stroke-width: 3; }
 .ab-clip .hi { stroke: rgba(255,255,255,.5); }
-.ab-ink { position: absolute; margin: 0; z-index: 6; font-family: var(--scrawl); color: var(--ink); text-transform: uppercase; letter-spacing: .06em; line-height: 1.15; font-size: max(17px, calc(26 * var(--u))); pointer-events: none; }
+.ab-ink { position: absolute; margin: 0; z-index: 6; font-family: var(--hand); color: var(--ink); text-transform: uppercase; letter-spacing: .09em; word-spacing: .12em; line-height: 1.35; font-size: max(17px, calc(26 * var(--u))); pointer-events: none; }
 .ab-ink span { display: block; }
 .ab-ink s { text-decoration-thickness: 2px; text-decoration-color: var(--ink); }
 .ab-ink-under { display: block; width: 100%; height: calc(10 * var(--u)); margin-top: calc(2 * var(--u)); overflow: visible; }

@@ -19,6 +19,7 @@
     });
   }
   function progress(el) { var r = el.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight), 0, 1); }
+  d.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'VIDEO' && t.error && t.getAttribute('src')) t.style.visibility = 'hidden'; }, true);
   function safePlay(v) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }      // a refused or interrupted play() is not an error here
   /* A film playing silently in place, over its poster, from the moment its still was taken.
      playIn(holder, clip) starts it (once the picture is moving it fades in); stopIn(holder) takes it away again. */
@@ -36,6 +37,17 @@
     safePlay(v);
     return v;
   }
+  // a browser that held back the silent films until the visitor does something: the first touch, key or scroll starts
+  // every one on screen that has not played yet
+  ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) {
+    addEventListener(ev, function kick() {
+      removeEventListener(ev, kick, true);
+      $$('video.inl, video.scard-vid, video.ab-off-camera').forEach(function (v) {
+        var r = v.getBoundingClientRect();
+        if (v.getAttribute('src') && v.paused && !v.played.length && r.bottom > 0 && r.top < innerHeight) { v.muted = true; safePlay(v); }
+      });
+    }, { capture: true, passive: true });
+  });
   function stopIn(holder, keep) {
     var v = holder && $('video.inl', holder); if (!v) return;
     try { v.pause(); if (!keep) { v.removeAttribute('src'); v.load(); holder.removeChild(v); } } catch (e) {}
@@ -493,13 +505,21 @@
       var token = 0, at = -1, safety, box = null, picked = false, whoCard = null;
       function skipKey(e) {
         if (e.target && e.target.closest && e.target.closest('.intro-ask') && e.key !== 'Escape') return;   // Space and Enter press the buttons
-        if (/^(ArrowDown|ArrowUp|PageDown|PageUp|Space| |End|Home|Escape)$/.test(e.key)) end();
+        if (/^(ArrowDown|ArrowUp|PageDown|PageUp|Space| |End|Home|Escape)$/.test(e.key)) skip();
+      }
+      // while the question is up, the only ways on are its two answers: a scroll or a key counts as "Continue without it"
+      // (and the rest of that same flick of the trackpad does not skip what follows)
+      var calmUntil = 0;
+      function skip() {
+        if (over || performance.now() < calmUntil) return;
+        if (box && !picked) { calmUntil = performance.now() + 1600; pick(false); return; }
+        end();
       }
       function end() {
         if (over) return; over = true;
         dropWho();
         try { localStorage.setItem('aks-hello', '1'); } catch (e) {}          // the hello is for the first visit only
-        removeEventListener('wheel', end); removeEventListener('touchmove', end); removeEventListener('keydown', skipKey);
+        removeEventListener('wheel', skip); removeEventListener('touchmove', skip); removeEventListener('keydown', skipKey);
         d.removeEventListener('voice-unlocked', again);
         clearTimeout(safety);
         Voice.stop();
@@ -543,13 +563,13 @@
           // a black and white print inside pencil lines, his introduction written over its edge by hand
           whoCard = d.createElement('div'); whoCard.className = 'ask-who';
           whoCard.innerHTML = (M && M.portrait ? '<figure class="aw-photo"><img src="' + ROOT + M.portrait + '" alt="Akshaan Kumar">' +
-              '<svg class="aw-lines" viewBox="0 0 200 240" preserveAspectRatio="none" aria-hidden="true"><path d="M-14 11C40 9 120 12 214 8M9 -14C10 60 7 160 11 254M190 -12C191 80 188 170 192 252M-12 228C60 230 140 227 212 231"/></svg></figure>' : '') +
-            '<div class="aw-note"><b>' + esc(AK.name) + '<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5c50-3 110-3 196 0M10 10c60-2 120-2 180 1"/></svg></b>' + (AK.line ? '<p>' + esc(AK.line) + '</p>' : '') +
-            ((AK.facts || []).length ? '<ul>' + AK.facts.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+              '<svg class="aw-lines" viewBox="0 0 200 240" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M-14 11C40 9 120 12 214 8M9 -14C10 60 7 160 11 254M190 -12C191 80 188 170 192 252M-12 228C60 230 140 227 212 231"/></svg></figure>' : '') +
+            '<div class="aw-note"><b>' + esc(AK.name) + '<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 5c50-3 110-3 196 0M10 10c60-2 120-2 180 1"/></svg></b>' + (AK.line ? '<p>' + esc(AK.line) + '</p>' : '') +
+            ((AK.facts || []).length ? '<ul>' + AK.facts.map(function (f, i) { return '<li style="--i:' + i + '">' + esc(f) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
           d.body.appendChild(whoCard);
           requestAnimationFrame(function () { requestAnimationFrame(function () { whoCard.classList.add('in'); }); });
         }
-        box.innerHTML = (AK.joke ? '<p class="ask-line">' + esc(AK.joke) + '</p>' : '') + '<button type="button" class="ask-yes"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>' + roll('Unlock voice') + '</button>' +
+        box.innerHTML = '<button type="button" class="ask-yes"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>' + roll('Unlock voice') + '</button>' +
           '<button type="button" class="ask-no">' + roll('Continue without it') + '</button>';
         $('.ask-yes', box).setAttribute('aria-label', 'Unlock voice'); $('.ask-no', box).setAttribute('aria-label', 'Continue without it');
         stage.appendChild(box); stage.classList.add('asking'); html.classList.add('asking');
@@ -580,9 +600,9 @@
         if (voice) { if (Sound.on) Sound.unlock(); else Sound.set(true); }      // the click is what lets the browser play it
         else if (Sound.on) Sound.set(false);
         arm(20000);
-        wait(260).then(function () { if (!over) play(voice ? 0 : lines.length - 1); });
+        wait(260).then(function () { if (!over) play(0); });      // with the voice or without it, he says (or writes) every line
       }
-      addEventListener('wheel', end, { passive: true }); addEventListener('touchmove', end, { passive: true }); addEventListener('keydown', skipKey);
+      addEventListener('wheel', skip, { passive: true }); addEventListener('touchmove', skip, { passive: true }); addEventListener('keydown', skipKey);
       d.addEventListener('voice-unlocked', again);
       scrollTo(0, 0);
       Cue.fx({ a: 0, s: .4 });
@@ -597,7 +617,7 @@
         if (over) return;
         // the question is asked once in a sitting: on a reload Cue introduces him straight away, aloud if the voice is on
         var asked = false; try { asked = !!localStorage.getItem('aks-hello'); } catch (e) {}
-        if (asked) { picked = true; arm(20000); wait(260).then(function () { if (!over) play(Sound.on ? 0 : lines.length - 1); }); }
+        if (asked) { picked = true; arm(20000); wait(260).then(function () { if (!over) play(0); }); }
         else ask();
       });
     });
@@ -1001,7 +1021,7 @@
     frameEl.innerHTML = hxItems.map(function (it) {
       var w = HW[it.id] || {};
       // the frame takes the shape of its film, as large as fits the stage (1.5 wide to 1 tall), standing on the stage's foot
-      var sr = w.clip && w.clip.w ? w.clip.w / w.clip.h : 1.5, box = sr >= 1.5 ? '--sw:100%;--sh:' + (150 / sr).toFixed(2) + '%' : '--sh:100%;--sw:' + (sr / 1.5 * 100).toFixed(2) + '%';
+      var box = '--sw:100%;--sh:100%';      // every slide the same size, whatever its picture or film
       // a film slide is a small player (the link to its case study is under it); a slide with no film is a link
       return w.clip ? '<div class="slide" style="' + box + '" aria-label="' + esc(it.name) + '"><span class="slide-pic"><img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async"' + (w.clip.zoom ? ' style="scale:' + w.clip.zoom + '"' : '') + '></span></div>'
         : w.pic ? '<div class="slide" aria-label="' + esc(it.name) + '"><span class="slide-pic"><img src="' + ROOT + w.pic + '" alt="" loading="lazy" decoding="async"></span></div>'
@@ -1032,7 +1052,7 @@
         hxOpen.classList.remove('swap');
         hxLogo.innerHTML = w.logo ? '<img src="' + ROOT + w.logo + '" alt="' + esc(it.name) + '">' : '';
         hxLogo.hidden = !w.logo;
-        hxName.innerHTML = (w.mark ? '<img class="mark" src="' + ROOT + 'assets/brands/shopos-dark.svg" alt="">' : '') + esc(it.name);   // the ShopOS mark sits beside the name
+        hxName.innerHTML = (it.logo ? '<img class="wordmark" src="' + ROOT + 'assets/brands/shopos-wordmark.svg" alt="ShopOS">' : '') + esc(it.name);   // the ShopOS wordmark begins its own line
         hxName.hidden = !!w.logo || !!it.about;
         hxBlurb.textContent = it.about || it.blurb || ''; hxBlurb.hidden = !hxBlurb.textContent;
         hxInfo.classList.remove('swap');

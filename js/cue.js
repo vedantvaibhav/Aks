@@ -109,7 +109,7 @@
     '    {d=un(d,vec2(sdCylY(q-vec3(0.,-1.2,0.),.47,.4,.16),3.));',                                    // his black mock turtleneck: a tall neck under the chin,
     '      vec3 c=q-vec3(0.,-.86,0.);d=un(d,vec2(length(vec2(length(c.xz)-.45,c.y))-.1,3.));',            // its rolled top,
     '      vec3 c2=q-vec3(0.,-1.12,0.);d=un(d,vec2(length(vec2(length(c2.xz)-.48,c2.y))-.05,3.));',       // a soft fold,
-    '      d=un(d,vec2(smin(sdCylY(q-vec3(0.,-1.3,0.),.47,.3,.16),sdEll(q-vec3(0.,-2.02,-.04),vec3(1.32,.66,.66)),.2),3.));}',   // and his shoulders, sloping away; the picture fades out below them
+    '      d=un(d,vec2(smin(sdCylY(q-vec3(0.,-1.3,0.),.47,.3,.16),max(sdEll(q-vec3(0.,-2.02,-.04),vec3(1.32,.66,.66)),-q.y-1.62+.07*q.x*q.x),.2),3.));}',   // and his shoulders, sloping away, ending in a clean curved edge like a bust's
     '    if(v>2.5&&v<3.5){',                                                                         // 3: white earphones, their wire meeting under the chin
     '      d=un(d,vec2(length(m-vec3(1.1,-.02,.13))-.075,16.));',
     '      d=un(d,vec2(sdCap(m,vec3(1.09,-.06,.14),vec3(1.06,-.24,.17),.03),16.));',                    // the bud and its stem
@@ -197,7 +197,8 @@
     '  vec3 base=vec3(.045);float gloss=.55;',
     '  if(m>1.5&&m<2.5){base=vec3(.29,.28,.9);gloss=.5;}',                                    // indigo accent
     '  else if(m<3.5&&m>2.5){base=vec3(.07,.07,.085);gloss=.08;',                            // felt
-    '    if(uWear>8.5&&q.y<-.92&&q.y>-1.5)base*=.9+.1*sin(atan(q.z,q.x)*64.);}',             // (the polo neck is finely ribbed)
+    '    if(uWear>8.5&&q.y<-.92&&q.y>-1.5)base*=.9+.1*sin(atan(q.z,q.x)*64.);',
+    '    if(uWear>8.5&&q.y<-1.45)base*=1.-.35*smoothstep(-1.5,-1.62,q.y);}',             // (the polo neck is finely ribbed)
     '  else if(m<4.5&&m>3.5){base=vec3(.9,.9,.92);gloss=.35;',                               // headset shell, dark glass at the front
     '    float g=smoothstep(.55,.8,nl.z);base=mix(base,vec3(.03,.03,.05),g);gloss=mix(gloss,1.,g);}',
     '  else if(m>5.5&&m<6.5){base=vec3(.98,.76,.06);gloss=.6;}',                             // hard-hat yellow
@@ -668,7 +669,6 @@
     '        col=mix(col,c,cov);al=al+(1.-al)*cov;}',
     '    }',
     '  }',
-    '  if(uWear>8.5&&uForm<.5)al*=smoothstep(-1.76,-1.3,p.y);',                                  // the Jobs look is a bust: it fades out under the shoulders
     '  gl_FragColor=vec4(col*al,al);}'
   ].join('\n');
 

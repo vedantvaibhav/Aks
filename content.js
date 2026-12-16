@@ -75,7 +75,7 @@ window.CONTENT = {
     looks: {
       jobs: {
         // He does not introduce himself as Cue. These are the owner's approved lines (16 December 2026).
-        intro: ["This is Akshaan. A creative scientist, among other things."],
+        intro: ["I am Steve Jobs. But enough about me. Let's talk about Akshaan.", "This is Akshaan. A creative scientist, among other things."],
         lines: {
           hero: "He built me with Claude Code, Codex and a little bit of love. Mostly the first two.",
           heroMore: "You can scroll. We used a lot of AI credits to make this.",          // said once, a few seconds later, if the visitor is still on the first screen
@@ -111,8 +111,6 @@ window.CONTENT = {
   // personal tagline, not work experience: confirm the age before launch.
   // The first thing anyone sees, while they choose the voice or not: who this site is about, in a few lines
   ask: {
-    // what Steve says on the screen that asks about the voice (written, as nothing can be heard yet)
-    joke: "I am Steve Jobs. But enough about me. This is Akshaan.",
     name: "Akshaan Kumar",
     line: "Creative scientist. Filmmaker, creative technologist and entrepreneur.",
     facts: ["8+ years telling stories", "100+ films", "Senior Creative Lead at ShopOS"]
@@ -153,9 +151,10 @@ window.CONTENT = {
   // 02 ShopOS: the ring holds the ShopOS work; the words below it are the wireframe's
   carousel: {
     name: "ShopOS",
-    // three slides, one line each: the company, Sloosh, the studios
+    // four slides, one line each: the company, the team, Sloosh, the studios
     items: [
-      { id: "shopos", name: "ShopOS is a roll-up company.", href: "" },
+      { id: "shopos", name: "is a roll-up company.", logo: true, href: "" },
+      { id: "team", name: "The team that makes it work.", href: "" },
       { id: "sloosh", name: "Sloosh, the AI studio where the work gets made.", href: "" },
       { id: "studios", name: "And the creative studios it brings together.", href: "" }
     ],
