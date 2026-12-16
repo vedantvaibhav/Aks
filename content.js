@@ -124,20 +124,14 @@ window.CONTENT = {
     //   look    Cue's face while it is read: neutral, welcome, amused, skeptical, contemplative, delighted, deadpan,
     //           surprised, proud, affectionate, confused or playful
     story: [
-      { text: "For over 8 years, I've turned complex ideas into stories, ~directed films~, built *creative businesses* and led multidisciplinary teams across AI, AR and VR.",
+      { text: "Over the past eight years, I’ve directed films, built AR and VR experiences, and led creative teams working with AI. I’m happiest when an idea we’ve been talking about finally becomes something we can watch, try, or put in someone’s hands.",
         look: "welcome", wear: "none", record: [{ label: "Years telling stories", value: "8+" }, { label: "Fiction and branded films", value: "100+" }] },
-      { text: "I started with Hindustani classical music, studied mechanical engineering at Thapar, and went to *IIM Ahmedabad* to learn how to grow creative businesses.",
+      { text: "I earned a B.A. in Hindustani Classical Music and a B.Tech. in Mechanical Engineering from Thapar. Running a creative business made me curious about what it takes to grow one, so I went to *IIM Ahmedabad* to study management in creative businesses.",
         look: "contemplative", wear: "gradcap", record: [{ label: "Disciplines studied", value: "3" }] },
-      { text: "Music taught me emotion. Engineering taught me systems. *Entrepreneurship* taught me that both need to make commercial sense.",
-        look: "amused", wear: "phones" },
-      { text: "I've built a creative business from scratch and worked with global brands. I still write scripts, direct films and build workflows. Leadership hasn't cured me of being particular about the edit.",
-        look: "proud", wear: "hardhat", record: [{ label: "Views on Creatiwe campaigns", value: "150M+" }, { label: "Programmes delivered at Creatiwe", value: "120+" }] },
-      { text: "We're entering a *creative renaissance*. AI has democratised execution, not imagination. Taste and judgment matter more than ever.",
-        look: "delighted", wear: "headset", record: [{ label: "Creative assets a day, at peak", value: "2,000" }, { label: "Individualised ads at ShopOS", value: "15k" }] },
+      { text: "I co-founded *Creatiwe Global* and built it from scratch. At ShopOS, I bring in enterprise projects and lead them from the first conversation to launch. I still write scripts, direct films, and get particular about the edit.",
+        look: "proud", wear: "hardhat", record: [{ label: "Views on Creatiwe campaigns", value: "150M+" }, { label: "Programmes delivered at Creatiwe", value: "120+" }, { label: "Creative assets a day, at peak", value: "2,000" }, { label: "Individualised ads at ShopOS", value: "15k" }] },
       { text: "*Culture is the moat.* Creative businesses are emotional businesses. In the age of AI, I try to create rooms where people enter flow and do the best work of their lives.",
-        look: "affectionate", wear: "none", record: [{ label: "People on the ShopOS creative team", value: "29" }] },
-      { text: "I lead with curiosity, high standards and the audacity to own business outcomes. I dislike borrowed opinions and mediocre ideas wearing expensive presentations. I take the work seriously. ~Myself, considerably less so.~",
-        look: "playful", wear: "goggles" }
+        look: "affectionate", wear: "none", record: [{ label: "People on the ShopOS creative team", value: "29" }] }
     ]
   },
 
@@ -262,7 +256,7 @@ window.CONTENT = {
           [["media/photos/iima-certificate-sm.webp", "Akshaan with his certificate on campus"]]
         ] } },
       { place: "Thapar Institute", detail: "Mechanical Engineering · Logic & systems", years: "Apr 2014–Jun 2018", logo: "assets/edu/thapar-logo.png",
-        full: "Thapar Institute of Engineering & Technology", credential: "Bachelor of Engineering (B.E.), Mechanical Engineering",
+        full: "Thapar Institute of Engineering & Technology", credential: "Bachelor of Technology (B.Tech.), Mechanical Engineering",
         notes: ["Engineering taught me to think in systems: how design decisions, constraints and components shape the whole."] },
       { place: "Prayag Sangeet Samiti", detail: "B.A. Hindustani Classical Music · Emotion & expression", years: "2012",
         full: "Prayag Sangeet Samiti", credential: "Bachelor of Arts, Hindustani Classical Music",
