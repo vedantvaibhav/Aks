@@ -50,8 +50,7 @@
      place wait while it is open; afterPlayer holds what each part of the page does once it closes. */
   var filmPlayer = null, filmPv = null, playerBack = null, afterPlayer = [];
   function playerOpen() { return !!(filmPlayer && filmPlayer.classList.contains('open')); }
-  function openPlayer(src, o) {
-    o = o || {};
+  function readyPlayer() {
     if (!filmPlayer) {
       filmPlayer = $('[data-player]');
       if (!filmPlayer) {
@@ -66,7 +65,17 @@
       $('button', filmPlayer).addEventListener('click', closePlayer);
       filmPlayer.addEventListener('click', function (e) { if (e.target === filmPlayer) closePlayer(); });
       addEventListener('keydown', function (e) { if (e.key === 'Escape' && playerOpen()) closePlayer(); });
+      // a film hosted on YouTube or Vimeo plays in their player, in the same frame, with a link to it at the source
+      var emb = d.createElement('div'); emb.className = 'player-embed';
+      emb.innerHTML = '<p class="player-title"></p><iframe title="Hosted film player" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>' +
+        '<footer><button type="button" class="player-preview" hidden>Play silent preview</button><a class="player-src" target="_blank" rel="noopener noreferrer"></a></footer>';
+      filmPlayer.appendChild(emb);
     }
+  }
+  function openPlayer(src, o) {
+    o = o || {};
+    readyPlayer();
+    filmPlayer.classList.remove('embed'); $('.player-embed iframe', filmPlayer).removeAttribute('src');
     playerBack = o.from || null;
     $$('video.inl').forEach(function (v) { v.pause(); v.muted = true; });
     filmPv.src = src + (o.at > 1 ? '#t=' + o.at.toFixed(1) : '');
@@ -77,8 +86,34 @@
     $('button', filmPlayer).focus();
     if (o.full) goFull(filmPv);
   }
+  // openEmbed(clip, from, title): the clip's own YouTube or Vimeo player (media.js gives it `youtube` or `vimeo`)
+  function openEmbed(c, from, title) {
+    readyPlayer();
+    var url, watch, emb = $('.player-embed', filmPlayer), pv = $('.player-preview', emb), srcA = $('.player-src', emb);
+    if (c.youtube) {
+      url = new URL('https://www.youtube-nocookie.com/embed/' + encodeURIComponent(c.youtube)); url.searchParams.set('rel', '0');
+      watch = 'https://www.youtube.com/watch?v=' + c.youtube; srcA.textContent = 'Watch on YouTube \u2197';
+    } else {
+      var id = String(c.vimeo).split('/');
+      url = new URL('https://player.vimeo.com/video/' + id[0]); if (id[1]) url.searchParams.set('h', id[1]); url.searchParams.set('dnt', '1');
+      watch = 'https://vimeo.com/' + c.vimeo; srcA.textContent = 'Watch on Vimeo \u2197';
+    }
+    url.searchParams.set('autoplay', '1');
+    srcA.href = watch;
+    $('.player-title', emb).textContent = title || '';
+    pv.hidden = !c.video;
+    pv.onclick = function () { openPlayer(c.video, { poster: c.poster, from: from }); };
+    playerBack = from || null;
+    $$('video.inl').forEach(function (v) { v.pause(); v.muted = true; });
+    filmPv.pause(); filmPv.removeAttribute('src');
+    $('iframe', emb).src = url.toString();
+    filmPlayer.classList.add('open', 'embed');
+    var mn = $('main'); if (mn) mn.inert = true;
+    $('button', filmPlayer).focus();
+  }
   function closePlayer() {
     if (d.fullscreenElement && d.exitFullscreen) d.exitFullscreen();
+    var fr = $('.player-embed iframe', filmPlayer); if (fr) fr.removeAttribute('src'); filmPlayer.classList.remove('embed');
     filmPv.pause(); filmPv.removeAttribute('src'); filmPv.load(); filmPlayer.classList.remove('open');
     var mn = $('main'); if (mn) mn.inert = false;
     if (playerBack && playerBack.focus) playerBack.focus();
@@ -143,7 +178,11 @@
     }
     host.addEventListener('pointerenter', sync); host.addEventListener('focusin', sync);
     // the film player, from where the picture had got to, with the sound on (and straight to full screen if asked)
-    function open(full) { var c = o.clip(), v = video(); if (c) openPlayer(c.video, { poster: c.poster, from: full ? playB : null, at: v ? v.currentTime : 0, full: full }); }
+    function open(full) {
+      var c = o.clip(), v = video(); if (!c) return;
+      if (c.youtube || c.vimeo) openEmbed(c, playB, o.title ? o.title() : '');
+      else openPlayer(c.video, { poster: c.poster, from: full ? playB : null, at: v ? v.currentTime : 0, full: full });
+    }
     function toggle() {
       var v = video();
       if (!v) { me.held = false; o.start(); }
@@ -1291,8 +1330,17 @@
     $$('.film', scope).forEach(function (f) {
       if (f.dataset.wired) return; f.dataset.wired = '1';
       var media = $('.media', f), c = M.own(f.dataset.key), seen = false, ctl = null, dwell = 0; if (!media || !c) return;
+      var ttl = $('h3', f), tag = ttl && $('em', ttl), name = ttl ? (ttl.firstChild.textContent + (tag ? ' \u00b7 ' + tag.textContent : '')).trim() : '';
+      if (!c.video) {      // a film on YouTube: its poster here, and a click plays it there
+        media.classList.add('vhost', 'hosted'); media.setAttribute('role', 'button'); media.tabIndex = 0; media.setAttribute('aria-label', 'Play ' + name);
+        var go = function () { openEmbed(c, media, name); };
+        media.addEventListener('click', go);
+        media.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+        if (ttl) ttl.addEventListener('click', go);
+        return;
+      }
       // the controls are made the first time the card is wanted, not for every card on the page at load
-      function controls() { return ctl || (ctl = filmControls(media, { clip: function () { return c; }, start: function () { seen = true; start(); } })); }
+      function controls() { return ctl || (ctl = filmControls(media, { clip: function () { return c; }, title: function () { return name; }, start: function () { seen = true; start(); } })); }
       function start() { if (controls().ok(seen)) ctl.bind(playIn(media, c)); }
       // On screen for a moment, it plays (scrolling straight past starts nothing). Off screen it is put away, unless
       // the visitor paused it: that one is kept where they left it.
@@ -1303,7 +1351,7 @@
         else { stopIn(media); if (ctl) ctl.sync(); }
       };
       afterPlayer.push(function () { if (ctl) start(); });
-      var title = $('h3', f); if (title) title.addEventListener('click', function () { controls().open(); });
+      if (ttl) ttl.addEventListener('click', function () { controls().open(); });
       if (filmIO) filmIO.observe(f); else f._seen(true);
     });
   }
@@ -1336,7 +1384,10 @@
     var F = C.films, out = '';
     $('[data-films-title]').textContent = F.title; $('[data-films-sub]').textContent = F.sub;
     d.title = 'Films | Imagined by Akshaan';
-    $('[data-subnav]').innerHTML = F.sections.map(function (s) { return '<a href="#' + s.id + '">' + esc(s.label) + '</a>'; }).join('');
+    var bar = $('[data-subnav]');
+    bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Film categories');
+    bar.innerHTML = '<button type="button" data-cat="" aria-pressed="true">All films</button>' +
+      F.sections.map(function (s) { return '<button type="button" data-cat="' + s.id + '" aria-pressed="false">' + esc(s.label) + '</button>'; }).join('');
     // the page opens on one film, large
     var FF = F.featured, ffc = FF && M.own(FF.vid), featEl = $('[data-films-feat]');
     if (featEl && ffc) featEl.innerHTML = '<div class="film" data-key="' + esc(FF.vid) + '" style="--ar:' + ffc.w + ' / ' + ffc.h + '">' + filmInner(ffc, '', FF.title) +
@@ -1366,6 +1417,18 @@
       out += '</section>';
     });
     $('[data-films]').innerHTML = out;
+    // one category at a time, or all of them; the address keeps the choice (films.html#live-action)
+    function show(id, jump) {
+      if (id && !$('#' + id + '.fsec')) id = '';
+      $$('button', bar).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cat === id)); });
+      $$('.fsec').forEach(function (s) { s.hidden = !!id && s.id !== id; });
+      try { history.replaceState(null, '', id ? '#' + id : location.pathname + location.search); } catch (e) {}
+      if (jump) { var at = id ? $('#' + id) : bar, stuck = (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight; scrollTo({ top: Math.max(0, at.getBoundingClientRect().top + scrollY - (id ? stuck - 36 : 90)), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+      revealAll();
+    }
+    bar.addEventListener('click', function (e) { var b = e.target.closest('button[data-cat]'); if (b) show(b.dataset.cat, true); });
+    function fromHash() { var h = location.hash.slice(1); if (h && /^[\w-]+$/.test(h) && $('#' + h + '.fsec')) { show(h, false); requestAnimationFrame(function () { $('#' + h).scrollIntoView(); }); } }
+    fromHash(); addEventListener('hashchange', fromHash);
 
     wireFilms($('[data-films]'));
     started.then(revealAll);

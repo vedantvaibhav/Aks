@@ -55,26 +55,33 @@
           '<h4>' + esc(c.t) + '</h4><p>' + esc(c.b) + '</p></li>';
       }).join('') + '</ol></div>';
 
+    // Kind words: one row of matched cards that swipes (arrows on a desk). A picture on each: their photo, the clip with
+    // Nawazuddin, or the mark of the place they speak from. Quotation marks only round their own words.
     var faces = M.people || {}, mentors = A.mentors || [];
-    h += '<div class="ab-people" id="testimonials"><h3 class="ab-ptitle">' + esc(A.mentorsTitle || '') + '</h3>' +
-      '<p class="ab-context">Feedback from mentors and collaborators. Written comments are paraphrased.</p><ul class="ab-tags">' +
+    h += '<div class="ab-people" id="testimonials"><div class="ab-phead"><div><h3 class="ab-ptitle">' + esc(A.mentorsTitle || '') + '</h3>' +
+      '<p class="ab-context">' + esc(A.mentorsIntro || '') + '</p></div>' +
+      '<div class="ab-pnav"><button type="button" class="ab-pbtn" data-tm="-1" aria-label="Previous">&larr;</button><button type="button" class="ab-pbtn" data-tm="1" aria-label="Next">&rarr;</button></div></div>' +
+      '<ul class="ab-tags ab-track">' +
       mentors.map(function (person, i) {
-        var portrait = faces[person.name];
-        var logo = person.logo ? '<img class="ab-affiliation" src="' + esc(R + person.logo) + '" alt="' + esc(person.logoAlt) + '" loading="lazy">' : '';
-        var byline = '<div class="ab-byline"><h4 class="ab-name">' + esc(person.name) + '</h4>' +
-          (person.role ? '<p class="ab-mentor-role">' + esc(person.role) + '</p>' : '') + '</div>';
+        var portrait = faces[person.name], media;
         if (person.video) {
           var still = esc(R + 'media/posters/people-off-camera-smile.webp');
-          return '<li class="ab-tag ab-video-card"><button class="ab-video-preview" type="button" data-mentor-play aria-label="Play full clip with ' + esc(person.name) + '">' +
+          media = '<div class="ab-face ab-clip-face"><button class="ab-video-preview" type="button" data-mentor-play aria-label="Play full clip with ' + esc(person.name) + '">' +
             '<img src="' + still + '" alt="" loading="lazy"><img class="ab-hover-still" src="' + esc(R + 'media/posters/people-off-camera.webp') + '" alt="" loading="lazy">' +
             '<span class="ab-play-label" aria-hidden="true">▶ Play full clip</span></button>' +
             '<video class="ab-off-camera" src="' + esc(R + 'media/films/people-off-camera.mp4') + '" poster="' + still +
-            '" controls playsinline preload="none" tabindex="0" aria-label="' + esc(person.name) + ' and Akshaan off camera" hidden></video>' +
-            '<p class="ab-testimonial ab-spoken">“' + esc(person.quote) + '”</p>' + byline + '</li>';
-        }
-        return '<li class="ab-tag">' +
-          (portrait ? '<span class="ab-face"><img src="' + esc(portrait) + '" alt="" loading="lazy" decoding="async"></span>' : '') +
-          '<p class="ab-testimonial">' + esc(person.testimonial || '') + '</p>' +
+            '" controls playsinline preload="none" tabindex="0" aria-label="' + esc(person.name) + ' and Akshaan off camera" hidden></video></div>';
+        } else if (portrait) media = '<span class="ab-face"><img src="' + esc(portrait) + '" alt="' + esc(person.photoAlt || person.name) + '" loading="lazy" decoding="async"></span>';
+        else media = '<span class="ab-face ab-brand-face' + (person.logoDark ? ' on-dark' : '') + '"><img src="' + esc(R + person.logo) + '" alt="' + esc(person.logoAlt || '') + '" loading="lazy" decoding="async"></span>';
+        var logo = person.logo && (portrait || person.video) ? '<img class="ab-affiliation" src="' + esc(R + person.logo) + '" alt="' + esc(person.logoAlt) + '" loading="lazy">' : '';
+        var byline = '<div class="ab-byline"><h4 class="ab-name">' + esc(person.name) + '</h4>' +
+          (person.role ? '<p class="ab-mentor-role">' + esc(person.role) + '</p>' : '') +
+          (person.role2 ? '<p class="ab-mentor-role">' + esc(person.role2) + '</p>' : '') + '</div>';
+        var message = person.quote
+          ? '<blockquote class="ab-testimonial' + (person.video ? ' ab-spoken' : '') + '">“' + esc(person.quote) + '”</blockquote>'
+          : '<p class="ab-testimonial">' + esc(person.testimonial || '') + '</p>';
+        return '<li class="ab-tag ab-tm' + (person.video ? ' ab-video-card' : '') + '">' + media +
+          (person.topic ? '<p class="ab-topic">' + esc(person.topic) + '</p>' : '') + message +
           '<div class="ab-credit">' + byline + logo + '</div>' +
           (person.note ? '<button class="ab-read" type="button" aria-haspopup="dialog" data-mentor-note="' + i +
             '" aria-label="Read my note on ' + esc(person.name) + '">Read my note ↗</button>' : '') + '</li>';
@@ -100,12 +107,21 @@
 
     var play = root.querySelector('[data-mentor-play]');
     if (play) play.addEventListener('click', function () {
-      var video = play.nextElementSibling;
+      var video = play.parentNode.querySelector('video');
       video.hidden = false;
       play.hidden = true;
       video.focus({ preventScroll: true });
       video.play().catch(function () { /* Native controls remain available if playback is blocked. */ });
     });
+
+    // the arrows move the row by one card; each greys out at its end
+    var track = root.querySelector('.ab-track'), tmBtns = root.querySelectorAll('[data-tm]');
+    function tmEnds() { var max = track.scrollWidth - track.clientWidth - 2; tmBtns[0].disabled = track.scrollLeft <= 2; tmBtns[1].disabled = track.scrollLeft >= max; }
+    [].forEach.call(tmBtns, function (b) { b.addEventListener('click', function () {
+      var card = track.firstElementChild, stepW = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 16) : 300;
+      track.scrollBy({ left: stepW * +b.dataset.tm, behavior: api.reduce ? 'auto' : 'smooth' });
+    }); });
+    track.addEventListener('scroll', tmEnds, { passive: true }); addEventListener('resize', tmEnds); tmEnds();
 
     var sheet = root.querySelector('.ab-sheet'), phs = [].slice.call(root.querySelectorAll('.ab-ph'));
     [].forEach.call(root.querySelectorAll('.ab-img img'), function (img) {

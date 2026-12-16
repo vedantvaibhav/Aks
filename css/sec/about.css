@@ -60,9 +60,9 @@
 .ab-p0 { --x: 62; --y: 88; --w: 190; z-index: 3; }
 .ab-p1 { --x: 268; --y: 76; --w: 388; }
 .ab-p2 { --x: 686; --y: 96; --w: 192; }
-.ab-p3 { --x: 46; --y: 396; --w: 164; }
-.ab-p4 { --x: 240; --y: 410; --w: 272; z-index: 3; }
-.ab-p5 { --x: 536; --y: 392; --w: 160; }
+.ab-p3 { --x: 96; --y: 396; --w: 176; }
+.ab-p4 { --x: 318; --y: 410; --w: 300; z-index: 3; }
+.ab-p5 { --x: 664; --y: 392; --w: 176; }
 .ab-p6 { --x: 716; --y: 414; --w: 186; z-index: 3; }
 .ab-p4 .ab-img, .ab-p6 .ab-img { aspect-ratio: 4 / 3; }
 .ab-p6 .ab-tape { rotate: 4deg; left: 58%; }
@@ -142,7 +142,7 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
 
 /* ---------- a phone: the sheet turns into a tall page, the photographs in a staggered column ---------- */
 @media (max-width: 720px) {
-  .ab-sheet { --dw: 360; --dh: 1200; width: min(100%, 440px); }
+  .ab-sheet { --dw: 360; --dh: 972; width: min(100%, 440px); }
   @supports not (width: 1cqw) { .ab-sheet { --u: min(440px / 360, (100vw - 36px) / var(--dw)); } }
   .ab-paper::before {
     -webkit-mask: radial-gradient(circle calc(4.6 * var(--u)) at calc(15 * var(--u)) 50%, transparent 94%, #000) 0 0 / 100% calc(34 * var(--u)) no-repeat round;
@@ -291,3 +291,40 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
   .ab-people .ab-video-card { grid-column: auto; width: auto; justify-self: stretch; }
 }
 @media (max-width: 500px) { .ab-people .ab-tags { grid-template-columns: minmax(0, 1fr); } }
+
+/* Kind words as one swiping row of matched cards (js/sec/about.js): title and arrows above, a picture on each card */
+.ab-people { text-align: left; max-width: 1060px; margin-inline: auto; }
+.ab-phead { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 22px; }
+.ab-people .ab-phead .ab-ptitle { margin: 0 0 8px; text-align: left; }
+.ab-people .ab-phead .ab-context { margin: 0; max-width: 56ch; text-align: left; line-height: 1.5; }
+.ab-pnav { display: flex; gap: 8px; flex: none; }
+.ab-pbtn { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; color: var(--ink); background: #fff;
+  box-shadow: 0 0 0 1px var(--line), 0 4px 12px -6px rgba(0,0,0,.18); transition: opacity .2s var(--ease), background .2s var(--ease); }
+.ab-pbtn:disabled { opacity: .35; cursor: default; }
+@media (hover: hover) { .ab-pbtn:not(:disabled):hover { background: var(--well); } }
+.ab-pbtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.ab-people .ab-tags.ab-track {
+  display: flex; justify-content: flex-start; max-width: none; gap: 16px; margin: 0 -8px; padding: 8px 8px 22px; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: 8px; scrollbar-width: none; align-items: stretch;
+}
+.ab-track::-webkit-scrollbar { display: none; }
+.ab-people .ab-track .ab-tag { flex: 0 0 clamp(260px, 31%, 320px); scroll-snap-align: start; display: flex; flex-direction: column; background: #fff;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 10px 24px -16px rgba(0,0,0,.25); }
+.ab-people .ab-track .ab-video-card { background: #f6f5f1; }
+.ab-people .ab-face { aspect-ratio: 4 / 3; border-radius: 10px; }
+.ab-people .ab-clip-face { overflow: hidden; background: #13111c; }
+.ab-people .ab-clip-face .ab-video-preview, .ab-people .ab-clip-face .ab-off-camera { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+.ab-people .ab-clip-face .ab-off-camera { display: block; object-fit: cover; }
+.ab-people .ab-clip-face .ab-off-camera[hidden] { display: none; }
+.ab-people .ab-brand-face { display: grid; place-items: center; background: var(--well); }
+.ab-people .ab-brand-face img { width: 52%; height: 42%; object-fit: contain; object-position: center; }
+.ab-topic { margin: 2px 0 -4px !important; font-size: 12px; color: var(--muted); letter-spacing: .01em; }
+.ab-people blockquote.ab-testimonial { margin: 0; font-size: clamp(14px, 1.4vw, 16px); line-height: 1.45; color: var(--ink); }
+.ab-people .ab-video-card blockquote.ab-spoken { font: 600 clamp(26px, 2.6vw, 32px)/1.08 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; }
+.ab-people .ab-tag .ab-mentor-role { margin: 0; font-size: 11.5px; }
+@media (max-width: 720px) {
+  .ab-phead { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .ab-pnav { display: none; }
+  .ab-people .ab-track .ab-tag { flex-basis: 80%; }
+}
+.ab-people .ab-brand-face.on-dark { background: #1d1c21; }
