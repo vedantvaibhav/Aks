@@ -10,7 +10,7 @@
 <title>Van Heusen: One brand. Thousands of local stories. | Imagined by Akshaan</title>
 <meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="../css/site.css?v=1216m">
-<link rel="stylesheet" href="../css/pages.css?v=1215d">
+<link rel="stylesheet" href="../css/pages.css?v=1216af">
 </head>
 <body data-page="sub" data-root="../">
 
@@ -51,60 +51,20 @@
 <h3>Diwali</h3><small>Hindi · 11,296 films</small></div></div>
 <div class="film-pair"><div data-vid="sp-van-heusen-diwali" data-title="Diwali" data-tag="Festive film"></div></div>
 </section>
-<section class="cs-section" id="technical"><div class="eyebrow">04B / TECHNICAL DEEP DIVE</div><div class="seat" data-look="skeptic"><div class="seat-slot"></div>
-<p class="seat-say">The philosophical question was individuality. The practical answer involved Python.</p></div>
-<h2>We didn't just make films. We built a production system.</h2>
-<p>To scale festive storytelling, we separated the reusable creative masters from retailer-specific variables. Banner workflows generated multiple personalised assets; Python automated editing and assembly; ElevenLabs and HeyGen supported voice and name personalisation. An AI calling layer extended the campaign into retailer conversations.</p>
-<div class="tech-tag">SYSTEM VIEW / FUNCTIONAL ARCHITECTURE</div>
-<div class="tech-wide"><b>Retailer data + festival creative masters</b><br/><small>Retailer name · language · festival · approved creative assets</small></div><div aria-hidden="true" class="tech-arrow">↓</div>
-<div class="tech-map">
-<div class="tech-node"><small>01 / VISUAL PERSONALISATION</small><b>Banner workflows</b>Reusable layouts → retailer-specific banner variants</div>
-<div class="tech-node"><small>02 / AUDIO PERSONALISATION</small><b>ElevenLabs + HeyGen</b>Voice samples and synthesis / recreation of retailer names</div>
-<div class="tech-node"><small>03 / MEDIA AUTOMATION</small><b>Python</b>Programmatic editing and assembly of personalised versions</div></div><div aria-hidden="true" class="tech-arrow">↓</div>
-<div class="tech-wide"><b>Personalised media outputs</b><br/><small>Festival master + retailer-specific visual and voice assets → final film</small></div><div aria-hidden="true" class="tech-arrow">↓</div>
-<div class="tech-map">
-<div class="tech-node"><small>04 / DISTRIBUTION</small><b>WhatsApp</b>Retailer-specific film delivery</div>
-<div class="tech-node"><small>05 / CONVERSATION</small><b>AI voice agent</b>Retailer outreach and retries</div>
-<div class="tech-node"><small>06 / INTELLIGENCE</small><b>Campaign feedback</b>Conversation outcomes and actionable insights</div></div>
-<p class="cs-note">Functional reconstruction based on the campaign report and Akshaan’s description. Exact infrastructure, APIs, job orchestration, vendor boundaries and implementation details require validation against the production artefacts.</p>
-<div class="cs-grid">
-<div class="cs-card"><strong>12,476</strong><small>Delivered films: campaign report</small></div>
-<div class="cs-card"><strong>17,241</strong><small>AI call attempts including retries</small></div>
-<div class="cs-card"><strong>~15k</strong><small>Retailer-name personalisation scale described by Akshaan; exact number of unique names not verified</small></div></div>
-<h3>Product implementation map</h3>
-<table class="tech-table"><thead><tr><th>Module</th><th>Implementation</th><th>Output</th></tr></thead><tbody><tr><td>Data &amp; templating</td><td>Retailer name, language and festival mapped to reusable creative masters</td><td>Personalisation inputs</td></tr><tr><td>Banner generation</td><td>Reusable banner workflows generate multiple visual variants; exact tool and template rules to confirm</td><td>Retailer-specific banner assets</td></tr><tr><td>Voice generation</td><td>ElevenLabs and HeyGen used for voice sample creation and retailer-name recreation; exact division of responsibilities to confirm</td><td>Personalised audio / voice assets</td></tr><tr><td>Video assembly</td><td>Python-based programmatic editing across individualised assets</td><td>Personalised festival videos</td></tr><tr><td>Activation</td><td>WhatsApp distribution followed by AI calling</td><td>Retailer engagement and feedback</td></tr></tbody></table>
-<details class="tech-details" open=""><summary>01 / How the video factory scales</summary>
-<p>Rather than manually editing each version, the production approach uses reusable festival assets and retailer-specific variations. Python enables repeatable editing operations. The exact render engine, concurrency and file-handling implementation are not yet documented.</p>
-<div class="tech-map">
-<div class="tech-node"><b>Master film</b>Approved creative for each festival</div>
-<div class="tech-node"><b>Dynamic assets</b>Banner variants and personalised audio</div>
-<div class="tech-node"><b>Python editing</b>Assemble individual retailer versions</div></div>
-<div class="tech-code"># Illustrative pseudocode: not original production code
-for retailer in retailer_records:
-    master = festival_master[retailer.festival]
-    banner = personalised_banner(retailer)
-    voice = personalised_voice_asset(retailer)
-    film = assemble_video(master, banner, voice)
-    export(film, retailer.id)</div>
-</details>
-<details class="tech-details"><summary>02 / Banner and audio personalisation</summary>
-
-<p>Reusable visual assets and synthesised retailer-name audio decouple creative development from per-retailer customisation. Language-specific pronunciation, audio alignment and layout consistency are important evaluation dimensions; actual validation methods to be confirmed.</p></details>
-<details class="tech-details"><summary>03 / AI calling and feedback loop</summary>
-<div class="tech-map">
-<div class="tech-node"><b>Retailer outreach</b>AI voice agent calls retailer</div>
-<div class="tech-node"><b>Conversation</b>Delivery feedback and retailer responses</div>
-<div class="tech-node"><b>Campaign intelligence</b>Feedback themes and sales follow-up opportunities</div></div>
-<p>The calling programme recorded 17,241 attempts including retries and 41.3 hours of retailer conversations. Telephony provider, dialogue orchestration, retry policy and transcript processing are not specified here.</p></details>
-<details class="tech-details"><summary>04 / Engineering controls &amp; evidence</summary>
-<p>Technical review checklist for the portfolio: data validation and deduplication; banner overflow and safe zones; pronunciation and voice authorisation; audio/video synchronisation; output-to-retailer mapping; failed-job recovery; final quality checks; consent and opt-out handling for outreach. These are recommended controls to document, not claims that every control was implemented.</p>
-</details></section>
+<section class="cs-section" id="technical"><div class="eyebrow">ENGINEERING / DIWALI</div>
+<h2>Encode once. Personalise the ending.</h2>
+<p>Each retailer got the same opening film and a custom ending with their shop name on screen and in the voiceover.</p>
+<div class="eng-metrics"><div><strong>11,296</strong><span>Diwali films and the same number of end cards</span></div><div><strong>8.5 h</strong><span>One production run</span></div><div><strong>0</strong><span>Films failed after retry</span></div></div>
+<figure class="eng-chart"><figcaption>Where the film changes</figcaption><div class="eng-split" aria-hidden="true"><i style="--portion:2270"></i><i style="--portion:151"></i></div><div class="eng-key"><span>Shared opening · 2,270 frames encoded once</span><span>Personalised ending · 151 frames rendered per store</span></div></figure><h3>Follow a retailer row through production</h3><div class="eng-steps"><details name="vh-production" open><summary><span class="eng-step-index">01</span>Clean the store name</summary><p>Read the name from the retailer spreadsheet. Remove city tags and legal suffixes, while preserving meaningful hyphenated names. 1,253 entries were changed in the Diwali run.</p></details>
+<details name="vh-production"><summary><span class="eng-step-index">02</span>Replace the on-screen name</summary><p>Mask out the old lettering and its glow, reconstruct the background, and lay out the new name. Long names shrink before wrapping. The Durga Puja version tracked the fade frame by frame.</p></details>
+<details name="vh-production"><summary><span class="eng-step-index">03</span>Replace the spoken name</summary><p>Generate the last line with ElevenLabs, match the original loudness and adjust the start for longer names. Reuse generated audio when the line is identical.</p></details>
+<details name="vh-production"><summary><span class="eng-step-index">04</span>Render only the ending</summary><p>Python, OpenCV and FFmpeg assemble the customised tail. The opening and tail are joined without re-encoding the opening. The Diwali files stayed below 9.9 MB.</p></details>
+<details name="vh-production"><summary><span class="eng-step-index">05</span>Upload, retry and report</summary><p>Voice synthesis, rendering and uploads overlap. Cloudinary hosts the assets, and a CSV maps each retailer to its film. The job can pause, resume and retry failed rows.</p></details></div><div class="eng-chart-grid"><figure class="eng-chart"><figcaption>Diwali end-card layout</figcaption><div class="eng-split" aria-hidden="true"><i style="--portion:10687"></i><i style="--portion:609"></i></div><div class="eng-key"><span>10,687 one-line names</span><span>609 two-line names</span></div></figure><figure class="eng-chart"><figcaption>Durga Puja quality at the file-size budget (VMAF / 100)</figcaption><div class="eng-bar"><span>720p</span><span aria-hidden="true"><i style="--fill:85.7%"></i></span><b>85.7</b></div><div class="eng-bar"><span>1080p</span><span aria-hidden="true"><i style="--fill:78.9%"></i></span><b>78.9</b></div></figure></div><p class="cs-note">Engineering figures are from the ShopOS implementation notes. The quality comparison is from Durga Puja. The production run and layout counts are from Diwali.</p></section>
 <section class="cs-section" id="s5"><div class="eyebrow">05 / CASE STUDY</div>
 <h2>The impact.</h2>
 <div class="cs-grid">
 <div class="cs-card"><strong>25%</strong><small>Above planned film volume (rounded)</small></div>
 <div class="cs-card"><strong>41.3h</strong><small>Retailer conversations</small></div>
-<div class="cs-card"><strong>₹0</strong><small>Paid media spend</small></div>
 <div class="cs-card"><strong>96–99%</strong><small>Positive or neutral tone: Durga Puja &amp; Diwali</small></div>
 <div class="cs-card"><strong>300–380</strong><small>Estimated sales-rep days equivalent</small></div></div>
 <h3>Film volume by festival</h3>
@@ -112,12 +72,12 @@ for retailer in retailer_records:
 <div class="cs-bar"><span>Onam</span><span><i style="width:7.40%"></i></span><b>836</b></div>
 <div class="cs-bar"><span>Durga Puja</span><span><i style="width:3.05%"></i></span><b>344</b></div>
 <div class="cs-bar"><span>Diwali</span><span><i style="width:100.00%"></i></span><b>11,296</b></div></div>
-<h3>Estimated audience, not measured reach</h3>
+<details class="tech-details"><summary>Audience estimates and sharing</summary>
 <div class="cs-grid">
 <div class="cs-card"><strong>6–12M</strong><small>Potential audience based on retailer network assumptions</small></div>
 <div class="cs-card"><strong>Up to 1.1M</strong><small>Estimated views, not platform analytics</small></div>
 <div class="cs-card"><strong>192</strong><small>Retailers confirmed sharing</small></div></div>
-<p class="cs-note">Source: campaign report. Potential reach and estimated views are scenario calculations; no sales uplift or verified ROI was reported.</p></section>
+<p class="cs-note">Source: campaign report. Potential reach and estimated views are scenario calculations; no sales uplift or verified ROI was reported.</p></details></section>
 <section class="cs-section" id="s6"><div class="eyebrow">06 / CASE STUDY</div>
 <h2>What the conversations taught us.</h2>
 <p>Feedback suggested sharper local-language openings, earlier delivery, stronger caller identification and more precise product matching. Retailer requests also created opportunities for trade-sales follow-up.</p>
@@ -128,8 +88,7 @@ for retailer in retailer_records:
 <section class="cs-section" id="s7"><div class="eyebrow">07 / CASE STUDY</div>
 <h2>My contribution.</h2>
 <p>I worked as Creative Technologist and Account Manager at ShopOS on this collaborative campaign initiated by Van Heusen Innerwear.</p>
-<p class="cs-note">As Creative Technologist and Account Manager at ShopOS, I worked on this collaborative campaign, connecting retailer engagement objectives with creative technology and scalable production. The technical deep dive describes the project implementation; individual module ownership can be substantiated with original workflow and code artefacts.</p>
-<p class="cs-note">The report also records best-video recognition at the Seedance 2.5 India launch; verify award naming and permission before public use.</p><a class="pill" href="https://vh-festive-retailer-connect-2026.vercel.app/#1" rel="noopener noreferrer" target="_blank">Source: full campaign report ↗</a></section>
+<a class="pill" href="https://vh-festive-retailer-connect-2026.vercel.app/#1" rel="noopener noreferrer" target="_blank">Source: full campaign report ↗</a></section>
 <div class="cs-foot"><div class="seat" data-look="starry"><div class="seat-slot"></div>
 <p class="seat-say">After all that technology, the most valuable intelligence came from a shopkeeper.</p></div><a class="pill" href="../index.html#cases">← Back to all case studies</a><a class="pill" href="../case-studies/fizzy-goblet.html">Next: Fizzy Goblet →</a></div>
 </main>
