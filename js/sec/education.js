@@ -23,7 +23,7 @@
     // the front board: the publisher's line, the title, the picture
     function front(d, now) {
       return '<span class="ed-front">' +
-        '<span class="ed-band"><span class="ed-pub"><span>' + esc(d.place) + '</span><span>' + esc(d.years) + '</span></span><span class="ed-title">' + esc(d.book ? d.book.title : d.course) + '</span></span>' +
+        '<span class="ed-band"><span class="ed-pub"><span>' + esc(d.place) + '</span><span>' + esc(d.years) + '</span></span><span class="ed-title">' + esc(d.course) + '</span></span>' +
         '<span class="ed-art">' + (d.art ? '<img src="' + api.ROOT + d.art + '" alt="" ' + (now ? 'decoding="sync"' : 'loading="lazy" decoding="async"') + ' draggable="false">' : '') + '</span>' +
         (now ? '<span class="ed-dk"></span>' : '') + '</span>';
     }

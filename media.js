@@ -135,7 +135,7 @@
       'bmw-official-renders': pic('bmw-x5x7-zoe').sm, 'teachmint': own('teachmint-x').poster,
       'metabloqs': own('meta-kempinski').poster, 'gail-fire-simulation': own('gail-fire').poster },
     // Education: the art on each record sleeve (made for this site). A place with no entry gets a drawn sleeve.
-    sleeves: { 'Prayag Sangeet Samiti': 'assets/edu/music.webp', 'Thapar Institute': 'assets/edu/engineering.webp', 'IIM Ahmedabad': 'assets/edu/iima/campus.webp' },
+    sleeves: { 'Prayag Sangeet Samiti': 'assets/edu/music.webp', 'Thapar Institute': 'assets/edu/engineering.webp', 'IIM Ahmedabad': 'assets/edu/iima.webp' },
     // About, How I work: one of his own photographs per principle, in content.js order (none used elsewhere on the page)
     principles: [[me('p-6044'), '50% 50%'], [me('p-2806'), '50% 55%'], [me('p-6690'), '50% 45%'], [me('p-e973f42d'), '50% 35%']],
     // About: the photographs pinned up. [photo, caption, which part to keep]
