@@ -107,9 +107,9 @@
       'BMW': 'assets/brands/bmw.svg', 'LEGO': 'assets/brands/lego.svg', "L'Oréal": 'assets/brands/loreal.svg', 'Samsung': 'assets/brands/samsung-blue.png',
       'Porsche': 'assets/brands/porsche.svg', 'Mothercare': 'assets/brands/mothercare.svg', 'Amazon Basics': 'assets/brands/amazon-basics.png',
       'Indian Oil': 'assets/brands/indian-oil.svg', 'PwC': 'assets/brands/pwc.svg',
-      // Rediffusion, Schbang and RX use their site marks. One Hand Clap is from its Good Ads Matter profile.
+      // Rediffusion and RX use their site marks. One Hand Clap is from its Good Ads Matter profile.
       'Rediffusion': 'assets/brands/rediffusion.png', 'One Hand Clap': 'assets/brands/one-hand-clap.webp',
-      'Schbang': 'assets/brands/schbang.png', 'RX Global': 'assets/brands/rx-global.svg',
+      'RX Global': 'assets/brands/rx-global.svg',
       // from each brand's Wikipedia page (Wikimedia Commons / en.wikipedia uploads)
       'CRED': 'assets/brands/cred.png', 'Dabur': 'assets/brands/dabur.svg', 'Kookaburra': 'assets/brands/kookaburra.png', 'Suroskie': 'assets/brands/suroskie.png', 'Emami': 'assets/brands/emami.png', 'StoryTV': 'assets/brands/storytv.png',
       "Levi's": 'assets/brands/levis.svg', 'Nothing': 'assets/brands/nothing.svg',

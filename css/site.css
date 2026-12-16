@@ -479,7 +479,7 @@ video.inl.on { opacity: 1; }
 .blogo[data-brand="porsche"] { height: 12px; }
 .blogo[data-brand="rediffusion"], .blogo[data-brand="one-hand-clap"] { height: 23px; }
 .blogo[data-brand="one-hand-clap"] { border-radius: 3px; }
-.blogo[data-brand="rx-global"], .blogo[data-brand="schbang"] { height: 31px; }
+.blogo[data-brand="rx-global"] { height: 31px; }
 .dial-face .lab .blogo { height: 20px; opacity: .55; }
 .dial-face .lab .blogo[data-brand="shein"] { height: 15px; }
 .dial-face .lab .blogo[data-brand="van-heusen"] { height: 24px; }
