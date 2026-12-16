@@ -132,7 +132,7 @@
       'sp-aristocrat-femme', 'sp-agilitas-25hrs', 'meta-ecloset', 'best-esdee', 'ai-fodl-abluka'],
     // Case cards: a real still where one exists
     // (stills not already used by the dial above, so nothing repeats on the page)
-    cases: { 'fizzy-goblet': V + 'posters/fizzy-comparison.webp', 'glucon-d': pic('glucon-campaign').sm, 'kookaburra': pic('kookaburra-activation').sm, 'van-heusen': own('ai-vh').poster,
+    cases: { 'fizzy-goblet': own('ai-jutti').poster, 'glucon-d': pic('glucon-campaign').sm, 'kookaburra': pic('kookaburra-activation').sm, 'van-heusen': own('ai-vh').poster,
       'bmw-official-renders': pic('bmw-x5x7-zoe').sm, 'teachmint': own('teachmint-x').poster,
       'metabloqs': own('meta-kempinski').poster, 'gail-fire-simulation': own('gail-fire').poster },
     // Education: the art on each record sleeve (made for this site). A place with no entry gets a drawn sleeve.
