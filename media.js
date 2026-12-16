@@ -88,12 +88,10 @@
     // how much lower to sit, in percent].
     // Each photo appears once on the page: the journey, the career years and About each have their own.
     shots: {
-      0: [[me('p-6953'), 'tall', '62% 45%']],          // on set, headset on: the films
-      1: [[me('p-6898'), 'tall', '50% 62%']],          // IIM Ahmedabad: the certificate, in front of the library
-      2: [[me('techsparks-conversation'), 'tall', '50% 43%']],          // a summit stage: entrepreneurship
-      3: [[me('p-6572'), 'square', '62% 50%']],        // the ShopOS team, at work
-      4: [[me('p-2011'), 'square', '50% 55%']],        // Florence: a renaissance
-      5: [[me('p-2148'), 'tall', '50% 40%']]           // a room where people do their best work
+      0: [[me('p-6953'), 'wide', '55% 45%'], [me('p-3054'), 'tall', '50% 40%']],              // on set; a theatre: the films
+      1: [[me('p-6898'), 'tall', '50% 62%']],                                                 // IIM Ahmedabad: the certificate, in front of the library
+      2: [[me('techsparks-conversation'), 'tall', '50% 43%'], [me('p-1595'), 'wide', '50% 40%']],   // summit stages: the business
+      3: [[me('p-6572'), 'wide', '62% 50%'], [me('p-5187'), 'tall', '50% 45%'], [me('p-3132'), 'wide', '50% 55%']]   // the teams: culture
     },
     // The small computer on the first screen: his own photographs (720 x 476), shown on its screen as they are
     mac: ['iima-arrival-sm', 'mc-7009', 'mc-venice', 'mc-2543', 'mc-iima-library', 'mc-0903', 'mc-aurora', 'mc-3054', 'mc-lectern', 'mc-2011', 'mc-dolomites', 'mc-1651', 'mc-tromso', 'mc-6690', 'mc-coffee', 'mc-3066', 'mc-bergen', 'mc-iima-sign'].map(function (k) { return V + 'photos/' + k + '.webp'; }),
@@ -141,11 +139,13 @@
     principles: [[me('p-6044'), '50% 50%'], [me('p-2806'), '50% 55%'], [me('p-6690'), '50% 45%'], [me('p-e973f42d'), '50% 35%']],
     // The photo-only scrapbook. Each entry has alternative text and a focal point.
     life: [
-      [me('ranbir'), 'Akshaan with Ranbir Kapoor', '55% 48%'],
       [me('northern-lights'), 'Akshaan looking up at the northern lights', '58% 50%'],
-      [me('p-2945'), 'A selfie with Rajkummar Rao', '50% 40%'],
-      [me('studio-group'), 'A behind-the-scenes group photo', '55% 45%'],
-      [me('venice'), 'Akshaan beside a canal in Venice', '65% 42%']
+      [me('p-1651'), 'Akshaan in the mountains', '62% 60%'],
+      [me('venice'), 'Akshaan beside a canal in Venice', '65% 42%'],
+      [me('studio-group'), 'A behind-the-scenes group photo with Nawazuddin Siddiqui', '50% 12%'],
+      [me('ranbir'), 'Akshaan with Ranbir Kapoor', '55% 48%'],
+      [me('p-6217'), 'Akshaan on a snowy beach', '50% 60%'],
+      [me('p-2945'), 'A selfie with Rajkummar Rao', '50% 40%']
     ]
   };
 })();

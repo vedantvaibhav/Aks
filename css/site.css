@@ -418,6 +418,14 @@ video.inl.on { opacity: 1; }
 @media (hover: hover) { .vc-row button:hover { background: rgba(255,255,255,.2); } }
 .vc-time { margin-left: 6px; font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: 0; white-space: nowrap; }
 .vc-full { margin-left: auto; }
+.vc-cta { position: absolute; right: 12px; top: 12px; z-index: 4; display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px 7px 10px; border-radius: 999px;
+  background: rgba(17, 17, 19, .78); color: #fff; font-size: 13px; font-weight: 500; line-height: 1; cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px -8px rgba(0,0,0,.45); animation: vc-cta-in .4s var(--ease) both; transition: background .2s var(--ease); }
+.vc-cta[hidden] { display: none; }
+.vc-cta svg { width: 17px; height: 17px; display: block; pointer-events: none; }
+.vc-cta:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (hover: hover) { .vc-cta:hover { background: rgba(17, 17, 19, .92); } }
+@keyframes vc-cta-in { from { opacity: 0; } }
 @container (max-width: 250px) { .vctl { padding: 24px 6px 4px; } .vc-time { display: none; } .vc-row button { width: 30px; height: 30px; } .vc-row button svg { width: 20px; height: 20px; } }
 .dial-card .dpics img { opacity: 0; transition: opacity 1s var(--ease); }
 .dial-card .dpics img.on { opacity: 1; }
@@ -789,23 +797,31 @@ html:not(.motion) .marks .pen { stroke-dashoffset: 0; }
   .record li.on:not(.now) { max-height: 0; padding: 0; opacity: 0; }
 }
 
-/* The CV, top right, a glass pill like the nav; on hover it turns ink and its arrow drops through */
+/* The CV, top right: a key, like the email and LinkedIn keys at the foot of the page. It goes down a little under the
+   pointer and all the way when pressed, and its arrow drops through */
 .nav-cv {
-  position: fixed; top: 18px; right: 28px; z-index: 60; height: 40px; padding: 0 16px 0 18px; border-radius: 999px;
-  display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink);
-  background: rgba(255,255,255,.78); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
-  box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 6px 18px rgba(0,0,0,.07);
-  transition: transform .25s var(--ease), box-shadow .25s, opacity 1s var(--ease);
+  position: fixed; top: 16px; right: 28px; z-index: 60; display: block; padding: 4px; border-radius: 12px; font-size: 14px; color: var(--ink);
+  background: linear-gradient(180deg, #5a5855, #403e3c); -webkit-tap-highlight-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 12px -6px rgba(30,25,15,.45), 0 1px 2px rgba(30,25,15,.3);
+  transition: opacity 1s var(--ease);
+}
+.nav-cv > i {
+  height: 36px; padding: 0 14px 0 16px; border-radius: 8px; display: flex; align-items: center; gap: 6px; font-style: normal; font-weight: 500;
+  background: linear-gradient(180deg, #fffdf9, #eeeae2);
+  box-shadow: inset 0 2px 0 #fff, inset 0 -4px 0 rgba(60,50,30,.12), 0 2px 0 rgba(0,0,0,.35);
+  transition: translate .12s var(--ease), box-shadow .12s var(--ease);
 }
 .nav-cv .long { margin-right: -2px; }
 .nav-cv .ico { position: relative; display: block; width: 12px; height: 18px; overflow: hidden; }
 .nav-cv .ico > span { position: absolute; inset: 0; display: grid; place-items: center; transition: transform .4s var(--ease); }
 .nav-cv .ico .b { transform: translateY(-110%); }
 @media (hover: hover) {
-  .nav-cv:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 10px 24px rgba(0,0,0,.1); }
+  .nav-cv:hover > i { translate: 0 1px; box-shadow: inset 0 2px 0 #fff, inset 0 -3px 0 rgba(60,50,30,.12), 0 1px 0 rgba(0,0,0,.35); }
   .nav-cv:hover .ico .a { transform: translateY(110%); }
   .nav-cv:hover .ico .b { transform: none; }
 }
+.nav-cv:active > i { translate: 0 2px; box-shadow: inset 0 2px 0 #fff, inset 0 -2px 0 rgba(60,50,30,.12), 0 0 0 rgba(0,0,0,.35); }
+.nav-cv:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 html.intro-on .nav-cv { opacity: 0; pointer-events: none; }
 html.menu-open .nav-cv { opacity: 0; pointer-events: none; }
 
@@ -887,7 +903,8 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
   .story-step { display: none; }
   .stats.record { margin-top: 34px; }
   .shots { display: none; }
-  .nav-cv { right: 18px; padding: 0 13px 0 15px; }
+  .nav-cv { right: 18px; }
+  .nav-cv > i { padding: 0 12px 0 14px; }
   .nav-cv .long { display: none; }
   .launched { padding: 10vh 0 8vh; }
   .chapters .seat { width: calc(100% - 36px); }

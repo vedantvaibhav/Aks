@@ -1,17 +1,19 @@
 /* The about section. Registers itself on window.AKS.sections; js/app.js calls it with its slot and the helpers.
-   A scrapbook page in the centre (five photographs taped, clipped and pinned to a squared sheet, with their captions
+   A scrapbook page in the centre (seven photographs taped, clipped and pinned to a squared sheet, with their captions
    written by hand), then the people who shaped his thinking as small name cards. Every word comes from content.js. */
 (function () {
   var AKS = window.AKS = window.AKS || { sections: {} };
 
-  /* Where each photograph sits is in css/sec/about.css (.ab-p0 to .ab-p4). Here: what kind of print it is, what holds
+  /* Where each photograph sits is in css/sec/about.css (.ab-p0 to .ab-p6). Here: what kind of print it is, what holds
      it, its lean, and which part of the picture to keep if media.js does not say. */
   var SLOTS = [
-    { kind: 'pol', hold: 'tape', r: -4, pos: '50% 24%' },
-    { kind: 'print', hold: 'tapes', r: 1.5, pos: '60% 60%', side: 1 },
-    { kind: 'pol', hold: 'clip', r: -3, pos: '50% 60%' },
-    { kind: 'print', hold: 'pin', r: -2, pos: '86% 50%', side: 1 },
-    { kind: 'pol', hold: 'tape', r: 2.6, pos: '70% 60%' }
+    { kind: 'pol', hold: 'tape', r: -4, pos: '50% 45%' },
+    { kind: 'print', hold: 'tapes', r: 1.5, pos: '60% 55%', side: 1 },
+    { kind: 'pol', hold: 'clip', r: -3, pos: '50% 40%' },
+    { kind: 'pol', hold: 'tape', r: 2.4, pos: '50% 18%' },
+    { kind: 'print', hold: 'pin', r: -1.8, pos: '55% 48%', side: 1 },
+    { kind: 'pol', hold: 'clip', r: -2.6, pos: '50% 55%' },
+    { kind: 'print', hold: 'tape', r: 2, pos: '50% 40%', side: 1 }
   ];
   var CLIP_D ='M8 17v29a5 5 0 0 0 10 0V13a8.5 8.5 0 0 0-17 0v35a12 12 0 0 0 24 0V20';
   var CLIP = '<svg class="ab-clip" viewBox="-2 -2 30 68" aria-hidden="true"><path d="' + CLIP_D + '"/><path class="hi" d="' + CLIP_D + '"/></svg>';

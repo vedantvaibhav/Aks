@@ -22,8 +22,8 @@
   function safePlay(v) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }      // a refused or interrupted play() is not an error here
   /* A film playing silently in place, over its poster, from the moment its still was taken.
      playIn(holder, clip) starts it (once the picture is moving it fades in); stopIn(holder) takes it away again. */
-  function playIn(holder, c) {
-    if (reduce || !holder || !c || !c.video) return null;
+  function playIn(holder, c, force) {
+    if ((reduce && !force) || !holder || !c || !c.video) return null;
     var v = $('video.inl', holder);
     if (!v) {
       v = d.createElement('video'); v.className = 'inl';
@@ -111,6 +111,14 @@
       '<div class="vc-row"><button type="button" class="vc-play"></button><button type="button" class="vc-mute"></button><span class="vc-time"></span>' +
       '<button type="button" class="vc-full" aria-label="Full screen">' + vico('full') + '</button></div>';
     host.classList.add('vhost'); host.appendChild(ctl);
+    // o.cta: a plain "Sound on" pill over a film playing by itself without sound, gone once the sound is on
+    var cta = null;
+    if (o.cta) {
+      cta = d.createElement('button'); cta.type = 'button'; cta.className = 'vc-cta'; cta.hidden = true;
+      cta.innerHTML = vico('sound') + '<span>Sound on</span>'; cta.setAttribute('aria-label', 'Turn the sound on');
+      host.appendChild(cta);
+      cta.addEventListener('click', function (e) { e.stopPropagation(); var v = video(); if (!v) return; v.muted = false; me.held = false; if (v.paused) safePlay(v); sync(); });
+    }
     var bar = ctl.firstChild, playB = $('.vc-play', ctl), muteB = $('.vc-mute', ctl), timeEl = $('.vc-time', ctl), seeking = false, wakeT = 0;
     var video = o.video || function () { return $('video.inl', host); };
     var me = { held: false, bind: bind, sync: sync, open: open, reset: function () { me.held = false; sync(); },
@@ -123,6 +131,7 @@
       if (!v || v.paused) face(playB, 'play', 'Play'); else face(playB, 'pause', 'Pause');
       muteB.hidden = !!(c && c.silent);
       if (!v || v.muted) face(muteB, 'mute', 'Turn the sound on'); else face(muteB, 'sound', 'Turn the sound off');
+      if (cta) cta.hidden = !(c && !c.silent && v && v.muted && !v.paused);
       bar.style.setProperty('--p', dur ? (t / dur).toFixed(4) : 0); bar.setAttribute('aria-valuenow', dur ? Math.round(t / dur * 100) : 0);
       var words = clock(t) + ' / ' + (c && c.dur ? c.dur : clock(dur)); if (timeEl.textContent !== words) timeEl.textContent = words;
     }
@@ -204,7 +213,7 @@
   if (C.person.cv && $('.nav')) {
     var cvTop = d.createElement('a');
     cvTop.className = 'nav-cv'; cvTop.href = cvHref; cvTop.title = C.tips.cv; cvTop.setAttribute('download', '');
-    cvTop.innerHTML = '<span class="long">Download </span>CV<span class="ico"><span class="a">&darr;</span><span class="b">&darr;</span></span>';
+    cvTop.innerHTML = '<i><span class="long">Download </span>CV<span class="ico"><span class="a">&darr;</span><span class="b">&darr;</span></span></i>';
     d.body.appendChild(cvTop);
   }
 
@@ -684,13 +693,32 @@
     var rowEls = $$('li', statsEl);
     // the photographs: each has its own place, left and right of the words in turn, and stays once it has landed
     var SHOTS = M.shots || {}, shotsEl = $('[data-shots]'), SHAPE = { tall: '4 / 5', wide: '4 / 3', square: '1 / 1' };
-    var SHOT_AT = [{ x: 5, y: 13, w: 10, r: -4 }, { x: 85, y: 15, w: 10, r: 3 }, { x: 5.5, y: 38, w: 10, r: 3 }, { x: 85, y: 34, w: 10, r: -3 },
-      { x: 5, y: 55, w: 10, r: -2.5 }, { x: 85, y: 62, w: 10, r: 2.5 }, { x: 5.5, y: 76, w: 10, r: 3 }];
-    shotsEl.innerHTML = Object.keys(SHOTS).map(function (k) {
-      var sh = SHOTS[k][0], sl = SHOT_AT[k % SHOT_AT.length];
-      return '<figure data-b="' + k + '" style="--x:' + sl.x + ';--y:' + sl.y + ';--w:' + sl.w + ';--r:' + sl.r + 'deg;--d:0ms;aspect-ratio:' + (SHAPE[sh[1]] || '1 / 1') + '"><div class="print"><img src="' + sh[0] + '" alt="" decoding="async" loading="lazy"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></div></figure>';
+    // Every photograph of every paragraph, in order, takes turns between the left edge and the right; each side is a column
+    // laid out by layoutShots so that none overlaps another, however tall the screen is.
+    var SHOT_LIST = [], SHOT_R = [-3.5, 3, 2.5, -2.5, -2, 2.5, 3, -3];
+    Object.keys(SHOTS).forEach(function (k) { (SHOTS[k] || []).forEach(function (sh) { SHOT_LIST.push([k, sh]); }); });
+    shotsEl.innerHTML = SHOT_LIST.map(function (e, i) {
+      var k = e[0], sh = e[1], r = SHOT_R[i % SHOT_R.length];
+      return '<figure data-b="' + k + '" data-side="' + (i % 2 ? 'r' : 'l') + '" data-a="' + ({ tall: 1.25, wide: .75, square: 1 }[sh[1]] || 1) + '" style="--r:' + r + 'deg;--d:0ms;aspect-ratio:' + (SHAPE[sh[1]] || '1 / 1') + '"><div class="print"><img src="' + sh[0] + '" alt="" decoding="async" loading="lazy"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></div></figure>';
     }).join('');
     var shotEls = $$('figure', shotsEl);
+    function layoutShots() {
+      var W = shotsEl.clientWidth, H = shotsEl.clientHeight;
+      if (!W || !H || getComputedStyle(shotsEl).display === 'none') return;
+      ['l', 'r'].forEach(function (side) {
+        var fs = shotEls.filter(function (f) { return f.dataset.side === side; }), n = fs.length; if (!n) return;
+        var top = Math.max(96, H * .11), avail = H - top - H * .05, gap = 26, pad = 12, sumA = 0;
+        fs.forEach(function (f) { sumA += +f.dataset.a; });
+        var w = Math.min(W * .105, 230, (avail - n * pad - (n - 1) * gap) / sumA), y = top;
+        var x = side === 'l' ? W * .035 : W * .965 - w;
+        fs.forEach(function (f) {
+          f.style.left = x + 'px'; f.style.top = y + 'px'; f.style.width = w + 'px';
+          y += w * +f.dataset.a + pad + gap;
+        });
+      });
+    }
+    layoutShots(); addEventListener('resize', layoutShots);
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(layoutShots);
     /* The small computer on the first screen. It writes "hello", then shows two of his photographs in big pixels (each
        one resolves from a few blocks), then says hello again, and so on. A click moves it on at once. It only runs
        while it is on screen; with reduced motion it waits for the click. */
@@ -1032,7 +1060,7 @@
     }).join('');
     var cards = [].slice.call(card.children), labs = $$('[data-lab]', face), dialSec = $('[data-dial-sec]'), lineEl = $('[data-dial-line]'), dialBadge = $('[data-dial-badge]'), curD = -1, rot = 0;
     function dialVid() { return curD >= 0 ? $('video.inl', cards[curD]) : null; }
-    var dialCtl = filmControls(card, { video: dialVid, clip: function () { return curD >= 0 ? dialClip(curD) : null; }, start: dialPlay });
+    var dialCtl = filmControls(card, { video: dialVid, clip: function () { return curD >= 0 ? dialClip(curD) : null; }, start: dialPlay, cta: true });
     // the card takes the shape of what it shows: wide for a wide film, tall for a vertical one
     function dialBox() {
       if (curD < 0) return;
@@ -1100,12 +1128,12 @@
           }, dItems[curD].hold);
           return;
         }
-        dialCtl.bind(playIn(cards[curD], m));
+        dialCtl.bind(playIn(cards[curD], m, true));
       } else {
         clearTimeout(dialHoldTimer); dialHoldTimer = 0;
         var cur = dialVid(); if (cur) { cur.pause(); if (!dialSeen) cur.muted = true; } dialCtl.sync(); }
     }
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { dialSeen = es[0].isIntersecting; dialPlay(); }, { threshold: .5 }).observe(card);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { dialSeen = es[0].isIntersecting; dialPlay(); }, { threshold: .3 }).observe(card);
     var dialDue = false, dialKnob = $('.dial-knob'), dialPick = 0, shownRot = 1e9;
     if (reduce) {
       var pickEl = d.createElement('div'); pickEl.className = 'dial-pick';

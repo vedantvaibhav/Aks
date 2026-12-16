@@ -57,14 +57,15 @@
 .ab-ph .ab-pin { top: calc(1 * var(--u)); }
 
 /* where each one goes (a desk) */
-.ab-p0 { --x: 62; --y: 98; --w: 190; z-index: 3; }
-.ab-p1 { --x: 268; --y: 84; --w: 388; }
-.ab-p2 { --x: 686; --y: 104; --w: 192; }
-.ab-p3 { --x: 246; --y: 414; --w: 318; }
-.ab-p3 .ab-img { aspect-ratio: 16 / 9; }
-.ab-p4 { --x: 588; --y: 372; --w: 270; z-index: 3; }
-.ab-p4 .ab-img { aspect-ratio: 4 / 3; }
-.ab-p4 .ab-tape { rotate: 4deg; left: 58%; }
+.ab-p0 { --x: 62; --y: 88; --w: 190; z-index: 3; }
+.ab-p1 { --x: 268; --y: 76; --w: 388; }
+.ab-p2 { --x: 686; --y: 96; --w: 192; }
+.ab-p3 { --x: 46; --y: 396; --w: 164; }
+.ab-p4 { --x: 240; --y: 410; --w: 272; z-index: 3; }
+.ab-p5 { --x: 536; --y: 392; --w: 160; }
+.ab-p6 { --x: 716; --y: 414; --w: 186; z-index: 3; }
+.ab-p4 .ab-img, .ab-p6 .ab-img { aspect-ratio: 4 / 3; }
+.ab-p6 .ab-tape { rotate: 4deg; left: 58%; }
 
 /* handwriting beside a print, and the arrow that points at it */
 .ab-cap { margin: 0; width: auto; z-index: 1; display: flex; align-items: flex-end; gap: calc(6 * var(--u)); font-family: var(--hand); font-weight: 500; font-size: max(18px, calc(25 * var(--u))); line-height: 1; color: var(--pen); white-space: nowrap; }
@@ -141,7 +142,7 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
 
 /* ---------- a phone: the sheet turns into a tall page, the photographs in a staggered column ---------- */
 @media (max-width: 720px) {
-  .ab-sheet { --dw: 360; --dh: 1050; width: min(100%, 440px); }
+  .ab-sheet { --dw: 360; --dh: 1200; width: min(100%, 440px); }
   @supports not (width: 1cqw) { .ab-sheet { --u: min(440px / 360, (100vw - 36px) / var(--dw)); } }
   .ab-paper::before {
     -webkit-mask: radial-gradient(circle calc(4.6 * var(--u)) at calc(15 * var(--u)) 50%, transparent 94%, #000) 0 0 / 100% calc(34 * var(--u)) no-repeat round;
@@ -153,14 +154,16 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
   .ab-pol { padding: calc(8 * var(--u)) calc(8 * var(--u)) 0; }
   .ab-tape { width: calc(70 * var(--u)); height: calc(23 * var(--u)); margin-left: calc(-35 * var(--u)); top: calc(-11 * var(--u)); }
   .ab-tape.a, .ab-tape.b { width: calc(64 * var(--u)); margin-left: calc(-25 * var(--u)); margin-right: calc(-25 * var(--u)); }
-  .ab-p1 { --x: 42; --y: 64; --w: 292; }
+  .ab-p1 { --x: 34; --y: 60; --w: 292; }
   .ab-cap { font-size: max(18px, calc(23 * var(--u))); }
   .ab-c1 { --x: 80; --y: 276; }
-  .ab-p0 { --x: 34; --y: 330; --w: 158; }
-  .ab-p2 { --x: 184; --y: 362; --w: 156; }
+  .ab-p0 { --x: 28; --y: 300; --w: 152; }
+  .ab-p2 { --x: 186; --y: 322; --w: 150; }
   .ab-sticky { --x: 38; --y: 584; --w: 140; font-size: max(16px, calc(20 * var(--u))); }
-  .ab-p4 { --x: 156; --y: 612; --w: 186; }
-  .ab-p3 { --x: 44; --y: 818; --w: 284; }
+  .ab-p4 { --x: 56; --y: 530; --w: 252; }
+  .ab-p5 { --x: 190; --y: 772; --w: 146; }
+  .ab-p6 { --x: 74; --y: 976; --w: 236; }
+  .ab-p3 { --x: 30; --y: 754; --w: 148; }
   .ab-c3 { --x: 58; --y: 992; }
   .ab-s0 { left: calc(-12 * var(--u)); bottom: calc(-16 * var(--u)); width: calc(46 * var(--u)); }
   .ab-arrow { width: calc(40 * var(--u)); }
