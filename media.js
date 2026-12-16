@@ -151,10 +151,10 @@
     // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
     work: {
       // the ShopOS mark, the team (a photograph from the ShopOS site), the Sloosh film, and the studios' cards together
-      'shopos': { pic: 'assets/shopos/rollup.webp' },
+      'shopos': { pic: 'assets/shopos/rollup.webp?v=2' },
       'team': { pic: 'assets/shopos/team.webp' },
       'sloosh': { clip: own('sp-sloosh-micro-drama') },
-      'studios': { pic: 'assets/shopos/studios.webp' }
+      'studios': { pic: 'assets/shopos/studios.webp?v=2' }
     },
     // Career images, most recent job first (placeholders from the current site, confirm with Akshaan)
     // People who shaped his thinking: a picture for each, by name as written in content.js. Empty until they are given.

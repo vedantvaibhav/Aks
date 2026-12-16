@@ -123,7 +123,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             a, _, b = asked[6:].strip().partition('-')
             try:
                 if a:
-                    start, end = int(a), (min(int(b), size - 1) if b else size - 1)
+                    # an open-ended ask ("bytes=N-") gets at most 2 MB: the browser asks again for the next piece. Sending
+                    # the whole rest of a film ties up one of the few connections a browser keeps to one local server,
+                    # and the next film on screen then waits for it
+                    start = int(a)
+                    end = min(int(b), size - 1) if b else min(start + (2 << 20) - 1, size - 1)
                 elif b:
                     start = max(size - int(b), 0)
                 status = 206

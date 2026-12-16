@@ -536,14 +536,7 @@
           if (over || tok !== token) return;
           if (i >= lines.length) { wait(html.classList.contains('voice-held') ? 4500 : Sound.on ? 1100 : 1900).then(function () { if (tok === token) end(); }); return; }
           at = i;
-          if (i === lines.length - 1) {                    // "this is Akshaan": he appears, Cue looks his way
-            if (who) who.classList.add('in'); Cue.gaze(-.9, -.55, 420, 2600); Cue.look('proud');
-            // and what he is fades in under his name as Cue gets to saying it (the second sentence)
-            var roleAt = setInterval(function () {
-              var on = say.querySelectorAll('.w.on').length;
-              if (over || tok !== token || on >= 4) { clearInterval(roleAt); if (who && !over && tok === token) who.classList.add('role-in'); }
-            }, 60);
-          }
+          // Steve says it once: no second caption of who Akshaan is beside him while he says it
           Cue.tell(say, lines[i]).then(function () { if (tok === token) wait(90).then(function () { next(i + 1); }); });
         })(from);
       }
