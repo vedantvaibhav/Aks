@@ -65,9 +65,10 @@
           '<button class="ab-read" type="button" aria-haspopup="dialog" data-mentor-note="' + i + '" aria-label="' +
           esc((person.testimonial ? 'Read testimonial from ' : person.note ? 'Read my note on ' : 'View portrait of ') + person.name) + '">' +
           (person.testimonial ? 'Read testimonial' : person.note ? 'Read my note' : 'View portrait') + ' ↗</button></li>';
-      }).join('') + '</ul>' +
+      }).join('') +
+      '<li class="ab-tag ab-video-card" style="--r:-1deg"><video class="ab-off-camera" src="' + esc(R + 'media/films/people-off-camera.mp4') +
+      '" poster="' + esc(R + 'media/posters/people-off-camera-smile.webp') + '" controls playsinline preload="none" aria-label="Nawazuddin Siddiqui and Akshaan off camera"></video></li></ul>' +
       (others.length ? '<ul class="ab-others">' + others.map(function (person) { return '<li>' + esc(person.name) + '</li>'; }).join('') + '</ul>' : '') +
-      '<video class="ab-off-camera" src="' + esc(R + 'media/films/people-off-camera.mp4') + '" poster="' + esc(R + 'media/posters/people-off-camera.webp') + '" controls playsinline preload="none" aria-label="An off-camera moment with Akshaan"></video>' +
       '<dialog class="ab-dialog" aria-labelledby="ab-dialog-name"><form method="dialog"><button type="submit" aria-label="Close">×</button></form>' +
       '<img alt=""><div><h3 id="ab-dialog-name"></h3><p class="ab-dialog-role"></p><p class="ab-dialog-label"></p><p class="ab-dialog-note"></p></div></dialog></div>';
     root.innerHTML = h;

@@ -201,7 +201,7 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
 
 .ab-mentor-role { margin-top: -4px; color: var(--ink); font-size: 11px; line-height: 1.35; text-align: center; text-wrap: balance; }
 
-.ab-tags { grid-template-columns: repeat(2, minmax(0, 280px)); gap: clamp(14px, 4vw, 46px); align-items: start; }
+.ab-tags { grid-template-columns: repeat(3, minmax(0, 280px)); gap: clamp(14px, 4vw, 46px); align-items: start; }
 .ab-tag { gap: 9px; padding: clamp(7px, 1.4vw, 15px); }
 .ab-tag h4, .ab-tag p { margin: 0; text-align: center; }
 .ab-tag .ab-name { font-size: clamp(15px, 2vw, 21px); font-weight: 600; }
@@ -224,4 +224,9 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
   .ab-dialog img { max-width: 155px; }
 }
 
-.ab-off-camera { display: block; width: min(100%, 520px); margin: clamp(30px, 6vw, 70px) auto 0; border-radius: 8px; background: #13111c; }
+.ab-video-card { align-self: center; }
+.ab-off-camera { display: block; width: 100%; aspect-ratio: 30 / 17; object-fit: contain; border-radius: 2px; background: #13111c; }
+@media (max-width: 640px) {
+  .ab-tags { grid-template-columns: repeat(2, minmax(0, 240px)); }
+  .ab-video-card { grid-column: 1 / -1; justify-self: center; width: min(100%, 300px); }
+}
