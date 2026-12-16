@@ -1123,7 +1123,10 @@
     }
     var gridEl = $('[data-logo-grid]'), allBrands = shuffle([].concat.apply([], C.clients.rows)), CELLS = 12;
     var shown = allBrands.slice(0, CELLS), lastCell = -1, nextBrand = CELLS, gridSeen = false;
-    function mark(name) { return '<span class="lmark">' + brandMark(name) + '</span>'; }
+    function mark(name) {
+      var label = name === 'One Hand Clap' ? '<span class="one-hand-clap">One Hand<br>Clap</span>' : brandMark(name);
+      return '<span class="lmark">' + label + '</span>';
+    }
     gridEl.innerHTML = shown.map(function (n) { return '<div class="lcell">' + mark(n).replace('lmark', 'lmark in') + '</div>'; }).join('');
     var lcells = [].slice.call(gridEl.children);
     function swapLogo() {

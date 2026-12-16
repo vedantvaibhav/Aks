@@ -413,17 +413,15 @@ video.inl.on { opacity: 1; }
 .dial-card .dpics img { opacity: 0; transition: opacity 1s var(--ease); }
 .dial-card .dpics img.on { opacity: 1; }
 .dial-card .dempty { background: #141414; }                     /* a film still to come: an empty screen */
-.seed-showcase { position: absolute; isolation: isolate; z-index: 3; top: 8px; left: calc(50% + var(--dial-half, 0px)); translate: -80% 0; width: clamp(94px, 16vw, 144px); aspect-ratio: 1; rotate: 8deg; filter: drop-shadow(0 4px 5px #1d12095c); }
+.seed-showcase { position: absolute; z-index: 3; top: -8px; left: calc(50% + var(--dial-half, 0px)); translate: -78% 0; width: clamp(100px, 15vw, 132px); aspect-ratio: 1 / 1.14; rotate: 6deg; isolation: isolate; filter: drop-shadow(2px 6px 5px #19120560); pointer-events: none; }
 .seed-showcase[hidden] { display: none; }
-.seed-showcase::before, .seed-showcase::after { content: ""; position: absolute; z-index: -1; top: 65%; width: 26%; height: 67%; background: linear-gradient(110deg, #711725, #b53c48 40%, #821d2b 73%); clip-path: polygon(0 0,100% 0,100% 100%,50% 81%,0 100%); }
-.seed-showcase::before { left: 22%; rotate: 16deg; }
-.seed-showcase::after { right: 22%; rotate: -16deg; }
-.seed-medal { width: 100%; height: 100%; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center; color: #382607; border-radius: 50%; background: repeating-conic-gradient(from 0deg,#aa711f 0deg,#f4d58a 8deg,#aa711f 16deg); box-shadow: inset 0 0 0 1px #b28130; }
-.seed-medal::before { content: ""; position: absolute; z-index: -1; inset: 8%; border-radius: 50%; border: 2px solid #a57622; background: radial-gradient(circle at 33% 22%,#fff5c8,#f1d184 68%,#d8ab4a); box-shadow: 0 0 0 2px #ffedb0; }
-.seed-medal { position: relative; isolation: isolate; }
-.seed-medal img { width: 74%; height: 14px; object-fit: contain; }
-.seed-medal strong { font-size: clamp(10px, 1.7vw, 15px); line-height: 1; }
-.seed-medal span { font: clamp(7px, 1.15vw, 10px)/1.1 var(--font-mono); text-transform: uppercase; }
+.seed-medal { --shield: polygon(0 7%, 50% 0, 100% 7%, 96% 67%, 84% 83%, 50% 100%, 16% 83%, 4% 67%); position: relative; height: 100%; isolation: isolate; display: grid; align-content: start; justify-items: center; gap: 4px; box-sizing: border-box; padding: 16% 9% 0; text-align: center; color: #41280c; clip-path: var(--shield); background: linear-gradient(135deg,#fff4b8 4%,#a46620 21%,#f2d37c 40%,#88551e 58%,#f3cf79 82%,#713f15); }
+.seed-medal::before { content: ""; position: absolute; z-index: -1; inset: 5% 5% 6%; clip-path: var(--shield); background: linear-gradient(150deg,#fff7db,#ffe6a8 35%,#cb963f 72%,#a66b29); }
+.seed-medal::after { content: ""; position: absolute; z-index: -1; inset: 8% 8% 10%; clip-path: var(--shield); background: radial-gradient(ellipse at 25% 12%,#fff9e3,#f6db96 48%,#d7a453); }
+.seed-medal img { width: 95%; height: auto; max-height: 26px; margin: 0 0 2px; object-fit: contain; }
+.seed-medal strong { font-size: clamp(10px, 1.64vw, 15px); line-height: 1; }
+.seed-medal span { font: clamp(7px, 1.05vw, 9px)/1.06 var(--font-mono); text-transform: uppercase; letter-spacing: .02em; }
+.seed-medal .seed-year { margin-top: 2px; font-weight: 700; letter-spacing: .12em; }
 .dial-line strong { display: block; font-size: clamp(17px, 2.5vw, 22px); line-height: 1.16; font-weight: 600; margin-bottom: 4px; }
 .dial-line > span { display: block; font-size: 14px; color: var(--muted); }
 .dial-all { position: absolute; z-index: 3; right: max(28px, (100vw - 1200px) / 2); bottom: 7vh; box-shadow: none; }
@@ -447,6 +445,7 @@ video.inl.on { opacity: 1; }
 .lmark { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 14px; text-align: center; font-size: 17px; letter-spacing: -.01em; color: var(--ink); opacity: 0; translate: 0 46%; filter: blur(6px); transition: opacity .5s var(--ease), translate .65s var(--ease), filter .5s var(--ease); }
 .lmark.in { opacity: 1; translate: 0 0; filter: none; }
 .lmark.out { opacity: 0; translate: 0 -46%; filter: blur(6px); }
+.lmark .one-hand-clap { font-size: clamp(17px, 2.3vw, 25px); line-height: .98; font-weight: 650; letter-spacing: -.035em; }
 .lmark .blogo { scale: 1; max-width: 100%; max-height: 68%; object-fit: contain; }
 .lmark .blogo[data-brand="indian-oil"], .lmark .blogo[data-brand="cred"] { height: 62px; max-height: 86%; }
 @media (max-width: 900px) {

@@ -48,7 +48,6 @@ window.CONTENT = {
       brands: "He insisted this wasn't showing off. Then asked me to make the logos bigger.",
       films: "He spent eight years learning how to tell stories visually. Then wrote an entire website about it.",
       cases: "Behind every beautiful frame is a business problem. And usually someone asking for another revision.",
-      career: "Radio, films, virtual worlds, entrepreneurship and AI. Apparently, career progression is not a linear concept.",
       education: "Da Vinci never had to choose between art and engineering.",
       lab: "The trouble with knowing a little about many things is discovering how little you know about everything.",
       about: "Some lovely people he met along the way. Each left him a little more curious about the world.",
@@ -175,7 +174,7 @@ window.CONTENT = {
       { brand: "Teachmint", vid: "teachmint-x", loop: "teachmint-dial", heading: "Teachmint X · AI-powered interactive classrooms", line: "Eight product films in two shooting days." },
       { brand: "GAIL", vid: "gail-fire", loop: "gail-dial", line: "Interactive fire simulation" },
       { brand: "Coke Zero Zero", vid: "sp-coke-zero-zero", heading: "Coke Zero Zero · Social launch", line: "3D product films, AI-generated videos and stills for social." },
-      { brand: "BMW", loop: "bmw-render-dial", heading: "BMW India · Automotive CGI", line: "From the Blender viewport to the finished campaign render.", link: "case-studies/bmw-official-renders.html#visual", linkText: "See the render breakdown ↗" }
+      { brand: "BMW", loop: "bmw-render-dial", heading: "BMW India · Automotive CGI", line: "Blender scene setup, material previews and finished campaign renders.", link: "case-studies/bmw-official-renders.html#visual", linkText: "See the render breakdown ↗" }
     ]
   },
 
