@@ -175,12 +175,12 @@ title: "Building a creative business inside an AI company.",
       // the owner's order (15 December 2026). `vid` is a film in media/; `pics` stills that take turns; neither, an empty
       // screen until the film arrives. `badge` is a small label on the screen.
       { brand: "Fizzy Goblet", vid: "ai-jutti", line: "A festive film with Kareena Kapoor, via ShopOS" },
-      { brand: "Diljit × BMW", line: "Diljit Dosanjh at BMW Joytown" },
+      { brand: "Diljit × BMW", pics: ["joytown-diljit", "joytown-stage", "joytown-crowd"], line: "Diljit Dosanjh at BMW JOYTOWN · BMW Group PressClub photography" },
       { brand: "Van Heusen", vid: "ai-rhea", badge: "Seedance 2.5 · Best showcase", line: "An AI film for Onam, via ShopOS" },
-      { brand: "Glucon-D", vid: "glucon-parents", line: "TV commercial" },
-      { brand: "Teachmint", vid: "teachmint-x2", line: "Eight product films in two shooting days, via Creatiwe Global" },
+      { brand: "Glucon-D", vid: "glucon-dance", line: "The dance spot from the Glucon-D campaign" },
+      { brand: "Teachmint", vid: "teachmint-x", line: "Eight product films in two shooting days, via Creatiwe Global" },
       { brand: "GAIL", vid: "gail-fire", line: "Interactive fire simulation" },
-      { brand: "Van Heusen", vid: "sp-van-heusen-diwali", line: "12,000 personalised videos, via ShopOS" },
+      { brand: "Coke Zero Zero", vid: "sp-coke-zero-zero", line: "Coke Zero Zero launch film and social visuals, via ShopOS" },
       { brand: "BMW", pics: ["bmw-x7", "bmw-i3", "bmw-white-blue", "bmw-x3x5x7"], line: "Graphic banners and ads, via Creatiwe Global" }
     ]
   },
@@ -220,10 +220,10 @@ title: "Building a creative business inside an AI company.",
     // the owner's featured six, in order (15 December 2026)
     cards: [
       { id: "van-heusen", brand: "Van Heusen", title: "One brand. Thousands of local stories.", meta: "Personalised films at scale · ShopOS" },
-      { id: "glucon-d", brand: "Glucon-D", title: "Campaign filmmaking.", meta: "TV commercials" },
-      { id: "fizzy-goblet", brand: "Fizzy Goblet", title: "A castle without the cost.", meta: "Hybrid AI film · ShopOS" },
-      { id: "gail-fire-simulation", brand: "GAIL / ONGC", title: "Making dangerous situations safe to experience.", meta: "VR · Simulation · Safety training" },
-      { id: "kookaburra", brand: "Kookaburra India", title: "Built for the game. Designed for growth.", meta: "Brand strategy · Creative leadership" },
+      { id: "glucon-d", brand: "Glucon-D", title: "Four TV spots. One energy campaign.", meta: "Dance · Cycling · Commuting · Family" },
+      { id: "fizzy-goblet", brand: "Fizzy Goblet", title: "Kareena Kapoor Khan in a digitally built palace.", meta: "Green screen · Digital environments · ShopOS" },
+      { id: "gail-fire-simulation", brand: "GAIL / ONGC", title: "A VR fire drill inside a simulated plant.", meta: "Fire and evacuation simulation" },
+      { id: "kookaburra", brand: "Kookaburra India", title: "Taking Kookaburra’s cricket story into India.", meta: "Athlete-led storytelling · Brand strategy" },
       { id: "bmw-official-renders", brand: "BMW India", title: "Before generative AI, there was craft.", meta: "Automotive CGI · Creative direction" }
     ]
   },
@@ -244,7 +244,7 @@ title: "Building a creative business inside an AI company.",
       { n: "05", poster: "The Fiction Department", place: "Fork Media Group", role: "Head of Fiction Content", years: "Oct 2018–Jan 2020",
         quote: "Plot twists were easier than production schedules.", caption: "100+ fiction and branded films across digital media brands.",
         about: "An ad-tech and digital media group combining advertising technology with content creation and publishing.",
-        brands: ["Curly Tales", "Hauterfly", "AskMen", "Mashable", "IGN"] },
+        brands: ["Curly Tales", "Mashable India", "IGN India", "Hauterfly", "AskMen India"] },
       { n: "06", poster: "On Air", place: "Radio Mirchi", role: "Content Creator / Digital Intern", years: "Jul 2018–Sep 2018",
         quote: "It started with a microphone.", caption: "Early digital content and storytelling." }
     ]

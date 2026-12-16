@@ -38,6 +38,8 @@
   box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 2px 4px rgba(0,0,0,.04), 0 18px 30px -18px rgba(0,0,0,.2); }
 .cx-pic { aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--well); }
 .cx-pic img { width: 100%; height: 100%; object-fit: cover; }
+.cx-panel[data-cx-i="4"] .cx-pic { background: #14131c; }
+.cx-pic img[src*="fork-fiction-department"] { object-fit: contain; }
 .cx-shot figcaption { padding: 12px 10px 15px; font-family: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; font-weight: 500; font-size: 25px; line-height: 1.05; color: #23221d; }
 
 /* ---------- Where you are: the count, the years, the arrows ---------- */
