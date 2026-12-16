@@ -32,7 +32,7 @@
     {
       "id": "keynote",
       "label": "Keynote (ElevenLabs)",
-      "note": "ElevenLabs v4, stock voice Brian, asked for a calm, measured keynote delivery. An original voice for the Steve Jobs look: not a copy of his or of anyone's. Every line that look says is recorded."
+      "note": "ElevenLabs v4, stock voice Brian, asked for a calm, measured keynote delivery. An original voice for the Steve Jobs look: not a copy of his or of anyone's. Every line that look says is recorded; pauses longer than a fifth of a second are cut short."
     }
   ],
   "lines": [
@@ -452,6 +452,118 @@
       "spoken": "Design is how it works. I'm how it talks.",
       "takes": {
         "keynote": "voice/keynote/366ef227c1a4.mp3"
+      }
+    },
+    {
+      "id": "jobs_hero2",
+      "caption": "He built me with Claude Code, Codex and a little bit of love. Mostly the first two.",
+      "spoken": "He built me with Claude Code, Codex and a little bit of love. Mostly the first two.",
+      "takes": {
+        "keynote": "voice/keynote/f99c6d7cc63d.mp3"
+      }
+    },
+    {
+      "id": "jobs_hero_more",
+      "caption": "You can scroll. We used a lot of AI credits to make this.",
+      "spoken": "You can scroll. We used a lot of AI credits to make this.",
+      "takes": {
+        "keynote": "voice/keynote/8f7763ea613f.mp3"
+      }
+    },
+    {
+      "id": "jobs_brands",
+      "caption": "You can swipe. The films are here. The other tab is where he explains how he engineered the films. Both tabs think they're the main tab.",
+      "spoken": "You can swipe. The films are here. The other tab is where he explains how he engineered the films. Both tabs think they're the main tab.",
+      "takes": {
+        "keynote": "voice/keynote/c186b5ceabc6.mp3"
+      }
+    },
+    {
+      "id": "jobs_films",
+      "caption": "Keep scrolling. This is the fun part.",
+      "spoken": "Keep scrolling. This is the fun part.",
+      "takes": {
+        "keynote": "voice/keynote/765b23c419f7.mp3"
+      }
+    },
+    {
+      "id": "jobs_films_more",
+      "caption": "Akshaan wanted the work to speak for itself. Then he hired me to introduce everybody.",
+      "spoken": "Akshaan wanted the work to speak for itself. Then he hired me to introduce everybody.",
+      "takes": {
+        "keynote": "voice/keynote/3b6554f7bc65.mp3"
+      }
+    },
+    {
+      "id": "jobs_reel",
+      "caption": "I've seen the showreel so many times I now anticipate the cut before the music does.",
+      "spoken": "I've seen the showreel so many times I now anticipate the cut before the music does.",
+      "takes": {
+        "keynote": "voice/keynote/88166e779471.mp3"
+      }
+    },
+    {
+      "id": "jobs_cases",
+      "caption": "Well, that's some reading. He needs an espresso before reading it himself.",
+      "spoken": "Well, that's some reading. He needs an espresso before reading it himself.",
+      "takes": {
+        "keynote": "voice/keynote/659c5226d0b5.mp3"
+      }
+    },
+    {
+      "id": "jobs_contact",
+      "caption": "Well, as I have famously said, the dots join backwards. But do join the dots. Connect with him here.",
+      "spoken": "Well, as I have famously said, the dots join backwards. But do join the dots. Connect with him here.",
+      "takes": {
+        "keynote": "voice/keynote/cfd71b143be6.mp3"
+      }
+    },
+    {
+      "id": "jobs_outro",
+      "caption": "I will follow you to whichever page you pick. You can rely on me.",
+      "spoken": "I will follow you to whichever page you pick. You can rely on me.",
+      "takes": {
+        "keynote": "voice/keynote/934685a1de28.mp3"
+      }
+    },
+    {
+      "id": "jobs_click_0",
+      "caption": "I don't have more time for this. My ghost has to look after the design team of iPhone 20. They really need some new features.",
+      "spoken": "I don't have more time for this. My ghost has to look after the design team of iPhone twenty. They really need some new features.",
+      "takes": {
+        "keynote": "voice/keynote/2935629e9555.mp3"
+      }
+    },
+    {
+      "id": "jobs_click_1",
+      "caption": "Filmmaker, creative technologist and engineer.",
+      "spoken": "Filmmaker, creative technologist and engineer.",
+      "takes": {
+        "keynote": "voice/keynote/46132a3408ce.mp3"
+      }
+    },
+    {
+      "id": "jobs_click_3",
+      "caption": "Yes! I made Pixar and Apple. Move on! Focus on Akshaan.",
+      "spoken": "Yes! I made Pixar and Apple. Move on! Focus on Akshaan.",
+      "takes": {
+        "keynote": "voice/keynote/9354b67cd734.mp3"
+      }
+    },
+    {
+      "id": "jobs_click_5",
+      "caption": "Yes, I am Steve. Steve Jobs. Wanted to introduce you to Akshaan!",
+      "spoken": "Yes, I am Steve. Steve Jobs. Wanted to introduce you to Akshaan!",
+      "takes": {
+        "keynote": "voice/keynote/1a7729ab4627.mp3"
+      }
+    },
+    {
+      "id": "education_raga",
+      "caption": "Somewhere between a raga and a gearbox, he got very particular about timing.",
+      "spoken": "Somewhere between a raga and a gearbox, he got very particular about timing.",
+      "takes": {
+        "keynote": "voice/keynote/6ee1e635cba7.mp3"
       }
     }
   ]

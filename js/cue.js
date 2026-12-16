@@ -1475,7 +1475,7 @@
     if (s && s !== active) {
       var was = active; endQuip(true); active = s; speak(s);
       // a look with versions comes to each section as the next one (in the journey its paragraphs choose: see don)
-      if (was && fixedWear && lookVars > 1 && !s.hasAttribute('data-hero-seat')) turnTo((wantVar != null ? wantVar : skinVar) + 1);
+      if (was && !was.hasAttribute('data-intro') && fixedWear && lookVars > 1 && !s.hasAttribute('data-hero-seat')) turnTo((wantVar != null ? wantVar : skinVar) + 1);
     }
     var key = null, want = 0;
     if (active) {
@@ -1709,6 +1709,7 @@
   function style(id, keep) {
     var s = LOOKSETS.filter(function (x) { return x.id === id; })[0] || LOOKSETS[0];
     styleId = s.id; form = s.form; skinId = s.skin; skinVar = s.v || 0;
+    document.documentElement.setAttribute('data-cue', s.id);      // the stylesheet gives a look with a neck a little more room under it
     faceKind = s.face || 'aura'; inkCol = s.ink || [1, 1, 1]; glowAmt = s.glow == null ? 1 : s.glow;
     mouthless = s.mouth === false; tone = s.tone || 0; wearOk = s.wear !== false; wearOnly = Array.isArray(s.wear) ? s.wear : null;
     if (fixedWear || !wearOk || (wearOnly && wearOnly.indexOf(outfit) < 0)) { outfit = 'none'; wantWear = null; spin = null; wearS = 1; }

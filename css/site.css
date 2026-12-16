@@ -114,6 +114,11 @@ html:not(.js) .buddy { display: none; }
 .seat { display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 10px; width: 100%; max-width: none; min-height: 0; margin-left: 0; margin-right: 0; }
 .seat .seat-slot { flex: 0 0 auto; width: 56px; height: 56px; }
 .seat .seat-say { max-width: 460px; text-wrap: pretty; }
+/* the Steve Jobs look has a neck and shoulders that reach below its seat: its line, and the buttons of the opening, sit a little lower */
+html[data-cue="jobs"] .seat { gap: 24px; }
+html[data-cue="jobs"] .hero-top .seat { gap: 20px; }
+html[data-cue="jobs"] .intro-stage .seat-say { margin-top: 44px; }
+html[data-cue="jobs"] .intro-ask { top: calc(150px + 16px + 44px); }
 .seat-say { font-size: 15px; line-height: 1.5; color: var(--faint); text-wrap: balance; transition: opacity .14s var(--ease); }
 .seat-say.swap { opacity: 0; }
 .seat-say .w { color: var(--faint); transition: color .35s var(--ease); }
