@@ -52,7 +52,7 @@
     'sp-shein-1': [20.0, 720, 1280], 'sp-sloosh-micro-drama': [136.9, 1280, 720], 'sp-stacie-jeans': [12.4, 720, 1280],
     'sp-thanksgiving': [23.9, 720, 1280], 'sp-van-heusen-diwali': [100.9, 720, 1280], 'sp-video-1': [21.9, 720, 1280],
     'sp-video-1b': [17.2, 720, 1280], 'teachmint-x': [96.8, 1280, 720], 'teachmint-x2': [41.2, 1280, 720],
-    'shopos-story': [29, 1280, 720]
+    'shopos-story': [29, 1280, 720], 'shopos-studios': [12, 1200, 800]
   };
   var PICS = {
     'bmw-bts': [1800, 980], 'bmw-i3': [1200, 1500], 'bmw-white-blue': [1800, 1012], 'bmw-x3x5x7': [1800, 1350], 'bmw-x5x7-zoe': [1800, 1012],
@@ -60,7 +60,7 @@
     'pe-wa-img-4': [1188, 1325], 'kookaburra-activation': [1600, 898], 'glucon-campaign': [1120, 640], 'amazon-brandos-workflow': [1200, 680]
   };
   function mmss(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
-  var posterTimes = { 'shopos-story': 0, 'ai-jutti': 42.28, 'ai-rhea': 14.47, 'glucon-dance': 4.65, 'teachmint-x': 22.34, 'gail-fire': 16.81 };
+  var posterTimes = { 'shopos-story': 0, 'shopos-studios': 0, 'ai-jutti': 42.28, 'ai-rhea': 14.47, 'glucon-dance': 4.65, 'teachmint-x': 22.34, 'gail-fire': 16.81 };
   function own(k) {
     var e = LIB[k];
     if (!e) return null;
@@ -150,15 +150,10 @@
     // 02 ShopOS deck: each engagement's film (video + poster) and the brand's logo. A logo of null shows the name set in type;
     // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
     work: {
-      // `pic`: a still in place of a film. First the ShopOS mark, then its studios (pictures from the ShopOS site), the Sloosh film last
-      'shopos': { pic: 'assets/shopos/mark-3d.webp', mark: true },
-      'herdunherd': { pic: 'assets/shopos/card-herdunherd.webp' },
-      'content-factory': { pic: 'assets/shopos/card-content-factory.webp' },
-      'crafeed': { pic: 'assets/shopos/card-crafeed.webp' },
-      '4lunches': { pic: 'assets/shopos/card-4lunches.webp' },
-      'ktlg': { pic: 'assets/shopos/card-ktlg.webp' },
-      'jammie': { pic: 'assets/shopos/card-jammie.webp' },
-      'sloosh': { clip: own('sp-sloosh-micro-drama') }
+      // the team (a photograph from the ShopOS site), the Sloosh film, and a loop of the studios' cards
+      'shopos': { pic: 'assets/shopos/team.webp' },
+      'sloosh': { clip: own('sp-sloosh-micro-drama') },
+      'studios': { clip: Object.assign(own('shopos-studios'), { silent: true }) }
     },
     // Career images, most recent job first (placeholders from the current site, confirm with Akshaan)
     // People who shaped his thinking: a picture for each, by name as written in content.js. Empty until they are given.

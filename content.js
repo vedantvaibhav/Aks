@@ -111,6 +111,8 @@ window.CONTENT = {
   // personal tagline, not work experience: confirm the age before launch.
   // The first thing anyone sees, while they choose the voice or not: who this site is about, in a few lines
   ask: {
+    // what Steve says on the screen that asks about the voice (written, as nothing can be heard yet)
+    joke: "I am Steve Jobs. But enough about me. This is Akshaan.",
     name: "Akshaan Kumar",
     line: "Creative scientist. Filmmaker, creative technologist and entrepreneur.",
     facts: ["8+ years telling stories", "100+ films", "Senior Creative Lead at ShopOS"]
@@ -151,16 +153,11 @@ window.CONTENT = {
   // 02 ShopOS: the ring holds the ShopOS work; the words below it are the wireframe's
   carousel: {
     name: "ShopOS",
+    // three slides, one line each: the company, Sloosh, the studios
     items: [
-      { id: "shopos", name: "ShopOS", href: "",
-        blurb: "We roll up taste. ShopOS brings creative agencies with taste together, and gives each one every AI model in one place and a memory of how it works." },
-      { id: "herdunherd", name: "herdunherd", href: "", blurb: "A creative studio for brands that live on social. It reads what a whole category posts, then makes the one thing nobody else is making." },
-      { id: "content-factory", name: "Content Factory", href: "", blurb: "A production studio and a creative team on one loop: ideas, scripts, shoots, edits and posting, every day, so a brand's channels never go quiet." },
-      { id: "crafeed", name: "Crafeed", href: "", blurb: "Performance marketing under one roof: the paid ads, the creative that runs in them, and the Shopify store they land on." },
-      { id: "4lunches", name: "4Lunches", href: "", blurb: "Voice agents that answer every call in a brand's own voice, day or night, and get the next step done." },
-      { id: "ktlg", name: "KTLG", href: "", blurb: "Catalog testing: variations of product pictures and pages, tried against each other, and only the winner ships." },
-      { id: "jammie", name: "jammie", href: "", blurb: "An ideas feed for a store: ideas ready to make, one card at a time. Keep what fits, or jam on it with the team." },
-      { id: "sloosh", name: "Sloosh", href: "", blurb: "The AI studio the agencies make their work in: every image and video model in one place, from idea to final cut." }
+      { id: "shopos", name: "ShopOS is a roll-up company.", href: "" },
+      { id: "sloosh", name: "Sloosh, the AI studio where the work gets made.", href: "" },
+      { id: "studios", name: "And the creative studios it brings together.", href: "" }
     ],
     title: "Building a creative business inside an AI company.",
     focus: "I lead creative strategy and business development for enterprise accounts. I originate opportunities, shape the solution, own the pitch and commercials, and lead the team through production and delivery. The work spans brand films, AI production systems and scalable commerce content.",
@@ -182,7 +179,7 @@ window.CONTENT = {
       // screen until the film arrives. `badge` is a small label on the screen.
       { brand: "Fizzy Goblet", vid: "ai-jutti", hold: 1400, line: "A festive film with Kareena Kapoor, via ShopOS" },
       { brand: "Diljit × BMW", pics: ["joytown-aftermovie"], link: "case-studies/diljit-dosanjh.html#films", line: "Live edits for Diljit Dosanjh, BMW social content and The Chainsmokers video" },
-      { brand: "Van Heusen", vid: "ai-rhea", loop: "onam-dial", badge: true, heading: "Van Heusen Onam", line: "An AI festive film, selected for the Seedance 2.5 showcase." },
+      { brand: "Van Heusen", vid: "ai-rhea", loop: "onam-dial", badge: true, heading: "Van Heusen Onam", line: "An AI festive film for Onam." },
       { brand: "Glucon-D", vid: "glucon-dance", loop: "glucon-summer-dial", loopAudio: true, heading: "Glucon-D Summer Campaign", line: "Four TVCs for a multilingual summer campaign." },
       { brand: "Teachmint", vid: "teachmint-x", loop: "teachmint-dial", heading: "Teachmint X · AI-powered interactive classrooms", line: "Eight product films in two shooting days." },
       { brand: "GAIL", vid: "gail-fire", loop: "gail-dial", line: "Interactive fire simulation" },

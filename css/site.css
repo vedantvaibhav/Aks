@@ -239,9 +239,9 @@ html.motion .mac.go .mac-pen { animation: mac-write 1.7s cubic-bezier(.45, 0, .2
 .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
 .hero-top .seat { width: auto; flex: 0 1 460px; gap: 6px; }
 /* on the first screen Cue is a little larger than at the other seats */
-.hero-top .seat .seat-slot { width: 76px; height: 76px; }
-@media (max-width: 1100px) { .hero-top .seat .seat-slot { width: 64px; height: 64px; } }
-@media (max-width: 640px) { .hero-top .seat .seat-slot { width: 56px; height: 56px; } }
+.hero-top .seat .seat-slot { width: 62px; height: 62px; }
+@media (max-width: 1100px) { .hero-top .seat .seat-slot { width: 56px; height: 56px; } }
+@media (max-width: 640px) { .hero-top .seat .seat-slot { width: 50px; height: 50px; } }
 .who { display: flex; gap: 18px; align-items: center; }
 .avatar {
   width: 46px; height: 46px; border-radius: 50%; background: #0d0d0d; color: #fff; flex: none;
@@ -293,11 +293,13 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 }
 .launched-role { margin: 0 0 12px; font: 12px/1.4 var(--font-mono); color: var(--muted); }
 .launched-title { display: flex; align-items: center; gap: .14em; margin: 0; font-size: clamp(60px, 8vw, 112px); line-height: .98; font-weight: 600; letter-spacing: -.085em; }
-.launched-title img { width: .46em; height: auto; flex: none; }
+.launched-title img { width: auto; height: clamp(30px, 3.2vw, 42px); flex: none; }     /* the ShopOS wordmark, as the company sets it */
 .launched-subtitle { margin: 16px 0 0; max-width: 20ch; font-size: clamp(21px, 2.6vw, 34px); line-height: 1.15; letter-spacing: -.035em; text-wrap: balance; }
 .launched-note { margin: clamp(25px, 4vw, 42px) 0 0; max-width: 46ch; }
-.launched-note h3 { margin: 0 0 6px; color: #303b63; font: 500 clamp(27px, 3vw, 36px)/1.05 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; }
-.launched-note p { margin: 0; font-size: clamp(16px, 1.55vw, 19px); line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+.launched-note h3 { display: inline-block; margin: 0 0 14px; padding: 7px 16px 6px; rotate: -2deg; background: #f1e6c8; color: #1d1c1a; font: 700 13px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase;
+  clip-path: polygon(0 8%, 6% 0, 18% 6%, 31% 1%, 47% 5%, 62% 0, 78% 6%, 92% 1%, 100% 9%, 98% 52%, 100% 93%, 88% 100%, 72% 95%, 55% 100%, 39% 94%, 22% 100%, 8% 95%, 0 100%, 2% 50%);
+  filter: drop-shadow(0 1px 1px rgba(40,30,10,.18)); }      /* a strip of paper, cut out and stuck on */
+.launched-note p { margin: 0; font-size: clamp(16px, 1.55vw, 19px); line-height: 1.7; color: #6b6a66; text-wrap: pretty; }
 .launched-stats { list-style: none; margin: 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 28px; }
 .launched-stats b { display: block; font-weight: 400; font-size: 32px; line-height: 1.1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .launched-stats span { display: block; margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--muted); }
@@ -418,14 +420,14 @@ video.inl.on { opacity: 1; }
 @media (hover: hover) { .vc-row button:hover { background: rgba(255,255,255,.2); } }
 .vc-time { margin-left: 6px; font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: 0; white-space: nowrap; }
 .vc-full { margin-left: auto; }
-.vc-cta { position: absolute; right: 12px; top: 12px; z-index: 4; display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px 7px 10px; border-radius: 999px;
-  background: rgba(17, 17, 19, .78); color: #fff; font-size: 13px; font-weight: 500; line-height: 1; cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+.vc-cta { position: absolute; right: 10px; top: 10px; z-index: 4; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px 5px 7px; border-radius: 999px;
+  background: rgba(17, 17, 19, .78); color: #fff; font-size: 11.5px; font-weight: 500; line-height: 1; cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   box-shadow: 0 6px 18px -8px rgba(0,0,0,.45); animation: vc-cta-in .4s var(--ease) both; transition: background .2s var(--ease); }
 .vc-cta[hidden] { display: none; }
-/* on the dial the sound button is big, in the middle of the film's foot */
-.dial-card .vc-cta { top: auto; right: auto; left: 50%; bottom: 22px; translate: -50% 0; padding: 13px 24px 13px 18px; gap: 10px; font-size: 17px; font-weight: 500; }
-.dial-card .vc-cta svg { width: 22px; height: 22px; }
-.vc-cta svg { width: 17px; height: 17px; display: block; pointer-events: none; }
+.dial-card .vc-cta { top: 12px; right: 12px; padding: 8px; }      /* on the dial: just the speaker, in the film's top corner */
+.dial-card .vc-cta span { display: none; }
+.dial-card .vc-cta svg { width: 18px; height: 18px; }
+.vc-cta svg { width: 14px; height: 14px; display: block; pointer-events: none; }
 .vc-cta:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (hover: hover) { .vc-cta:hover { background: rgba(17, 17, 19, .92); } }
 @keyframes vc-cta-in { from { opacity: 0; } }
@@ -449,6 +451,7 @@ video.inl.on { opacity: 1; }
 .dial-line { font-size: 17px; line-height: 1.4; letter-spacing: -.01em; color: var(--ink); min-height: 24px; margin-top: 10px; }
 .dial-sec .seat { position: absolute; left: max(28px, (100vw - 1200px) / 2); right: auto; top: auto; bottom: 6vh; z-index: 3; width: auto; max-width: 300px; }   /* low on the left, clear of the names on the rim (View all films takes the right) */
 .dial-sec .seat { align-items: flex-start; text-align: left; }
+.dial-sec .seat-say { font-size: 13.5px; line-height: 1.45; }      /* a quieter aside beside the films */
 
 /* ---------- Brands: Cue and a few words on the left, the grid of names on the right ---------- */
 .clients { padding: 16vh 0 14vh; }
@@ -588,6 +591,7 @@ video.inl.on { opacity: 1; }
 @media (hover: hover) { .subnav button:hover { background: #111; color: #fff; } }
 /* the Films categories stay in reach under the nav while the films scroll by */
 .fcats { position: sticky; top: 70px; z-index: 30; margin-top: 40px; padding-top: 10px; padding-bottom: 12px; background: var(--paper); box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.fcats.stuck { clip-path: inset(-80px -100vmax 0 -100vmax); }
 .fcats::-webkit-scrollbar { display: none; }
 .fcats button { flex: none; }
 .fcats + [data-films] .fsec { scroll-margin-top: 140px; }
@@ -713,7 +717,7 @@ html.intro-on .intro-stage, .intro-stage.leave { display: flex; }
 .intro-stage.leave .seat-say { opacity: 0; }
 /* before the hello: with the voice, or without */
 .intro-stage.asking .seat-say { visibility: hidden; }      /* it keeps its room, so nothing shifts when the question goes */
-.intro-ask { position: absolute; left: 0; right: 0; top: calc(150px + 16px); display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 18px; pointer-events: auto; opacity: 0; translate: 0 8px; transition: opacity .3s var(--ease), translate .45s var(--ease); }
+.intro-ask { position: absolute; left: 0; right: 0; top: calc(116px + 16px); display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 18px; pointer-events: auto; opacity: 0; translate: 0 8px; transition: opacity .3s var(--ease), translate .45s var(--ease); }
 .intro-ask.in { opacity: 1; translate: 0 0; }
 /* who the site is about: a card of its own at the foot of the first screen, with his photograph (js: ask, in hello) */
 .ask-who { --scrawl: 'Covered By Your Grace', 'Caveat', 'Segoe Print', cursive; position: fixed; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); z-index: 46; display: flex; align-items: center; width: max-content; max-width: calc(100vw - 32px); text-align: left; translate: -50% 14px; opacity: 0; transition: opacity .5s var(--ease), translate .5s var(--ease); pointer-events: none; }
@@ -732,7 +736,17 @@ html.intro-on .intro-stage, .intro-stage.leave { display: flex; }
 .aw-note li::before { content: "\2192\00a0"; }
 .aw-note ul { display: none; }      /* kept simple: a picture on one side, a few words on the other */
 /* on a wide screen the card sits to one side, out of Cue's way */
-@media (min-width: 900px) { .ask-who { left: max(32px, 5vw); top: 50%; bottom: auto; translate: -14px -50%; } .ask-who.in { translate: 0 -50%; } .aw-photo { width: 170px; } }
+.intro-ask .ask-line { margin: 0 0 10px; max-width: 30ch; font-size: 16px; line-height: 1.45; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+/* on a wide screen his picture stands on the left of the screen and what he is is written on the right, Cue between */
+@media (min-width: 900px) {
+  .ask-who { left: 0; right: 0; top: 50%; bottom: auto; width: auto; max-width: none; justify-content: space-between; align-items: center; padding: 0 max(40px, 7vw); translate: 0 calc(-50% + 14px); }
+  .ask-who.in { translate: 0 -50%; }
+  .aw-photo { width: clamp(200px, 19vw, 270px); rotate: -2deg; }
+  .aw-note { margin: 0; width: clamp(240px, 22vw, 320px); }
+  .aw-note b { margin-left: 0; font-size: 34px; background: none; padding: 0; }
+  .aw-note p { padding-left: 0; font-size: 21px; line-height: 1.35; }
+  .aw-note ul { display: block; padding-left: 0; font-size: 18px; line-height: 1.5; margin-top: 14px; }
+}
 @media (max-width: 520px) { .aw-photo { width: 104px; } .aw-note { margin-left: 12px; } .aw-note b { font-size: 22px; margin-left: -30px; } .aw-note p { font-size: 14px; } .aw-note ul { font-size: 13px; } }
 @media (max-height: 640px) { .aw-note ul { display: none; } }
 .intro-ask .ask-yes { display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 22px 0 18px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; box-shadow: 0 10px 30px rgba(0,0,0,.18); transition: scale .25s var(--ease), box-shadow .25s var(--ease); }
@@ -946,8 +960,8 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
   .dial-face .lab { transform-origin: 0 calc(75vw - 46px); font-size: 12px; }
   .dial-knob { top: calc(max(20vh, 252px) - 26px); }
   .dial-stage { top: calc(max(20vh, 252px) + 18vh); width: 84vw; }
-  .dial-card .vc-cta { bottom: 12px; padding: 9px 16px 9px 12px; font-size: 14px; }
-  .dial-card .vc-cta svg { width: 18px; height: 18px; }
+  .dial-card .vc-cta { top: 8px; right: 8px; padding: 6px; }
+  .dial-card .vc-cta svg { width: 15px; height: 15px; }
   .seed-badge { top: 8px; left: calc(50% - var(--dial-half, 160px) + 8px); padding: 5px 9px 5px 8px; font-size: 10px; gap: 7px; }
   .seed-badge img { height: 12px; }
   .seed-badge strong { font-size: 11px; }
@@ -1156,7 +1170,7 @@ main { overflow-x: clip; }
 .show.one .show-cap { margin-top: 14px; }
 .show.one .show-info { min-height: 0; }
 .show.one .helix-blurb { max-width: 440px; margin: 0; font-size: 15px; line-height: 1.45; letter-spacing: 0; color: var(--muted); }
-.show-info { min-height: 106px; transition: opacity .2s var(--ease), translate .2s var(--ease); }
+.show-info { min-height: 44px; transition: opacity .2s var(--ease), translate .2s var(--ease); }
 .show-info.swap { opacity: 0; translate: 0 4px; }
 .show-info h3 { margin: 0 0 4px; font-size: 22px; line-height: 1.15; font-weight: 400; letter-spacing: -.02em; }
 .show-info .helix-logo { margin-bottom: 8px; }

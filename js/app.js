@@ -549,7 +549,7 @@
           d.body.appendChild(whoCard);
           requestAnimationFrame(function () { requestAnimationFrame(function () { whoCard.classList.add('in'); }); });
         }
-        box.innerHTML = '<button type="button" class="ask-yes"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>' + roll('Unlock voice') + '</button>' +
+        box.innerHTML = (AK.joke ? '<p class="ask-line">' + esc(AK.joke) + '</p>' : '') + '<button type="button" class="ask-yes"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>' + roll('Unlock voice') + '</button>' +
           '<button type="button" class="ask-no">' + roll('Continue without it') + '</button>';
         $('.ask-yes', box).setAttribute('aria-label', 'Unlock voice'); $('.ask-no', box).setAttribute('aria-label', 'Continue without it');
         stage.appendChild(box); stage.classList.add('asking'); html.classList.add('asking');
@@ -567,7 +567,7 @@
             setTimeout(lookAbout, 1250);
           })();
         }
-        box.firstChild.addEventListener('click', function () { pick(true); });
+        $('.ask-yes', box).addEventListener('click', function () { pick(true); });
         box.lastChild.addEventListener('click', function () { pick(false); });
       }
       function dropWho() { if (!whoCard) return; var w = whoCard; whoCard = null; w.classList.remove('in'); setTimeout(function () { if (w.parentNode) w.parentNode.removeChild(w); }, 400); }
@@ -1034,7 +1034,7 @@
         hxLogo.hidden = !w.logo;
         hxName.innerHTML = (w.mark ? '<img class="mark" src="' + ROOT + 'assets/brands/shopos-dark.svg" alt="">' : '') + esc(it.name);   // the ShopOS mark sits beside the name
         hxName.hidden = !!w.logo || !!it.about;
-        hxBlurb.textContent = it.about || it.blurb;
+        hxBlurb.textContent = it.about || it.blurb || ''; hxBlurb.hidden = !hxBlurb.textContent;
         hxInfo.classList.remove('swap');
       }, 200);
     }
@@ -1070,7 +1070,7 @@
     // the reel's films: media.js reel (keys of his own films), each with its title from the films page
     var FT = {}; ((C.films || {}).sections || []).forEach(function (s) { (s.items || []).forEach(function (it) { if (it.vid) FT[it.vid] = it.title + (it.tag ? ' · ' + it.tag : ''); }); });
     var featured = new Set(C.dial.items.map(function (item) { return item.vid; }));
-    ['ai-prime-day', 'sp-sloosh-micro-drama', 'shopos-story'].forEach(function (key) { featured.add(key); });
+    ['ai-prime-day', 'sp-sloosh-micro-drama', 'shopos-story', 'shopos-studios'].forEach(function (key) { featured.add(key); });
     var reelKeys = new Set((M.reel || []).concat(Object.keys(M.lib || {})));
     var pool = Array.from(reelKeys).filter(function (key) { return !featured.has(key); }).map(function (key) {
       return Object.assign({ key: key, title: FT[key] || '' }, M.own(key));
@@ -1395,6 +1395,8 @@
     d.title = 'Films | Imagined by Akshaan';
     var bar = $('[data-subnav]');
     bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Film categories');
+    // once the bar is held at the top, the paper behind it runs up to the top of the screen, so no film shows above it
+    addEventListener('scroll', function () { var st = bar.getBoundingClientRect().top <= parseFloat(getComputedStyle(bar).top) + .5; if (st !== bar.classList.contains('stuck')) bar.classList.toggle('stuck', st); }, { passive: true });
     bar.innerHTML = '<button type="button" data-cat="" aria-pressed="true">All films</button>' +
       F.sections.map(function (s) { return '<button type="button" data-cat="' + s.id + '" aria-pressed="false">' + esc(s.label) + '</button>'; }).join('');
     // the page opens on one film, large

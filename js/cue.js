@@ -105,11 +105,11 @@
     '      vec3 a=vec3(abs(q.x),q.y-.07,q.z);',
     '      d=un(d,vec2(max(max(length(vec2(length(a.xz)-1.012,a.y))-.014,a.z-.86),-a.z-.1),13.));}',
     '    if(v>1.5&&v<3.5)d=un(d,vec2(max(length(e.xy)-.185,abs(e.z)-.02),9.));',                     // 2 and 3: the lenses go dark
-    '    d=un(d,vec2(max(abs(length(q)-1.)-.055,max(q.z-.36+.35*q.y,max(q.y-.76,-q.y-.28))),14.));',    // hair round the back and sides, the crown bare
+    '    d=un(d,vec2(max(abs(length(q)-1.008)-.034,max(q.z-.3+.35*q.y,max(q.y-.76,-q.y-.28))),14.));',    // hair round the back and sides, the crown bare
     '    {d=un(d,vec2(sdCylY(q-vec3(0.,-1.2,0.),.47,.4,.16),3.));',                                    // his black mock turtleneck: a tall neck under the chin,
     '      vec3 c=q-vec3(0.,-.86,0.);d=un(d,vec2(length(vec2(length(c.xz)-.45,c.y))-.1,3.));',            // its rolled top,
     '      vec3 c2=q-vec3(0.,-1.12,0.);d=un(d,vec2(length(vec2(length(c2.xz)-.48,c2.y))-.05,3.));',       // a soft fold,
-    '      d=un(d,vec2(smin(sdCylY(q-vec3(0.,-1.3,0.),.47,.3,.16),sdEll(q-vec3(0.,-1.43,-.02),vec3(.92,.29,.6)),.12),3.));}',   // and his shoulders: a soft oval, whole, so the figure ends in a round line
+    '      d=un(d,vec2(smin(sdCylY(q-vec3(0.,-1.3,0.),.47,.3,.16),sdEll(q-vec3(0.,-2.02,-.04),vec3(1.32,.66,.66)),.2),3.));}',   // and his shoulders, sloping away; the picture fades out below them
     '    if(v>2.5&&v<3.5){',                                                                         // 3: white earphones, their wire meeting under the chin
     '      d=un(d,vec2(length(m-vec3(1.1,-.02,.13))-.075,16.));',
     '      d=un(d,vec2(sdCap(m,vec3(1.09,-.06,.14),vec3(1.06,-.24,.17),.03),16.));',                    // the bud and its stem
@@ -139,8 +139,8 @@
     '      d=un(d,vec2(sdCap(g,vec3(.54,1.15,.54),vec3(.57,.74,.57),.018),7.));',
     '      d=un(d,vec2(sdCap(g,vec3(.57,.74,.57),vec3(.57,.56,.57),.05),7.));}',
     '    d=un(d,vec2(sdEll(q-vec3(0.,-.17,.99),vec3(.12,.15,.13)),12.));',                           // a soft round nose
-    '    d=un(d,vec2(sdCap(m,vec3(.12,.32,.955),vec3(.3,.37,.9),.026),14.));',                       // soft dark brows, rising a little
-    '    d=un(d,vec2(sdCap(m,vec3(.3,.37,.9),vec3(.45,.33,.83),.02),14.));',
+    '    d=un(d,vec2(sdCap(m,vec3(.12,.345,.95),vec3(.3,.375,.9),.019),14.));',                       // soft dark brows, rising a little
+    '    d=un(d,vec2(sdCap(m,vec3(.3,.375,.9),vec3(.44,.345,.835),.016),14.));',
     '    d=un(d,vec2(sdEll(m-vec3(1.01,-.02,.0),vec3(.1,.2,.14)),12.));',                            // ears
     '  }else if(uWear>7.5){',                                      // a wild white mane, a moustache, round dark glasses
     '    float hw=.035*sin(q.x*9.+1.)*sin(q.y*8.+q.z*6.);vec3 m=vec3(abs(q.x),q.y,q.z);',
@@ -212,7 +212,7 @@
     '  else if(m>14.5){base=vec3(.87,.62,.2)*(.93+.07*sin(q.y*70.));gloss=.03;}',            // a mustard jumper, ribbed
     '  else if(m>13.5){base=vec3(.15,.15,.17)*(.86+.14*sin(q.y*120.+sin(q.x*30.)*2.));gloss=.1;',       // short charcoal hair
     '    if(uWear>8.5){float gr=smoothstep(.05,-.35,q.y)*smoothstep(.7,.95,abs(q.x));',
-    '      base=mix(base,vec3(.5,.5,.52),clamp(gr,0.,1.)*.28);}}',                              // his: salt and pepper, grey at the temples
+    '      base=mix(base*1.5,vec3(.55,.55,.57),clamp(gr,0.,1.)*.35);}}',                              // his: salt and pepper, grey at the temples
     '  else if(m>12.5){base=vec3(.78,.8,.84);gloss=.9;}',                                     // silver rims
     '  else if(m>11.5){base=vec3(.97,.72,.6);gloss=.05;',                                    // skin: the nose (lit like the head, below)
     '    if(uWear>8.5){',                                                                    // his ears are redder inside, the tip of his nose a little pink
@@ -653,7 +653,7 @@
     // the outfit: marched in the head's space, in front of or behind the body
     '  if(uWear>.5){',
     '    vec3 loH=(lo-hc)/hr;',
-    '    float bb=dot(loH,ld),hh=bb*bb-(dot(loH,loH)-(uForm>3.5?5.:3.2));',
+    '    float bb=dot(loH,ld),hh=bb*bb-(dot(loH,loH)-(uForm>3.5?5.:uWear>8.5?4.2:3.2));',
     '    if(hh>0.){',
     '      float sq=sqrt(hh),tt=-bb-sq,te=min(-bb+sq,ts/hr),md=1e5,tm=tt,mm=0.;bool got=false;',
     '      for(int i=0;i<56;i++){',
@@ -668,6 +668,7 @@
     '        col=mix(col,c,cov);al=al+(1.-al)*cov;}',
     '    }',
     '  }',
+    '  if(uWear>8.5&&uForm<.5)al*=smoothstep(-1.76,-1.3,p.y);',                                  // the Jobs look is a bust: it fades out under the shoulders
     '  gl_FragColor=vec4(col*al,al);}'
   ].join('\n');
 
