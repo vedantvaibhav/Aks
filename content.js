@@ -253,7 +253,15 @@ window.CONTENT = {
       // Akshaan to confirm against the certificates, and Prof. Karna's permission, before launch)
       { place: "IIM Ahmedabad", detail: "Management in Creative Businesses · Strategy & scale", years: "2026", logo: "assets/edu/iima-logo.svg",
         full: "Indian Institute of Management Ahmedabad", credential: "Management in Creative Businesses, Creative & Cultural Business Programme (CCBP)",
-        notes: ["Mentored by Prof. Amit Karna", "CreativeOS concept selected by IIMA Ventures"] },
+        notes: ["Mentored by Prof. Amit Karna", "CreativeOS concept selected by IIMA Ventures"],
+        book: { title: "The Business of Making", journal: "I came to IIMA with a question: how do you build a business around good creative work? CreativeOS became a way to put that question to work.",
+          photos: [
+            ["workshop.webp", "A workshop in progress at IIM Ahmedabad"],
+            ["campus.webp", "The brick courtyard at IIM Ahmedabad"],
+            ["cohort.webp", "The cohort with its Draw Yourself project"],
+            ["classroom.webp", "A classroom discussion at IIM Ahmedabad"],
+            ["after-class.webp", "Akshaan with Prof. Amit Karna and classmates"]
+          ] } },
       { place: "Thapar Institute", detail: "Mechanical Engineering · Logic & systems", years: "Apr 2014–Jun 2018", logo: "assets/edu/thapar-logo.png",
         full: "Thapar Institute of Engineering & Technology", credential: "Bachelor of Engineering (B.E.), Mechanical Engineering",
         notes: ["Engineering taught me to think in systems: how design decisions, constraints and components shape the whole."] },
@@ -302,8 +310,14 @@ window.CONTENT = {
       { t: "Making possibilities tangible.", b: "A film, a prototype or a working business model can move a conversation further than a hundred slides." }
     ],
     mentorsTitle: "People who shaped my thinking.",
-    mentors: ["Prof. Amit Karna", "Aanchal Jain", "Nitin Saluja", "Chitra Malik", "Megha", "Marc"],
-    mentorRoles: { "Prof. Amit Karna": "Professor of Strategy and Dean of Alumni & External Relations, IIM Ahmedabad" }
+    mentors: [
+      { name: "Prof. Amit Karna", role: "Professor of Strategy and Dean of Alumni & External Relations, IIM Ahmedabad",
+        note: "Prof. Karna mentored me at IIM Ahmedabad while I was working through the business behind CreativeOS. I took the questions from those conversations back into the way I build." },
+      { name: "Nitin Saluja" },
+      { name: "Aanchal Jain" },
+      { name: "Megha" },
+      { name: "Marc" }
+    ]
   },
 
   // 09 Contact

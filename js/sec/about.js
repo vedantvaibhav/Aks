@@ -37,40 +37,6 @@
     }
     return d;
   }
-  /* Until there is a photograph of each person, their frame holds a drawing: six funky things in the stickers' hand
-     (thick ink outline, the page's yellow, violet, red and cream). A picture in media.js (people) replaces it. */
-  var INK = '#151515', YL = '#ffcd1f', VI = '#7447e0', RD = '#e5432f', CR = '#fbf1d6';
-  var DOODLES = [
-    // a sun in sunglasses
-    { bg: '#fff4c7', d: '<path d="M50 8v9M50 83v9M8 50h9M83 50h9M20 20l7 7M73 73l7 7M80 20l-7 7M27 73l-7 7"/><circle cx="50" cy="50" r="25" fill="' + YL + '"/>' +
-      '<path d="M29 43h42"/><rect x="30" y="41" width="17" height="12" rx="5.500" fill="' + INK + '"/><rect x="53" y="41" width="17" height="12" rx="5.500" fill="' + INK + '"/><path d="M40 61q10 8 20 0" fill="none"/>' },
-    // a ringed planet and two stars
-    { bg: '#ece6ff', d: '<g transform="rotate(-18 50 52)"><ellipse cx="50" cy="52" rx="41" ry="11" fill="none" stroke-width="9"/><ellipse cx="50" cy="52" rx="41" ry="11" fill="none" stroke="' + YL + '" stroke-width="3.500"/>' +
-      '<circle cx="50" cy="52" r="23" fill="' + VI + '"/><path d="M34 44q14-9 30-2" fill="none" stroke="#9a7bf0" stroke-width="3"/><path d="M9 52A41 11 0 0 0 91 52" fill="none" stroke-width="9"/><path d="M9 52A41 11 0 0 0 91 52" fill="none" stroke="' + YL + '" stroke-width="3.500"/></g>' +
-      '<path d="M18 14q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7zM82 72q.800 4.500 5.500 5.500-4.700 1-5.500 5.500-.800-4.500-5.500-5.500 4.700-1 5.500-5.500z" fill="' + YL + '" stroke-width="2.500"/>' },
-    // a hot-air balloon
-    { bg: '#ffe6df', d: '<path d="M50 10c-19 0-31 13-31 28 0 14 12 23 22 33h18c10-10 22-19 22-33 0-15-12-28-31-28z" fill="' + RD + '"/>' +
-      '<path d="M50 10c-8 6-12 16-12 28 0 12 5 23 7 33h10c2-10 7-21 7-33 0-12-4-22-12-28z" fill="' + CR + '"/><path d="M42 71l2 9M58 71l-2 9" fill="none"/><rect x="41" y="80" width="18" height="11" rx="2.500" fill="' + YL + '"/>' },
-    // a mushroom with a small smile
-    { bg: '#fff4c7', d: '<path d="M39 56c-2 10-3 19-1 27 1 4 5 6 12 6s11-2 12-6c2-8 1-17-1-27z" fill="' + CR + '"/><path d="M11 55c0-24 16-41 39-41s39 17 39 41c0 5-10 8-39 8s-39-3-39-8z" fill="' + RD + '"/>' +
-      '<g fill="' + CR + '" stroke-width="2.500"><circle cx="33" cy="35" r="7.500"/><circle cx="60" cy="29" r="6"/><circle cx="73" cy="47" r="5"/><circle cx="48" cy="49" r="4"/></g>' +
-      '<circle cx="45" cy="72" r="1.900" fill="' + INK + '" stroke="none"/><circle cx="55" cy="72" r="1.900" fill="' + INK + '" stroke="none"/><path d="M46 78q4 3 8 0" fill="none" stroke-width="2.500"/>' },
-    // a record
-    { bg: '#ece6ff', d: '<circle cx="50" cy="50" r="38" fill="#1c1c1c"/><circle cx="50" cy="50" r="30" fill="none" stroke="#4a4a4a" stroke-width="1.500"/><circle cx="50" cy="50" r="24" fill="none" stroke="#4a4a4a" stroke-width="1.500"/>' +
-      '<circle cx="50" cy="50" r="15" fill="' + YL + '"/><circle cx="50" cy="50" r="3.500" fill="' + CR + '" stroke-width="2.500"/><path d="M22 38a31 31 0 0 1 14-15" fill="none" stroke="#fff" stroke-width="3"/>' },
-    // a magnet, pulling
-    { bg: '#ffe6df', d: '<g transform="rotate(-22 50 54)"><path d="M22 26v28a28 28 0 0 0 56 0V26H60v28a10 10 0 0 1-20 0V26z" fill="' + RD + '"/><path d="M22 26h18v13H22zM60 26h18v13H60z" fill="' + CR + '"/>' +
-      '<path d="M25 17l-3-8M34 16V7M66 16V7M75 17l3-8" fill="none" stroke="' + INK + '"/></g>' }
-  ];
-  function doodle(i) {
-    var k = DOODLES[i % DOODLES.length];
-    return '<svg class="ab-doodle" viewBox="0 0 100 100" aria-hidden="true" style="background:' + k.bg + '"><g stroke="' + INK + '" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round">' + k.d.replace(/\.(\d)00\b/g, '.$1') + '</g></svg>';
-  }
-  function initials(name) {
-    var w = name.replace(/^Prof\.\s*/, '').split(/\s+/);
-    return w[1] ? w[0].charAt(0) + w[1].charAt(0) : w[0].slice(0, 2);
-  }
-
   AKS.sections.about = function (root, api) {
     var C = api.C, M = api.M, esc = api.esc, A = C.about || {}, R = api.ROOT || '';
     var life = ((M && M.life) || []).filter(function (t) { return t && t[0]; }).slice(0, SLOTS.length);
@@ -105,16 +71,40 @@
           '<h4>' + esc(c.t) + '</h4><p>' + esc(c.b) + '</p></li>';
       }).join('') + '</ol></div>';
 
-    var FACES = (api.M && api.M.people) || {}, roles = A.mentorRoles || {};
+    var faces = M.people || {}, mentors = A.mentors || [];
+    var featured = mentors.filter(function (person) { return faces[person.name]; });
+    var others = mentors.filter(function (person) { return !faces[person.name]; });
     h += '<div class="ab-people"><h3 class="ab-ptitle">' + esc(A.mentorsTitle || '') + '</h3><ul class="ab-tags">' +
-      (A.mentors || []).map(function (m, i) {
-        return '<li class="ab-tag' + (i % 2 ? ' v' : '') + '" style="--r:' + [-2, 1.4, -1, 2, -1.6, 1.2][i % 6] + 'deg">' +
-          (i % 2 ? '<i class="ab-tape"></i>' : '<i class="pin ab-pin"></i>') +
-          '<span class="ab-face">' + (FACES[m] ? '<img src="' + esc(FACES[m]) + '" alt="" loading="lazy" decoding="async">' : doodle(i)) + '</span>' +      // their picture (media.js, people), or a drawing until one is given
-          '<span class="ab-name">' + esc(m) + '</span>' +
-          (roles[m] ? '<span class="ab-mentor-role">' + esc(roles[m]) + '</span>' : '') + '</li>';
-      }).join('') + '</ul></div>';
+      featured.map(function (person, i) {
+        return '<li class="ab-tag" style="--r:' + (i % 2 ? 1.5 : -1.5) + 'deg">' +
+          '<span class="ab-face"><img src="' + esc(faces[person.name]) + '" alt="" loading="lazy" decoding="async"></span>' +
+          '<h4 class="ab-name">' + esc(person.name) + '</h4>' +
+          (person.role ? '<p class="ab-mentor-role">' + esc(person.role) + '</p>' : '') +
+          '<button class="ab-read" type="button" aria-haspopup="dialog" data-mentor-note="' + i + '" aria-label="' +
+          esc((person.testimonial ? 'Read testimonial from ' : person.note ? 'Read my note on ' : 'View portrait of ') + person.name) + '">' +
+          (person.testimonial ? 'Read testimonial' : person.note ? 'Read my note' : 'View portrait') + ' ↗</button></li>';
+      }).join('') + '</ul>' +
+      (others.length ? '<ul class="ab-others">' + others.map(function (person) { return '<li>' + esc(person.name) + '</li>'; }).join('') + '</ul>' : '') +
+      '<dialog class="ab-dialog" aria-labelledby="ab-dialog-name"><form method="dialog"><button type="submit" aria-label="Close">×</button></form>' +
+      '<img alt=""><div><h3 id="ab-dialog-name"></h3><p class="ab-dialog-role"></p><p class="ab-dialog-label"></p><p class="ab-dialog-note"></p></div></dialog></div>';
     root.innerHTML = h;
+
+    var dialog = root.querySelector('.ab-dialog'), opener;
+    var dialogFields = ['#ab-dialog-name', '.ab-dialog-role', '.ab-dialog-label', '.ab-dialog-note'].map(function (selector) { return dialog.querySelector(selector); });
+    root.querySelectorAll('[data-mentor-note]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var person = featured[Number(button.dataset.mentorNote)];
+        opener = button;
+        dialog.querySelector('img').src = faces[person.name];
+        [person.name, person.role || '', person.testimonial ? 'Testimonial' : person.note ? 'A note from Akshaan' : '', person.testimonial || person.note || ''].forEach(function (value, i) {
+          dialogFields[i].textContent = value;
+          dialogFields[i].hidden = !value;
+        });
+        dialog.showModal();
+      });
+    });
+    dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', function () { if (opener) opener.focus({ preventScroll: true }); });
 
     var sheet = root.querySelector('.ab-sheet'), phs = [].slice.call(root.querySelectorAll('.ab-ph'));
     [].forEach.call(root.querySelectorAll('.ab-img img'), function (img) {

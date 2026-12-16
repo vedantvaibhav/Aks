@@ -200,3 +200,26 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
 @media (max-width: 560px) { .ab-how { margin-top: 72px; } .ab-hgrid { grid-template-columns: 1fr; gap: 28px; } }
 
 .ab-mentor-role { margin-top: -4px; color: var(--ink); font-size: 11px; line-height: 1.35; text-align: center; text-wrap: balance; }
+
+.ab-tags { grid-template-columns: repeat(2, minmax(0, 280px)); gap: clamp(14px, 4vw, 46px); align-items: start; }
+.ab-tag { gap: 9px; padding: clamp(7px, 1.4vw, 15px); }
+.ab-tag h4, .ab-tag p { margin: 0; text-align: center; }
+.ab-tag .ab-name { font-size: clamp(15px, 2vw, 21px); font-weight: 600; }
+.ab-tag .ab-mentor-role { max-width: 30ch; }
+.ab-others { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; padding: 0; margin: 25px 0 0; list-style: none; color: var(--muted); font-size: 14px; }
+.ab-read { margin: 2px 0 0; padding: 7px 11px; border: 1px solid var(--line); border-radius: 100px; color: var(--ink); background: transparent; font: inherit; font-size: 12px; cursor: pointer; }
+.ab-read:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.ab-dialog { color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 15px; box-sizing: border-box; width: min(600px, calc(100vw - 28px)); max-height: calc(100dvh - 30px); padding: 40px 26px 26px; text-align: left; gap: 22px; }
+.ab-dialog[open] { display: grid; grid-template-columns: minmax(90px, 35%) 1fr; align-items: start; }
+.ab-dialog::backdrop { background: #13111c88; }
+.ab-dialog img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 5px; }
+.ab-dialog h3 { margin: 0 0 5px; font-size: 22px; line-height: 1.15; }
+.ab-dialog p { margin: 0; line-height: 1.5; }
+.ab-dialog .ab-dialog-role { color: var(--muted); font-size: 13px; }
+.ab-dialog .ab-dialog-label { margin: 16px 0 3px; font-size: 12px; font-weight: 600; }
+.ab-dialog form { position: absolute; top: 6px; right: 8px; }
+.ab-dialog form button { width: 32px; height: 32px; border: 0; background: transparent; color: var(--ink); font-size: 24px; cursor: pointer; }
+@media (max-width: 420px) {
+  .ab-dialog[open] { grid-template-columns: 1fr; gap: 14px; }
+  .ab-dialog img { max-width: 155px; }
+}
