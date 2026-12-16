@@ -102,6 +102,7 @@
     // Ring icon art: a poster, or a glyph class (see .g-* in site.css)
     // Brand logos (official marks, from Wikimedia Commons and the Katalog site). A brand with no entry shows its name in type.
     logos: {
+      'Saudi Ministry of Investment': 'assets/brands/saudi-ministry-of-investment.webp',
       'Prime Video': 'assets/brands/prime-video.svg', 'SHEIN': 'assets/brands/shein.svg', 'Van Heusen': 'assets/brands/van-heusen.png',
       'BMW': 'assets/brands/bmw.svg', 'LEGO': 'assets/brands/lego.svg', "L'Oréal": 'assets/brands/loreal.svg', 'Samsung': 'assets/brands/samsung-blue.png',
       'Porsche': 'assets/brands/porsche.svg', 'Mothercare': 'assets/brands/mothercare.svg', 'Amazon Basics': 'assets/brands/amazon-basics.png',
