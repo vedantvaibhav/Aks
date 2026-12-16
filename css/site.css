@@ -997,6 +997,18 @@ main { overflow-x: clip; }
 .site-foot h2 { margin: 0; font-size: clamp(34px, 5.2vw, 68px); line-height: 1.03; font-weight: 400; letter-spacing: -.05em; max-width: 10em; text-wrap: balance; }
 .sf-sub { margin: 22px 0 32px; font-size: 17px; line-height: 1.5; letter-spacing: -.01em; color: var(--muted); max-width: 31em; }
 .site-foot .ctas { flex-wrap: wrap; }
+/* two keys beside the button: a red one for his email, a blue one for LinkedIn. A dark housing, a coloured cap with a
+   lit top edge; pressing one pushes the cap down. Drawn here, no pictures. */
+.keys { display: inline-flex; gap: 10px; }
+.key { display: block; width: 46px; height: 46px; padding: 5px; border-radius: 11px; background: linear-gradient(180deg, #5a5855, #403e3c); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 12px -6px rgba(30,25,15,.45), 0 1px 2px rgba(30,25,15,.3); -webkit-tap-highlight-color: transparent; }
+.key i { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 7px; background: var(--cap); box-shadow: inset 0 2px 0 rgba(255,255,255,.38), inset 0 -4px 0 rgba(0,0,0,.2), 0 2px 0 rgba(0,0,0,.35); transition: translate .12s var(--ease), box-shadow .12s var(--ease); }
+.key svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 0 rgba(0,0,0,.18)); translate: 0 -1px; }
+.key svg .f { fill: #fff; stroke: none; }
+.key-mail { --cap: linear-gradient(180deg, #f2675c, #e2483f); }
+.key-in { --cap: linear-gradient(180deg, #3f8be6, #2a6fd0); }
+@media (hover: hover) { .key:hover i { translate: 0 1px; box-shadow: inset 0 2px 0 rgba(255,255,255,.38), inset 0 -3px 0 rgba(0,0,0,.2), 0 1px 0 rgba(0,0,0,.35); } }
+.key:active i { translate: 0 2px; box-shadow: inset 0 2px 0 rgba(255,255,255,.3), inset 0 -2px 0 rgba(0,0,0,.2), 0 0 0 rgba(0,0,0,.35); }
+.key:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .sf-mail { margin: 22px 0 0; font-size: 17px; letter-spacing: -.01em; }
 .sf-mail a { color: var(--ink); border-bottom: 1px solid currentColor; }
 .sf-side { display: flex; flex-direction: column; align-items: flex-end; gap: 44px; }

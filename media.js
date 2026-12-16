@@ -88,7 +88,7 @@
       5: [[me('p-6044'), 'wide', '50% 50%']]           // a room where people do their best work
     },
     // The small computer on the first screen: his own photographs (720 x 476), shown on its screen as they are
-    mac: ['mc-7009', 'mc-2543', 'mc-0903', 'mc-3054', 'mc-2011', 'mc-1651', 'mc-6690', 'mc-3066'].map(function (k) { return V + 'photos/' + k + '.webp'; }),
+    mac: ['mc-7009', 'mc-venice', 'mc-2543', 'mc-iima-library', 'mc-0903', 'mc-aurora', 'mc-3054', 'mc-lectern', 'mc-2011', 'mc-dolomites', 'mc-1651', 'mc-tromso', 'mc-6690', 'mc-coffee', 'mc-3066', 'mc-bergen', 'mc-iima-sign'].map(function (k) { return V + 'photos/' + k + '.webp'; }),
     showreelVimeo: '1149425273',
     showreel: own('ai-prime-day'),
     // Ring icon art: a poster, or a glyph class (see .g-* in site.css)

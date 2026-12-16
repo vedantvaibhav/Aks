@@ -6,7 +6,7 @@ window.CONTENT = {
   person: {
     name: "Akshaan Kumar",
     short: "Akshaan",
-    email: "hello.akshaan@gmail.com",
+    email: "akshaancreative@gmail.com",
     linkedin: "https://www.linkedin.com/in/akshaancreatiwe/",
     location: "HSR, Bangalore",
     domain: "imaginedbyakshaan.com",
@@ -53,7 +53,8 @@ window.CONTENT = {
       lab: "The trouble with knowing a little about many things is discovering how little you know about everything.",
       about: "Some lovely people he met along the way. Each left him a little more curious about the world.",
       contact: "If you've made it this far, we should probably stop pretending this is a casual encounter.",
-      outro: "You know enough about him now to introduce him at a dinner party."
+      outro: "You know enough about him now to introduce him at a dinner party.",
+      reel: "He spent eight years learning how to tell stories visually. Then wrote an entire website about it."      // on the films page
     },
     callback: "He'll probably redesign this next week.",
     // click Cue and it says one of these (as well as changing its outfit)
@@ -70,27 +71,32 @@ window.CONTENT = {
       "Still clicking? He'd call that audience engagement."
     ],
     // A look can have lines of its own: another opener (a line break puts the rest on a second line) and its own
-    // quips for a click. The Jobs look turns into its next version on each click (cap, dark glasses, white earphones, an apple,
+    // quips for a click. (The Jobs look has a line for each version a click brings instead: cap, dark glasses, white earphones, an apple,
     // a mortarboard). The jokes are Cue's, in its own voice: nods to things he said, not quotations.
     looks: {
       jobs: {
-        // He does not introduce himself as Cue, and has no line of his own on the first screen: he waits there for a click.
+        // He does not introduce himself as Cue. These are the owner's approved lines (16 December 2026).
         intro: ["This is Akshaan. A creative scientist, among other things."],
-        lines: { hero: "" },
-        quips: [
-          "One more thing. Actually, that was it.",
-          "Stay hungry. Stay foolish. Stay on this page a little longer.",
-          "This portfolio has no headphone jack. Courage.",
-          "You're scrolling it wrong.",
-          "It just works. Mostly. He's still adjusting a pixel.",
-          "Think different. He did. Look at his degrees.",
-          "Insanely great? He'd settle for hired.",
-          "A thousand songs in your pocket. A thousand films in his Drive.",
-          "Real artists ship. This one also makes the slides.",
-          "I only own one outfit. It's the turtleneck.",
-          "Here's to the crazy ones. He has three degrees to prove it.",
-          "Design is how it works. I'm how it talks."
-        ]
+        lines: {
+          hero: "He built me with Claude Code, Codex and a little bit of love. Mostly the first two.",
+          heroMore: "You can scroll. We used a lot of AI credits to make this.",          // said once, a few seconds later, if the visitor is still on the first screen
+          brands: "You can swipe. The films are here. The other tab is where he explains how he engineered the films. Both tabs think they're the main tab.",
+          films: "Keep scrolling. This is the fun part.",
+          reel: "I've seen the showreel so many times I now anticipate the cut before the music does.",
+          cases: "Akshaan wanted the work to speak for itself. Then he hired me to introduce everybody.",
+          career: "Well, that's some reading. He needs an espresso before reading it himself.",
+          contact: "Well, as I have famously said, the dots join backwards. But do join the dots. Connect with him here.",
+          outro: "I will follow you to whichever page you pick. You can rely on me."
+        },
+        // A click turns him into the next of these versions (see uVar in js/cue.js: 5 mortarboard, 3 dark lenses and
+        // earphones, 1 cap, 0 as he comes) and he says that version's line. The other versions are for the sections.
+        cycle: [5, 3, 1, 0],
+        clicks: {
+          5: "Yes, I am Steve. Steve Jobs. Wanted to introduce you to Akshaan!",
+          3: "Yes! I made Pixar and Apple. Move on! Focus on Akshaan.",
+          1: "Filmmaker, creative technologist and engineer.",
+          0: "I don't have more time for this. My ghost has to look after the design team of iPhone 20. They really need some new features."
+        }
       }
     },
     // click Cue and it turns round in 3D into the next outfit. Each one is a part of Akshaan's work. It says nothing new.
@@ -125,20 +131,14 @@ window.CONTENT = {
     //   look    Cue's face while it is read: neutral, welcome, amused, skeptical, contemplative, delighted, deadpan,
     //           surprised, proud, affectionate, confused or playful
     story: [
-      { text: "For over 8 years, I've turned complex ideas into stories, ~directed films~, built *creative businesses* and led multidisciplinary teams across AI, AR and VR.",
+      { text: "Over the past eight years, I've ~directed films~, built AR and VR experiences, and led creative teams working with AI. I'm happiest when an idea we've been talking about finally becomes something we can watch, try, or put in someone's hands.",
         look: "welcome", wear: "none", record: [{ label: "Years telling stories", value: "8+" }, { label: "Fiction and branded films", value: "100+" }] },
-      { text: "A B.A. in Hindustani Classical Music, a B.E. in Mechanical Engineering from Thapar, and Management in Creative Businesses at *IIM Ahmedabad*. An unusual combination. Surprisingly useful.",
+      { text: "I earned a B.A. in Hindustani Classical Music and a B.Tech. in Mechanical Engineering from Thapar. Running a creative business made me curious about what it takes to grow one, so I went to *IIM Ahmedabad* to study management in creative businesses.",
         look: "contemplative", wear: "gradcap", record: [{ label: "Disciplines studied", value: "3" }] },
-      { text: "Music taught me emotion. Engineering taught me systems. *Entrepreneurship* taught me that both need to make commercial sense.",
-        look: "amused", wear: "phones" },
-      { text: "I've built a creative business from scratch and worked with global brands. I still write scripts, direct films and build workflows. Leadership hasn't cured me of being particular about the edit.",
+      { text: "I co-founded *Creatiwe Global* and built it from scratch. At ShopOS, I bring in enterprise projects and lead them from the first conversation to launch. I still write scripts, direct films, and get particular about the edit.",
         look: "proud", wear: "hardhat", record: [{ label: "Views on Creatiwe campaigns", value: "150M+" }, { label: "Programmes delivered at Creatiwe", value: "120+" }] },
-      { text: "We're entering a *creative renaissance*. AI has democratised execution, not imagination. Taste and judgment matter more than ever.",
-        look: "delighted", wear: "headset", record: [{ label: "Creative assets a day, at peak", value: "2,000" }, { label: "Individualised ads at ShopOS", value: "15k" }] },
       { text: "*Culture is the moat.* Creative businesses are emotional businesses. In the age of AI, I try to create rooms where people enter flow and do the best work of their lives.",
-        look: "affectionate", wear: "none", record: [{ label: "People on the ShopOS creative team", value: "29" }] },
-      { text: "I lead with curiosity, high standards and the audacity to own business outcomes. I dislike borrowed opinions and mediocre ideas wearing expensive presentations. I take the work seriously. ~Myself, considerably less so.~",
-        look: "playful", wear: "goggles" }
+        look: "affectionate", wear: "none", record: [{ label: "People on the ShopOS creative team", value: "29" }] }
     ]
   },
 
@@ -231,7 +231,7 @@ title: "Building a creative business inside an AI company.",
   // 06 Career: the chapter carousel, most recent first, then education
   chapters: {
     kicker: "Career",
-    title: "A career with a plot twist.",
+    title: "It started with a microphone.",
     items: [
       { n: "01", poster: "The Second Renaissance", place: "ShopOS", role: "Senior Creative Lead", years: "Jul 2026–Present",
         quote: "The future arrived. It needed a pitch deck.", caption: "Enterprise AI, 29-member team, BrandOS." },
@@ -251,8 +251,8 @@ title: "Building a creative business inside an AI company.",
   },
 
   education: {
-    title: "An unusual education.",
-    closing: "Apparently, it all connects.",
+    title: "How I learned to make things.",
+    closing: "Music shaped my ear. Engineering shaped how I build. Management taught me how to grow the work.",
     // the latest first (owner, 15 December 2026); the pen lines run back from the earliest
     items: [
       // place: the short name on the book; full / credential / notes: the full wording under it (designer brief v2.6;
@@ -261,7 +261,7 @@ title: "Building a creative business inside an AI company.",
         full: "Indian Institute of Management Ahmedabad", credential: "Management in Creative Businesses, Creative & Cultural Business Programme (CCBP)",
         notes: ["Mentored by Prof. Amit Karna", "CreativeOS concept selected by IIMA Ventures"] },
       { place: "Thapar Institute", detail: "Mechanical Engineering · Logic & systems", years: "Apr 2014–Jun 2018", logo: "assets/edu/thapar-logo.png",
-        full: "Thapar Institute of Engineering & Technology", credential: "Bachelor of Engineering (B.E.), Mechanical Engineering",
+        full: "Thapar Institute of Engineering & Technology", credential: "Bachelor of Technology (B.Tech.), Mechanical Engineering",
         notes: ["Engineering taught me to think in systems: how design decisions, constraints and components shape the whole."] },
       { place: "Prayag Sangeet Samiti", detail: "B.A. Hindustani Classical Music · Emotion & expression", years: "2012",
         full: "Prayag Sangeet Samiti", credential: "Bachelor of Arts, Hindustani Classical Music",

@@ -104,12 +104,12 @@
     '      d=un(d,vec2(length(vec3(abs(p.x)-.085,p.y+.05,p.z+.03))-.022,13.));',                      // the nose pads
     '      vec3 a=vec3(abs(q.x),q.y-.07,q.z);',
     '      d=un(d,vec2(max(max(length(vec2(length(a.xz)-1.012,a.y))-.014,a.z-.86),-a.z-.1),13.));}',
-    '    if(v>1.5&&v<2.5)d=un(d,vec2(max(length(e.xy)-.185,abs(e.z)-.02),9.));',                     // 2: the lenses go dark
+    '    if(v>1.5&&v<3.5)d=un(d,vec2(max(length(e.xy)-.185,abs(e.z)-.02),9.));',                     // 2 and 3: the lenses go dark
     '    d=un(d,vec2(max(abs(length(q)-1.)-.05,max(q.z-.34+.35*q.y,max(q.y-.74,-q.y-.26))),14.));',     // hair round the back and sides, the crown bare
     '    {vec3 c=q-vec3(0.,-.84,0.);',
     '      d=un(d,vec2(length(vec2(length(c.xz)-.6,c.y))-.14,3.));',                                   // the roll of the collar
     '      d=un(d,vec2(sdCylY(q-vec3(0.,-1.14,0.),.76,.2,.14),3.));}',                                 // and the knit under it
-    '    if(v>2.5&&v<3.5){',                                                                         // 3: white earphones, their wire meeting under the chin
+    '    if(v>2.5&&v<3.5){',                                                                         // 3: and white earphones, their wire meeting under the chin
     '      d=un(d,vec2(length(m-vec3(1.1,-.02,.13))-.075,16.));',
     '      d=un(d,vec2(sdCap(m,vec3(1.09,-.06,.14),vec3(1.06,-.24,.17),.03),16.));',                    // the bud and its stem
     '      d=un(d,vec2(sdCap(m,vec3(1.06,-.24,.17),vec3(.93,-.52,.33),.016),16.));',
@@ -600,7 +600,7 @@
     '      vec3 fc=uSkin<.5?f.rgb:mix(vec3(1.),f.rgb,step(.5,dot(f.rgb,vec3(.33))));',
     '      col=mix(col,fc,f.a*uFace*smoothstep(0.,.3,qh.z));}',
     // the caricatures' glasses have glass in them: a faint sheen over the eyes, and a streak of light
-    '    if(uSkin>9.5&&qh.z>0.&&!(uWear>8.5&&uVar>1.5&&uVar<2.5)){',
+    '    if(uSkin>9.5&&qh.z>0.&&!(uWear>8.5&&uVar>1.5&&uVar<3.5)){',
     '      float lens=1.-smoothstep(.165,.18,length(vec2(abs(qh.x)-(uWear>8.5?.285:.27),qh.y-.07)));',
     '      col=mix(col,col*vec3(.93,.96,1.)+.035,lens*.7);',
     '      col+=lens*.22*smoothstep(.022,0.,abs(qh.x*.7+qh.y-.14-.1*sign(qh.x)));}',
@@ -1324,7 +1324,7 @@
   function sayLine(say) {
     if (reduce) { showAll(say); return Promise.resolve(); }
     var ws = say.querySelectorAll('.w');
-    return Voice.say(say.textContent, function (i) { if (ws[i]) ws[i].classList.add('on'); }).then(function () { showAll(say); });
+    return Voice.say(say.textContent, function (i) { if (ws[i]) ws[i].classList.add('on'); }).then(function (ok) { showAll(say); return ok; });   // ok is false when it was cut short
   }
   function tell(say, text) {
     Voice.stop();
@@ -1351,11 +1351,22 @@
     var line = say.dataset.line || say.textContent.trim();
     if (!line) return;
     if (heard(line)) { showAll(say); return; }
-    heard(line, true); sayOwn(seat, say);
+    heard(line, true); sayOwn(seat, say, function () { more(seat, say); });
+  }
+  // A look may have a second thing to say at a seat for whoever stays there (lines.<seat>More): said once, a few seconds
+  // after the first, if Cue is still at that seat and nothing else is being said.
+  function more(seat, say) {
+    var own = lookOwn(), key = (say.getAttribute('data-c') || '').replace('buddy.lines.', ''), text = own && own.lines && own.lines[key + 'More'];
+    if (!text || heard(text)) return;
+    setTimeout(function () {
+      if (active !== seat || quipNow || ownBusy || document.documentElement.classList.contains('intro-on') || heard(text)) return;
+      heard(text, true); ownBusy = seat;
+      tell(say, text).then(function () { if (ownBusy === seat) ownBusy = null; });
+    }, 4200);
   }
   // The seat's own line has the floor while it is being said: a click on Cue waits for it (see the click, in init).
   var ownBusy = null;
-  function sayOwn(seat, say) { ownBusy = seat; sayLine(say).then(function () { if (ownBusy === seat) ownBusy = null; }); }
+  function sayOwn(seat, say, then) { ownBusy = seat; sayLine(say).then(function (ok) { if (ownBusy === seat) { ownBusy = null; if (then && ok !== false) then(); } }); }
   // A reload is a fresh start: everything is said again. Going to another page and back in the same sitting is not.
   try { var navs = performance.getEntriesByType && performance.getEntriesByType('navigation'); if (navs && navs[0] && navs[0].type === 'reload') sessionStorage.removeItem('cue-said'); } catch (e) {}
   function heard(line, mark) {
@@ -1376,15 +1387,18 @@
     if (quiet) Voice.stop();
     if (q.say) { setLine(q.say, q.own); showAll(q.say); q.say.classList.remove('swap'); }
   }
-  function quip() {
+  function quip(ver) {
     var own = lookOwn(), list = (own && own.quips) || (window.CONTENT && window.CONTENT.buddy && window.CONTENT.buddy.quips), now = performance.now();
+    // a look with a line for each version a click brings (`clicks`) says that one, or nothing if the version has none
+    if (own && own.clicks) list = ver != null && own.clicks[ver] ? [own.clicks[ver]] : null;
     if (!list || !list.length || !active || now - quipAt < 320) return false;
     if (active.hasAttribute('data-intro') || document.documentElement.classList.contains('intro-on')) return false;   // the hello has the floor
     var n = Math.floor(Math.random() * list.length);
     if (list.length > 1 && n === lastQuip) n = (n + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
     var text = String(list[n] == null ? '' : list[n]).replace(/\s+/g, ' ').trim();
     if (!text) return false;
-    lastQuip = n; quipAt = now;
+    if (list.length > 1) lastQuip = n;
+    quipAt = now;
     var say = active.querySelector('.seat-say'), own = quipNow && quipNow.say === say ? quipNow.own : say ? (say.dataset.line || say.textContent.replace(/\s+/g, ' ').trim()) : '';
     if (quipNow && quipNow.say !== say) endQuip();
     clearTimeout(quipTimer); Voice.stop();
@@ -1600,7 +1614,12 @@
   }
   function poke() {
     // a click turns such a look round into its next version
-    if (fixedWear && lookVars > 1) { if (!spin && active) turnTo(skinVar + 1, true); return; }
+    // (a look may name the versions a click goes through: `cycle` in its entry in content.js)
+    if (fixedWear && lookVars > 1) {
+      if (spin || !active) return null;
+      var cyc = (lookOwn() || {}).cycle, to = cyc && cyc.length ? cyc[(cyc.indexOf(skinVar) + 1) % cyc.length] : skinVar + 1;
+      to = ((to % lookVars) + lookVars) % lookVars; turnTo(to, true); return to;
+    }
     if (!wearOk) { if (!reduce) { hopAt = performance.now(); popAt = hopAt + 60; Sound.pop(); } return; }   // nothing to put on: a little hop
     if (spin || !active || !OUTFITS.length) return;
     wantWear = null;
@@ -1669,7 +1688,7 @@
         // its own line comes first: a click while that is being said, or the tap that has just turned the voice on (the
         // line follows at once), changes nothing. After the line, a click is a new version and a joke.
         if ((ownBusy && ownBusy === active) || performance.now() - unlockedAt < 700) return;
-        poke(); quip();
+        quip(poke());
       });
       acc = document.createElement('div'); acc.className = 'buddy-acc'; root.appendChild(acc);
       var css = document.createElement('style'); css.textContent = ACC_CSS; document.head.appendChild(css);
