@@ -1113,7 +1113,7 @@
     addEventListener('scroll', function () { clearTimeout(dialIdle); dialIdle = setTimeout(dialRest, 260); }, { passive: true });
 
 
-    /* Brand wall. Every visible cell gets a turn in a shuffled order. */
+    /* Brand wall. Shuffle the brand pool once, then give each visible tile the same time on screen. */
     function shuffle(items) {
       for (var i = items.length - 1; i > 0; i--) {
         var j = Math.floor(Math.random() * (i + 1)), tmp = items[i];
@@ -1122,7 +1122,7 @@
       return items;
     }
     var gridEl = $('[data-logo-grid]'), allBrands = shuffle([].concat.apply([], C.clients.rows)), CELLS = 12;
-    var shown = allBrands.slice(0, CELLS), cellOrder = [], brandOrder = [], gridSeen = false;
+    var shown = allBrands.slice(0, CELLS), lastCell = -1, nextBrand = CELLS, gridSeen = false;
     function mark(name) { return '<span class="lmark">' + brandMark(name) + '</span>'; }
     gridEl.innerHTML = shown.map(function (n) { return '<div class="lcell">' + mark(n).replace('lmark', 'lmark in') + '</div>'; }).join('');
     var lcells = [].slice.call(gridEl.children);
@@ -1130,18 +1130,15 @@
       if (d.hidden || !gridSeen) return;
       var visible = lcells.map(function (cell, i) { return cell.offsetParent ? i : -1; }).filter(function (i) { return i >= 0; });
       if (!visible.length) return;
-      cellOrder = cellOrder.filter(function (i) { return visible.includes(i); });
-      if (!cellOrder.length) cellOrder = shuffle(visible.slice());
-      var i = cellOrder.pop(), cell = lcells[i], old = cell.querySelector('.lmark.in');
+      var i = visible.find(function (index) { return index > lastCell; });
+      if (i === undefined) i = visible[0];
+      var cell = lcells[i], old = cell.querySelector('.lmark.in');
       var current = visible.map(function (index) { return shown[index]; });
-      var nextIndex = brandOrder.findIndex(function (name) { return !current.includes(name); });
-      if (nextIndex === -1) {
-        brandOrder = shuffle(allBrands.filter(function (name) { return !current.includes(name); }));
-        nextIndex = 0;
-      }
-      var next = brandOrder.splice(nextIndex, 1)[0];
-      if (!next) return;
+      if (current.length >= allBrands.length) return;
+      while (current.includes(allBrands[nextBrand % allBrands.length])) nextBrand++;
+      var next = allBrands[nextBrand++ % allBrands.length];
       shown[i] = next;
+      lastCell = i;
       cell.insertAdjacentHTML('beforeend', mark(next));
       var neu = cell.lastChild;
       requestAnimationFrame(function () { requestAnimationFrame(function () { if (old) { old.classList.remove('in'); old.classList.add('out'); } neu.classList.add('in'); }); });
@@ -1155,7 +1152,7 @@
       }
     }
     new IntersectionObserver(function (es) { gridSeen = es[0].isIntersecting; }, { threshold: .15 }).observe(gridEl);
-    if (!reduce) setInterval(swapLogo, 1000);
+    if (!reduce) setInterval(swapLogo, 900);
 
     /* 05 Cases: a numbered series, edge to edge. Until a case has a picture (media.js, cases) its frame shows the brand's
        logo, or its name in type, on a soft ground. */

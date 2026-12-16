@@ -448,6 +448,7 @@ video.inl.on { opacity: 1; }
 .lmark.in { opacity: 1; translate: 0 0; filter: none; }
 .lmark.out { opacity: 0; translate: 0 -46%; filter: blur(6px); }
 .lmark .blogo { scale: 1; max-width: 100%; max-height: 68%; object-fit: contain; }
+.lmark .blogo[data-brand="indian-oil"], .lmark .blogo[data-brand="cred"] { height: 62px; max-height: 86%; }
 @media (max-width: 900px) {
   .clients-grid { grid-template-columns: 1fr; gap: 34px; }
   .logo-grid { grid-template-columns: repeat(3, 1fr); }
