@@ -205,3 +205,8 @@ a.cs-card h3 { font-size: 17px; line-height: 1.3; letter-spacing: -.01em; margin
 .cs-hero .lab-notes { margin: 64px 0 22px; font-size: 22px; font-weight: 400; letter-spacing: -.02em; }
 
 .cs-aftermovie { display: block; width: 100%; aspect-ratio: 16 / 9; margin: 22px 0 12px; border: 0; border-radius: var(--radius); background: var(--ink); }
+
+.hybrid-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; margin: 22px 0 14px; }
+.hybrid-panels figure { margin: 0; }
+.hybrid-panels img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 9px; }
+.hybrid-panels figcaption { margin-top: 7px; font-size: 13px; color: var(--muted); }

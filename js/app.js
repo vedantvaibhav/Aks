@@ -1008,24 +1008,24 @@
     // each brand on the dial brings its film, or stills that take turns, or an empty screen until its film arrives
     function dialItem(i) {
       var b = dItems[i], film = b.vid ? M.own(b.vid) : null;
-      return b.loop && film ? M.dialLoop(b.loop, film) : film;
+      return b.loop && film ? M.dialLoop(b.loop, film, b.loopAudio) : film;
     }
     card.innerHTML = dItems.map(function (b, i) {
-      var c = dialItem(i), badge = b.badge ? '<span class="dbadge"><strong>' + esc(b.badge) + '</strong>' +
-        (b.badgeDetail ? '<small>' + esc(b.badgeDetail) + '</small>' : '') + '</span>' : '';
-      if (c) return '<div class="dcard"><img src="' + c.poster + '" alt="" loading="lazy">' + badge + '</div>';
-      if (b.pics) return '<div class="dcard dpics">' + b.pics.map(function (k, j) { return '<img src="' + M.pic(k).sm + '" alt=""' + (j ? '' : ' class="on"') + ' loading="lazy">'; }).join('') + badge + '</div>';
-      return '<div class="dcard dempty">' + badge + '</div>';
+      var c = dialItem(i);
+      if (c) return '<div class="dcard"><img src="' + c.poster + '" alt="" loading="lazy"></div>';
+      if (b.pics) return '<div class="dcard dpics">' + b.pics.map(function (k, j) { return '<img src="' + M.pic(k).sm + '" alt=""' + (j ? '' : ' class="on"') + ' loading="lazy">'; }).join('') + '</div>';
+      return '<div class="dcard dempty"></div>';
     }).join('');
-    var cards = [].slice.call(card.children), labs = $$('[data-lab]', face), dialSec = $('[data-dial-sec]'), lineEl = $('[data-dial-line]'), curD = -1, rot = 0;
+    var cards = [].slice.call(card.children), labs = $$('[data-lab]', face), dialSec = $('[data-dial-sec]'), lineEl = $('[data-dial-line]'), dialBadge = $('[data-dial-badge]'), curD = -1, rot = 0;
     function dialVid() { return curD >= 0 ? $('video.inl', cards[curD]) : null; }
     var dialCtl = filmControls(card, { video: dialVid, clip: function () { return curD >= 0 ? dialClip(curD) : null; }, start: dialPlay });
     // the card takes the shape of what it shows: wide for a wide film, tall for a vertical one
     function dialBox() {
       if (curD < 0) return;
       var m = dialItem(curD) || {}, r = m.w && m.h && m.h > m.w ? m.w / m.h : 16 / 9, st = card.parentNode;      // every wide film in the same 16:9 box; an upright one keeps its shape
-      var W = st.clientWidth, room = st.parentNode.clientHeight - st.offsetTop - 100;          // leave the line of words under it, and a margin
+      var W = st.clientWidth, room = st.parentNode.clientHeight - st.offsetTop - 132;          // leave the line of words under it, and a margin
       var H = Math.max(140, Math.min(room, W * (r < 1 ? .86 : 1))), w = Math.min(W, H * r);
+      st.style.setProperty('--dial-half', Math.round(w / 2) + 'px');
       card.style.width = Math.round(w) + 'px'; card.style.height = Math.round(w / r) + 'px';
     }
     addEventListener('resize', dialBox);
@@ -1034,7 +1034,17 @@
       var firstD = curD < 0; curD = i;
       cards.forEach(function (c, j) { c.classList.toggle('on', j === i); });
       labs.forEach(function (l, j) { l.classList.toggle('on', j === i); l.style.opacity = Math.abs(j - i) > 3 ? '0' : ''; });
-      lineEl.textContent = dItems[i].line;
+      var item = dItems[i];
+      dialBadge.hidden = !item.badge;
+      lineEl.textContent = '';
+      if (item.heading) {
+        var heading = d.createElement('strong');
+        heading.textContent = item.heading;
+        lineEl.appendChild(heading);
+      }
+      var caption = d.createElement('span');
+      caption.textContent = item.line;
+      lineEl.appendChild(caption);
       if (dItems[i].link) {
         var link = d.createElement('a');
         link.href = dItems[i].link;
@@ -1103,20 +1113,35 @@
     addEventListener('scroll', function () { clearTimeout(dialIdle); dialIdle = setTimeout(dialRest, 260); }, { passive: true });
 
 
-    /* 04 Work, the brands: a grid of squares, after mysa.io. Twelve names show at a time; every couple of seconds one
-       square lets its name go and takes one that is not on show, so all of them come round. The owner's first seven
-       lead (content.js clients). Cue looks at the square that changes. */
-    var gridEl = $('[data-logo-grid]'), allBrands = [].concat.apply([], C.clients.rows), CELLS = 12;
-    var shown = allBrands.slice(0, CELLS), waiting = allBrands.slice(CELLS), lastCell = -1, gridSeen = false;
+    /* Brand wall. Every visible cell gets a turn in a shuffled order. */
+    function shuffle(items) {
+      for (var i = items.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1)), tmp = items[i];
+        items[i] = items[j]; items[j] = tmp;
+      }
+      return items;
+    }
+    var gridEl = $('[data-logo-grid]'), allBrands = shuffle([].concat.apply([], C.clients.rows)), CELLS = 12;
+    var shown = allBrands.slice(0, CELLS), cellOrder = [], brandOrder = [], gridSeen = false;
     function mark(name) { return '<span class="lmark">' + brandMark(name) + '</span>'; }
     gridEl.innerHTML = shown.map(function (n) { return '<div class="lcell">' + mark(n).replace('lmark', 'lmark in') + '</div>'; }).join('');
     var lcells = [].slice.call(gridEl.children);
     function swapLogo() {
-      if (d.hidden || !gridSeen || !waiting.length) return;
-      var open = []; lcells.forEach(function (c, i) { if (i !== lastCell && c.offsetParent) open.push(i); });
-      if (!open.length) return;
-      var i = open[Math.floor(Math.random() * open.length)], cell = lcells[i], old = cell.querySelector('.lmark.in');
-      var next = waiting.shift(); waiting.push(shown[i]); shown[i] = next; lastCell = i;
+      if (d.hidden || !gridSeen) return;
+      var visible = lcells.map(function (cell, i) { return cell.offsetParent ? i : -1; }).filter(function (i) { return i >= 0; });
+      if (!visible.length) return;
+      cellOrder = cellOrder.filter(function (i) { return visible.includes(i); });
+      if (!cellOrder.length) cellOrder = shuffle(visible.slice());
+      var i = cellOrder.pop(), cell = lcells[i], old = cell.querySelector('.lmark.in');
+      var current = visible.map(function (index) { return shown[index]; });
+      var nextIndex = brandOrder.findIndex(function (name) { return !current.includes(name); });
+      if (nextIndex === -1) {
+        brandOrder = shuffle(allBrands.filter(function (name) { return !current.includes(name); }));
+        nextIndex = 0;
+      }
+      var next = brandOrder.splice(nextIndex, 1)[0];
+      if (!next) return;
+      shown[i] = next;
       cell.insertAdjacentHTML('beforeend', mark(next));
       var neu = cell.lastChild;
       requestAnimationFrame(function () { requestAnimationFrame(function () { if (old) { old.classList.remove('in'); old.classList.add('out'); } neu.classList.add('in'); }); });
@@ -1130,7 +1155,7 @@
       }
     }
     new IntersectionObserver(function (es) { gridSeen = es[0].isIntersecting; }, { threshold: .15 }).observe(gridEl);
-    if (!reduce) setInterval(swapLogo, 1700);
+    if (!reduce) setInterval(swapLogo, 1000);
 
     /* 05 Cases: a numbered series, edge to edge. Until a case has a picture (media.js, cases) its frame shows the brand's
        logo, or its name in type, on a soft ground. */
