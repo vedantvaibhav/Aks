@@ -105,13 +105,14 @@
           '<h4>' + esc(c.t) + '</h4><p>' + esc(c.b) + '</p></li>';
       }).join('') + '</ol></div>';
 
-    var FACES = (api.M && api.M.people) || {};
+    var FACES = (api.M && api.M.people) || {}, roles = A.mentorRoles || {};
     h += '<div class="ab-people"><h3 class="ab-ptitle">' + esc(A.mentorsTitle || '') + '</h3><ul class="ab-tags">' +
       (A.mentors || []).map(function (m, i) {
         return '<li class="ab-tag' + (i % 2 ? ' v' : '') + '" style="--r:' + [-2, 1.4, -1, 2, -1.6, 1.2][i % 6] + 'deg">' +
           (i % 2 ? '<i class="ab-tape"></i>' : '<i class="pin ab-pin"></i>') +
           '<span class="ab-face">' + (FACES[m] ? '<img src="' + esc(FACES[m]) + '" alt="" loading="lazy" decoding="async">' : doodle(i)) + '</span>' +      // their picture (media.js, people), or a drawing until one is given
-          '<span class="ab-name">' + esc(m) + '</span></li>';
+          '<span class="ab-name">' + esc(m) + '</span>' +
+          (roles[m] ? '<span class="ab-mentor-role">' + esc(roles[m]) + '</span>' : '') + '</li>';
       }).join('') + '</ul></div>';
     root.innerHTML = h;
 

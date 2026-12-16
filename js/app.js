@@ -986,7 +986,12 @@
 
     // the reel's films: media.js reel (keys of his own films), each with its title from the films page
     var FT = {}; ((C.films || {}).sections || []).forEach(function (s) { (s.items || []).forEach(function (it) { if (it.vid) FT[it.vid] = it.title + (it.tag ? ' · ' + it.tag : ''); }); });
-    var pool = (M.reel || []).map(function (k) { var c = M.own(k); return c ? Object.assign({ key: k, title: FT[k] || '' }, c) : null; }).filter(Boolean);
+    var featured = new Set(C.dial.items.map(function (item) { return item.vid; }));
+    ['ai-prime-day', 'sp-sloosh-micro-drama'].forEach(function (key) { featured.add(key); });
+    var reelKeys = new Set((M.reel || []).concat(Object.keys(M.lib || {})));
+    var pool = Array.from(reelKeys).filter(function (key) { return !featured.has(key); }).map(function (key) {
+      return Object.assign({ key: key, title: FT[key] || '' }, M.own(key));
+    });
     // films open in the site's one player; those playing in place wait while it is open and carry on afterwards
     afterPlayer.push(function () { showPlay(); dialPlay(); });
 

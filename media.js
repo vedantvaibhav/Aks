@@ -103,9 +103,12 @@
     // Brand logos (official marks, from Wikimedia Commons and the Katalog site). A brand with no entry shows its name in type.
     logos: {
       'Prime Video': 'assets/brands/prime-video.svg', 'SHEIN': 'assets/brands/shein.svg', 'Van Heusen': 'assets/brands/van-heusen.png',
-      'BMW': 'assets/brands/bmw.svg', 'LEGO': 'assets/brands/lego.svg', "L'Oréal": 'assets/brands/loreal.svg', 'Samsung': 'assets/brands/samsung.svg',
+      'BMW': 'assets/brands/bmw.svg', 'LEGO': 'assets/brands/lego.svg', "L'Oréal": 'assets/brands/loreal.svg', 'Samsung': 'assets/brands/samsung-blue.png',
       'Porsche': 'assets/brands/porsche.svg', 'Mothercare': 'assets/brands/mothercare.svg', 'Amazon Basics': 'assets/brands/amazon-basics.png',
       'Indian Oil': 'assets/brands/indian-oil.svg', 'PwC': 'assets/brands/pwc.svg',
+      // Rediffusion, Schbang and RX use their site marks. One Hand Clap is from its Good Ads Matter profile.
+      'Rediffusion': 'assets/brands/rediffusion.png', 'One Hand Clap': 'assets/brands/one-hand-clap.webp',
+      'Schbang': 'assets/brands/schbang.png', 'RX Global': 'assets/brands/rx-global.svg',
       // from each brand's Wikipedia page (Wikimedia Commons / en.wikipedia uploads)
       'CRED': 'assets/brands/cred.png', 'Dabur': 'assets/brands/dabur.svg', 'Kookaburra': 'assets/brands/kookaburra.png', 'Swarovski': 'assets/brands/swarovski.svg',
       "Levi's": 'assets/brands/levis.svg', 'Nothing': 'assets/brands/nothing.svg',
@@ -119,13 +122,13 @@
     },
     // Career images, most recent job first (placeholders from the current site, confirm with Akshaan)
     // People who shaped his thinking: a picture for each, by name as written in content.js. Empty until they are given.
-    people: { 'Nitin Saluja': V + 'photos/nitin-saluja.webp' },
+    people: { 'Prof. Amit Karna': V + 'photos/amit-karna.webp', 'Nitin Saluja': V + 'photos/nitin-saluja.webp' },
     // ShopOS and Creatiwe use his photographs, and Metabloqs uses a frame from its virtual Paris.
-    // Radio Mirchi uses the chrome figure.
-    chapters: [me('p-6529'), me('p-2949'), own('meta-metabloqs-2').poster, photos.vr, 'assets/fork-fiction-department.svg', photos.chrome],
-    // The reel on the home page (Films): fourteen of his films, keys from LIB. Titles come from content.js (films).
-    reel: ['cgi-laneige', 'best-fizzix', 'gail-cinematics', 'sp-cerise', 'cgi-metabloqs-retail', 'sp-levis-lifestyle', 'glucon-dance',
-      'teachmint-x', 'sp-aristocrat-femme', 'cgi-dabur-ram-mandir', 'sp-agilitas-25hrs', 'meta-ecloset', 'best-esdee', 'ai-fodl-abluka'],
+    chapters: [me('p-6529'), me('p-2949'), own('meta-metabloqs-2').poster, photos.vr, 'assets/fork-fiction-department.svg', 'assets/brands/radio-mirchi.png'],
+    // The first films on the reel. The home page follows these with the remaining library.
+    reel: ['cgi-jiomart-1', 'cgi-dabur-gulabari', 'cgi-jiomart-2', 'cgi-dabur-marching', 'cgi-dabur-ram-mandir',
+      'cgi-laneige', 'best-fizzix', 'gail-cinematics', 'sp-cerise', 'cgi-metabloqs-retail', 'sp-levis-lifestyle',
+      'sp-aristocrat-femme', 'sp-agilitas-25hrs', 'meta-ecloset', 'best-esdee', 'ai-fodl-abluka'],
     // Case cards: a real still where one exists
     // (stills not already used by the dial above, so nothing repeats on the page)
     cases: { 'fizzy-goblet': own('ai-jutti').poster, 'glucon-d': pic('glucon-campaign').sm, 'kookaburra': pic('kookaburra-activation').sm, 'van-heusen': own('ai-vh').poster,

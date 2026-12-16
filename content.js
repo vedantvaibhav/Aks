@@ -308,7 +308,8 @@ title: "Building a creative business inside an AI company.",
       { t: "Making possibilities tangible.", b: "A film, a prototype or a working business model can move a conversation further than a hundred slides." }
     ],
     mentorsTitle: "People who shaped my thinking.",
-    mentors: ["Prof. Amit Karna", "Aanchal Jain", "Nitin Saluja", "Chitra Malik", "Megha", "Marc"]
+    mentors: ["Prof. Amit Karna", "Aanchal Jain", "Nitin Saluja", "Chitra Malik", "Megha", "Marc"],
+    mentorRoles: { "Prof. Amit Karna": "Professor of Strategy and Dean of Alumni & External Relations, IIM Ahmedabad" }
   },
 
   // 09 Contact
