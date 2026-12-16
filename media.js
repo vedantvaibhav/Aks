@@ -117,7 +117,15 @@
     // 02 ShopOS deck: each engagement's film (video + poster) and the brand's logo. A logo of null shows the name set in type;
     // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
     work: {
-      'shopos': { clip: own('sp-sloosh-micro-drama') }   // one film and no words: the launch film of Sloosh, ShopOS's own product
+      // `pic`: a still in place of a film. First the ShopOS mark, then its studios (pictures from the ShopOS site), the Sloosh film last
+      'shopos': { pic: 'assets/shopos/mark-3d.webp', mark: true },
+      'herdunherd': { pic: 'assets/shopos/card-herdunherd.webp' },
+      'content-factory': { pic: 'assets/shopos/card-content-factory.webp' },
+      'crafeed': { pic: 'assets/shopos/card-crafeed.webp' },
+      '4lunches': { pic: 'assets/shopos/card-4lunches.webp' },
+      'ktlg': { pic: 'assets/shopos/card-ktlg.webp' },
+      'jammie': { pic: 'assets/shopos/card-jammie.webp' },
+      'sloosh': { clip: own('sp-sloosh-micro-drama') }
     },
     // Career images, most recent job first (placeholders from the current site, confirm with Akshaan)
     // People who shaped his thinking: a picture for each, by name as written in content.js. Empty until they are given.

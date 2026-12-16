@@ -963,6 +963,7 @@
       var sr = w.clip && w.clip.w ? w.clip.w / w.clip.h : 1.5, box = sr >= 1.5 ? '--sw:100%;--sh:' + (150 / sr).toFixed(2) + '%' : '--sh:100%;--sw:' + (sr / 1.5 * 100).toFixed(2) + '%';
       // a film slide is a small player (the link to its case study is under it); a slide with no film is a link
       return w.clip ? '<div class="slide" style="' + box + '" aria-label="' + esc(it.name) + '"><span class="slide-pic"><img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async"' + (w.clip.zoom ? ' style="scale:' + w.clip.zoom + '"' : '') + '></span></div>'
+        : w.pic ? '<div class="slide" aria-label="' + esc(it.name) + '"><span class="slide-pic"><img src="' + ROOT + w.pic + '" alt="" loading="lazy" decoding="async"></span></div>'
         : '<a class="slide" style="' + box + '" href="' + ROOT + it.href + '" tabindex="-1" aria-label="' + esc(it.name) + '"><span class="show-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span></a>';
     }).join('');
     $('.show-bar', showEl).hidden = HXN < 2; showEl.classList.toggle('one', HXN < 2);     // a single film: no count, arrows or dots, just a line under it saying what it is
@@ -1009,10 +1010,10 @@
     }
     // someone watching (paused on a frame, or with the sound on) is not moved along
     function showBusy() { var ctl = showCtl[showAt], v = shows[showAt] && $('video.inl', shows[showAt]); return !!ctl && (ctl.held || !!(v && !v.muted)); }
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { showSeen = es[0].isIntersecting; showPlay(); }, { threshold: .25 }).observe(frameEl);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { var was = showSeen; showSeen = es[0].isIntersecting; if (showSeen && !was) showRestart(); showPlay(); }, { threshold: .25 }).observe(frameEl);   // a fresh turn on arriving: the first slide gets its full time
     function showNext() { if (!showHold && showSeen && !d.hidden && !reduce && !playerOpen() && !showBusy()) hxShow(showAt + 1); }
     // a film gets longer on show than a still
-    function showRestart() { clearTimeout(showT); showT = setTimeout(function () { showNext(); showRestart(); }, showAt >= 0 && showClip(showAt) ? 7600 : 4200); }
+    function showRestart() { clearTimeout(showT); showT = setTimeout(function () { showNext(); showRestart(); }, showAt >= 0 && showClip(showAt) ? 7600 : showAt === 0 ? 5200 : 4200); }
     showEl.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') showHold = true; });
     showEl.addEventListener('pointerleave', function () { showHold = false; });
     showEl.addEventListener('focusin', function () { showHold = true; });

@@ -152,9 +152,15 @@ window.CONTENT = {
   carousel: {
     name: "ShopOS",
     items: [
-      { id: "shopos", name: "ShopOS", status: "Now",
-        blurb: "An AI-native creative and commerce company, backed by Binny Bansal's 3STATE Ventures.", meta: "", href: "",
-        about: "The micro-drama launch film for Sloosh, ShopOS's own product." },      // what the film is, said under it in place of the name
+      { id: "shopos", name: "ShopOS", href: "",
+        blurb: "We roll up taste. ShopOS brings creative agencies with taste together, and gives each one every AI model in one place and a memory of how it works." },
+      { id: "herdunherd", name: "herdunherd", href: "", blurb: "A creative studio for brands that live on social. It reads what a whole category posts, then makes the one thing nobody else is making." },
+      { id: "content-factory", name: "Content Factory", href: "", blurb: "A production studio and a creative team on one loop: ideas, scripts, shoots, edits and posting, every day, so a brand's channels never go quiet." },
+      { id: "crafeed", name: "Crafeed", href: "", blurb: "Performance marketing under one roof: the paid ads, the creative that runs in them, and the Shopify store they land on." },
+      { id: "4lunches", name: "4Lunches", href: "", blurb: "Voice agents that answer every call in a brand's own voice, day or night, and get the next step done." },
+      { id: "ktlg", name: "KTLG", href: "", blurb: "Catalog testing: variations of product pictures and pages, tried against each other, and only the winner ships." },
+      { id: "jammie", name: "jammie", href: "", blurb: "An ideas feed for a store: ideas ready to make, one card at a time. Keep what fits, or jam on it with the team." },
+      { id: "sloosh", name: "Sloosh", href: "", blurb: "The AI studio the agencies make their work in: every image and video model in one place, from idea to final cut." }
     ],
     title: "Building a creative business inside an AI company.",
     focus: "I lead creative strategy and business development for enterprise accounts. I originate opportunities, shape the solution, own the pitch and commercials, and lead the team through production and delivery. The work spans brand films, AI production systems and scalable commerce content.",
