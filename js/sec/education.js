@@ -167,9 +167,9 @@
 
       var sheet = '<span class="ed-sheet"><span class="ed-gist"><span>' + esc(d.gave).replace(/ (&amp;) /g, ' $1 ') + '</span><svg viewBox="0 0 200 14" preserveAspectRatio="none" fill="none" aria-hidden="true"><path class="ed-pen" pathLength="1" d="M3 9c30-5 62-6 96-4 34 2 66 1 98-3"/></svg></span>' +
         '<span class="ed-fine"><span>' + esc(d.course) + '</span><span>' + esc(d.place + ', ' + d.years) + '</span></span></span>';
-      var pages = d.book && d.book.pages.map(function (photos) {
-        return '<span class="ed-sheet ed-photo-page">' + photos.map(function (photo) {
-          return '<img src="' + esc(api.ROOT + photo[0]) + '" alt="' + esc(photo[1]) + '" decoding="async">';
+      var pages = d.book && d.book.pages.map(function (photos, index) {
+        return '<span class="ed-sheet ed-photo-page ed-collage-' + (index % 4) + (photos.length === 1 ? ' ed-photo-single' : '') + '">' + photos.map(function (photo) {
+          return '<span class="ed-photo-print"><img src="' + esc(api.ROOT + photo[0]) + '" alt="' + esc(photo[1]) + '" decoding="async"></span>';
         }).join('') + '</span>';
       });
       var step = narrow ? 1 : 2, spread = 0;
@@ -210,6 +210,9 @@
           spread = to;
           veil.querySelector('.ed-page').innerHTML = pages[spread + step - 1];
           if (!narrow) veil.querySelector('.ed-verso').innerHTML = pages[spread];
+          if (!api.reduce && veil.animate) veil.querySelectorAll('.ed-page .ed-photo-page, .ed-verso .ed-photo-page').forEach(function (page) {
+            page.animate([{ opacity: .3, transform: 'translateX(' + (direction * 9) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 190, easing: 'ease-out' });
+          });
           prev.disabled = spread === 0;
           next.disabled = spread + step >= pages.length;
           if (document.activeElement === prev && prev.disabled) next.focus();

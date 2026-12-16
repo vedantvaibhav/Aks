@@ -125,7 +125,7 @@
     // People who shaped his thinking: a picture for each, by name as written in content.js. Empty until they are given.
     people: { 'Prof. Amit Karna': V + 'photos/amit-karna.webp', 'Nitin Saluja': V + 'photos/nitin-saluja.webp' },
     // ShopOS and Creatiwe use his photographs, and Metabloqs uses a frame from its virtual Paris.
-    chapters: [me('p-6529'), me('p-2949'), own('meta-metabloqs-2').poster, photos.vr, 'assets/fork-fiction-department.svg', 'assets/brands/radio-mirchi.png'],
+    chapters: [me('p-6529'), me('p-2949'), 'assets/metabloqs-paris.webp', photos.vr, 'assets/fork-fiction-department.svg', 'assets/brands/radio-mirchi.png'],
     // The first films on the reel. The home page follows these with the remaining library.
     reel: ['cgi-jiomart-1', 'cgi-dabur-gulabari', 'cgi-jiomart-2', 'cgi-dabur-marching', 'cgi-dabur-ram-mandir',
       'cgi-laneige', 'best-fizzix', 'gail-cinematics', 'sp-cerise', 'cgi-metabloqs-retail', 'sp-levis-lifestyle',

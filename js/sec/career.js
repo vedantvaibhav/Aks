@@ -66,7 +66,7 @@
                 '<svg class="cx-marks" aria-hidden="true"></svg>' +
               '</div>' +
             '</div>' +
-            '<figure class="cx-shot"><div class="cx-pic">' + (pics[i] ? '<img alt="' + esc(c.place) + '" decoding="async" data-cx-src="' + esc(pics[i]) + '">' : '') + '</div><figcaption>' + esc(c.poster) + '</figcaption></figure>' +
+            '<figure class="cx-shot"><div class="cx-pic">' + (pics[i] ? '<img alt="' + esc(c.place) + '" decoding="async" data-cx-src="' + esc(pics[i]) + '">' : '') + '</div>' + (c.poster ? '<figcaption>' + esc(c.poster) + '</figcaption>' : '') + '</figure>' +
           '</li>';
         }).join('') + '</ol></div>' +
         '<div class="cx-wrap"><div class="cx-bar">' +

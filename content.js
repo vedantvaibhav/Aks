@@ -235,7 +235,7 @@ window.CONTENT = {
         quote: "Explaining imaginary worlds to very real investors.", caption: "Product narratives and investor communication supporting CHF 1.25M fundraising." },
       { n: "04", poster: "Reality, Extended", place: "Immersio Labs", role: "Experiential Marketing Lead", years: "Mar 2020–Nov 2020",
         quote: "Reality was apparently not enough.", caption: "AR/VR for Samsung and Indian Oil." },
-      { n: "05", poster: "The Fiction Department", place: "Fork Media Group", role: "Head of Fiction Content", years: "Oct 2018–Jan 2020",
+      { n: "05", place: "Fork Media Group", role: "Head of Fiction Content", years: "Oct 2018–Jan 2020",
         quote: "Plot twists were easier than production schedules.", caption: "100+ fiction and branded films across digital media brands.",
         about: "An ad-tech and digital media group combining advertising technology with content creation and publishing.",
         brands: ["Curly Tales", "Mashable India", "IGN India", "Hauterfly", "AskMen India"] },
@@ -257,8 +257,10 @@ window.CONTENT = {
         book: { pages: [
           [["assets/edu/iima/campus.webp", "The brick courtyard at IIM Ahmedabad"], ["media/photos/iima-arrival-sm.webp", "Akshaan at the IIM Ahmedabad entrance"]],
           [["assets/edu/iima/workshop.webp", "An IIM Ahmedabad workshop"], ["assets/edu/iima/cohort.webp", "The cohort with its Draw Yourself project"]],
-          [["assets/edu/iima/classroom.webp", "A classroom discussion"], ["assets/edu/iima/after-class.webp", "Akshaan with Prof. Amit Karna and classmates"]],
-          [["media/photos/iima-stage-sm.webp", "Akshaan receiving his programme certificate"], ["media/photos/iima-certificate-sm.webp", "Akshaan with his certificate on campus"]]
+          [["assets/edu/iima/classroom.webp", "A classroom discussion"], ["media/photos/p-iap8674-sm.webp", "Speakers at the IIM Ahmedabad lectern"]],
+          [["assets/edu/iima/after-class.webp", "Akshaan with Prof. Amit Karna and classmates"], ["media/photos/amit-karna.webp", "Akshaan with Prof. Amit Karna"]],
+          [["media/photos/iima-stage-sm.webp", "Akshaan receiving his programme certificate"]],
+          [["media/photos/iima-certificate-sm.webp", "Akshaan with his certificate on campus"]]
         ] } },
       { place: "Thapar Institute", detail: "Mechanical Engineering · Logic & systems", years: "Apr 2014–Jun 2018", logo: "assets/edu/thapar-logo.png",
         full: "Thapar Institute of Engineering & Technology", credential: "Bachelor of Engineering (B.E.), Mechanical Engineering",
