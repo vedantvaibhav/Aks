@@ -121,6 +121,7 @@
       var v = video(), c = o.clip(), dur = v && isFinite(v.duration) && v.duration ? v.duration : 0, t = v ? v.currentTime : 0;
       host.classList.toggle('no-film', !c); host.classList.toggle('is-paused', !!c && me.held);
       if (!v || v.paused) face(playB, 'play', 'Play'); else face(playB, 'pause', 'Pause');
+      muteB.hidden = !!(c && c.silent);
       if (!v || v.muted) face(muteB, 'mute', 'Turn the sound on'); else face(muteB, 'sound', 'Turn the sound off');
       bar.style.setProperty('--p', dur ? (t / dur).toFixed(4) : 0); bar.setAttribute('aria-valuenow', dur ? Math.round(t / dur * 100) : 0);
       var words = clock(t) + ' / ' + (c && c.dur ? c.dur : clock(dur)); if (timeEl.textContent !== words) timeEl.textContent = words;
@@ -979,13 +980,17 @@
     $$('[data-show-step]', showEl).forEach(function (b) { b.addEventListener('click', function () { hxShow(showAt + (+b.dataset.showStep)); landed(hxCount); showRestart(); }); });
     hxShow(0); showRestart();
 
-    $('[data-shop-paras]').innerHTML = C.carousel.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
     var shopStats = $('[data-shop-stats]'), okStats = (C.carousel.metrics || []).filter(function (m) { return m.approved; });
     if (shopStats) { shopStats.innerHTML = okStats.map(function (m) { return '<li><b>' + esc(m.value) + '</b><span>' + esc(m.label) + '</span></li>'; }).join(''); shopStats.hidden = !okStats.length; }
 
     // the reel's films: media.js reel (keys of his own films), each with its title from the films page
     var FT = {}; ((C.films || {}).sections || []).forEach(function (s) { (s.items || []).forEach(function (it) { if (it.vid) FT[it.vid] = it.title + (it.tag ? ' · ' + it.tag : ''); }); });
-    var pool = (M.reel || []).map(function (k) { var c = M.own(k); return c ? Object.assign({ key: k, title: FT[k] || '' }, c) : null; }).filter(Boolean);
+    var featured = new Set(C.dial.items.map(function (item) { return item.vid; }));
+    ['ai-prime-day', 'sp-sloosh-micro-drama'].forEach(function (key) { featured.add(key); });
+    var reelKeys = new Set((M.reel || []).concat(Object.keys(M.lib || {})));
+    var pool = Array.from(reelKeys).filter(function (key) { return !featured.has(key); }).map(function (key) {
+      return Object.assign({ key: key, title: FT[key] || '' }, M.own(key));
+    });
     // films open in the site's one player; those playing in place wait while it is open and carry on afterwards
     afterPlayer.push(function () { showPlay(); dialPlay(); });
 
@@ -1001,22 +1006,26 @@
     face.innerHTML = fh;
     var card = $('[data-dial-card]');
     // each brand on the dial brings its film, or stills that take turns, or an empty screen until its film arrives
-    function dialItem(i) { var b = dItems[i]; return b.vid ? M.own(b.vid) : null; }
+    function dialItem(i) {
+      var b = dItems[i], film = b.vid ? M.own(b.vid) : null;
+      return b.loop ? M.dialLoop(b.loop, film, b.loopAudio) : film;
+    }
     card.innerHTML = dItems.map(function (b, i) {
-      var c = dialItem(i), badge = b.badge ? '<span class="dbadge">' + esc(b.badge) + '</span>' : '';
-      if (c) return '<div class="dcard"><img src="' + c.poster + '" alt="" loading="lazy">' + badge + '</div>';
-      if (b.pics) return '<div class="dcard dpics">' + b.pics.map(function (k, j) { return '<img src="' + M.pic(k).sm + '" alt=""' + (j ? '' : ' class="on"') + ' loading="lazy">'; }).join('') + badge + '</div>';
-      return '<div class="dcard dempty">' + badge + '</div>';
+      var c = dialItem(i);
+      if (c) return '<div class="dcard"><img src="' + c.poster + '" alt="" loading="lazy"></div>';
+      if (b.pics) return '<div class="dcard dpics">' + b.pics.map(function (k, j) { return '<img src="' + M.pic(k).sm + '" alt=""' + (j ? '' : ' class="on"') + ' loading="lazy">'; }).join('') + '</div>';
+      return '<div class="dcard dempty"></div>';
     }).join('');
-    var cards = [].slice.call(card.children), labs = $$('[data-lab]', face), dialSec = $('[data-dial-sec]'), lineEl = $('[data-dial-line]'), curD = -1, rot = 0;
+    var cards = [].slice.call(card.children), labs = $$('[data-lab]', face), dialSec = $('[data-dial-sec]'), lineEl = $('[data-dial-line]'), dialBadge = $('[data-dial-badge]'), curD = -1, rot = 0;
     function dialVid() { return curD >= 0 ? $('video.inl', cards[curD]) : null; }
     var dialCtl = filmControls(card, { video: dialVid, clip: function () { return curD >= 0 ? dialClip(curD) : null; }, start: dialPlay });
     // the card takes the shape of what it shows: wide for a wide film, tall for a vertical one
     function dialBox() {
       if (curD < 0) return;
       var m = dialItem(curD) || {}, r = m.w && m.h && m.h > m.w ? m.w / m.h : 16 / 9, st = card.parentNode;      // every wide film in the same 16:9 box; an upright one keeps its shape
-      var W = st.clientWidth, room = st.parentNode.clientHeight - st.offsetTop - 100;          // leave the line of words under it, and a margin
+      var W = st.clientWidth, room = st.parentNode.clientHeight - st.offsetTop - 132;          // leave the line of words under it, and a margin
       var H = Math.max(140, Math.min(room, W * (r < 1 ? .86 : 1))), w = Math.min(W, H * r);
+      st.style.setProperty('--dial-half', Math.round(w / 2) + 'px');
       card.style.width = Math.round(w) + 'px'; card.style.height = Math.round(w / r) + 'px';
     }
     addEventListener('resize', dialBox);
@@ -1025,18 +1034,36 @@
       var firstD = curD < 0; curD = i;
       cards.forEach(function (c, j) { c.classList.toggle('on', j === i); });
       labs.forEach(function (l, j) { l.classList.toggle('on', j === i); l.style.opacity = Math.abs(j - i) > 3 ? '0' : ''; });
-      lineEl.textContent = dItems[i].line;
+      var item = dItems[i];
+      dialBadge.hidden = !item.badge;
+      lineEl.textContent = '';
+      if (item.heading) {
+        var heading = d.createElement('strong');
+        heading.textContent = item.heading;
+        lineEl.appendChild(heading);
+      }
+      var caption = d.createElement('span');
+      caption.textContent = item.line;
+      lineEl.appendChild(caption);
+      if (dItems[i].link) {
+        var link = d.createElement('a');
+        link.href = dItems[i].link;
+        link.className = 'dial-after-link';
+        link.textContent = dItems[i].linkText || 'Watch the aftermovie ↗';
+        lineEl.appendChild(link);
+      }
       if (!firstD) dialDue = true;
       // the brand's film plays in the card once the dial has come to rest on it
       var m = dialClip(i);
       if (m) { card.setAttribute('role', 'group'); card.setAttribute('aria-label', dItems[i].brand + ' film'); }
       else { card.removeAttribute('role'); card.removeAttribute('aria-label'); }
       dialBox();
-      clearTimeout(dialVT); cards.forEach(function (c, j) { if (j !== i) stopIn(c); });
+      clearTimeout(dialVT); clearTimeout(dialHoldTimer); dialReady = !dItems[i].hold;
+      cards.forEach(function (c, j) { if (j !== i) stopIn(c); });
       dialCtl.reset(); dialPics();
       dialVT = setTimeout(dialPlay, 420);
     }
-    var dialVT = 0, dialSeen = !('IntersectionObserver' in window);
+    var dialVT = 0, dialHoldTimer = 0, dialReady = false, dialSeen = !('IntersectionObserver' in window);
     function dialClip(i) { var m = dialItem(i); return m && m.video ? m : null; }
     // stills take turns while the dial rests on them
     var picT = 0;
@@ -1052,8 +1079,17 @@
     function dialPlay() {
       if (curD < 0) return;
       var m = dialClip(curD); if (!m) return;
-      if (dialCtl.ok(dialSeen)) dialCtl.bind(playIn(cards[curD], m));
-      else { var cur = dialVid(); if (cur) { cur.pause(); if (!dialSeen) cur.muted = true; } dialCtl.sync(); }
+      if (dialCtl.ok(dialSeen)) {
+        if (!dialReady) {
+          if (!dialHoldTimer) dialHoldTimer = setTimeout(function () {
+            dialHoldTimer = 0; dialReady = true; dialPlay();
+          }, dItems[curD].hold);
+          return;
+        }
+        dialCtl.bind(playIn(cards[curD], m));
+      } else {
+        clearTimeout(dialHoldTimer); dialHoldTimer = 0;
+        var cur = dialVid(); if (cur) { cur.pause(); if (!dialSeen) cur.muted = true; } dialCtl.sync(); }
     }
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { dialSeen = es[0].isIntersecting; dialPlay(); }, { threshold: .5 }).observe(card);
     var dialDue = false, dialKnob = $('.dial-knob'), dialPick = 0, shownRot = 1e9;
@@ -1077,20 +1113,35 @@
     addEventListener('scroll', function () { clearTimeout(dialIdle); dialIdle = setTimeout(dialRest, 260); }, { passive: true });
 
 
-    /* 04 Work, the brands: a grid of squares, after mysa.io. Twelve names show at a time; every couple of seconds one
-       square lets its name go and takes one that is not on show, so all of them come round. The owner's first seven
-       lead (content.js clients). Cue looks at the square that changes. */
-    var gridEl = $('[data-logo-grid]'), allBrands = [].concat.apply([], C.clients.rows), CELLS = 12;
-    var shown = allBrands.slice(0, CELLS), waiting = allBrands.slice(CELLS), lastCell = -1, gridSeen = false;
-    function mark(name) { return '<span class="lmark">' + brandMark(name) + '</span>'; }
+    /* Brand wall. Shuffle the brand pool once, then give each visible tile the same time on screen. */
+    function shuffle(items) {
+      for (var i = items.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1)), tmp = items[i];
+        items[i] = items[j]; items[j] = tmp;
+      }
+      return items;
+    }
+    var gridEl = $('[data-logo-grid]'), allBrands = shuffle([].concat.apply([], C.clients.rows)), CELLS = 12;
+    var shown = allBrands.slice(0, CELLS), lastCell = -1, nextBrand = CELLS, gridSeen = false;
+    function mark(name) {
+      var label = name === 'One Hand Clap' ? '<span class="one-hand-clap">One Hand<br>Clap</span>' : brandMark(name);
+      return '<span class="lmark">' + label + '</span>';
+    }
     gridEl.innerHTML = shown.map(function (n) { return '<div class="lcell">' + mark(n).replace('lmark', 'lmark in') + '</div>'; }).join('');
     var lcells = [].slice.call(gridEl.children);
     function swapLogo() {
-      if (d.hidden || !gridSeen || !waiting.length) return;
-      var open = []; lcells.forEach(function (c, i) { if (i !== lastCell && c.offsetParent) open.push(i); });
-      if (!open.length) return;
-      var i = open[Math.floor(Math.random() * open.length)], cell = lcells[i], old = cell.querySelector('.lmark.in');
-      var next = waiting.shift(); waiting.push(shown[i]); shown[i] = next; lastCell = i;
+      if (d.hidden || !gridSeen) return;
+      var visible = lcells.map(function (cell, i) { return cell.offsetParent ? i : -1; }).filter(function (i) { return i >= 0; });
+      if (!visible.length) return;
+      var i = visible.find(function (index) { return index > lastCell; });
+      if (i === undefined) i = visible[0];
+      var cell = lcells[i], old = cell.querySelector('.lmark.in');
+      var current = visible.map(function (index) { return shown[index]; });
+      if (current.length >= allBrands.length) return;
+      while (current.includes(allBrands[nextBrand % allBrands.length])) nextBrand++;
+      var next = allBrands[nextBrand++ % allBrands.length];
+      shown[i] = next;
+      lastCell = i;
       cell.insertAdjacentHTML('beforeend', mark(next));
       var neu = cell.lastChild;
       requestAnimationFrame(function () { requestAnimationFrame(function () { if (old) { old.classList.remove('in'); old.classList.add('out'); } neu.classList.add('in'); }); });
@@ -1104,7 +1155,7 @@
       }
     }
     new IntersectionObserver(function (es) { gridSeen = es[0].isIntersecting; }, { threshold: .15 }).observe(gridEl);
-    if (!reduce) setInterval(swapLogo, 1700);
+    if (!reduce) setInterval(swapLogo, 900);
 
     /* 05 Cases: a numbered series, edge to edge. Until a case has a picture (media.js, cases) its frame shows the brand's
        logo, or its name in type, on a soft ground. */

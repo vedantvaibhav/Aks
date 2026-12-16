@@ -56,14 +56,15 @@
   var PICS = {
     'bmw-bts': [1800, 980], 'bmw-i3': [1200, 1500], 'bmw-white-blue': [1800, 1012], 'bmw-x3x5x7': [1800, 1350], 'bmw-x5x7-zoe': [1800, 1012],
     'bmw-x5x7': [1800, 1350], 'bmw-x7': [1800, 1012], 'pe-wa-img-1': [712, 590], 'pe-wa-img-2': [712, 1315], 'pe-wa-img-3': [1600, 900],
-    'pe-wa-img-4': [1188, 1325]
+    'pe-wa-img-4': [1188, 1325], 'kookaburra-activation': [1600, 898], 'glucon-campaign': [1120, 640], 'amazon-brandos-workflow': [1200, 680]
   };
   function mmss(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+  var posterTimes = { 'ai-jutti': 42.28, 'ai-rhea': 14.47, 'glucon-dance': 4.65, 'teachmint-x': 22.34, 'gail-fire': 16.81 };
   function own(k) {
     var e = LIB[k];
     if (!e) return null;
-    // `at`: the moment the poster was taken from (30% in), so a film that starts playing in place carries on from its still
-    return { video: V + 'films/' + k + '.mp4', preview: V + 'previews/' + k + '.mp4', poster: V + 'posters/' + k + '.webp', dur: mmss(e[0]), at: Math.round(e[0] * 3) / 10, w: e[1], h: e[2], v: e[2] > e[1] };
+    // Start in-place playback at the poster frame. Most posters use the 30% mark.
+    return { video: V + 'films/' + k + '.mp4', preview: V + 'previews/' + k + '.mp4', poster: V + 'posters/' + k + '.webp', dur: mmss(e[0]), at: posterTimes[k] ?? Math.round(e[0] * 3) / 10, w: e[1], h: e[2], v: e[2] > e[1] };
   }
   function me(k) { return V + 'photos/' + k + '-sm.webp'; }   // his own photographs (the PERSONAL PHOTOS folder), 720 px
   function pic(k) { return { src: V + 'photos/' + k + '.webp', sm: V + 'photos/' + k + '-sm.webp', w: (PICS[k] || [])[0], h: (PICS[k] || [])[1] }; }
@@ -71,38 +72,49 @@
   window.MEDIA = {
     films: {},                      // the old ShopOS-website clips are gone; every film is in LIB (own)
     own: own,
+    dialLoop: function (key, film, hasAudio) {
+      return Object.assign({}, film, {
+        video: V + 'previews/' + key + '.mp4',
+        poster: V + 'posters/' + key + '.webp',
+        at: 0, dur: '', silent: !hasAudio
+      });
+    },
     pic: pic,
     lib: LIB,
     photos: photos,
-    portrait: 'assets/akshaan.webp',                     // the small round photo beside the hello: black and white, cropped from `museum`
+    portrait: 'assets/akshaan.webp',                     // the colour crop from the museum original
     // A photo drops in beside each paragraph of the hero's story, and clears away when
     // the reading moves on. Keyed by paragraph (0 is the first). Each: [photo, shape (tall, wide or square), which part to keep,
     // how much lower to sit, in percent].
     // Each photo appears once on the page: the journey, the career years and About each have their own.
     shots: {
       0: [[me('p-3054'), 'tall', '50% 40%']],          // a theatre: stories
-      1: [[me('p-iap8674'), 'wide', '50% 45%']],       // IIM Ahmedabad
-      2: [[me('p-1595'), 'wide', '50% 35%']],          // a summit stage: entrepreneurship
+      1: [[me('iima-arrival'), 'tall', '61% 64%']],       // IIM Ahmedabad
+      2: [[me('techsparks-conversation'), 'tall', '50% 43%']],          // a summit stage: entrepreneurship
       3: [[me('p-5187'), 'tall', '50% 45%']],          // the team he built
       4: [[me('p-2011'), 'square', '50% 55%']],        // Florence: a renaissance
-      5: [[me('p-6044'), 'wide', '50% 50%']]           // a room where people do their best work
+      5: [[me('p-2148'), 'tall', '50% 40%']]           // a room where people do their best work
     },
     // The small computer on the first screen: his own photographs (720 x 476), shown on its screen as they are
-    mac: ['mc-7009', 'mc-venice', 'mc-2543', 'mc-iima-library', 'mc-0903', 'mc-aurora', 'mc-3054', 'mc-lectern', 'mc-2011', 'mc-dolomites', 'mc-1651', 'mc-tromso', 'mc-6690', 'mc-coffee', 'mc-3066', 'mc-bergen', 'mc-iima-sign'].map(function (k) { return V + 'photos/' + k + '.webp'; }),
+    mac: ['iima-arrival-sm', 'mc-7009', 'mc-venice', 'mc-2543', 'mc-iima-library', 'mc-0903', 'mc-aurora', 'mc-3054', 'mc-lectern', 'mc-2011', 'mc-dolomites', 'mc-1651', 'mc-tromso', 'mc-6690', 'mc-coffee', 'mc-3066', 'mc-bergen', 'mc-iima-sign'].map(function (k) { return V + 'photos/' + k + '.webp'; }),
     showreelVimeo: '1149425273',
     showreel: own('ai-prime-day'),
     // Ring icon art: a poster, or a glyph class (see .g-* in site.css)
     // Brand logos (official marks, from Wikimedia Commons and the Katalog site). A brand with no entry shows its name in type.
     logos: {
+      'Saudi Ministry of Investment': 'assets/brands/saudi-ministry-of-investment.webp',
       'Prime Video': 'assets/brands/prime-video.svg', 'SHEIN': 'assets/brands/shein.svg', 'Van Heusen': 'assets/brands/van-heusen.png',
-      'BMW': 'assets/brands/bmw.svg', 'LEGO': 'assets/brands/lego.svg', "L'Oréal": 'assets/brands/loreal.svg', 'Samsung': 'assets/brands/samsung.svg',
-      'Porsche': 'assets/brands/porsche.svg', 'Mothercare': 'assets/brands/mothercare.svg', 'Amazon Basics': 'assets/brands/amazon-basics.png',
+      'BMW': 'assets/brands/bmw.svg', 'LEGO': 'assets/brands/lego.svg', "L'Oréal": 'assets/brands/loreal.svg', 'Samsung': 'assets/brands/samsung-blue.png',
+      'Porsche': 'assets/brands/porsche-crest.webp', 'Mothercare': 'assets/brands/mothercare.svg', 'Amazon Basics': 'assets/brands/amazon-basics.png',
       'Indian Oil': 'assets/brands/indian-oil.svg', 'PwC': 'assets/brands/pwc.svg',
+      // Rediffusion and RX use their site marks.
+      'Rediffusion': 'assets/brands/rediffusion.png',
+      'RX Global': 'assets/brands/rx-global.svg',
       // from each brand's Wikipedia page (Wikimedia Commons / en.wikipedia uploads)
-      'CRED': 'assets/brands/cred.png', 'Dabur': 'assets/brands/dabur.svg', 'Kookaburra': 'assets/brands/kookaburra.png', 'Swarovski': 'assets/brands/swarovski.svg',
+      'CRED': 'assets/brands/cred-mark.png', 'Dabur': 'assets/brands/dabur.svg', 'Kookaburra': 'assets/brands/kookaburra.png', 'Suroskie': 'assets/brands/suroskie.png', 'Emami': 'assets/brands/emami.png', 'StoryTV': 'assets/brands/storytv.png',
       "Levi's": 'assets/brands/levis.svg', 'Nothing': 'assets/brands/nothing.svg',
       // taken from the end card of the brand's own film (media/films): Jockey, Teachmint X, Metabloqs
-      'Jockey': 'assets/brands/jockey.png', 'Teachmint': 'assets/brands/teachmint-x.png', 'Metabloqs': 'assets/brands/metabloqs.png'
+      'Jockey': 'assets/brands/jockey.png', 'Teachmint': 'assets/brands/teachmint-x.png', 'Metabloqs': 'assets/brands/metabloqs.png', 'WLDD': 'assets/brands/wldd.svg'
     },
     // 02 ShopOS deck: each engagement's film (video + poster) and the brand's logo. A logo of null shows the name set in type;
     // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
@@ -111,26 +123,29 @@
     },
     // Career images, most recent job first (placeholders from the current site, confirm with Akshaan)
     // People who shaped his thinking: a picture for each, by name as written in content.js. Empty until they are given.
-    people: {},
-    // ShopOS, Creatiwe and TechSparks (Fork Media) from his own photos; Metabloqs a frame from its virtual Paris;
-    // Radio Mirchi has no picture of its own, so it gets the chrome figure
-    chapters: [me('p-6529'), me('p-2949'), own('meta-metabloqs-2').poster, photos.vr, me('p-c11164c7'), photos.chrome],
-    // The reel on the home page (Films): fourteen of his films, keys from LIB. Titles come from content.js (films).
-    reel: ['cgi-laneige', 'best-fizzix', 'gail-cinematics', 'sp-cerise', 'cgi-metabloqs-retail', 'sp-levis-lifestyle', 'glucon-dance',
-      'teachmint-x', 'sp-aristocrat-femme', 'cgi-dabur-ram-mandir', 'sp-agilitas-25hrs', 'meta-ecloset', 'best-esdee', 'ai-fodl-abluka'],
+    people: { 'Prof. Amit Karna': V + 'photos/amit-karna.webp', 'Nitin Saluja': V + 'photos/nitin-saluja.webp' },
+    // ShopOS and Creatiwe use his photographs, and Metabloqs uses a frame from its virtual Paris.
+    chapters: [me('p-6529'), me('p-2949'), 'assets/metabloqs-paris.webp', photos.vr, 'assets/fork-fiction-department.svg', 'assets/brands/radio-mirchi.png'],
+    // The first films on the reel. The home page follows these with the remaining library.
+    reel: ['cgi-jiomart-1', 'cgi-dabur-gulabari', 'cgi-jiomart-2', 'cgi-dabur-marching', 'cgi-dabur-ram-mandir',
+      'cgi-laneige', 'best-fizzix', 'gail-cinematics', 'sp-cerise', 'cgi-metabloqs-retail', 'sp-levis-lifestyle',
+      'sp-aristocrat-femme', 'sp-agilitas-25hrs', 'meta-ecloset', 'best-esdee', 'ai-fodl-abluka'],
     // Case cards: a real still where one exists
     // (stills not already used by the dial above, so nothing repeats on the page)
-    cases: { 'fizzy-goblet': own('ai-jutti').poster, 'glucon-d': own('glucon-cycling').poster, 'van-heusen': own('ai-vh').poster,
+    cases: { 'fizzy-goblet': own('ai-jutti').poster, 'glucon-d': pic('glucon-campaign').sm, 'kookaburra': pic('kookaburra-activation').sm, 'van-heusen': own('ai-vh').poster,
       'bmw-official-renders': pic('bmw-x5x7-zoe').sm, 'teachmint': own('teachmint-x').poster,
-      'metabloqs': own('meta-kempinski').poster, 'gail-fire-simulation': own('gail-walkthrough').poster },
+      'metabloqs': own('meta-kempinski').poster, 'gail-fire-simulation': own('gail-fire').poster },
     // Education: the art on each record sleeve (made for this site). A place with no entry gets a drawn sleeve.
     sleeves: { 'Prayag Sangeet Samiti': 'assets/edu/music.webp', 'Thapar Institute': 'assets/edu/engineering.webp', 'IIM Ahmedabad': 'assets/edu/iima.webp' },
     // About, How I work: one of his own photographs per principle, in content.js order (none used elsewhere on the page)
-    principles: [[me('p-2148'), '50% 40%'], [me('p-2806'), '50% 55%'], [me('p-6690'), '50% 45%'], [me('p-e973f42d'), '50% 35%']],
-    // About: the photographs pinned up. [photo, caption, which part to keep]
-life: [
-      [photos.camera, 'Film sets'], [photos.aurora, 'Chasing the aurora', '60% 60%'], [me('p-3132'), 'The team', '50% 55%'],
-      [me('p-1651'), 'Mountains, often', '50% 60%'], [photos.museum, 'Museums, always', '70% 60%']
+    principles: [[me('p-6044'), '50% 50%'], [me('p-2806'), '50% 55%'], [me('p-6690'), '50% 45%'], [me('p-e973f42d'), '50% 35%']],
+    // The photo-only scrapbook. Each entry has alternative text and a focal point.
+    life: [
+      [me('ranbir'), 'Akshaan with Ranbir Kapoor', '55% 48%'],
+      [me('northern-lights'), 'Akshaan looking up at the northern lights', '58% 50%'],
+      [me('entrepreneur-summit'), 'Akshaan with attendees at the Entrepreneur summit', '50% 35%'],
+      [me('studio-group'), 'A behind-the-scenes group photo', '55% 45%'],
+      [me('venice'), 'Akshaan beside a canal in Venice', '65% 42%']
     ]
   };
 })();

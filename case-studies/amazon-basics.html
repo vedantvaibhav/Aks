@@ -9,8 +9,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%239a9a9f%27/%3E%3Cstop offset=%271%27 stop-color=%27%23222%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2729%27 fill=%27url(%23g)%27/%3E%3Ccircle cx=%2723%27 cy=%2730%27 r=%274%27 fill=%27%23111%27/%3E%3Ccircle cx=%2741%27 cy=%2730%27 r=%274%27 fill=%27%23111%27/%3E%3C/svg%3E">
 <title>Amazon Basics: BrandOS | Imagined by Akshaan</title>
 <meta name="theme-color" content="#ffffff">
-<link rel="stylesheet" href="../css/site.css?v=1216s">
-<link rel="stylesheet" href="../css/pages.css?v=1215d">
+<link rel="stylesheet" href="../css/site.css?v=1217a">
+<link rel="stylesheet" href="../css/pages.css?v=1217a">
 </head>
 <body data-page="sub" data-root="../">
 
@@ -23,39 +23,35 @@
 <div class="menu" data-menu-sheet></div>
 
 <main class="doc wrap" id="top">
-<section class="cs-hero"><a class="pill" href="../case-studies.html">← All case studies</a><div class="eyebrow">AMAZON BASICS × SHOPOS / BRANDOS / IN PROGRESS</div>
+<section class="cs-hero"><a class="pill" href="../case-studies.html">← All case studies</a><div class="eyebrow">AMAZON BASICS × SHOPOS / BRANDOS</div>
 <h1>One product brief. Fifteen marketplace assets.</h1>
-<p class="lead">Designing a custom creative operating system for catalogue content, A+ content and 360° product videos at SKU scale.</p><div class="seat" data-look="smug"><div class="seat-slot"></div>
+<p class="lead">One reference image and a product brief power a set of listing images and A+ banners.</p><div class="seat" data-look="smug"><div class="seat-slot"></div>
 <p class="seat-say">At ten thousand SKUs, even the word ‘basics’ begins to sound misleading.</p></div>
-<div class="cs-grid">
-<div class="cs-card">
-<h2>10,000</h2>SKUs in reported project scope</div>
-<div class="cs-card">
-<h2>3</h2>Content workflow families</div></div></section>
-<section class="cs-section"><div class="eyebrow">01 / CHALLENGE</div>
-<h2>Make scale a system, not a staffing problem.</h2>
-<p>Building a custom BrandOS for Amazon Basics requires a consistent way to translate product information into catalogue assets, richer product stories and motion content across a large assortment. The goal is a repeatable, governed production system rather than isolated creative requests.</p></section>
-<section class="cs-section"><div class="eyebrow">02 / PROPOSED PRODUCT ARCHITECTURE</div>
-<h2>One product record. Multiple content workflows.</h2>
-<div class="cs-flow"><div><b>01 · Ingest</b>SKU data, approved specifications and source imagery</div><div><b>02 · Configure</b>Category rules, brand templates and content requirements</div><div><b>03 · Orchestrate</b>Route jobs to catalogue, A+ and 360° workflows</div><div><b>04 · Validate</b>Product fidelity, content compliance and human approval</div></div>
-<div class="cs-grid">
-<div class="cs-card">
-<h3>Catalogue</h3>Product imagery, category-specific layouts and asset variants</div>
-<div class="cs-card">
-<h3>A+ content</h3>Modular feature narratives, specifications and benefit-led imagery</div>
-<div class="cs-card">
-<h3>360° video</h3>Multi-view product presentation with geometry and appearance consistency checks</div></div>
-<p class="cs-note">Illustrative functional architecture; precise implementation and integrations are not yet documented.</p></section>
-<section class="cs-section"><div class="eyebrow">03 / TECHNICAL DESIGN</div>
-<h2>Codify brand rules into repeatable production.</h2>
-<table class="tech-table"><tr><th>Layer</th><th>Design consideration</th></tr><tr><td>SKU schema</td><td>Product attributes, asset references, category metadata</td></tr><tr><td>Brand memory</td><td>Approved visual rules, copy constraints and reusable templates</td></tr><tr><td>Workflow engine</td><td>Job routing, versioning, batch processing and retry handling</td></tr><tr><td>360° video</td><td>View coverage, appearance consistency and motion QA</td></tr><tr><td>Quality gates</td><td>Validate product claims and fidelity before approval</td></tr><tr><td>Delivery</td><td>SKU-linked asset manifest and review status</td></tr></table>
-<p>These are design considerations, not confirmed deployed features.</p></section>
-<section class="cs-section"><div class="eyebrow">04 / VISUAL EVIDENCE</div>
-<h2>From product data to finished assets.</h2>
+<div data-pic="amazon-on-set" data-alt="Akshaan and colleagues on a green-screen set"></div>
+<div class="eng-metrics"><div><strong>15</strong><span>Images in a full product set</span></div><div><strong>10+</strong><span>Products run end to end</span></div><div><strong>10,000</strong><span>SKUs in the broader BrandOS scope</span></div></div>
+<div class="cs-meta"><div><small>CLIENT</small>Amazon Basics</div><div><small>TEAM</small>ShopOS</div><div><small>WORKFLOW</small>Co-Pilot 2</div></div>
+<div class="cs-nav"><a href="#workflow">Workflow</a><a href="#quality">Quality and repair</a><a href="#scope">Project scope</a></div></section>
+<section class="cs-section" id="workflow"><div class="eyebrow">ENGINEERING / CO-PILOT 2</div>
+<h2>From canvas to listing.</h2>
+<p>The exported Sloosh canvas runs directly in a TypeScript workflow on Trigger.dev. The job supplies a brief and reference images. A design change ships as a new export, so the team can keep using the same runner.</p>
+<figure class="eng-chart"><figcaption>One full product set</figcaption><div class="eng-split" aria-hidden="true"><i style="--portion:8"></i><i style="--portion:7"></i></div><div class="eng-key"><span>8 square listing images · 1:1</span><span>7 widescreen A+ banners · 21:9</span></div></figure><div class="eng-steps"><details name="az-workflow" open><summary><span class="eng-step-index">01</span>Extract product facts</summary><p>Read the brief and reference images into a product profile with verified counts, dimensions and claims. A person confirms part counts when photos do not show the whole product.</p></details>
+<details name="az-workflow"><summary><span class="eng-step-index">02</span>Plan and verify the copy</summary><p>Choose a concept and layout for every module. Start with copy from the live listing and rewrite unsupported claims before they reach the artwork.</p></details>
+<details name="az-workflow"><summary><span class="eng-step-index">03</span>Render each module</summary><p>Send the art brief, required copy, specifications and relevant references to GPT Image. Use a per-module plan so the same headline or icon row does not repeat.</p></details>
+<details name="az-workflow"><summary><span class="eng-step-index">04</span>Choose how closely to follow the live listing</summary><p>Creative builds new concepts and copy. Mirror keeps the live image angles and copy where available. Copy Lock refreshes visuals while preserving the existing wording. Eval Only rechecks a past run.</p></details></div></section>
+<section class="cs-section" id="quality"><div class="eyebrow">ENGINEERING / IMAGE EVALUATION</div>
+<h2>Check every image. Repair the specific failure.</h2>
+<p>The system checks copy, numbers and brand colours first. Gemini then reviews the image against the requirements for that module. The workflow chooses what to repair and flags any remaining issues.</p>
+<div class="eng-steps"><details name="az-gates" open><summary><span class="eng-step-index">01</span>Text</summary><p>Check that required words appear and that spelling matches the approved copy. An image edit or corrected prompt can fix a missing headline.</p></details>
+<details name="az-gates"><summary><span class="eng-step-index">02</span>Specifications</summary><p>Check dimensions, numbers and visible parts against the verified brief. Repair the render with the supported facts intact.</p></details>
+<details name="az-gates"><summary><span class="eng-step-index">03</span>Brand</summary><p>Check logo use, palette and the module’s visual rules. Remove references that introduce the wrong branding or repeat a template.</p></details>
+<details name="az-gates"><summary><span class="eng-step-index">04</span>Quality</summary><p>Review presentation and product fidelity. Try a different render or targeted edit, then retain the strongest attempt and flag anything still unresolved.</p></details></div><figure class="eng-chart"><figcaption>First image-evaluation validation run · 13 images</figcaption><div class="eng-split" aria-hidden="true"><i style="--portion:7"></i><i style="--portion:4"></i><i style="--portion:2"></i></div><div class="eng-key"><span>7 passed first time</span><span>4 repaired successfully</span><span>2 remained flagged</span></div></figure><p class="cs-note">This is one engineering validation run. A full product set is designed for 15 images.</p>
 </section>
-<section class="cs-section"><div class="eyebrow">05 / MY CONTRIBUTION &amp; STATUS</div>
-<h2>Creative systems at enterprise scale.</h2>
-<p>As part of the ShopOS team, I am working on the custom BrandOS and its creative production workflows. The reported scope is 10,000 SKUs; this is not a claim of completed production. Throughput, acceptance rates, cost savings and commercial results remain to be measured and approved for publication.</p></section>
+<section class="cs-section" id="scope"><div class="eyebrow">PROJECT SCOPE</div>
+<h2>Where Co-Pilot 2 fits in BrandOS.</h2>
+<p>Co-Pilot 2 covers listing images and A+ banners. Catalogue and 360° product-video workflows belong to the broader BrandOS scope. The 10,000-SKU figure describes that scope.</p>
+<div data-pic="amazon-brandos-workflow" data-alt="Diagram of the broader BrandOS scope across catalogue, A+ content and 360-degree video"></div>
+<p class="cs-note">Workflow details and validation figures are from the ShopOS engineering notes prepared by Madhur.</p></section>
+<figure class="cs-team"><div data-pic="amazon-team" data-alt="Akshaan, Madhur, Kishore and Shrushti together at the office"></div><figcaption>Akshaan, Madhur, Kishore and Shrushti at ShopOS. Creative systems come together around a table like this. I’m grateful for the ideas, the debates and the work that happens between the meetings.</figcaption></figure>
 <div class="cs-foot"><a class="pill" href="../case-studies.html">← All case studies</a></div>
 </main>
 
@@ -64,10 +60,10 @@
   <span class="npx">AK. / Imagined by Akshaan</span>
 </footer>
 
-<script src="../content.js?v=1216n"></script>
-<script src="../media.js?v=1216n"></script>
-<script src="../voice/manifest.js?v=1216k"></script>
-<script src="../js/cue.js?v=1216s"></script>
-<script src="../js/app.js?v=1216n"></script>
+<script src="../content.js?v=1217a"></script>
+<script src="../media.js?v=1217a"></script>
+<script src="../voice/manifest.js?v=1217a"></script>
+<script src="../js/cue.js?v=1217a"></script>
+<script src="../js/app.js?v=1217a"></script>
 </body>
 </html>

@@ -279,24 +279,22 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .launched-grid > .seat { grid-column: 2; grid-row: 1; justify-self: end; }
 .launched-grid > .launched-copy { grid-column: 1; grid-row: 1; padding-bottom: 34px; }
 .launched-grid > .launched-stats { grid-column: 1; grid-row: 2; }
-.launched-grid > .grid-note { grid-column: 1 / -1; grid-row: 4; justify-self: center; margin: 72px 0 0; }   /* the note, on its own, in the middle */
-.launched-grid > .grid-note[hidden] { display: none; }
 @media (min-width: 901px) {
   .launched .show { display: contents; }
   .launched .show-stage { grid-column: 2; grid-row: 1; align-self: end; margin-top: 146px; }       /* room for Cue and its line above the picture */
   .launched .show-cap { grid-column: 2; grid-row: 2; }
   .launched .show-bar { grid-column: 2; grid-row: 3; align-self: start; }
 }
-.kicker-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 22px; }
-.kicker-logo { width: 24px; height: 26px; display: block; }
-.kicker-line .kicker { font-size: 17px; gap: 9px; }
-.kicker-line .pill { margin: 0; padding: 5px 12px; font-size: 11.5px; line-height: 1.3; }
-.launched-soft, .launched-more p { margin: 0 0 1.25em; font-size: 22px; line-height: 1.55; letter-spacing: -.02em; color: var(--ink); }   /* set like the introduction above */
-.launched-title { margin: 18px 0 22px; font-size: clamp(26px, 3vw, 38px); line-height: 1.14; font-weight: 400; letter-spacing: -.035em; text-wrap: balance; max-width: 14em; }
+.launched-role { margin: 0 0 12px; font: 12px/1.4 var(--font-mono); color: var(--muted); }
+.launched-title { display: flex; align-items: center; gap: .14em; margin: 0; font-size: clamp(60px, 8vw, 112px); line-height: .98; font-weight: 600; letter-spacing: -.085em; }
+.launched-title img { width: .46em; height: auto; flex: none; }
+.launched-subtitle { margin: 16px 0 0; max-width: 20ch; font-size: clamp(21px, 2.6vw, 34px); line-height: 1.15; letter-spacing: -.035em; text-wrap: balance; }
+.launched-note { margin: clamp(25px, 4vw, 42px) 0 0; max-width: 46ch; }
+.launched-note h3 { margin: 0 0 6px; color: #303b63; font: 500 clamp(27px, 3vw, 36px)/1.05 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; }
+.launched-note p { margin: 0; font-size: clamp(16px, 1.55vw, 19px); line-height: 1.5; color: var(--ink); text-wrap: pretty; }
 .launched-stats { list-style: none; margin: 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 28px; }
 .launched-stats b { display: block; font-weight: 400; font-size: 32px; line-height: 1.1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .launched-stats span { display: block; margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--muted); }
-.launched-copy .aside { margin: 22px 0 0; font-size: 13px; color: var(--faint); }
 .helix { position: sticky; top: 96px; height: min(calc(100svh - 180px), 640px); min-height: 420px; margin-right: calc(-1 * max(28px, (100vw - 1200px) / 2)); }   /* runs out to the edge of the screen */
 .helix-canvas { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--paper); color: var(--ink); outline: none; touch-action: pan-y; cursor: grab; }
 .helix-canvas:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
@@ -408,6 +406,7 @@ video.inl.on { opacity: 1; }
 .vc-bar:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px; }
 .vc-row { display: flex; align-items: center; gap: 2px; }
 .vc-row button { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: #fff; transition: background .2s var(--ease); }
+.vc-row button[hidden] { display: none; }
 .vc-row button svg { width: 22px; height: 22px; display: block; pointer-events: none; }
 .vc-row button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 @media (hover: hover) { .vc-row button:hover { background: rgba(255,255,255,.2); } }
@@ -417,11 +416,22 @@ video.inl.on { opacity: 1; }
 .dial-card .dpics img { opacity: 0; transition: opacity 1s var(--ease); }
 .dial-card .dpics img.on { opacity: 1; }
 .dial-card .dempty { background: #141414; }                     /* a film still to come: an empty screen */
-.dbadge { position: absolute; z-index: 2; left: 14px; top: 14px; padding: 5px 11px; border-radius: 999px; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font-size: 12px; letter-spacing: .01em; white-space: nowrap; }
+.seed-showcase { position: absolute; z-index: 3; top: -8px; left: calc(50% + var(--dial-half, 0px)); translate: -78% 0; width: clamp(100px, 15vw, 132px); aspect-ratio: 1 / 1.14; rotate: 6deg; isolation: isolate; filter: drop-shadow(2px 6px 5px #19120560); pointer-events: none; }
+.seed-showcase[hidden] { display: none; }
+.seed-medal { --shield: polygon(0 7%, 50% 0, 100% 7%, 96% 67%, 84% 83%, 50% 100%, 16% 83%, 4% 67%); position: relative; height: 100%; isolation: isolate; display: grid; align-content: start; justify-items: center; gap: 4px; box-sizing: border-box; padding: 16% 9% 0; text-align: center; color: #41280c; clip-path: var(--shield); background: linear-gradient(135deg,#fff4b8 4%,#a46620 21%,#f2d37c 40%,#88551e 58%,#f3cf79 82%,#713f15); }
+.seed-medal::before { content: ""; position: absolute; z-index: -1; inset: 5% 5% 6%; clip-path: var(--shield); background: linear-gradient(150deg,#fff7db,#ffe6a8 35%,#cb963f 72%,#a66b29); }
+.seed-medal::after { content: ""; position: absolute; z-index: -1; inset: 8% 8% 10%; clip-path: var(--shield); background: radial-gradient(ellipse at 25% 12%,#fff9e3,#f6db96 48%,#d7a453); }
+.seed-medal img { width: 95%; height: auto; max-height: 26px; margin: 0 0 2px; object-fit: contain; }
+.seed-medal strong { font-size: clamp(10px, 1.64vw, 15px); line-height: 1; }
+.seed-medal span { font: clamp(7px, 1.05vw, 9px)/1.06 var(--font-mono); text-transform: uppercase; letter-spacing: .02em; }
+.seed-medal .seed-year { margin-top: 2px; font-weight: 700; letter-spacing: .12em; }
+.dial-line strong { display: block; font-size: clamp(17px, 2.5vw, 22px); line-height: 1.16; font-weight: 600; margin-bottom: 4px; }
+.dial-line > span { display: block; font-size: 14px; color: var(--muted); }
 .dial-all { position: absolute; z-index: 3; right: max(28px, (100vw - 1200px) / 2); bottom: 7vh; box-shadow: none; }
 .dial-all:hover { box-shadow: none; }
 .dial-card .wordcard { display: grid; place-items: center; font-size: 34px; font-weight: 400; letter-spacing: -.035em; background: #fff; }
 .dial-stage small { display: block; margin-top: 26px; font-size: 15px; color: var(--muted); }
+.dial-after-link { display: block; width: fit-content; margin: 4px auto 0; font-size: 13px; text-underline-offset: 3px; }
 .dial-line { font-size: 17px; line-height: 1.4; letter-spacing: -.01em; color: var(--ink); min-height: 24px; margin-top: 10px; }
 .dial-sec .seat { position: absolute; left: max(28px, (100vw - 1200px) / 2); right: auto; top: auto; bottom: 6vh; z-index: 3; width: auto; max-width: 300px; }   /* low on the left, clear of the names on the rim (View all films takes the right) */
 .dial-sec .seat { align-items: flex-start; text-align: left; }
@@ -438,7 +448,9 @@ video.inl.on { opacity: 1; }
 .lmark { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 14px; text-align: center; font-size: 17px; letter-spacing: -.01em; color: var(--ink); opacity: 0; translate: 0 46%; filter: blur(6px); transition: opacity .5s var(--ease), translate .65s var(--ease), filter .5s var(--ease); }
 .lmark.in { opacity: 1; translate: 0 0; filter: none; }
 .lmark.out { opacity: 0; translate: 0 -46%; filter: blur(6px); }
-.lmark .blogo { scale: 1.3; }
+.lmark .one-hand-clap { font-size: clamp(17px, 2.3vw, 25px); line-height: .98; font-weight: 650; letter-spacing: -.035em; }
+.lmark .blogo { scale: 1; max-width: 100%; max-height: 68%; object-fit: contain; }
+.lmark .blogo[data-brand="indian-oil"], .lmark .blogo[data-brand="cred"] { height: 62px; max-height: 86%; }
 @media (max-width: 900px) {
   .clients-grid { grid-template-columns: 1fr; gap: 34px; }
   .logo-grid { grid-template-columns: repeat(3, 1fr); }
@@ -448,7 +460,6 @@ video.inl.on { opacity: 1; }
   .logo-grid { grid-template-columns: repeat(2, 1fr); margin: 0 -4px; }
   .lcell:nth-child(n+9) { display: none; }
   .lmark { font-size: 15px; }
-  .lmark .blogo { scale: 1.1; }
 }
 /* brand logos, in their own colours; each height is set so that they all carry about the same weight */
 .blogo { display: block; height: 22px; width: auto; transition: opacity .3s, scale .4s var(--ease); }
@@ -456,6 +467,7 @@ video.inl.on { opacity: 1; }
 .blogo[data-brand="indian-oil"] { height: 40px; }
 .blogo[data-brand="amazon-basics"] { height: 34px; }
 .blogo[data-brand="pwc"] { height: 28px; }
+.blogo[data-brand="iim-ahmedabad"] { height: 44px; }
 .blogo[data-brand="cred"] { height: 34px; }
 .blogo[data-brand="dabur"] { height: 46px; }
 .blogo[data-brand="kookaburra"] { height: 46px; }
@@ -467,7 +479,10 @@ video.inl.on { opacity: 1; }
 .blogo[data-brand="mothercare"] { height: 17px; }
 .blogo[data-brand="l-or-al"], .blogo[data-brand="samsung"] { height: 16px; }
 .blogo[data-brand="shein"] { height: 15px; }
-.blogo[data-brand="porsche"] { height: 12px; }
+.blogo[data-brand="porsche"] { height: 42px; }
+.blogo[data-brand="rediffusion"], .blogo[data-brand="one-hand-clap"] { height: 23px; }
+.blogo[data-brand="one-hand-clap"] { border-radius: 3px; }
+.blogo[data-brand="rx-global"] { height: 31px; }
 .dial-face .lab .blogo { height: 20px; opacity: .55; }
 .dial-face .lab .blogo[data-brand="shein"] { height: 15px; }
 .dial-face .lab .blogo[data-brand="van-heusen"] { height: 24px; }
@@ -867,7 +882,6 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
   .helix-info h3 { font-size: 20px; }
   .helix-nav { right: 18px; bottom: 16px; }
   .helix-nav button { display: none; }
-  .launched-soft { font-size: 16px; }
   .dial-sec { height: 280vh; }
   .dial { top: max(20vh, 252px); width: 150vw; }                 /* clear of Cue's line above it */
   .dial-face .tick { transform-origin: 50% 75vw; }

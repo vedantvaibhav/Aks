@@ -48,8 +48,7 @@ window.CONTENT = {
       brands: "He insisted this wasn't showing off. Then asked me to make the logos bigger.",
       films: "He spent eight years learning how to tell stories visually. Then wrote an entire website about it.",
       cases: "Behind every beautiful frame is a business problem. And usually someone asking for another revision.",
-      career: "Radio, films, virtual worlds, entrepreneurship and AI. Apparently, career progression is not a linear concept.",
-      education: "Da Vinci never had to choose between art and engineering.",
+      education: "Somewhere between a raga and a gearbox, he got very particular about timing.",
       lab: "The trouble with knowing a little about many things is discovering how little you know about everything.",
       about: "Some lovely people he met along the way. Each left him a little more curious about the world.",
       contact: "If you've made it this far, we should probably stop pretending this is a casual encounter.",
@@ -131,12 +130,12 @@ window.CONTENT = {
     //   look    Cue's face while it is read: neutral, welcome, amused, skeptical, contemplative, delighted, deadpan,
     //           surprised, proud, affectionate, confused or playful
     story: [
-      { text: "Over the past eight years, I've ~directed films~, built AR and VR experiences, and led creative teams working with AI. I'm happiest when an idea we've been talking about finally becomes something we can watch, try, or put in someone's hands.",
+      { text: "Over the past eight years, I’ve directed films, built AR and VR experiences, and led creative teams working with AI. I’m happiest when an idea we’ve been talking about finally becomes something we can watch, try, or put in someone’s hands.",
         look: "welcome", wear: "none", record: [{ label: "Years telling stories", value: "8+" }, { label: "Fiction and branded films", value: "100+" }] },
       { text: "I earned a B.A. in Hindustani Classical Music and a B.Tech. in Mechanical Engineering from Thapar. Running a creative business made me curious about what it takes to grow one, so I went to *IIM Ahmedabad* to study management in creative businesses.",
         look: "contemplative", wear: "gradcap", record: [{ label: "Disciplines studied", value: "3" }] },
       { text: "I co-founded *Creatiwe Global* and built it from scratch. At ShopOS, I bring in enterprise projects and lead them from the first conversation to launch. I still write scripts, direct films, and get particular about the edit.",
-        look: "proud", wear: "hardhat", record: [{ label: "Views on Creatiwe campaigns", value: "150M+" }, { label: "Programmes delivered at Creatiwe", value: "120+" }] },
+        look: "proud", wear: "hardhat", record: [{ label: "Views on Creatiwe campaigns", value: "150M+" }, { label: "Programmes delivered at Creatiwe", value: "120+" }, { label: "Creative assets a day, at peak", value: "2,000" }, { label: "Individualised ads at ShopOS", value: "15k" }] },
       { text: "*Culture is the moat.* Creative businesses are emotional businesses. In the age of AI, I try to create rooms where people enter flow and do the best work of their lives.",
         look: "affectionate", wear: "none", record: [{ label: "People on the ShopOS creative team", value: "29" }] }
     ]
@@ -144,25 +143,19 @@ window.CONTENT = {
 
   // 02 ShopOS: the ring holds the ShopOS work; the words below it are the wireframe's
   carousel: {
-    kicker: "ShopOS",
+    name: "ShopOS",
     items: [
       { id: "shopos", name: "ShopOS", status: "Now",
         blurb: "An AI-native creative and commerce company, backed by Binny Bansal's 3STATE Ventures.", meta: "", href: "",
         about: "The micro-drama launch film for Sloosh, ShopOS's own product." },      // what the film is, said under it in place of the name
     ],
-title: "Building a creative business inside an AI company.",
-    footSoft: "A $20M-funded AI-native creative and commerce startup, backed by Binny Bansal's 3STATE Ventures.",
-    // the mandate (designer brief v2.6): no money figures, no P&L claim, no growth percentage until one is approved
-    paragraphs: [
-      "At ShopOS, I'm building a creative business within a technology company. My work spans business development, enterprise client relationships, account management, filmmaking and AI-powered production systems. I bring together commercial thinking, creative ambition and technological possibilities, from the first client conversation through delivery and account growth."
-    ],
-    aside: "AI has made production faster. Getting everyone to agree on the brief remains a human problem.",   // (no longer shown: the flow below took its place)
-    footCta: "Explore selected engagements →",
-    pill: "Senior Creative Lead · Jul 2026 to present",
+    title: "Building a creative business inside an AI company.",
+    focus: "I lead creative strategy and business development for enterprise accounts. I originate opportunities, shape the solution, own the pitch and commercials, and lead the team through production and delivery. The work spans brand films, AI production systems and scalable commerce content.",
+    pill: "Senior Creative Lead",
     // figures under the copy. Each shows only once `approved` is true: Akshaan confirms scope, as-of date and permission.
     metrics: [
-      { value: "29", label: "Creative professionals across Bengaluru and Chennai", approved: true },
-      { value: "15,000", label: "Individual ads for a distributor network", approved: true },
+      { value: "29", label: "Creative team members", approved: true },
+      { value: "15,000", label: "Personalised distributor ads", approved: true },
       { value: "~67%", label: "Selected production budget reduction", approved: false },
       { value: "75%", label: "Shorter microdrama turnaround", approved: false }
     ]
@@ -174,14 +167,14 @@ title: "Building a creative business inside an AI company.",
     items: [
       // the owner's order (15 December 2026). `vid` is a film in media/; `pics` stills that take turns; neither, an empty
       // screen until the film arrives. `badge` is a small label on the screen.
-      { brand: "Fizzy Goblet", vid: "ai-jutti", line: "A festive film with Kareena Kapoor, via ShopOS" },
-      { brand: "Diljit × BMW", line: "Diljit Dosanjh at BMW Joytown" },
-      { brand: "Van Heusen", vid: "ai-rhea", badge: "Seedance 2.5 · Best showcase", line: "An AI film for Onam, via ShopOS" },
-      { brand: "Glucon-D", vid: "glucon-parents", line: "TV commercial" },
-      { brand: "Teachmint", vid: "teachmint-x2", line: "Eight product films in two shooting days, via Creatiwe Global" },
-      { brand: "GAIL", vid: "gail-fire", line: "Interactive fire simulation" },
-      { brand: "Van Heusen", vid: "sp-van-heusen-diwali", line: "12,000 personalised videos, via ShopOS" },
-      { brand: "BMW", pics: ["bmw-x7", "bmw-i3", "bmw-white-blue", "bmw-x3x5x7"], line: "Graphic banners and ads, via Creatiwe Global" }
+      { brand: "Fizzy Goblet", vid: "ai-jutti", hold: 1400, line: "A festive film with Kareena Kapoor, via ShopOS" },
+      { brand: "Diljit × BMW", pics: ["joytown-aftermovie"], link: "case-studies/diljit-dosanjh.html#films", line: "Live edits for Diljit Dosanjh, BMW social content and The Chainsmokers video" },
+      { brand: "Van Heusen", vid: "ai-rhea", loop: "onam-dial", badge: true, heading: "Van Heusen Onam", line: "An AI festive film, selected for the Seedance 2.5 showcase." },
+      { brand: "Glucon-D", vid: "glucon-dance", loop: "glucon-summer-dial", loopAudio: true, heading: "Glucon-D Summer Campaign", line: "Four TVCs for a multilingual summer campaign." },
+      { brand: "Teachmint", vid: "teachmint-x", loop: "teachmint-dial", heading: "Teachmint X · AI-powered interactive classrooms", line: "Eight product films in two shooting days." },
+      { brand: "GAIL", vid: "gail-fire", loop: "gail-dial", line: "Interactive fire simulation" },
+      { brand: "Coke Zero Zero", vid: "sp-coke-zero-zero", heading: "Coke Zero Zero · Social launch", line: "3D product films, AI-generated videos and stills for social." },
+      { brand: "BMW", loop: "bmw-render-dial", heading: "BMW India · Automotive CGI", line: "Blender scene setup, material previews and finished campaign renders.", link: "case-studies/bmw-official-renders.html#visual", linkText: "See the render breakdown ↗" }
     ]
   },
 
@@ -192,7 +185,7 @@ title: "Building a creative business inside an AI company.",
     // the grid shows twelve at a time and the rest come round; the owner's first seven lead (14 December 2026)
     rows: [
       ["Indian Oil", "BMW", "WLDD", "CRED", "Van Heusen", "Porsche", "Mothercare", "Dabur", "Samsung", "PwC", "Kookaburra", "SHEIN"],
-      ["Saudi Ministry of Investment", "Rediffusion", "One Hand Clap", "Amazon Basics", "L'Oréal", "Swarovski", "Emami", "Schbang", "RX Global"]
+      ["Saudi Ministry of Investment", "Rediffusion", "One Hand Clap", "Amazon Basics", "Prime Video", "L'Oréal", "Suroskie", "Emami", "Schbang", "RX Global", "StoryTV"]
     ]
   },
 
@@ -220,10 +213,10 @@ title: "Building a creative business inside an AI company.",
     // the owner's featured six, in order (15 December 2026)
     cards: [
       { id: "van-heusen", brand: "Van Heusen", title: "One brand. Thousands of local stories.", meta: "Personalised films at scale · ShopOS" },
-      { id: "glucon-d", brand: "Glucon-D", title: "Campaign filmmaking.", meta: "TV commercials" },
-      { id: "fizzy-goblet", brand: "Fizzy Goblet", title: "A castle without the cost.", meta: "Hybrid AI film · ShopOS" },
-      { id: "gail-fire-simulation", brand: "GAIL / ONGC", title: "Making dangerous situations safe to experience.", meta: "VR · Simulation · Safety training" },
-      { id: "kookaburra", brand: "Kookaburra India", title: "Built for the game. Designed for growth.", meta: "Brand strategy · Creative leadership" },
+      { id: "glucon-d", brand: "Glucon-D", title: "Four TV spots. One energy campaign.", meta: "Dance · Cycling · Commuting · Family" },
+      { id: "fizzy-goblet", brand: "Fizzy Goblet", title: "Kareena Kapoor Khan in a digitally built palace.", meta: "Green screen · Digital environments · ShopOS" },
+      { id: "gail-fire-simulation", brand: "GAIL / ONGC", title: "A VR fire drill inside a simulated plant.", meta: "Fire and evacuation simulation" },
+      { id: "kookaburra", brand: "Kookaburra India", title: "Taking Kookaburra’s cricket story into India.", meta: "Athlete-led storytelling · Brand strategy" },
       { id: "bmw-official-renders", brand: "BMW India", title: "Before generative AI, there was craft.", meta: "Automotive CGI · Creative direction" }
     ]
   },
@@ -241,12 +234,12 @@ title: "Building a creative business inside an AI company.",
         quote: "Explaining imaginary worlds to very real investors.", caption: "Product narratives and investor communication supporting CHF 1.25M fundraising." },
       { n: "04", poster: "Reality, Extended", place: "Immersio Labs", role: "Experiential Marketing Lead", years: "Mar 2020–Nov 2020",
         quote: "Reality was apparently not enough.", caption: "AR/VR for Samsung and Indian Oil." },
-      { n: "05", poster: "The Fiction Department", place: "Fork Media Group", role: "Head of Fiction Content", years: "Oct 2018–Jan 2020",
+      { n: "05", place: "Fork Media Group", role: "Head of Fiction Content", years: "Oct 2018–Jan 2020",
         quote: "Plot twists were easier than production schedules.", caption: "100+ fiction and branded films across digital media brands.",
         about: "An ad-tech and digital media group combining advertising technology with content creation and publishing.",
-        brands: ["Curly Tales", "Hauterfly", "AskMen", "Mashable", "IGN"] },
+        brands: ["Curly Tales", "Mashable India", "IGN India", "Hauterfly", "AskMen India"] },
       { n: "06", poster: "On Air", place: "Radio Mirchi", role: "Content Creator / Digital Intern", years: "Jul 2018–Sep 2018",
-        quote: "It started with a microphone.", caption: "Early digital content and storytelling." }
+        quote: "The first brief came with a microphone.", caption: "Early digital content and storytelling." }
     ]
   },
 
@@ -259,7 +252,15 @@ title: "Building a creative business inside an AI company.",
       // Akshaan to confirm against the certificates, and Prof. Karna's permission, before launch)
       { place: "IIM Ahmedabad", detail: "Management in Creative Businesses · Strategy & scale", years: "2026", logo: "assets/edu/iima-logo.svg",
         full: "Indian Institute of Management Ahmedabad", credential: "Management in Creative Businesses, Creative & Cultural Business Programme (CCBP)",
-        notes: ["Mentored by Prof. Amit Karna", "CreativeOS concept selected by IIMA Ventures"] },
+        notes: ["Mentored by Prof. Amit Karna", "CreativeOS concept selected by IIMA Ventures"],
+        book: { pages: [
+          [["assets/edu/iima/campus.webp", "The brick courtyard at IIM Ahmedabad"], ["media/photos/iima-arrival-sm.webp", "Akshaan at the IIM Ahmedabad entrance"]],
+          [["assets/edu/iima/workshop.webp", "An IIM Ahmedabad workshop"], ["assets/edu/iima/cohort.webp", "The cohort with its Draw Yourself project"]],
+          [["assets/edu/iima/classroom.webp", "A classroom discussion"], ["media/photos/p-iap8674-sm.webp", "Speakers at the IIM Ahmedabad lectern"]],
+          [["assets/edu/iima/after-class.webp", "Akshaan with Prof. Amit Karna and classmates"], ["media/photos/amit-karna.webp", "Akshaan with Prof. Amit Karna"]],
+          [["media/photos/iima-stage-sm.webp", "Akshaan receiving his programme certificate"]],
+          [["media/photos/iima-certificate-sm.webp", "Akshaan with his certificate on campus"]]
+        ] } },
       { place: "Thapar Institute", detail: "Mechanical Engineering · Logic & systems", years: "Apr 2014–Jun 2018", logo: "assets/edu/thapar-logo.png",
         full: "Thapar Institute of Engineering & Technology", credential: "Bachelor of Technology (B.Tech.), Mechanical Engineering",
         notes: ["Engineering taught me to think in systems: how design decisions, constraints and components shape the whole."] },
@@ -308,7 +309,25 @@ title: "Building a creative business inside an AI company.",
       { t: "Making possibilities tangible.", b: "A film, a prototype or a working business model can move a conversation further than a hundred slides." }
     ],
     mentorsTitle: "People who shaped my thinking.",
-    mentors: ["Prof. Amit Karna", "Aanchal Jain", "Nitin Saluja", "Chitra Malik", "Megha", "Marc"]
+    mentors: [
+      { name: "Prof. Amit Karna", role: "Professor of Strategy and Dean of Alumni & External Relations, IIM Ahmedabad",
+        logo: "assets/edu/iima-logo.svg", logoAlt: "IIM Ahmedabad",
+        testimonial: "What stands out is how Akshaan spots opportunities and connects ideas others might keep separate. He brings structure to creative work, thinks strategically about where it can go, and leads people with empathy.",
+        note: "Prof. Karna mentored me at IIM Ahmedabad while I was working through the business behind CreativeOS. I took the questions from those conversations back into the way I build." },
+      { name: "Nawazuddin Siddiqui", role: "Actor", video: true, quote: "Maza aa gaya, bhai." },
+      { name: "Nitin Saluja", role: "Government & Public Affairs, LEGO APAC",
+        logo: "assets/brands/lego.svg", logoAlt: "LEGO",
+        testimonial: "Nitin loved the ideas Akshaan brought to the table." },
+      { name: "Megha Shrestha", role: "Co-founder, Metabloqs",
+        logo: "assets/brands/metabloqs.png", logoAlt: "Metabloqs",
+        testimonial: "If Akshaan says he’ll do something, he’ll see it through." },
+      { name: "Marc-André Schauwecker", role: "President, Swiss Association of MBAs",
+        logo: "assets/brands/swissmbas.png", logoAlt: "Swiss Association of MBAs",
+        testimonial: "Akshaan was professional, helped us build relationships with clients, and brought a creative eye I trusted." },
+      { name: "Anchal Jain", role: "Co-chair, IIM Ahmedabad CCBP · Founding partner, Val-More Action Advisory",
+        logo: "assets/edu/iima-logo.svg", logoAlt: "IIM Ahmedabad",
+        testimonial: "I’m hard to win over with AI, but I love Akshaan’s films. He has an interesting eye for where AI belongs in filmmaking, and he can take the work from the first idea to the finished film." }
+    ]
   },
 
   // 09 Contact

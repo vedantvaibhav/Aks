@@ -20,41 +20,15 @@
   var NGAP = 34, NSIDE = 142;                   // the same in a narrow column, where the reel gives up a little of its size for it
 
   AKS.sections.reel = function (root, api) {
-    var d = document, C = api.C || {}, M = api.M || {}, esc = api.esc, reduce = !!api.reduce, ROOT = api.ROOT || '';
+    var d = document, esc = api.esc, reduce = !!api.reduce;
     function mod(a, n) { return ((a % n) + n) % n; }
     function f2(n) { return (Math.round(n * 100) / 100).toString(); }
     function srcOf(c) { return c ? (c.src || c.video || '') : ''; }
 
-    /* ---- which films go in the windows ---- */
-    var films = M.films || {}, keys = Object.keys(films), titles = {};
-    ((C.films || {}).sections || []).forEach(function (s) { (s.items || []).forEach(function (it) { if (it && it.id) titles[it.id] = it.title || ''; }); });
-    function keyOf(c) { for (var i = 0; i < keys.length; i++) { var f = films[keys[i]] || {}; if (f.final === c || f.bts === c || (f.eps || []).indexOf(c) > -1) return keys[i]; } return ''; }
-    function isEp(c) { if (c && c.key) return !!c.v; var f = films[keyOf(c)]; return !!(f && (f.eps || []).indexOf(c) > -1); }
-    var clips = [];
-    (api.pool || []).forEach(function (c) { if (srcOf(c) && c.poster && clips.indexOf(c) < 0) clips.push(c); });
-    // how many films that is: by title where the films page names them, so two episodes of one series count once
-    var seen = {}, nFilms = 0;
-    clips.forEach(function (c) { var k = (c && c.key) || keyOf(c) || srcOf(c); if (!seen[k]) { seen[k] = 1; nFilms++; } });
-    var N = clips.length >= 14 ? 14 : 12, real = clips.length;
-    clips = clips.slice(0, N);
-    // fewer films than windows: first another episode of each series already here (its latest, then the one before),
-    // then, only if still short, repeats
-    for (var back = 1; clips.length < N && real && back < 8; back++) {
-      keys.forEach(function (k) { var eps = films[k].eps || [], e = eps.length - back > 0 ? eps[eps.length - back] : null; if (clips.length < N && seen[k] && e && srcOf(e) && e.poster && clips.indexOf(e) < 0) clips.push(e); });
-    }
-    for (var rep = 0; clips.length < N && real; rep++) clips.push(clips[rep % real]);
-    // the series' frames are upright, the rest are wide: deal them out evenly round the reel so the two kinds alternate
-    (function () {
-      var a = clips.filter(function (c) { return !isEp(c); }), b = clips.filter(isEp), nb = b.length, out = [];
-      if (!a.length || !nb) return;
-      for (var i = 0; i < N; i++) {
-        var takeB = Math.floor((i + 1) * nb / N) > Math.floor(i * nb / N);
-        out.push(takeB && b.length ? b.shift() : (a.length ? a.shift() : b.shift()));
-      }
-      clips = out;
-    })();
-
-    if (!clips.length) return;
+    var clips = (api.pool || []).filter(function (clip) { return srcOf(clip) && clip.poster; });
+    var total = clips.length;
+    if (!total) return;
+    var N = Math.min(total, 14);
 
     /* ---- draw it ---- */
     // the windows: as large as twelve (or fourteen) of them can be and still leave card between them
@@ -67,7 +41,7 @@
       var win = '<rect x="' + f2(-WW / 2) + '" y="' + f2(-RW - WH / 2) + '" width="' + WW + '" height="' + WH + '" rx="' + f2(WC) + '"' + rot + '/>';
       var notch = '<rect x="' + f2(-NOTCH_W / 2) + '" y="-102" width="' + NOTCH_W + '" height="' + f2(NOTCH_D + 2) + '" rx=".7"' + rot + '/>';
       holes += win + notch; cuts += win + notch;
-      pics += '<span class="rl-pic" style="left:' + f2(50 + RW / 2 * sx) + '%;top:' + f2(50 + RW / 2 * cy) + '%"><img src="' + esc(clips[i].poster) + '"' + (clips[i].zoom ? ' style="scale:' + clips[i].zoom + '"' : '') + ' alt="" decoding="async" draggable="false"></span>';
+      pics += '<span class="rl-pic" style="left:' + f2(50 + RW / 2 * sx) + '%;top:' + f2(50 + RW / 2 * cy) + '%"><img alt="" decoding="async" draggable="false"></span>';
       nums += '<span class="rl-num" data-rl-num style="left:' + f2(50 + NUM_R / 2 * sx) + '%;top:' + f2(50 + NUM_R / 2 * cy) + '%">' + two(i + 1) + '</span>';
     }
     var edge = '', eh = Math.asin(NOTCH_W / 2 / 99.7);       // the rim's line stops at each notch
@@ -86,7 +60,7 @@
       '<g class="rl-cuts" clip-path="url(#' + id + 'c)">' + cuts + '<circle r="' + HOLE_R + '"/></g>' +
       '<path class="rl-edge" d="' + edge + '"/>' +
       '<circle class="rl-ring" r="' + RING_R + '"/><circle class="rl-ring" r="' + HOLE_RING + '"/></svg>';
-    var filmsLine = N + ' frames, one reel';                 // (the windows: some films have two frames on it)
+    var filmsLine = total + (total === 1 ? ' film, one reel' : ' films, one reel');
     var playSvg = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3.2 1.6v8.8L10.4 6z" fill="currentColor"/></svg>';
     root.innerHTML = '<div class="rl' + (reduce ? ' rl-still' : '') + '" style="--rl-pic:' + f2(PIC) + '%;--rl-vx:' + f2(50 - RW / 2) + '%;--rl-vs:' + f2(WW * VS / 2) + '%;--rl-px:' + f2((NOTCH_D - .3) / 2) + '%">' +
       '<div class="rl-stage">' +
@@ -110,7 +84,7 @@
       function go() { if (img.naturalHeight > img.naturalWidth) img.classList.add('rl-tall'); }
       if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go);
     }
-    [].forEach.call(root.querySelectorAll('.rl-pic img'), tallCheck);
+    var frameImages = [].slice.call(root.querySelectorAll('.rl-pic img'));
     var player = d.querySelector('[data-player]'), seat = (root.closest && root.closest('section') || d).querySelector('.seat');
 
     /* ---- how big it is, and where the words go ----
@@ -141,7 +115,7 @@
 
     /* ---- where it is ---- */
     var idx = 0, cur = VIEW, vel = 0, drag = null, lastNotch = 0, prevU = 0, quiet = false, turning = false, moving = false, shown = false, dir = 1;
-    var sel = -1, shot = null, vidTimer = 0, seen1 = false, seenView = false, hover = false, holdUntil = 0, lastAdv = performance.now(), lastT = 0, lastTick = 0, lastGlance = 0, autoCount = 0, lastSY = window.scrollY, scrollAcc = 0, SCROLL_NOTCH = 150;
+    var sel = -1, shot = null, vidTimer = 0, seen1 = false, seenView = false, hover = false, holdUntil = 0, lastAdv = performance.now(), lastT = 0, lastTick = 0, lastGlance = 0, lastSY = window.scrollY, scrollAcc = 0, SCROLL_NOTCH = 150;
     function target() { return VIEW - idx * step; }
     var cutNow = [];
     function paint() {
@@ -153,7 +127,7 @@
       }
     }
     function playerOpen() { return !!(player && player.classList.contains('open')); }
-    function titleOf(c) { return (c && c.title) || titles[keyOf(c)] || ''; }
+    function titleOf(c) { return c.title || ''; }
 
     /* ---- the film in the viewer: its still while the reel turns; once the reel has stopped there, the film itself, muted, in its own window ---- */
     function dropShot(s) {
@@ -193,14 +167,25 @@
       clearTimeout(vidTimer);
       vidTimer = setTimeout(startVideo, first ? 200 : 340);
     }
-    function select(k, first) {
-      k = mod(k, N);
-      if (k === sel) return;
-      sel = k;
-      if (held) { held = false; ppShow(); }                // a new film starts playing
-      var t = titleOf(clips[k]);
-      numEls.forEach(function (n, j) { n.classList.toggle('on', j === k); });
-      disc.setAttribute('aria-label', 'Reel of films. In the viewer: film ' + (k + 1) + ' of ' + N + (t ? ', ' + t : '') + '. The arrow keys turn the reel, Enter plays this film with sound.');
+    function select(k) {
+      var film = mod(k, total), slot = mod(k, N);
+      // Keep the nearest films in the physical windows, replacing the far-side frame as the disc turns.
+      frameImages.forEach(function (img, j) {
+        var offset = mod(j - slot + Math.floor(N / 2), N) - Math.floor(N / 2);
+        var index = mod(k + offset, total), clip = clips[index];
+        if (img.getAttribute('src') !== clip.poster) {
+          img.classList.toggle('rl-tall', !!clip.v);
+          img.style.scale = clip.zoom || '';
+          img.src = clip.poster;
+        }
+        numEls[j].textContent = two(index + 1);
+        numEls[j].classList.toggle('on', j === slot);
+      });
+      if (film === sel) return;
+      sel = film;
+      if (held) { held = false; ppShow(); }
+      var t = titleOf(clips[film]);
+      disc.setAttribute('aria-label', 'Reel of films. In the viewer: film ' + (film + 1) + ' of ' + total + (t ? ', ' + t : '') + '. The arrow keys turn the reel, Enter plays this film with sound.');
       if (reduce) rest();
     }
     // the film comes up in the viewer as the reel drops into its notch, and goes as soon as the reel leaves it
@@ -209,7 +194,7 @@
       shown = on; stage.classList.toggle('rl-in', on);
       if (on) rest(first); else stopVideo();
     }
-    function openFilm(from) { var c = clips[mod(idx, N)]; api.playFilm(srcOf(c), c.poster, from || disc); }
+    function openFilm(from) { var c = clips[mod(idx, total)]; api.playFilm(srcOf(c), c.poster, from || disc); }
 
     /* ---- a click: the reel has arrived at a notch ---- */
     function give(el) { el.classList.remove('settle'); void el.offsetWidth; el.classList.add('settle'); }
@@ -231,7 +216,7 @@
       else if (last) { lastTick = now; api.landed(reduce ? null : disc); }              // the notch it stops on: the tick, the buzz and the give
       else if (now - lastTick > 110) { lastTick = now; api.Sound.tick(); }                 // notches it passes on the way only click
       if (last) {
-        if (!quiet) { var t = titleOf(clips[sel]); live.textContent = 'Film ' + (sel + 1) + ' of ' + N + (t ? ': ' + t : ''); }
+        if (!quiet) { var t = titleOf(clips[sel]); live.textContent = 'Film ' + (sel + 1) + ' of ' + total + (t ? ': ' + t : ''); }
         quiet = false;
       }
       glance(now);
@@ -282,7 +267,7 @@
         paint(); notches(now);
       } else {
         setMoving(false); show(true);
-        if (!reduce && seen1 && !hover && !d.hidden && now > holdUntil && now - lastAdv > EVERY && !held && !playerOpen() && !keyFocus()) { lastAdv = now; autoCount++; goTo(idx + 1, true); }   // once round by itself, then it is the visitor's
+        if (!reduce && seen1 && !hover && !d.hidden && now > holdUntil && now - lastAdv > EVERY && !held && !playerOpen() && !keyFocus()) { lastAdv = now; goTo(idx + 1, true); }
       }
     });
 
@@ -338,7 +323,7 @@
         touched();
         var s = mod(idx, N);
         if (w === s) openFilm(disc);
-        else goTo(idx + mod(w - s + N / 2, N) - N / 2);
+        else goTo(idx + mod(w - s + Math.floor(N / 2), N) - Math.floor(N / 2));
         return;
       }
       // let go: it carries on a little, then drops into the nearest notch
@@ -382,7 +367,7 @@
     }
 
     paint();
-    select(0, true);
+    select(0);
     show(true, true);
     layout();
     if (api.reveal) api.reveal('[data-sec="reel"] .rl-stage');
