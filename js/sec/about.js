@@ -54,41 +54,56 @@
       }).join('') + '</ol></div>';
 
     var faces = M.people || {}, mentors = A.mentors || [];
-    var featured = mentors.filter(function (person) { return faces[person.name]; });
-    var others = mentors.filter(function (person) { return !faces[person.name]; });
-    h += '<div class="ab-people"><h3 class="ab-ptitle">' + esc(A.mentorsTitle || '') + '</h3><ul class="ab-tags">' +
-      featured.map(function (person, i) {
-        return '<li class="ab-tag" style="--r:' + (i % 2 ? 1.5 : -1.5) + 'deg">' +
-          '<span class="ab-face"><img src="' + esc(faces[person.name]) + '" alt="" loading="lazy" decoding="async"></span>' +
-          '<h4 class="ab-name">' + esc(person.name) + '</h4>' +
-          (person.role ? '<p class="ab-mentor-role">' + esc(person.role) + '</p>' : '') +
-          '<button class="ab-read" type="button" aria-haspopup="dialog" data-mentor-note="' + i + '" aria-label="' +
-          esc((person.testimonial ? 'Read testimonial from ' : person.note ? 'Read my note on ' : 'View portrait of ') + person.name) + '">' +
-          (person.testimonial ? 'Read testimonial' : person.note ? 'Read my note' : 'View portrait') + ' ↗</button></li>';
-      }).join('') +
-      '<li class="ab-tag ab-video-card" style="--r:-1deg"><video class="ab-off-camera" src="' + esc(R + 'media/films/people-off-camera.mp4') +
-      '" poster="' + esc(R + 'media/posters/people-off-camera-smile.webp') + '" controls playsinline preload="none" aria-label="Nawazuddin Siddiqui and Akshaan off camera"></video></li></ul>' +
-      (others.length ? '<ul class="ab-others">' + others.map(function (person) { return '<li>' + esc(person.name) + '</li>'; }).join('') + '</ul>' : '') +
+    h += '<div class="ab-people" id="testimonials"><h3 class="ab-ptitle">' + esc(A.mentorsTitle || '') + '</h3>' +
+      '<p class="ab-context">Feedback from mentors and collaborators. Written comments are paraphrased.</p><ul class="ab-tags">' +
+      mentors.map(function (person, i) {
+        var portrait = faces[person.name];
+        var logo = person.logo ? '<img class="ab-affiliation" src="' + esc(R + person.logo) + '" alt="' + esc(person.logoAlt) + '" loading="lazy">' : '';
+        var byline = '<div class="ab-byline"><h4 class="ab-name">' + esc(person.name) + '</h4>' +
+          (person.role ? '<p class="ab-mentor-role">' + esc(person.role) + '</p>' : '') + '</div>';
+        if (person.video) {
+          var still = esc(R + 'media/posters/people-off-camera-smile.webp');
+          return '<li class="ab-tag ab-video-card"><button class="ab-video-preview" type="button" data-mentor-play aria-label="Play full clip with ' + esc(person.name) + '">' +
+            '<img src="' + still + '" alt="" loading="lazy"><img class="ab-hover-still" src="' + esc(R + 'media/posters/people-off-camera.webp') + '" alt="" loading="lazy">' +
+            '<span class="ab-play-label" aria-hidden="true">▶ Play full clip</span></button>' +
+            '<video class="ab-off-camera" src="' + esc(R + 'media/films/people-off-camera.mp4') + '" poster="' + still +
+            '" controls playsinline preload="none" tabindex="0" aria-label="' + esc(person.name) + ' and Akshaan off camera" hidden></video>' +
+            '<p class="ab-testimonial ab-spoken">“' + esc(person.quote) + '”</p>' + byline + '</li>';
+        }
+        return '<li class="ab-tag">' +
+          (portrait ? '<span class="ab-face"><img src="' + esc(portrait) + '" alt="" loading="lazy" decoding="async"></span>' : '') +
+          '<p class="ab-testimonial">' + esc(person.testimonial || '') + '</p>' +
+          '<div class="ab-credit">' + byline + logo + '</div>' +
+          (person.note ? '<button class="ab-read" type="button" aria-haspopup="dialog" data-mentor-note="' + i +
+            '" aria-label="Read my note on ' + esc(person.name) + '">Read my note ↗</button>' : '') + '</li>';
+      }).join('') + '</ul>' +
       '<dialog class="ab-dialog" aria-labelledby="ab-dialog-name"><form method="dialog"><button type="submit" aria-label="Close">×</button></form>' +
-      '<img alt=""><div><h3 id="ab-dialog-name"></h3><p class="ab-dialog-role"></p><p class="ab-dialog-label"></p><p class="ab-dialog-note"></p></div></dialog></div>';
+      '<img alt=""><div><h3 id="ab-dialog-name"></h3><p class="ab-dialog-role"></p><p class="ab-dialog-label">A note from Akshaan</p><p class="ab-dialog-note"></p></div></dialog></div>';
     root.innerHTML = h;
 
     var dialog = root.querySelector('.ab-dialog'), opener;
-    var dialogFields = ['#ab-dialog-name', '.ab-dialog-role', '.ab-dialog-label', '.ab-dialog-note'].map(function (selector) { return dialog.querySelector(selector); });
     root.querySelectorAll('[data-mentor-note]').forEach(function (button) {
       button.addEventListener('click', function () {
-        var person = featured[Number(button.dataset.mentorNote)];
+        var person = mentors[Number(button.dataset.mentorNote)];
         opener = button;
         dialog.querySelector('img').src = faces[person.name];
-        [person.name, person.role || '', person.testimonial ? 'Testimonial' : person.note ? 'A note from Akshaan' : '', person.testimonial || person.note || ''].forEach(function (value, i) {
-          dialogFields[i].textContent = value;
-          dialogFields[i].hidden = !value;
-        });
+        dialog.querySelector('#ab-dialog-name').textContent = person.name;
+        dialog.querySelector('.ab-dialog-role').textContent = person.role;
+        dialog.querySelector('.ab-dialog-note').textContent = person.note;
         dialog.showModal();
       });
     });
     dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
     dialog.addEventListener('close', function () { if (opener) opener.focus({ preventScroll: true }); });
+
+    var play = root.querySelector('[data-mentor-play]');
+    if (play) play.addEventListener('click', function () {
+      var video = play.nextElementSibling;
+      video.hidden = false;
+      play.hidden = true;
+      video.focus({ preventScroll: true });
+      video.play().catch(function () { /* Native controls remain available if playback is blocked. */ });
+    });
 
     var sheet = root.querySelector('.ab-sheet'), phs = [].slice.call(root.querySelectorAll('.ab-ph'));
     [].forEach.call(root.querySelectorAll('.ab-img img'), function (img) {

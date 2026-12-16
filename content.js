@@ -305,11 +305,22 @@ window.CONTENT = {
     mentorsTitle: "People who shaped my thinking.",
     mentors: [
       { name: "Prof. Amit Karna", role: "Professor of Strategy and Dean of Alumni & External Relations, IIM Ahmedabad",
+        logo: "assets/edu/iima-logo.svg", logoAlt: "IIM Ahmedabad",
+        testimonial: "What stands out is how Akshaan spots opportunities and connects ideas others might keep separate. He brings structure to creative work, thinks strategically about where it can go, and leads people with empathy.",
         note: "Prof. Karna mentored me at IIM Ahmedabad while I was working through the business behind CreativeOS. I took the questions from those conversations back into the way I build." },
-      { name: "Nitin Saluja" },
-      { name: "Aanchal Jain" },
-      { name: "Megha" },
-      { name: "Marc" }
+      { name: "Nawazuddin Siddiqui", role: "Actor", video: true, quote: "Maza aa gaya, bhai." },
+      { name: "Nitin Saluja", role: "Government & Public Affairs, LEGO APAC",
+        logo: "assets/brands/lego.svg", logoAlt: "LEGO",
+        testimonial: "Nitin loved the ideas Akshaan brought to the table." },
+      { name: "Megha Shrestha", role: "Co-founder, Metabloqs",
+        logo: "assets/brands/metabloqs.png", logoAlt: "Metabloqs",
+        testimonial: "If Akshaan says he’ll do something, he’ll see it through." },
+      { name: "Marc-André Schauwecker", role: "President, Swiss Association of MBAs",
+        logo: "assets/brands/swissmbas.png", logoAlt: "Swiss Association of MBAs",
+        testimonial: "Akshaan was professional, helped us build relationships with clients, and brought a creative eye I trusted." },
+      { name: "Anchal Jain", role: "Co-chair, IIM Ahmedabad CCBP · Founding partner, Val-More Action Advisory",
+        logo: "assets/edu/iima-logo.svg", logoAlt: "IIM Ahmedabad",
+        testimonial: "I’m hard to win over with AI, but I love Akshaan’s films. He has an interesting eye for where AI belongs in filmmaking, and he can take the work from the first idea to the finished film." }
     ]
   },
 
