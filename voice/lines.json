@@ -351,6 +351,14 @@
       }
     },
     {
+      "id": "jobs_intro",
+      "caption": "I am Steve Jobs. But enough about me. Let's talk about Akshaan.",
+      "spoken": "I am Steve Jobs. But enough about me. Let's talk about Akshaan.",
+      "takes": {
+        "keynote": "voice/keynote/312863538691.mp3"
+      }
+    },
+    {
       "id": "jobs_hero",
       "caption": "Why Steve Jobs? Why is he a part of this? I seem to have become part of the cast.",
       "spoken": "Why Steve Jobs? Why is he a part of this? I seem to have become part of the cast.",

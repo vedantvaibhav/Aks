@@ -153,7 +153,7 @@ window.CONTENT = {
     name: "ShopOS",
     // four slides, one line each: the company, the team, Sloosh, the studios
     items: [
-      { id: "shopos", name: "is a roll-up company.", logo: true, href: "" },
+      { id: "shopos", name: "is a roll-up company that acquires and supercharges agencies.", logo: true, href: "" },
       { id: "team", name: "The team that makes it work.", href: "" },
       { id: "sloosh", name: "Sloosh, the AI studio where the work gets made.", href: "" },
       { id: "studios", name: "And the creative studios it brings together.", href: "" }

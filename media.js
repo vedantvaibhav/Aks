@@ -151,7 +151,7 @@
     // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
     work: {
       // the ShopOS mark, the team (a photograph from the ShopOS site), the Sloosh film, and the studios' cards together
-      'shopos': { pic: 'assets/shopos/mark-3d.webp' },
+      'shopos': { pic: 'assets/shopos/rollup.webp' },
       'team': { pic: 'assets/shopos/team.webp' },
       'sloosh': { clip: own('sp-sloosh-micro-drama') },
       'studios': { pic: 'assets/shopos/studios.webp' }

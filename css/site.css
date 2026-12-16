@@ -1193,7 +1193,8 @@ main { overflow-x: clip; }
 .show-info .helix-logo[hidden], .show-info h3[hidden] { display: none; }
 .show-info h3 { display: flex; align-items: center; gap: 10px; }
 .show-info h3 .mark { height: 22px; width: auto; flex: none; }
-.show-info h3 .wordmark { height: 22px; width: auto; flex: none; translate: 0 1px; }
+.show-info h3 .wordmark { display: inline-block; height: .92em; width: auto; vertical-align: -.1em; margin-right: .3em; }
+.show-info h3:has(.wordmark) { display: block; }
 .show-info .helix-blurb { margin: 0; color: var(--muted); font-size: 15px; max-width: 320px; }
 .show-cap .helix-open { flex: none; margin-top: 4px; transition: opacity .2s var(--ease); }
 .show-cap .helix-open.swap { opacity: 0; }
