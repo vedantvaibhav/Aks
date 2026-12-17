@@ -49,7 +49,7 @@
     'sp-cerise': [17.6, 720, 1280], 'sp-coke-zero-zero': [25.1, 720, 1280], 'sp-jock-jones': [22.5, 720, 1280],
     'sp-jockey': [22.2, 1698, 720], 'sp-levis-editorial': [20.2, 720, 1280], 'sp-levis-lifestyle': [27.0, 720, 1280],
     'sp-nothing-teaser': [10.0, 1280, 720], 'sp-rani-jeans': [14.0, 720, 1280], 'sp-shasta-jeans': [14.4, 720, 1280],
-    'sp-shein-1': [20.0, 720, 1280], 'sp-sloosh-micro-drama': [136.9, 1280, 720], 'sp-stacie-jeans': [12.4, 720, 1280],
+    'shopos-life': [22.0, 1280, 720], 'sp-shein-1': [20.0, 720, 1280], 'sp-sloosh-micro-drama': [136.9, 1280, 720], 'sp-stacie-jeans': [12.4, 720, 1280],
     'sp-thanksgiving': [23.9, 720, 1280], 'sp-van-heusen-diwali': [100.9, 720, 1280], 'sp-video-1': [21.9, 720, 1280],
     'sp-video-1b': [17.2, 720, 1280], 'teachmint-x': [96.8, 1280, 720], 'teachmint-x2': [41.2, 1280, 720],
     'shopos-story': [29, 1280, 720], 'shopos-studios': [12, 1200, 800]
@@ -60,7 +60,7 @@
     'pe-wa-img-4': [1188, 1325], 'kookaburra-activation': [1600, 898], 'glucon-campaign': [1120, 640], 'amazon-brandos-workflow': [1200, 680]
   };
   function mmss(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
-  var posterTimes = { 'shopos-story': 0, 'shopos-studios': 0, 'ai-jutti': 42.28, 'ai-rhea': 14.47, 'glucon-dance': 4.65, 'teachmint-x': 22.34, 'gail-fire': 16.81 };
+  var posterTimes = { 'shopos-life': 0, 'shopos-story': 0, 'shopos-studios': 0, 'ai-jutti': 42.28, 'ai-rhea': 14.47, 'glucon-dance': 4.65, 'teachmint-x': 22.34, 'gail-fire': 16.81 };
   function own(k) {
     var e = LIB[k];
     if (!e) return null;
@@ -129,6 +129,11 @@
     // The small computer on the first screen: his own photographs (720 x 476), shown on its screen as they are
     mac: ['iima-arrival-sm', 'mc-7009', 'mc-venice', 'mc-2543', 'mc-iima-library', 'mc-0903', 'mc-aurora', 'mc-3054', 'mc-lectern', 'mc-2011', 'mc-dolomites', 'mc-1651', 'mc-tromso', 'mc-6690', 'mc-coffee', 'mc-3066', 'mc-bergen', 'mc-iima-sign'].map(function (k) { return V + 'photos/' + k + '.webp'; }),
     showreelVimeo: '1149425273',
+    // the marks under "The internet was my other university" (content.js → education.internet.marks)
+    learning: {
+      'YouTube': R + 'assets/learning/youtube.svg', 'Discord': R + 'assets/learning/discord.svg', 'Wikipedia': R + 'assets/learning/wikipedia.svg',
+      'Substack': R + 'assets/learning/substack.svg', 'Blender': R + 'assets/learning/blender.svg', 'Unreal Engine': R + 'assets/learning/unreal-engine.svg'
+    },
     showreel: own('ai-prime-day'),
     // Ring icon art: a poster, or a glyph class (see .g-* in site.css)
     // Brand logos (official marks, from Wikimedia Commons and the Katalog site). A brand with no entry shows its name in type.
@@ -142,25 +147,58 @@
       'Rediffusion': 'assets/brands/rediffusion.png',
       'RX Global': 'assets/brands/rx-global.svg',
       // from each brand's Wikipedia page (Wikimedia Commons / en.wikipedia uploads)
-      'CRED': 'assets/brands/cred-mark.png', 'Dabur': 'assets/brands/dabur.svg', 'Kookaburra': 'assets/brands/kookaburra.png', 'Suroskie': 'assets/brands/suroskie.png', 'Emami': 'assets/brands/emami.png', 'StoryTV': 'assets/brands/storytv.png',
+      'CRED': 'assets/brands/cred-mark.png', 'Dabur': 'assets/brands/dabur.svg', 'Kookaburra': 'assets/brands/kookaburra.png', 'Suroskie': 'assets/brands/suroskie.png', 'Emami': 'assets/brands/emami.png',
+      // StoryTV's wordmark and the Narayana Health mark are the files ShopOS shows on its own client wall; Schbang is its hashtag mark
+      'StoryTV': 'assets/brands/storytv-wordmark.png', 'Narayana Health': 'assets/brands/narayana-health.svg', 'Schbang': 'assets/brands/schbang.png',
+      'Airbnb': 'assets/brands/airbnb.svg',
+      // from each brand's own website, supplied by the owner (18 December 2026)
+      'Paragon': 'assets/brands/paragon.png', 'Narayana Health Insurance': 'assets/brands/narayana-health-insurance.svg', 'Ajmal Perfumes': 'assets/brands/ajmal-perfumes.svg',
+      // Sensodyne: from the end card of the Creatiwe film for the brand
+      'Sensodyne': 'assets/brands/sensodyne.png',
       "Levi's": 'assets/brands/levis.svg', 'Nothing': 'assets/brands/nothing.svg',
       // taken from the end card of the brand's own film (media/films): Jockey, Teachmint X, Metabloqs
       'Jockey': 'assets/brands/jockey.png', 'Teachmint': 'assets/brands/teachmint-x.png', 'Metabloqs': 'assets/brands/metabloqs.png', 'WLDD': 'assets/brands/wldd.svg'
     },
+    // The brand wall only: the parent Teachmint wordmark (the dial keeps the Teachmint X product mark above)
+    wallLogos: { 'Teachmint': 'assets/brands/teachmint.png' },
     // 02 ShopOS deck: each engagement's film (video + poster) and the brand's logo. A logo of null shows the name set in type;
     // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
     work: {
-      // the ShopOS mark, the team (a photograph from the ShopOS site), the Sloosh film, and the studios' cards together
-      'shopos': { pic: 'assets/shopos/rollup.webp?v=5' },
+      // Life at ShopOS: 22 silent seconds made by tools/build_shopos_life.py; then the Sloosh film, the team, and the studios' cards
+      'shopos': { clip: Object.assign(own('shopos-life'), { silent: true }) },
       'team': { pic: 'assets/shopos/team.webp' },
       'sloosh': { clip: own('sp-sloosh-micro-drama') },
       'studios': { pic: 'assets/shopos/studios.webp?v=2' }
     },
     // Career images, most recent job first (placeholders from the current site, confirm with Akshaan)
     // People who shaped his thinking: a picture for each, by name as written in content.js. Empty until they are given.
-    people: { 'Prof. Amit Karna': V + 'photos/amit-karna.webp', 'Nitin Saluja': V + 'photos/nitin-saluja.webp' },
+    // A plain path, or [path, which part of the picture to keep in the card's frame].
+    people: {
+      'Prof. Amit Karna': V + 'photos/amit-karna.webp', 'Nitin Saluja': V + 'photos/nitin-saluja.webp',
+      'Anchal Jain': [V + 'photos/anchal-jain.webp', '46% 30%'], 'Megha Schauwecker': [V + 'photos/megha-schauwecker.webp', '50% 30%'],
+      'Marc-André Schauwecker': [V + 'photos/marc-schauwecker.webp', '50% 22%']
+    },
     // ShopOS and Creatiwe use his photographs, and Metabloqs uses a frame from its virtual Paris.
-    chapters: [me('p-6529'), me('p-2949'), 'assets/metabloqs-paris.webp', photos.vr, 'assets/fork-fiction-department.svg', 'assets/brands/radio-mirchi.png'],
+    // One entry per job, in content.js order. A plain path is a still. Otherwise an object:
+    //   { video, poster }        a short silent loop that plays while its job is the one showing
+    //   { src, banner: true, ground }   a wide wordmark shown whole; ground is the CSS background that carries its colours to the frame's edges
+    //   { src, badge }           a still with a small brand mark in the corner
+    //   { marks: [...] }         brand marks set out in the frame; lead: true for the large ones, note: a word set beside the mark,
+    //                            and a mark with no src shows its name in type
+    chapters: [
+      me('p-6529'),
+      { src: 'assets/career/creatiwe-wordmark.webp', banner: true, ground: 'linear-gradient(#deead9 39%, #f2e2c3 50%, #fcd4a4 61%)' },
+      { video: V + 'films/career-metabloqs-loop.mp4', poster: V + 'posters/career-metabloqs-loop.webp' },
+      { src: photos.vr, badge: 'assets/brands/immersio-labs.webp' },
+      { marks: [
+        { name: 'Curly Tales', src: 'assets/brands/curly-tales.png', lead: true },
+        { name: 'Mashable India', src: 'assets/brands/mashable.svg', note: 'India', lead: true },
+        { name: 'IGN India', src: 'assets/brands/ign.svg', note: 'India' },
+        { name: 'Hauterrfly', src: 'assets/brands/hauterrfly.png' },
+        { name: 'AskMen India', src: 'assets/brands/askmen.webp', note: 'India' }
+      ] },
+      'assets/career/mirchi-studio.svg'
+    ],
     // The first films on the reel. The home page follows these with the remaining library.
     reel: ['cgi-jiomart-1', 'cgi-dabur-gulabari', 'cgi-jiomart-2', 'cgi-dabur-marching', 'cgi-dabur-ram-mandir',
       'cgi-laneige', 'best-fizzix', 'gail-cinematics', 'sp-cerise', 'cgi-metabloqs-retail', 'sp-levis-lifestyle',

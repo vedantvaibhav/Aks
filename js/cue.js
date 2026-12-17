@@ -61,6 +61,7 @@
     'vec2 un(vec2 a,vec2 b){return a.x<b.x?a:b;}',
     'float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}',
     // what Cue is wearing, in the orb's own space (radius 1, +z is the face). Returns distance and material.
+    'float longhead(vec3 q);',
     'vec2 wearMap(vec3 q){',
     '  vec2 d=vec2(9.,0.);',
     '  if(uWear<.5)return d;',
@@ -138,10 +139,15 @@
     '      d=un(d,vec2(sdCap(g,vec3(0.,1.15,0.),vec3(.54,1.15,.54),.018),7.));',
     '      d=un(d,vec2(sdCap(g,vec3(.54,1.15,.54),vec3(.57,.74,.57),.018),7.));',
     '      d=un(d,vec2(sdCap(g,vec3(.57,.74,.57),vec3(.57,.56,.57),.05),7.));}',
-    '    d=un(d,vec2(sdEll(q-vec3(0.,-.17,.99),vec3(.12,.15,.13)),12.));',                           // a soft round nose
-    '    d=un(d,vec2(sdCap(m,vec3(.12,.345,.95),vec3(.3,.375,.9),.019),14.));',                       // soft dark brows, rising a little
-    '    d=un(d,vec2(sdCap(m,vec3(.3,.375,.9),vec3(.44,.345,.835),.016),14.));',
-    '    d=un(d,vec2(sdEll(m-vec3(1.01,-.02,.0),vec3(.1,.2,.14)),12.));',                            // ears
+    '    vec3 nq=q-vec3(0.,-.17,.955);float ns=sdEll(nq,vec3(.125,.15,.14));',                         // a soft round nose
+    '    float hd=uForm>3.5?longhead(q*.8+vec3(0.,.28,0.))/.8:length(q)-1.;',                         // the head under it,
+    '    ns=smin(ns,max(hd+.05,length(nq)-.34),.21);',                                               // which it grows out of: no seam where they meet
+    '    d=un(d,vec2(ns,12.));',
+    '    float br=smin(sdCap(m,vec3(.13,.34,.925),vec3(.3,.37,.885),.026),sdCap(m,vec3(.3,.37,.885),vec3(.43,.344,.825),.021),.05);',
+    '    d=un(d,vec2(br,14.));',                                                                     // soft dark brows, rising a little: one rounded pad each, bedded into the forehead
+    '    vec3 eq=m-vec3(1.,-.02,0.);float es=sdEll(eq,vec3(.11,.2,.15));',                            // ears,
+    '    es=smin(es,max(hd+.05,length(eq)-.34),.14);',                                               // growing out of the head the same way
+    '    d=un(d,vec2(es,12.));',
     '  }else if(uWear>7.5){',                                      // a wild white mane, a moustache, round dark glasses
     '    float hw=.035*sin(q.x*9.+1.)*sin(q.y*8.+q.z*6.);vec3 m=vec3(abs(q.x),q.y,q.z);',
     '    float mane=sdEll(q-vec3(0.,.28,-.22),vec3(1.2,1.02,1.08));',
@@ -215,6 +221,13 @@
     '    if(uWear>8.5){float gr=smoothstep(.05,-.35,q.y)*smoothstep(.7,.95,abs(q.x));',
     '      base=mix(base*1.5,vec3(.55,.55,.57),clamp(gr,0.,1.)*.35);}}',                              // his: salt and pepper, grey at the temples
     '  else if(m>12.5){base=vec3(.78,.8,.84);gloss=.9;}',                                     // silver rims
+    '  else if(m>11.5&&uSkin>9.5&&uWear>8.5){',
+    '    vec3 L=normalize(vec3(-.45,.75,.55));float dif=dot(n,L)*.5+.5,fr=pow(1.-max(dot(n,-rd),0.),2.2);',
+    '    vec3 c=mix(vec3(.78,.5,.39),vec3(.99,.8,.67),smoothstep(.1,.95,dif));',
+    '    c=mix(c,c*.72+vec3(.3,.25,.22),fr*.3);',
+    '    c=mix(c,vec3(.95,.58,.46),smoothstep(.84,.98,abs(q.x))*smoothstep(-.1,.5,q.z+.3)*.45);',          // the ears a little redder inside
+    '    c=mix(c,c*vec3(1.,.86,.84)+vec3(.03,0.,0.),smoothstep(1.02,1.1,q.z)*(1.-smoothstep(.0,.2,abs(q.x)))*.5);',   // the tip of the nose a touch warmer
+    '    return c+vec3(1.)*pow(max(dot(n,normalize(L-rd)),0.),18.)*.07;}',
     '  else if(m>11.5){base=vec3(.97,.72,.6);gloss=.05;',                                    // skin: the nose (lit like the head, below)
     '    if(uWear>8.5){',                                                                    // his ears are redder inside, the tip of his nose a little pink
     '      base=mix(base,vec3(.95,.58,.46),smoothstep(.84,.98,abs(q.x))*smoothstep(-.1,.5,q.z+.3)*.55);',
@@ -626,7 +639,7 @@
     '      col=mix(col,col*vec3(.93,.96,1.)+.035,lens*.7);',
     '      col+=lens*.22*smoothstep(.022,0.,abs(qh.x*.7+qh.y-.14-.1*sign(qh.x)));}',
     // whatever it wears casts a soft contact shadow
-    '    if(uWear>.5){float o=wear(qh).x*hr;col*=mix(uWear>6.5?.85:.5,1.,clamp(o*7.+.25,0.,1.));}',
+    '    if(uWear>.5){vec2 wo=wear(qh);float o=wo.x*hr,own=uWear>8.5&&wo.y>11.5&&wo.y<12.5?1.:0.;col*=mix(mix(uWear>6.5?.85:.5,1.,clamp(o*7.+.25,0.,1.)),1.,own);}',
     '    col=clamp(col,0.,1.);',
     '  }',
     // the aura: its dark heart fades out under the ring, and the ring lies over it and past it

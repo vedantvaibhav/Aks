@@ -6,7 +6,13 @@
    swiped sideways and rests on each job.
 
    Optional, in content.js: a job may carry `mark: "a phrase"` (or a list of phrases) to say which words of its quote get
-   the pen line. Without it the last few words of the quote are marked. */
+   the pen line. Without it the last few words of the quote are marked. A job may also carry `logo`, a small mark set
+   beside the company's name.
+
+   What fills a job's frame comes from media.js → chapters, in the same order: a still (a plain path), a short silent
+   film ({ video, poster }), a wide wordmark shown whole ({ src, banner, ground }), a still with a brand mark in its corner
+   ({ src, badge }) or a set of brand marks ({ marks }). A film plays only while its job is the one showing and the
+   section is on screen; with reduced motion, or where the browser will not start it, it keeps its poster and a play button. */
 (function () {
   var AKS = window.AKS = window.AKS || { sections: {} };
   var NS = 'http://www.w3.org/2000/svg';
@@ -18,6 +24,22 @@
     root.innerHTML = '';
     if (!N) return;
     function two(n) { return (n < 10 ? '0' : '') + n; }
+    var R = api.ROOT || '';
+    function local(p) { return /^(?:[a-z]+:)?\/\//i.test(p) || (R && p.indexOf(R) === 0) ? p : R + p; }
+    // what goes in a job's frame (see the note at the top)
+    function shot(m, c) {
+      if (!m) return '';
+      if (typeof m === 'string') m = { src: m };
+      if (m.video) return '<video class="cx-film" muted loop playsinline preload="none" aria-label="' + esc(c.place) + '" data-cx-film="' + esc(m.video) + '"' + (m.poster ? ' data-cx-poster="' + esc(m.poster) + '"' : '') + '></video>' +
+        '<button type="button" class="cx-play" aria-label="Play the ' + esc(c.place) + ' film" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L13 8z" fill="currentColor"/></svg><span>Play</span></button>';
+      if (m.marks) return '<ul class="cx-logos" aria-label="' + esc(c.place) + ' brands">' + m.marks.map(function (k) {
+        return '<li class="' + (k.lead ? 'cx-lead' : 'cx-minor') + '">' +
+          (k.src ? '<img src="' + esc(local(k.src)) + '" alt="' + esc(k.name) + '" decoding="async" loading="lazy">' + (k.note ? '<span aria-hidden="true">' + esc(k.note) + '</span>' : '') : '<b>' + esc(k.name) + '</b>') + '</li>';
+      }).join('') + '</ul>';
+      return '<img alt="' + esc(c.place) + '" decoding="async" data-cx-src="' + esc(m.src) + '">' +
+        (m.badge ? '<span class="cx-badge"><img src="' + esc(local(m.badge)) + '" alt="" decoding="async" loading="lazy"></span>' : '');
+    }
+    function kind(m) { return !m || typeof m === 'string' ? '' : m.video ? ' cx-has-film' : m.marks ? ' cx-has-logos' : m.banner ? ' cx-banner' : ''; }
     function years(s) { return String(s).replace(/\s*[‒-―-]\s*/g, ' to ').replace(/Present/, 'present'); }
 
     /* ---------- The words that get a pen mark ---------- */
@@ -55,7 +77,8 @@
         '<div class="cx-view"><ol class="cx-track">' + jobs.map(function (c, i) {
           return '<li class="cx-panel" data-cx-i="' + i + '" style="--cx-r:' + (i % 2 ? -1.3 : 1.5) + 'deg">' +
             '<div class="cx-text">' +
-              '<p class="cx-when"><span>' + esc(years(c.years)) + '</span><i aria-hidden="true"></i><b>' + esc(c.place) + '</b></p>' +
+              '<p class="cx-when"><span>' + esc(years(c.years)) + '</span><i aria-hidden="true"></i><b>' + esc(c.place) + '</b>' +
+                (c.logo ? '<img class="cx-logo' + (c.ink ? ' cx-logo-ink' : '') + '" src="' + esc(local(c.logo)) + '" alt="" decoding="async">' : '') + '</p>' +
               '<h3 class="cx-role">' + esc(c.role).replace(/ \/ /g, '&nbsp;/ ') + '</h3>' +
               '<div class="cx-body' + (i % 2 ? ' cx-alt' : '') + '">' +
                 '<p class="cx-quote">' + withMarks(c.quote, keyPhrase(c), 'cx-k') + '</p>' +
@@ -65,7 +88,7 @@
                 '<svg class="cx-marks" aria-hidden="true"></svg>' +
               '</div>' +
             '</div>' +
-            '<figure class="cx-shot"><div class="cx-pic">' + (pics[i] ? '<img alt="' + esc(c.place) + '" decoding="async" data-cx-src="' + esc(pics[i]) + '">' : '') + '</div>' + (c.poster ? '<figcaption>' + esc(c.poster) + '</figcaption>' : '') + '</figure>' +
+            '<figure class="cx-shot"><div class="cx-pic' + kind(pics[i]) + '"' + (pics[i] && pics[i].ground ? ' style="background:' + esc(pics[i].ground) + '"' : '') + '>' + shot(pics[i], c) + '</div>' + (c.poster ? '<figcaption>' + esc(c.poster) + '</figcaption>' : '') + '</figure>' +
           '</li>';
         }).join('') + '</ol></div>' +
         '<div class="cx-wrap"><div class="cx-bar">' +
@@ -89,6 +112,34 @@
         img.addEventListener('error', function () { if (img.parentNode) img.parentNode.removeChild(img); });
         img.src = img.getAttribute('data-cx-src'); img.removeAttribute('data-cx-src');
       });
+      $$('video[data-cx-poster]').forEach(function (v) { v.poster = v.getAttribute('data-cx-poster'); });
+    }
+
+    /* ---------- Films: one plays while its job is the one showing and the section is on screen ---------- */
+    var films = $$('video[data-cx-film]'), inView = !('IntersectionObserver' in window);
+    function playBtn(v) { return v.parentNode.querySelector('.cx-play'); }
+    function start(v, asked) {
+      if (!v.getAttribute('src')) v.src = v.getAttribute('data-cx-film');
+      var p = v.play();
+      if (p && p.then) p.then(function () { playBtn(v).hidden = true; }, function () { if (!asked && v.paused) playBtn(v).hidden = false; });
+      else playBtn(v).hidden = true;
+    }
+    function syncFilms() {
+      films.forEach(function (v) {
+        var mine = panels.indexOf(v.closest('.cx-panel')) === active && inView;
+        if (!mine) { if (!v.paused) v.pause(); return; }
+        if (reduce) { if (v.paused) playBtn(v).hidden = false; return; }     // reduced motion: the poster, and a button to play it
+        if (v.paused) start(v);
+      });
+    }
+    films.forEach(function (v) {
+      var b = playBtn(v);
+      v.addEventListener('error', function () { b.hidden = true; });                    // no film: the poster stays
+      v.addEventListener('pause', function () { if (reduce) b.hidden = false; });
+      b.addEventListener('click', function (e) { e.stopPropagation(); b.hidden = true; start(v, true); });
+    });
+    if (films.length && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { inView = es[es.length - 1].isIntersecting; syncFilms(); }, { threshold: .35 }).observe(view);
     }
     if ('IntersectionObserver' in window) {
       var picsDone = false, picsGo = function () { if (!picsDone) { picsDone = true; loadPics(); } };
@@ -177,6 +228,7 @@
         if (ob) { ob.className = 'cx-out'; setTimeout(function () { if (ob.parentNode) ob.parentNode.removeChild(ob); }, 500); }
         requestAnimationFrame(function () { requestAnimationFrame(function () { nb.className = ''; }); });
       }
+      syncFilms();
       if (was >= 0 && seen) landDue = true;               // it lands once it has come to rest (the frame loop, or the carousel's scroll, says when)
     }
     // the job has arrived: the tick and the small give, and its marks draw themselves
