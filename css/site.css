@@ -296,12 +296,14 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .launched-role { margin: 0 0 12px; font: 12px/1.4 var(--font-mono); color: var(--muted); }
 .launched-title { display: flex; align-items: center; gap: .14em; margin: 0; font-size: clamp(60px, 8vw, 112px); line-height: .98; font-weight: 600; letter-spacing: -.085em; }
 .launched-title img { width: auto; height: clamp(30px, 3.2vw, 42px); flex: none; }     /* the ShopOS wordmark, as the company sets it */
-.launched-subtitle { margin: 16px 0 0; max-width: 20ch; font-size: clamp(21px, 2.6vw, 34px); line-height: 1.15; letter-spacing: -.035em; text-wrap: balance; }
+.launched-subtitle { margin: 16px 0 0; max-width: 24ch; font-size: clamp(21px, 2.5vw, 32px); line-height: 1.15; letter-spacing: -.035em; text-wrap: balance; }
 .launched-note { margin: clamp(25px, 4vw, 42px) 0 0; max-width: 46ch; }
 .launched-note h3 { display: inline-block; margin: 0 0 14px; padding: 7px 16px 6px; rotate: -2deg; background: #f1e6c8; color: #1d1c1a; font: 700 13px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase;
   clip-path: polygon(0 8%, 6% 0, 18% 6%, 31% 1%, 47% 5%, 62% 0, 78% 6%, 92% 1%, 100% 9%, 98% 52%, 100% 93%, 88% 100%, 72% 95%, 55% 100%, 39% 94%, 22% 100%, 8% 95%, 0 100%, 2% 50%);
   filter: drop-shadow(0 1px 1px rgba(40,30,10,.18)); }      /* a strip of paper, cut out and stuck on */
 .launched-note p { margin: 0; font-size: clamp(16px, 1.55vw, 19px); line-height: 1.7; color: #6b6a66; text-wrap: pretty; }
+.launched-backing { margin: 12px 0 0; font: 12px/1.5 var(--font-mono); color: var(--muted); }
+.launched-note .launched-anchor { margin: 0 0 8px; font-weight: 600; }
 .launched-stats { list-style: none; margin: 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 28px; }
 .launched-stats b { display: block; font-weight: 400; font-size: 32px; line-height: 1.1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .launched-stats span { display: block; margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--muted); }
@@ -471,6 +473,16 @@ video.inl.on { opacity: 1; }
 .lmark .one-hand-clap { font-size: clamp(17px, 2.3vw, 25px); line-height: .98; font-weight: 650; letter-spacing: -.035em; }
 .lmark .blogo { scale: 1; max-width: 100%; max-height: 68%; object-fit: contain; }
 .lmark .blogo[data-brand="indian-oil"], .lmark .blogo[data-brand="cred"] { height: 62px; max-height: 86%; }
+/* the wall's own sizes: StoryTV at about one and a half times its old size, Schbang's mark, and the final-round brands */
+.lmark .blogo[data-brand="storytv"] { height: 33px; }
+.lmark .blogo[data-brand="schbang"] { height: 52px; }
+.lmark .blogo[data-brand="teachmint"] { height: 20px; }
+.lmark .blogo[data-brand="airbnb"] { height: 34px; }
+.lmark .blogo[data-brand="sensodyne"] { height: 42px; }
+.lmark .blogo[data-brand="narayana-health"] { height: 46px; }
+.lmark .blogo[data-brand="narayana-health-insurance"] { height: 50px; }
+.lmark .blogo[data-brand="paragon"] { height: 44px; }
+.lmark .blogo[data-brand="ajmal-perfumes"] { height: 76px; max-height: 80%; }
 @media (max-width: 900px) {
   .clients-grid { grid-template-columns: 1fr; gap: 34px; }
   .logo-grid { grid-template-columns: repeat(3, 1fr); }
@@ -784,6 +796,7 @@ html.asking .voice-pill { display: none; }
 .story { min-width: 0; }
 .story-track p { margin: 0 0 1.25em; font-size: 22px; line-height: 1.55; letter-spacing: -.02em; color: var(--faint); transition: opacity .6s var(--ease); }
 .story-track span { transition: color .25s var(--ease); }
+.story-track .sbr { display: block; height: .8em; }      /* a line of its own inside a paragraph (a blank line in content.js) */
 /* landing on a paragraph: it settles into place with a small give, like a detent */
 /* (the give is on `translate`, so it adds to whatever transform the element already has) */
 .settle { animation: settle .5s cubic-bezier(.3, 1.6, .5, 1); }
@@ -1097,7 +1110,14 @@ main { overflow-x: clip; }
 .edu-net .grid-note p { padding: 52px 56px 48px 60px; font-size: 30px; line-height: 1.2; }
 .edu-net .grid-note p b { display: block; margin-bottom: 12px; font-weight: 600; font-size: 36px; line-height: 1.08; }
 .edu-net .grid-note p small { display: block; margin-top: 12px; font-size: 19px; line-height: 1.2; color: #5b6170; }
+/* the note is centred, and the six places he learned sit under the words as their own marks */
+.edu-net .grid-note p { text-align: center; padding-bottom: 20px; }
+.net-marks { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px 30px; margin: 0; padding: 0 44px 44px; list-style: none; font-size: 15px; color: #5b6170; }
+.net-marks img { display: block; height: 30px; width: auto; max-width: 132px; object-fit: contain; }
+.net-marks img[data-mark="substack"] { height: 24px; }
+.net-marks img[data-mark="unreal-engine"] { height: 40px; }
 @media (hover: hover) { .edu-net .grid-note:hover { rotate: .4deg; } }
+@media (max-width: 640px) { .edu-net .grid-note p { padding-bottom: 14px; } .net-marks { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-evenly; justify-items: center; gap: 18px 14px; padding: 0 22px 30px; } .net-marks img { height: 26px; max-width: 84px; } .net-marks img[data-mark="substack"] { height: 16px; } .net-marks img[data-mark="unreal-engine"] { height: 34px; } }
 @media (max-width: 640px) { .edu-net { margin-top: 48px; } .edu-net .grid-note { width: auto; max-width: 100%; } .edu-net .grid-note p { font-size: 21px; padding: 36px 22px 26px 26px; } .edu-net .grid-note p b { font-size: 24px; } .edu-net .grid-note p small { font-size: 17px; } }
 
 /* ---------- 09 Contact, as the footer ---------- */

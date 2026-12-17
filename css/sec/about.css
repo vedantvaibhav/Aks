@@ -380,3 +380,14 @@ html.motion .ab-sheet.ab-in .ab-ink, html.motion .ab-sheet.ab-in .ab-ink-svg { t
 .ab-sound[hidden] { display: none; }
 @media (hover: hover) { .ab-sound:hover { background: rgba(17,17,19,.9); } }
 .ab-sound:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* final round: portraits in full colour, a larger square frame where two people share the picture, a larger picture beside the note */
+.ab-people .ab-face img { filter: none; }
+.ab-people .ab-tm.ab-square .ab-face { aspect-ratio: 1; }
+.ab-people .ab-face.ab-no-face { background: var(--well); }
+.ab-topic { text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+.ab-dialog { width: min(700px, calc(100vw - 28px)); }
+.ab-dialog[open] { grid-template-columns: minmax(120px, 44%) 1fr; }
+@media (max-width: 560px) {
+  .ab-dialog[open] { grid-template-columns: 1fr; }
+  .ab-dialog img { max-width: min(100%, 300px); }
+}
