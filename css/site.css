@@ -283,8 +283,9 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
   .launched .show-bar { grid-column: 2; grid-row: 3; align-self: start; }
 }
 .launched-role { margin: 0 0 12px; font: 12px/1.4 var(--font-mono); color: var(--muted); }
-.launched-title { display: flex; align-items: center; gap: .14em; margin: 0; font-size: clamp(60px, 8vw, 112px); line-height: .98; font-weight: 600; letter-spacing: -.085em; }
-.launched-title img { width: .46em; height: auto; flex: none; }
+/* the mark stands on the text's baseline and is as tall as its capitals, so the two read as one line */
+.launched-title { display: flex; align-items: baseline; gap: .2em; margin: 0; font-size: clamp(42px, 5.4vw, 76px); line-height: 1; font-weight: 600; letter-spacing: -.06em; }
+.launched-title img { height: .73em; width: auto; flex: none; }
 .launched-subtitle { margin: 16px 0 0; max-width: 24ch; font-size: clamp(21px, 2.5vw, 32px); line-height: 1.15; letter-spacing: -.035em; text-wrap: balance; }
 .launched-backing { margin: 12px 0 0; font: 12px/1.5 var(--font-mono); color: var(--muted); }
 .launched-note { margin: clamp(25px, 4vw, 42px) 0 0; max-width: 46ch; }
