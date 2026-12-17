@@ -5,12 +5,12 @@ A 22-second silent slideshow, drawn frame by frame from the pictures in tools/sh
 
   0-1 s    the ShopOS mark
   1-4 s    marks of brands ShopOS works with, three at a time
-  4-7 s    the whole team in ShopOS tees (or the founders with Binny Bansal, once that photo is added)
+  4-7 s    the team in ShopOS tees, with the founders and Binny Bansal, captioned
   7-18 s   Akshaan and the team
   18-22 s  the whole team, then the small title "Life at ShopOS"
 
-To change a picture, replace its file in tools/shopos-life/src and run this again. For a founders' shot, save a
-cleared photo as tools/shopos-life/src/founders.jpg (or .png, .webp): it takes the 4 s slot with its caption.
+To change a picture, replace its file in tools/shopos-life/src and run this again. For a closer founders' shot, save a
+cleared photo as tools/shopos-life/src/founders.jpg (or .png, .webp): it takes the 4 s slot with its own caption.
 
 Usage:  python3 tools/build_shopos_life.py [--master out.mp4]      (needs Pillow, and ffmpeg on the PATH)
 
@@ -142,16 +142,19 @@ class Founders:
     PEOPLE = [('Sai Krishna V K', 'Co-founder, ShopOS'), ('Binny Bansal', 'Investor · Flipkart co-founder'), ('Ajay P V', 'Co-founder, ShopOS')]
 
     def __init__(self):
-        p = find('founders')
-        self.photo = Full(os.path.basename(p), (0.5, 0.4)) if p else None
+        p = find('founders')          # a closer photo of the three, if one is ever added
+        team = find('team-tees')      # the whole team in ShopOS tees; the founders and Binny Bansal are in it
+        self.photo = Full(os.path.basename(p), (0.5, 0.4)) if p else Full(os.path.basename(team), (0.5, 0.5)) if team else None
+        self.caption = ('Sai Krishna V K and Ajay P V, ShopOS co-founders, with Binny Bansal' if p else
+                        'The ShopOS team with co-founders Sai Krishna V K and Ajay P V, and Binny Bansal')
         self.f1, self.f2 = font('SemiBold', 40), font('Regular', 27)
 
     def frame(self, t, dur):
         if self.photo:
             f = self.photo.frame(t, dur)
             d = ImageDraw.Draw(f, 'RGBA')
-            d.rectangle([0, H - 150, W, H], fill=(0, 0, 0, 120))
-            d.text((W / 2, H - 76), 'Sai Krishna V K and Ajay P V, ShopOS co-founders, with Binny Bansal', font=self.f2, fill=(255, 255, 255), anchor='mm')
+            d.rectangle([0, H - 150, W, H], fill=(0, 0, 0, 140))
+            d.text((W / 2, H - 76), self.caption, font=self.f2, fill=(255, 255, 255), anchor='mm')
             return f
         f = paper()
         d = ImageDraw.Draw(f)
@@ -228,12 +231,10 @@ def timeline():
              'logo-cred.png', 'logo-nothing-phone.png', 'logo-mothercare.png',
              'logo-story-tv.png', 'logo-narayana-health.png', 'logo-agilitas.png']
     # (starts at, shot, dissolves in from the shot before)
-    # The founders' frame takes the 4 s slot once there is a cleared, captioned photo; until then the team fills it.
-    second = Founders() if find('founders') else Full('team-tees.jpg', (0.5, 0.62))
     return [
         (0.0, Mark(), False),
         (1.0, Logos(logos), False),
-        (4.0, second, False),
+        (4.0, Founders(), False),
         (6.6, Full('team-office.webp', (0.5, 0.45)), True),
         (9.0, Prints(['team-lunch.png', 'team-selfie.png']), True),
         (11.4, Full('team-lanyards.jpg', (0.5, 0.75)), True),
