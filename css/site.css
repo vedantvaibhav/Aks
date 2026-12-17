@@ -416,15 +416,9 @@ video.inl.on { opacity: 1; }
 .dial-card .dpics img { opacity: 0; transition: opacity 1s var(--ease); }
 .dial-card .dpics img.on { opacity: 1; }
 .dial-card .dempty { background: #141414; }                     /* a film still to come: an empty screen */
-.seed-showcase { position: absolute; z-index: 3; top: -8px; left: calc(50% + var(--dial-half, 0px)); translate: -78% 0; width: clamp(100px, 15vw, 132px); aspect-ratio: 1 / 1.14; rotate: 6deg; isolation: isolate; filter: drop-shadow(2px 6px 5px #19120560); pointer-events: none; }
-.seed-showcase[hidden] { display: none; }
-.seed-medal { --shield: polygon(0 7%, 50% 0, 100% 7%, 96% 67%, 84% 83%, 50% 100%, 16% 83%, 4% 67%); position: relative; height: 100%; isolation: isolate; display: grid; align-content: start; justify-items: center; gap: 4px; box-sizing: border-box; padding: 16% 9% 0; text-align: center; color: #41280c; clip-path: var(--shield); background: linear-gradient(135deg,#fff4b8 4%,#a46620 21%,#f2d37c 40%,#88551e 58%,#f3cf79 82%,#713f15); }
-.seed-medal::before { content: ""; position: absolute; z-index: -1; inset: 5% 5% 6%; clip-path: var(--shield); background: linear-gradient(150deg,#fff7db,#ffe6a8 35%,#cb963f 72%,#a66b29); }
-.seed-medal::after { content: ""; position: absolute; z-index: -1; inset: 8% 8% 10%; clip-path: var(--shield); background: radial-gradient(ellipse at 25% 12%,#fff9e3,#f6db96 48%,#d7a453); }
-.seed-medal img { width: 100%; height: auto; max-height: 30px; margin: 0 0 2px; object-fit: contain; filter: brightness(.13); }   /* near-black on the gold face */
-.seed-medal strong { font-size: clamp(10px, 1.64vw, 15px); line-height: 1; }
-.seed-medal span { font: clamp(7px, 1.05vw, 9px)/1.06 var(--font-mono); text-transform: uppercase; letter-spacing: .02em; }
-.seed-medal .seed-year { margin-top: 2px; font-weight: 700; letter-spacing: .12em; }
+.seed-sticker { position: absolute; z-index: 5; top: 2px; right: calc(50% + var(--dial-half, 260px) + 18px); width: clamp(104px, 10.5vw, 156px); height: auto; pointer-events: none; rotate: -3deg; transform-origin: 70% 30%; animation: stick .55s cubic-bezier(.2, 1.3, .4, 1) both; }
+.seed-sticker[hidden] { display: none; }
+@keyframes stick { from { opacity: 0; scale: 1.25; rotate: -14deg; } to { opacity: 1; scale: 1; rotate: -3deg; } }
 .dial-line strong { display: block; font-size: clamp(17px, 2.5vw, 22px); line-height: 1.16; font-weight: 600; margin-bottom: 4px; }
 .dial-line > span { display: block; font-size: 14px; color: var(--muted); }
 .dial-all { position: absolute; z-index: 3; right: max(28px, (100vw - 1200px) / 2); bottom: 7vh; box-shadow: none; }
@@ -899,6 +893,7 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
   .dial-face .lab { transform-origin: 0 calc(75vw - 46px); font-size: 12px; }
   .dial-knob { top: calc(max(20vh, 252px) - 26px); }
   .dial-stage { top: calc(max(20vh, 252px) + 18vh); width: 84vw; }
+  .seed-sticker { top: auto; bottom: calc(100% + 8px); right: auto; left: calc(50% - var(--dial-half, 160px) - 8px); width: 98px; }
   .dial-sec .seat { top: 84px; bottom: auto; left: 18px; right: 18px; transform: none; width: auto; max-width: none; }
   .dial-stage small { margin-top: 18px; }
   .dial-face .lab span { opacity: 0; transition: opacity .3s; }
