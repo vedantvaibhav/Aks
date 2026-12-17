@@ -137,9 +137,33 @@
     },
     // Career images, most recent job first (placeholders from the current site, confirm with Akshaan)
     // People who shaped his thinking: a picture for each, by name as written in content.js. Empty until they are given.
-    people: { 'Prof. Amit Karna': V + 'photos/amit-karna.webp', 'Nitin Saluja': V + 'photos/nitin-saluja.webp' },
+    // A plain path, or [path, which part of the picture to keep in the card's frame].
+    people: {
+      'Prof. Amit Karna': V + 'photos/amit-karna.webp', 'Nitin Saluja': V + 'photos/nitin-saluja.webp',
+      'Anchal Jain': [V + 'photos/anchal-jain.webp', '46% 30%'], 'Megha Schauwecker': [V + 'photos/megha-schauwecker.webp', '50% 30%'],
+      'Marc-André Schauwecker': [V + 'photos/marc-schauwecker.webp', '50% 22%']
+    },
     // ShopOS and Creatiwe use his photographs, and Metabloqs uses a frame from its virtual Paris.
-    chapters: [me('p-6529'), me('p-2949'), 'assets/metabloqs-paris.webp', photos.vr, 'assets/fork-fiction-department.svg', 'assets/brands/radio-mirchi.png'],
+    // One entry per job, in content.js order. A plain path is a still. Otherwise an object:
+    //   { video, poster }        a short silent loop that plays while its job is the one showing
+    //   { src, banner: true, ground }   a wide wordmark shown whole; ground is the CSS background that carries its colours to the frame's edges
+    //   { src, badge }           a still with a small brand mark in the corner
+    //   { marks: [...] }         brand marks set out in the frame; lead: true for the large ones, note: a word set beside the mark,
+    //                            and a mark with no src shows its name in type
+    chapters: [
+      me('p-6529'),
+      { src: 'assets/career/creatiwe-wordmark.webp', banner: true, ground: 'linear-gradient(#deead9 39%, #f2e2c3 50%, #fcd4a4 61%)' },
+      { video: V + 'films/career-metabloqs-loop.mp4', poster: V + 'posters/career-metabloqs-loop.webp' },
+      { src: photos.vr, badge: 'assets/brands/immersio-labs.webp' },
+      { marks: [
+        { name: 'Curly Tales', lead: true },
+        { name: 'Mashable India', src: 'assets/brands/mashable.svg', note: 'India', lead: true },
+        { name: 'IGN India', src: 'assets/brands/ign.svg', note: 'India' },
+        { name: 'Hauterfly' },
+        { name: 'AskMen India', src: 'assets/brands/askmen.webp', note: 'India' }
+      ] },
+      'assets/career/mirchi-studio.svg'
+    ],
     // The first films on the reel. The home page follows these with the remaining library.
     reel: ['cgi-jiomart-1', 'cgi-dabur-gulabari', 'cgi-jiomart-2', 'cgi-dabur-marching', 'cgi-dabur-ram-mandir',
       'cgi-laneige', 'best-fizzix', 'gail-cinematics', 'sp-cerise', 'cgi-metabloqs-retail', 'sp-levis-lifestyle',
