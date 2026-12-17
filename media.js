@@ -49,7 +49,7 @@
     'sp-cerise': [17.6, 720, 1280], 'sp-coke-zero-zero': [25.1, 720, 1280], 'sp-jock-jones': [22.5, 720, 1280],
     'sp-jockey': [22.2, 1698, 720], 'sp-levis-editorial': [20.2, 720, 1280], 'sp-levis-lifestyle': [27.0, 720, 1280],
     'sp-nothing-teaser': [10.0, 1280, 720], 'sp-rani-jeans': [14.0, 720, 1280], 'sp-shasta-jeans': [14.4, 720, 1280],
-    'sp-shein-1': [20.0, 720, 1280], 'sp-sloosh-micro-drama': [136.9, 1280, 720], 'sp-stacie-jeans': [12.4, 720, 1280],
+    'shopos-life': [22.0, 1280, 720], 'sp-shein-1': [20.0, 720, 1280], 'sp-sloosh-micro-drama': [136.9, 1280, 720], 'sp-stacie-jeans': [12.4, 720, 1280],
     'sp-thanksgiving': [23.9, 720, 1280], 'sp-van-heusen-diwali': [100.9, 720, 1280], 'sp-video-1': [21.9, 720, 1280],
     'sp-video-1b': [17.2, 720, 1280], 'teachmint-x': [96.8, 1280, 720], 'teachmint-x2': [41.2, 1280, 720]
   };
@@ -59,7 +59,7 @@
     'pe-wa-img-4': [1188, 1325], 'kookaburra-activation': [1600, 898], 'glucon-campaign': [1120, 640], 'amazon-brandos-workflow': [1200, 680]
   };
   function mmss(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
-  var posterTimes = { 'ai-jutti': 42.28, 'ai-rhea': 14.47, 'glucon-dance': 4.65, 'teachmint-x': 22.34, 'gail-fire': 16.81 };
+  var posterTimes = { 'shopos-life': 0, 'ai-jutti': 42.28, 'ai-rhea': 14.47, 'glucon-dance': 4.65, 'teachmint-x': 22.34, 'gail-fire': 16.81 };
   function own(k) {
     var e = LIB[k];
     if (!e) return null;
@@ -119,7 +119,9 @@
     // 02 ShopOS deck: each engagement's film (video + poster) and the brand's logo. A logo of null shows the name set in type;
     // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
     work: {
-      'shopos': { clip: own('sp-sloosh-micro-drama') }   // one film and no words: the launch film of Sloosh, ShopOS's own product
+      // Life at ShopOS: 22 silent seconds made by tools/build_shopos_life.py. Its poster is a team frame; it plays from the start.
+      // The Sloosh launch film it replaced here is still on the films page and in the reel.
+      'shopos': { clip: Object.assign(own('shopos-life'), { silent: true }) }
     },
     // Career images, most recent job first (placeholders from the current site, confirm with Akshaan)
     // People who shaped his thinking: a picture for each, by name as written in content.js. Empty until they are given.

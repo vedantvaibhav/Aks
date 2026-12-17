@@ -140,14 +140,18 @@ window.CONTENT = {
     name: "ShopOS",
     items: [
       { id: "shopos", name: "ShopOS", status: "Now",
-        blurb: "An AI-native creative and commerce company, backed by Binny Bansal's 3STATE Ventures.", meta: "", href: "",
-        about: "The micro-drama launch film for Sloosh, ShopOS's own product." },      // what the film is, said under it in place of the name
+        blurb: "An AI-native operating system for e-commerce brands, backed by Binny Bansal.", meta: "", href: "",
+        about: "A look inside ShopOS, from the first pitch to the final frame." },      // the caption under the film, in place of the name
     ],
+    // what ShopOS is, under its name; then who backs it (no fund name, no revenue figures)
+    tagline: "An AI-native operating system for e-commerce brands.",
+    backing: "Backed by Binny Bansal (Flipkart co-founder) · $20 million raised",
     title: "Building a creative business inside an AI company.",
-    focus: "I lead creative strategy and business development for enterprise accounts. I originate opportunities, shape the solution, own the pitch and commercials, and lead the team through production and delivery. The work spans brand films, AI production systems and scalable commerce content.",
+    focus: "I bring enterprise projects into ShopOS and lead them from the first pitch to the final frame. Some briefs need a film. Others need a workflow the team can run again tomorrow.",
     pill: "Senior Creative Lead",
     // figures under the copy. Each shows only once `approved` is true: Akshaan confirms scope, as-of date and permission.
     metrics: [
+      { value: "2,000", label: "Creative assets a day, at peak", approved: true },
       { value: "29", label: "Creative team members", approved: true },
       { value: "15,000", label: "Personalised distributor ads", approved: true },
       { value: "~67%", label: "Selected production budget reduction", approved: false },

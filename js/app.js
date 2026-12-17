@@ -986,7 +986,7 @@
     // the reel's films: media.js reel (keys of his own films), each with its title from the films page
     var FT = {}; ((C.films || {}).sections || []).forEach(function (s) { (s.items || []).forEach(function (it) { if (it.vid) FT[it.vid] = it.title + (it.tag ? ' · ' + it.tag : ''); }); });
     var featured = new Set(C.dial.items.map(function (item) { return item.vid; }));
-    ['ai-prime-day', 'sp-sloosh-micro-drama'].forEach(function (key) { featured.add(key); });
+    ['ai-prime-day', 'shopos-life'].forEach(function (key) { featured.add(key); });      // shown elsewhere on this page already
     var reelKeys = new Set((M.reel || []).concat(Object.keys(M.lib || {})));
     var pool = Array.from(reelKeys).filter(function (key) { return !featured.has(key); }).map(function (key) {
       return Object.assign({ key: key, title: FT[key] || '' }, M.own(key));
