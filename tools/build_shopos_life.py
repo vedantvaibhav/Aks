@@ -5,12 +5,12 @@ A 22-second silent slideshow, drawn frame by frame from the pictures in tools/sh
 
   0-1 s    the ShopOS mark
   1-4 s    marks of brands ShopOS works with, three at a time
-  4-7 s    the founders with Binny Bansal
+  4-7 s    the whole team in ShopOS tees (or the founders with Binny Bansal, once that photo is added)
   7-18 s   Akshaan and the team
   18-22 s  the whole team, then the small title "Life at ShopOS"
 
-To change a picture, replace its file in tools/shopos-life/src and run this again. The founders' frame is empty
-until there is a cleared photo: save one as tools/shopos-life/src/founders.jpg (or .png, .webp) and it fills the shot.
+To change a picture, replace its file in tools/shopos-life/src and run this again. For a founders' shot, save a
+cleared photo as tools/shopos-life/src/founders.jpg (or .png, .webp): it takes the 4 s slot with its caption.
 
 Usage:  python3 tools/build_shopos_life.py [--master out.mp4]      (needs Pillow, and ffmpeg on the PATH)
 
@@ -228,14 +228,17 @@ def timeline():
              'logo-cred.png', 'logo-nothing-phone.png', 'logo-mothercare.png',
              'logo-story-tv.png', 'logo-narayana-health.png', 'logo-agilitas.png']
     # (starts at, shot, dissolves in from the shot before)
+    # The founders' frame takes the 4 s slot once there is a cleared, captioned photo; until then the team fills it.
+    second = Founders() if find('founders') else Full('team-tees.jpg', (0.5, 0.62))
     return [
         (0.0, Mark(), False),
         (1.0, Logos(logos), False),
-        (4.0, Founders(), False),
-        (7.0, Full('team-office.webp', (0.5, 0.45)), True),
-        (9.8, Prints(['team-lunch.png', 'team-selfie.png']), True),
-        (12.6, Full('team-on-set.webp', (0.5, 0.3)), True),
-        (15.3, Prints(['team-signs.png'], size=900), True),
+        (4.0, second, False),
+        (6.6, Full('team-office.webp', (0.5, 0.45)), True),
+        (9.0, Prints(['team-lunch.png', 'team-selfie.png']), True),
+        (11.4, Full('team-lanyards.jpg', (0.5, 0.75)), True),
+        (13.6, Full('team-on-set.webp', (0.5, 0.3)), True),
+        (15.8, Prints(['team-signs.png'], size=900), True),
         (18.0, Close('team-all.png'), True),
     ]
 
@@ -271,7 +274,7 @@ def main():
     shots = timeline()
     if a.stills:
         os.makedirs(a.stills, exist_ok=True)
-        for t in (0.6, 1.5, 2.5, 3.5, 5.5, 7.15, 8.2, 11.0, 14.0, 16.5, 18.8, 20.6, 21.9):
+        for t in (0.6, 1.5, 2.5, 3.5, 5.5, 6.75, 8.2, 10.2, 12.5, 14.7, 16.9, 18.8, 20.6, 21.9):
             render(shots, t).save(os.path.join(a.stills, '%05.2f.jpg' % t), quality=85)
         return
     master = a.master or os.path.join(ROOT, 'media', 'films', KEY + '.master.tmp.mp4')

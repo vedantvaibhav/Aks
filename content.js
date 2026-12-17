@@ -171,7 +171,7 @@ window.CONTENT = {
       // a short silent loop cut from the JOYTOWN aftermovie, Diljit first; the backstage opening shot is still to come
       { brand: "Diljit × BMW", loop: "joytown-dial", heading: "Diljit live. The edit was live, too.", line: "From backstage to the stage, we made social cuts as BMW JOYTOWN unfolded.", link: "case-studies/diljit-dosanjh.html", linkText: "See the JOYTOWN case study ↗" },
       { brand: "Van Heusen", vid: "ai-rhea", loop: "onam-dial", badge: true, heading: "12,476 AI films for Aditya Birla Group.", line: "A nationwide Van Heusen Innerwear campaign across Onam, Durga Puja and Diwali." },
-      { brand: "Glucon-D", vid: "glucon-dance", loop: "glucon-summer-dial", loopAudio: true, heading: "Four TVCs. Eight languages. One Glucon-D summer.", line: "Four films for four everyday ways to feel the summer heat." },
+      { brand: "Glucon-D", vid: "glucon-dance", loop: "glucon-summer-dial", loopAudio: true, heading: "Four TVCs. Several languages. One Glucon-D summer.", line: "Four films for four everyday ways to feel the summer heat." },
       { brand: "Teachmint", vid: "teachmint-x", loop: "teachmint-dial", heading: "A smartboard. Eight films. A sales toolkit.", line: "Two days on set yielded feature-led films that sales partners could show schools." },
       { brand: "GAIL", vid: "gail-fire", loop: "gail-dial", heading: "The fire drill had a fire. In VR.", line: "A VR drill lets teams practise the decisions they’d make in a real emergency." },
       { brand: "Coke Zero Zero", vid: "sp-coke-zero-zero", heading: "We launched Coke Zero Zero drinking a Diet Coke.", line: "A launch package of 3D product films, AI video and stills built for social." },
