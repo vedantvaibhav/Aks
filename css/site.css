@@ -285,10 +285,12 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .launched-role { margin: 0 0 12px; font: 12px/1.4 var(--font-mono); color: var(--muted); }
 .launched-title { display: flex; align-items: center; gap: .14em; margin: 0; font-size: clamp(60px, 8vw, 112px); line-height: .98; font-weight: 600; letter-spacing: -.085em; }
 .launched-title img { width: .46em; height: auto; flex: none; }
-.launched-subtitle { margin: 16px 0 0; max-width: 20ch; font-size: clamp(21px, 2.6vw, 34px); line-height: 1.15; letter-spacing: -.035em; text-wrap: balance; }
+.launched-subtitle { margin: 16px 0 0; max-width: 24ch; font-size: clamp(21px, 2.5vw, 32px); line-height: 1.15; letter-spacing: -.035em; text-wrap: balance; }
+.launched-backing { margin: 12px 0 0; font: 12px/1.5 var(--font-mono); color: var(--muted); }
 .launched-note { margin: clamp(25px, 4vw, 42px) 0 0; max-width: 46ch; }
 .launched-note h3 { margin: 0 0 6px; color: #303b63; font: 500 clamp(27px, 3vw, 36px)/1.05 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; }
 .launched-note p { margin: 0; font-size: clamp(16px, 1.55vw, 19px); line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+.launched-note .launched-anchor { margin: 0 0 8px; font-weight: 600; }
 .launched-stats { list-style: none; margin: 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 28px; }
 .launched-stats b { display: block; font-weight: 400; font-size: 32px; line-height: 1.1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .launched-stats span { display: block; margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--muted); }
