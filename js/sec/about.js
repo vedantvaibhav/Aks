@@ -1,26 +1,29 @@
 /* The about section. Registers itself on window.AKS.sections; js/app.js calls it with its slot and the helpers.
-   A scrapbook page in the centre (five photographs taped, clipped and pinned to a squared sheet, with their captions
+   A scrapbook page in the centre (seven photographs taped, clipped and pinned to a squared sheet, with their captions
    written by hand), then the people who shaped his thinking as small name cards. Every word comes from content.js. */
 (function () {
   var AKS = window.AKS = window.AKS || { sections: {} };
 
-  /* Where each photograph sits is in css/sec/about.css (.ab-p0 to .ab-p4). Here: what kind of print it is, what holds
+  /* Where each photograph sits is in css/sec/about.css (.ab-p0 to .ab-p6). Here: what kind of print it is, what holds
      it, its lean, and which part of the picture to keep if media.js does not say. */
   var SLOTS = [
-    { kind: 'pol', hold: 'tape', r: -4, pos: '50% 24%' },
-    { kind: 'print', hold: 'tapes', r: 1.5, pos: '60% 60%', side: 1 },
-    { kind: 'pol', hold: 'clip', r: -3, pos: '50% 60%' },
-    { kind: 'print', hold: 'pin', r: -2, pos: '86% 50%', side: 1 },
-    { kind: 'pol', hold: 'tape', r: 2.6, pos: '70% 60%' }
+    { kind: 'pol', hold: 'tape', r: -4, pos: '50% 45%' },
+    { kind: 'print', hold: 'tapes', r: 1.5, pos: '60% 55%', side: 1 },
+    { kind: 'pol', hold: 'clip', r: -3, pos: '50% 40%' },
+    { kind: 'pol', hold: 'tape', r: 2.4, pos: '50% 18%' },
+    { kind: 'print', hold: 'pin', r: -1.8, pos: '55% 48%', side: 1 },
+    { kind: 'pol', hold: 'clip', r: -2.6, pos: '50% 55%' },
+    { kind: 'print', hold: 'tape', r: 2, pos: '50% 40%', side: 1 }
   ];
-  var STUCK = { 0: 'camera', 2: 'heart' };               // stickers stuck on a photograph's corner (they move with it)
+  // the torn edge of each print: a few rough points along every side, different for each
+  var TORN = [
+    'polygon(0 2%,9% 0,22% 1.5%,37% 0,52% 1%,68% 0,83% 1.6%,100% 0,99% 18%,100% 39%,98.6% 61%,100% 82%,99% 100%,81% 98.6%,63% 100%,44% 98.8%,26% 100%,9% 98.5%,0 100%,1.2% 79%,0 57%,1.4% 34%,0 15%)',
+    'polygon(1% 0,18% 1.4%,34% 0,49% 1.8%,66% .4%,84% 1.6%,100% 0,98.8% 21%,100% 43%,98.4% 64%,100% 86%,98% 100%,80% 98.4%,61% 100%,42% 98.2%,24% 100%,6% 98.8%,0 99%,1.4% 77%,0 55%,1.6% 31%,0 11%)',
+    'polygon(0 0,15% 1.8%,31% .4%,47% 1.6%,64% 0,79% 1.4%,98% 0,100% 16%,98.6% 36%,100% 58%,98.8% 79%,100% 98%,84% 100%,66% 98.6%,47% 100%,30% 98.4%,12% 100%,0 98%,1.6% 74%,0 52%,1.2% 29%,0 9%)'
+  ];
+  var SCRIBBLE_LINE = '<svg class="ab-ink-under" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6c40-3 90-4 194-1M8 11c50-3 110-3 186 0"/></svg>';
   var CLIP_D ='M8 17v29a5 5 0 0 0 10 0V13a8.5 8.5 0 0 0-17 0v35a12 12 0 0 0 24 0V20';
   var CLIP = '<svg class="ab-clip" viewBox="-2 -2 30 68" aria-hidden="true"><path d="' + CLIP_D + '"/><path class="hi" d="' + CLIP_D + '"/></svg>';
-  var ARROWS = [
-    '<svg class="ab-arrow" viewBox="0 0 64 46" aria-hidden="true"><path pathLength="1" d="M60 36C42 43 15 36 9 7"/><path pathLength="1" d="M3 17 9 6l9 8"/></svg>',
-    '<svg class="ab-arrow" viewBox="0 0 64 46" aria-hidden="true"><path pathLength="1" d="M4 38C24 44 48 34 54 8"/><path pathLength="1" d="M45 15 55 6l5 12"/></svg>'
-  ];
-
   // a pen circle: a little more than one turn, never quite round (the same hand as the marks on the first screen)
   function rnd(n) { var x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }
   function ring(seed) {
@@ -37,63 +40,26 @@
     }
     return d;
   }
-  /* Until there is a photograph of each person, their frame holds a drawing: six funky things in the stickers' hand
-     (thick ink outline, the page's yellow, violet, red and cream). A picture in media.js (people) replaces it. */
-  var INK = '#151515', YL = '#ffcd1f', VI = '#7447e0', RD = '#e5432f', CR = '#fbf1d6';
-  var DOODLES = [
-    // a sun in sunglasses
-    { bg: '#fff4c7', d: '<path d="M50 8v9M50 83v9M8 50h9M83 50h9M20 20l7 7M73 73l7 7M80 20l-7 7M27 73l-7 7"/><circle cx="50" cy="50" r="25" fill="' + YL + '"/>' +
-      '<path d="M29 43h42"/><rect x="30" y="41" width="17" height="12" rx="5.500" fill="' + INK + '"/><rect x="53" y="41" width="17" height="12" rx="5.500" fill="' + INK + '"/><path d="M40 61q10 8 20 0" fill="none"/>' },
-    // a ringed planet and two stars
-    { bg: '#ece6ff', d: '<g transform="rotate(-18 50 52)"><ellipse cx="50" cy="52" rx="41" ry="11" fill="none" stroke-width="9"/><ellipse cx="50" cy="52" rx="41" ry="11" fill="none" stroke="' + YL + '" stroke-width="3.500"/>' +
-      '<circle cx="50" cy="52" r="23" fill="' + VI + '"/><path d="M34 44q14-9 30-2" fill="none" stroke="#9a7bf0" stroke-width="3"/><path d="M9 52A41 11 0 0 0 91 52" fill="none" stroke-width="9"/><path d="M9 52A41 11 0 0 0 91 52" fill="none" stroke="' + YL + '" stroke-width="3.500"/></g>' +
-      '<path d="M18 14q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7zM82 72q.800 4.500 5.500 5.500-4.700 1-5.500 5.500-.800-4.500-5.500-5.500 4.700-1 5.500-5.500z" fill="' + YL + '" stroke-width="2.500"/>' },
-    // a hot-air balloon
-    { bg: '#ffe6df', d: '<path d="M50 10c-19 0-31 13-31 28 0 14 12 23 22 33h18c10-10 22-19 22-33 0-15-12-28-31-28z" fill="' + RD + '"/>' +
-      '<path d="M50 10c-8 6-12 16-12 28 0 12 5 23 7 33h10c2-10 7-21 7-33 0-12-4-22-12-28z" fill="' + CR + '"/><path d="M42 71l2 9M58 71l-2 9" fill="none"/><rect x="41" y="80" width="18" height="11" rx="2.500" fill="' + YL + '"/>' },
-    // a mushroom with a small smile
-    { bg: '#fff4c7', d: '<path d="M39 56c-2 10-3 19-1 27 1 4 5 6 12 6s11-2 12-6c2-8 1-17-1-27z" fill="' + CR + '"/><path d="M11 55c0-24 16-41 39-41s39 17 39 41c0 5-10 8-39 8s-39-3-39-8z" fill="' + RD + '"/>' +
-      '<g fill="' + CR + '" stroke-width="2.500"><circle cx="33" cy="35" r="7.500"/><circle cx="60" cy="29" r="6"/><circle cx="73" cy="47" r="5"/><circle cx="48" cy="49" r="4"/></g>' +
-      '<circle cx="45" cy="72" r="1.900" fill="' + INK + '" stroke="none"/><circle cx="55" cy="72" r="1.900" fill="' + INK + '" stroke="none"/><path d="M46 78q4 3 8 0" fill="none" stroke-width="2.500"/>' },
-    // a record
-    { bg: '#ece6ff', d: '<circle cx="50" cy="50" r="38" fill="#1c1c1c"/><circle cx="50" cy="50" r="30" fill="none" stroke="#4a4a4a" stroke-width="1.500"/><circle cx="50" cy="50" r="24" fill="none" stroke="#4a4a4a" stroke-width="1.500"/>' +
-      '<circle cx="50" cy="50" r="15" fill="' + YL + '"/><circle cx="50" cy="50" r="3.500" fill="' + CR + '" stroke-width="2.500"/><path d="M22 38a31 31 0 0 1 14-15" fill="none" stroke="#fff" stroke-width="3"/>' },
-    // a magnet, pulling
-    { bg: '#ffe6df', d: '<g transform="rotate(-22 50 54)"><path d="M22 26v28a28 28 0 0 0 56 0V26H60v28a10 10 0 0 1-20 0V26z" fill="' + RD + '"/><path d="M22 26h18v13H22zM60 26h18v13H60z" fill="' + CR + '"/>' +
-      '<path d="M25 17l-3-8M34 16V7M66 16V7M75 17l3-8" fill="none" stroke="' + INK + '"/></g>' }
-  ];
-  function doodle(i) {
-    var k = DOODLES[i % DOODLES.length];
-    return '<svg class="ab-doodle" viewBox="0 0 100 100" aria-hidden="true" style="background:' + k.bg + '"><g stroke="' + INK + '" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round">' + k.d.replace(/\.(\d)00\b/g, '.$1') + '</g></svg>';
-  }
-  function initials(name) {
-    var w = name.replace(/^Prof\.\s*/, '').split(/\s+/);
-    return w[1] ? w[0].charAt(0) + w[1].charAt(0) : w[0].slice(0, 2);
-  }
-
   AKS.sections.about = function (root, api) {
     var C = api.C, M = api.M, esc = api.esc, A = C.about || {}, R = api.ROOT || '';
     var life = ((M && M.life) || []).filter(function (t) { return t && t[0]; }).slice(0, SLOTS.length);
 
-    // the sticky note: a line of his own from the introduction (content.js, hero.story), nothing new
-    var note = '';
-    ((C.hero && C.hero.story) || []).forEach(function (s) {
-      var t = String(s.text || '').replace(/[*~]/g, ''), k = t.indexOf('I take the work seriously');
-      if (k >= 0) note = t.slice(k);
-    });
-
     var h = '<div class="ab-sheet"><div class="ab-paper"></div>';
-    var sides = 0;
     life.forEach(function (t, i) {
       var s = SLOTS[i];
-      var hold = s.hold === 'clip' ? CLIP : s.hold === 'pin' ? '<i class="pin ab-pin"></i>' : s.hold === 'tapes' ? '<i class="ab-tape a"></i><i class="ab-tape b"></i>' : '<i class="ab-tape"></i>';
+      var hold = s.hold === 'clip' ? CLIP : s.hold === 'pin' ? '<i class="pin ab-pin"></i>' : '<i class="ab-tape"></i>';
       h += '<figure class="ab-ph ab-it ab-p' + i + ' ab-' + s.kind + '" style="--r:' + s.r + 'deg;--i:' + i + '">' + hold +
-        '<span class="ab-img"><img src="' + esc(t[0]) + '" alt="' + (s.side ? esc(t[1]) : '') + '" loading="lazy" decoding="async" draggable="false" style="object-position:' + esc(t[2] || s.pos) + '"></span>' +
-        (s.side ? '' : '<figcaption>' + esc(t[1]) + '</figcaption>') +
-        (STUCK[i] ? '<img class="ab-stk ab-s' + i + '" src="' + R + 'assets/stickers/' + STUCK[i] + '.webp" alt="" draggable="false">' : '') + '</figure>';
-      if (s.side) h += '<p class="ab-cap ab-it ab-c' + i + '" style="--i:' + i + '" aria-hidden="true"><span>' + esc(t[1]) + '</span>' + ARROWS[sides++ % 2] + '</p>';
+        '<span class="ab-card" style="--torn:' + TORN[i % TORN.length] + '"><span class="ab-img"><img src="' + esc(t[0]) + '" alt="' + esc(t[1]) + '" loading="lazy" decoding="async" draggable="false" style="object-position:' + esc(t[2] || s.pos) + '"></span></span></figure>';
     });
-    h += '<p class="ab-sticky ab-it" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 4c-9 0-16 7-15.5 16.5C5 30 12 36 21 35.5 30 35 36 28 35.5 19 35 11 29 4 19 4.500"/><path d="M14 16v3M26 15v3M12 24c4 6 13 6 17-.5"/></svg></p>';
+    // blue ink round the photographs: who, where, and a few doodles
+    var INK = A.ink || {};
+    if (INK.name) h += '<p class="ab-ink ab-n0" aria-hidden="true"><span>' + esc(INK.name) + '</span>' + SCRIBBLE_LINE + '</p>' +
+      '<svg class="ab-ink-svg ab-n1" viewBox="0 0 60 70" aria-hidden="true"><path d="M48 4C30 10 16 26 18 62"/><path d="M8 50l10 13 9-14"/></svg>';
+    if (INK.place) h += '<p class="ab-ink ab-n2"><span class="ab-ink-label">' + esc(INK.placeLabel || '') + '</span>' +
+      '<span>' + (INK.placeStruck ? '<s>' + esc(INK.placeStruck) + '</s> ' : '') + esc(INK.place) + '</span></p>';
+    h += '<svg class="ab-ink-svg ab-n3" viewBox="0 0 90 90" aria-hidden="true"><path d="M44 8c-2 14-10 30-22 44M44 8c6 16 16 28 26 38M44 8c8-4 16-3 22 2-6 4-14 4-22-2z"/><circle cx="20" cy="62" r="10"/><circle cx="70" cy="56" r="10"/></svg>' +
+      '<svg class="ab-ink-svg ab-n4" viewBox="0 0 70 60" aria-hidden="true"><path d="' + ring(3) + '" transform="translate(4 -2) scale(.9)"/><path d="' + ring(8) + '" transform="translate(10 4) scale(.7)"/></svg>' +
+      '<svg class="ab-ink-svg ab-n5" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v32M6 12l28 16M34 12L6 28"/></svg>';
     h += '</div>';
 
     // How I work: four short cards, a photograph of his own over each (content.js about.how, media.js principles)
@@ -105,15 +71,76 @@
           '<h4>' + esc(c.t) + '</h4><p>' + esc(c.b) + '</p></li>';
       }).join('') + '</ol></div>';
 
-    var FACES = (api.M && api.M.people) || {};
-    h += '<div class="ab-people"><h3 class="ab-ptitle">' + esc(A.mentorsTitle || '') + '</h3><ul class="ab-tags">' +
-      (A.mentors || []).map(function (m, i) {
-        return '<li class="ab-tag' + (i % 2 ? ' v' : '') + '" style="--r:' + [-2, 1.4, -1, 2, -1.6, 1.2][i % 6] + 'deg">' +
-          (i % 2 ? '<i class="ab-tape"></i>' : '<i class="pin ab-pin"></i>') +
-          '<span class="ab-face">' + (FACES[m] ? '<img src="' + esc(FACES[m]) + '" alt="" loading="lazy" decoding="async">' : doodle(i)) + '</span>' +      // their picture (media.js, people), or a drawing until one is given
-          '<span class="ab-name">' + esc(m) + '</span></li>';
-      }).join('') + '</ul></div>';
+    // Kind words: one row of matched cards that swipes (arrows on a desk). A picture on each: their photo, the clip with
+    // Nawazuddin, or the mark of the place they speak from. Quotation marks only round their own words.
+    var faces = M.people || {}, mentors = A.mentors || [];
+    h += '<div class="ab-people" id="testimonials"><div class="ab-phead"><div><h3 class="ab-ptitle">' + esc(A.mentorsTitle || '') + '</h3>' +
+      '<p class="ab-context">' + esc(A.mentorsIntro || '') + '</p></div>' +
+      '<div class="ab-pnav"><button type="button" class="ab-pbtn" data-tm="-1" aria-label="Previous">&larr;</button><button type="button" class="ab-pbtn" data-tm="1" aria-label="Next">&rarr;</button></div></div>' +
+      '<ul class="ab-tags ab-track">' +
+      mentors.map(function (person, i) {
+        var portrait = faces[person.name], media;
+        if (person.video) {
+          var still = esc(R + 'media/posters/people-off-camera-smile.webp');
+          // the clip plays by itself, without sound, while the card is on screen; one tap turns the sound on
+          media = '<div class="ab-face ab-clip-face"><video class="ab-off-camera" src="' + esc(R + 'media/films/people-off-camera.mp4') + '" poster="' + still +
+            '" muted loop playsinline preload="metadata" tabindex="-1" aria-label="' + esc(person.name) + ' and Akshaan off camera"></video>' +
+            '<button class="ab-sound" type="button" data-mentor-play aria-label="Turn the sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Sound on</span></button></div>';
+        } else if (portrait) media = '<span class="ab-face"><img src="' + esc(portrait) + '" alt="' + esc(person.photoAlt || person.name) + '" loading="lazy" decoding="async"></span>';
+        else media = '<span class="ab-face ab-brand-face' + (person.logoDark ? ' on-dark' : '') + '"><img src="' + esc(R + person.logo) + '" alt="' + esc(person.logoAlt || '') + '" loading="lazy" decoding="async"></span>';
+        var logo = person.logo && (portrait || person.video) ? '<img class="ab-affiliation" src="' + esc(R + person.logo) + '" alt="' + esc(person.logoAlt) + '" loading="lazy">' : '';
+        var byline = '<div class="ab-byline"><h4 class="ab-name">' + esc(person.name) + '</h4>' +
+          (person.role ? '<p class="ab-mentor-role">' + esc(person.role) + '</p>' : '') +
+          (person.role2 ? '<p class="ab-mentor-role">' + esc(person.role2) + '</p>' : '') + '</div>';
+        var message = person.quote
+          ? '<blockquote class="ab-testimonial' + (person.video ? ' ab-spoken' : '') + '">“' + esc(person.quote) + '”</blockquote>'
+          : '<p class="ab-testimonial">' + esc(person.testimonial || '') + '</p>';
+        return '<li class="ab-tag ab-tm' + (person.video ? ' ab-video-card' : '') + '">' + media +
+          (person.topic ? '<p class="ab-topic">' + esc(person.topic) + '</p>' : '') + message +
+          '<div class="ab-credit">' + byline + logo + '</div>' +
+          (person.note ? '<button class="ab-read" type="button" aria-haspopup="dialog" data-mentor-note="' + i +
+            '" aria-label="Read my note on ' + esc(person.name) + '">Read my note ↗</button>' : '') + '</li>';
+      }).join('') + '</ul>' +
+      '<dialog class="ab-dialog" aria-labelledby="ab-dialog-name"><form method="dialog"><button type="submit" aria-label="Close">×</button></form>' +
+      '<img alt=""><div><h3 id="ab-dialog-name"></h3><p class="ab-dialog-role"></p><p class="ab-dialog-label">A note from Akshaan</p><p class="ab-dialog-note"></p></div></dialog></div>';
     root.innerHTML = h;
+
+    var dialog = root.querySelector('.ab-dialog'), opener;
+    root.querySelectorAll('[data-mentor-note]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var person = mentors[Number(button.dataset.mentorNote)];
+        opener = button;
+        dialog.querySelector('img').src = faces[person.name];
+        dialog.querySelector('#ab-dialog-name').textContent = person.name;
+        dialog.querySelector('.ab-dialog-role').textContent = person.role;
+        dialog.querySelector('.ab-dialog-note').textContent = person.note;
+        dialog.showModal();
+      });
+    });
+    dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', function () { if (opener) opener.focus({ preventScroll: true }); });
+
+    var play = root.querySelector('[data-mentor-play]'), clipV = play && play.parentNode.querySelector('video');
+    function clipGo() { var pr = clipV.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    if (play) {
+      play.addEventListener('click', function () {
+        clipV.muted = false; clipV.loop = false; clipV.currentTime = 0; clipV.controls = true; clipV.tabIndex = 0;
+        play.hidden = true; clipGo(); clipV.focus({ preventScroll: true });
+      });
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) clipGo(); else { clipV.pause(); if (!clipV.muted) { clipV.muted = true; } }
+      }, { threshold: .12 }).observe(clipV);
+      else clipGo();
+    }
+
+    // the arrows move the row by one card; each greys out at its end
+    var track = root.querySelector('.ab-track'), tmBtns = root.querySelectorAll('[data-tm]');
+    function tmEnds() { var max = track.scrollWidth - track.clientWidth - 2; tmBtns[0].disabled = track.scrollLeft <= 2; tmBtns[1].disabled = track.scrollLeft >= max; }
+    [].forEach.call(tmBtns, function (b) { b.addEventListener('click', function () {
+      var card = track.firstElementChild, stepW = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 16) : 300;
+      track.scrollBy({ left: stepW * +b.dataset.tm, behavior: api.reduce ? 'auto' : 'smooth' });
+    }); });
+    track.addEventListener('scroll', tmEnds, { passive: true }); addEventListener('resize', tmEnds); tmEnds();
 
     var sheet = root.querySelector('.ab-sheet'), phs = [].slice.call(root.querySelectorAll('.ab-ph'));
     [].forEach.call(root.querySelectorAll('.ab-img img'), function (img) {
@@ -121,7 +148,7 @@
     });
 
     /* The photographs drop onto the sheet one after another when it is scrolled to; one soft landing for the lot. */
-    var GAP = 650, LEAD = 220;                          // one photograph at a time, each given a moment of its own
+    var GAP = 260, LEAD = 60;                          // one photograph at a time, each given a moment of its own
     var pics = [].slice.call(sheet.querySelectorAll('.ab-img img'));
     pics.forEach(function (im) { var on = function () { im.classList.add('ab-ld'); }; if (im.complete && im.naturalWidth) on(); else im.addEventListener('load', on); });
     function eager() { pics.forEach(function (im) { im.loading = 'eager'; }); }
@@ -141,9 +168,9 @@
           // the prints drop once their pictures are ready (or after half a second, whichever is first)
           var ready = window.Promise ? Promise.all(pics.map(function (im) { return im.decode ? im.decode().catch(function () {}) : null; })) : null, went = false;
           var go = function () { if (!went) { went = true; drop(); } };
-          if (ready) ready.then(go); setTimeout(go, 500);
+          if (ready) ready.then(go); setTimeout(go, 250);
         }
-      }, { threshold: innerHeight < sheet.offsetHeight * 1.6 ? .16 : .34 });
+      }, { threshold: .06 });
       io.observe(sheet);
     }
     api.reveal('.ab-ptitle, .ab-tag');

@@ -51,7 +51,6 @@
       '<div class="cx-pin">' +
         '<div class="cx-wrap"><div class="sec-head cx-head">' +
           '<div><h2 class="sec-title">' + esc(C.chapters.title) + '</h2></div>' +
-          '<div class="seat" data-look="skeptical" data-wear="phones"><div class="seat-slot"></div><p class="seat-say" data-split>' + esc(((C.buddy || {}).lines || {}).career || '') + '</p></div>' +
         '</div></div>' +
         '<div class="cx-view"><ol class="cx-track">' + jobs.map(function (c, i) {
           return '<li class="cx-panel" data-cx-i="' + i + '" style="--cx-r:' + (i % 2 ? -1.3 : 1.5) + 'deg">' +
@@ -66,7 +65,7 @@
                 '<svg class="cx-marks" aria-hidden="true"></svg>' +
               '</div>' +
             '</div>' +
-            '<figure class="cx-shot"><div class="cx-pic">' + (pics[i] ? '<img alt="' + esc(c.place) + '" decoding="async" data-cx-src="' + esc(pics[i]) + '">' : '') + '</div><figcaption>' + esc(c.poster) + '</figcaption></figure>' +
+            '<figure class="cx-shot"><div class="cx-pic">' + (pics[i] ? '<img alt="' + esc(c.place) + '" decoding="async" data-cx-src="' + esc(pics[i]) + '">' : '') + '</div>' + (c.poster ? '<figcaption>' + esc(c.poster) + '</figcaption>' : '') + '</figure>' +
           '</li>';
         }).join('') + '</ol></div>' +
         '<div class="cx-wrap"><div class="cx-bar">' +
@@ -79,7 +78,7 @@
       '</div>';
 
     var $ = function (s, r) { return (r || root).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || root).querySelectorAll(s)); };
-    var headWrap = $('.cx-wrap'), seat = $('.seat'), view = $('.cx-view'), track = $('.cx-track'), bar = $('.cx-bar'), numEl = $('.cx-num');
+    var headWrap = $('.cx-wrap'), view = $('.cx-view'), track = $('.cx-track'), bar = $('.cx-bar'), numEl = $('.cx-num');
     var panels = $$('.cx-panel'), ticks = $$('.cx-ticks li:not(.cx-at)'), skipBtn = $('.cx-skip');
     var fine = matchMedia('(pointer: fine)');
 
@@ -180,20 +179,13 @@
       }
       if (was >= 0 && seen) landDue = true;               // it lands once it has come to rest (the frame loop, or the carousel's scroll, says when)
     }
-    // the job has arrived: the tick and the small give, its marks draw themselves, and Cue glances over at it
+    // the job has arrived: the tick and the small give, and its marks draw themselves
     function land() {
       landDue = false;
       var p = panels[active];
       api.landed(null, true);                            // the same firm click as a paragraph of the journey; the job itself holds still
       p.classList.add('cx-drawn');
-      var Cue = api.Cue;
-      try {
-        if (Cue && Cue.gaze && Cue.at && Cue.at() === seat) {
-          var a = $('.seat-slot', seat).getBoundingClientRect(), b = $('.cx-role', p).getBoundingClientRect();
-          var dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), len = Math.sqrt(dx * dx + dy * dy) || 1;
-          Cue.gaze(dx / len * .9, dy / len * .7, 320, 1300);
-        }
-      } catch (err) {}
+
     }
     // the first job waits for the section to be looked at before it rises and gets its marks
     function firstSeen() {

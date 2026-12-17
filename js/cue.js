@@ -104,11 +104,12 @@
     '      d=un(d,vec2(length(vec3(abs(p.x)-.085,p.y+.05,p.z+.03))-.022,13.));',                      // the nose pads
     '      vec3 a=vec3(abs(q.x),q.y-.07,q.z);',
     '      d=un(d,vec2(max(max(length(vec2(length(a.xz)-1.012,a.y))-.014,a.z-.86),-a.z-.1),13.));}',
-    '    if(v>1.5&&v<2.5)d=un(d,vec2(max(length(e.xy)-.185,abs(e.z)-.02),9.));',                     // 2: the lenses go dark
-    '    d=un(d,vec2(max(abs(length(q)-1.)-.05,max(q.z-.34+.35*q.y,max(q.y-.74,-q.y-.26))),14.));',     // hair round the back and sides, the crown bare
-    '    {vec3 c=q-vec3(0.,-.84,0.);',
-    '      d=un(d,vec2(length(vec2(length(c.xz)-.6,c.y))-.14,3.));',                                   // the roll of the collar
-    '      d=un(d,vec2(sdCylY(q-vec3(0.,-1.14,0.),.76,.2,.14),3.));}',                                 // and the knit under it
+    '    if(v>1.5&&v<3.5)d=un(d,vec2(max(length(e.xy)-.185,abs(e.z)-.02),9.));',                     // 2 and 3: the lenses go dark
+    '    d=un(d,vec2(max(abs(length(q)-1.008)-.034,max(q.z-.3+.35*q.y,max(q.y-.76,-q.y-.28))),14.));',    // hair round the back and sides, the crown bare
+    '    {d=un(d,vec2(sdCylY(q-vec3(0.,-1.2,0.),.47,.4,.16),3.));',                                    // his black mock turtleneck: a tall neck under the chin,
+    '      vec3 c=q-vec3(0.,-.86,0.);d=un(d,vec2(length(vec2(length(c.xz)-.45,c.y))-.1,3.));',            // its rolled top,
+    '      vec3 c2=q-vec3(0.,-1.12,0.);d=un(d,vec2(length(vec2(length(c2.xz)-.48,c2.y))-.05,3.));',       // a soft fold,
+    '      d=un(d,vec2(smin(sdCylY(q-vec3(0.,-1.3,0.),.47,.3,.16),max(sdEll(q-vec3(0.,-2.02,-.04),vec3(1.32,.66,.66)),-q.y-1.62+.07*q.x*q.x),.2),3.));}',   // and his shoulders, sloping away, ending in a clean curved edge like a bust's
     '    if(v>2.5&&v<3.5){',                                                                         // 3: white earphones, their wire meeting under the chin
     '      d=un(d,vec2(length(m-vec3(1.1,-.02,.13))-.075,16.));',
     '      d=un(d,vec2(sdCap(m,vec3(1.09,-.06,.14),vec3(1.06,-.24,.17),.03),16.));',                    // the bud and its stem
@@ -137,8 +138,9 @@
     '      d=un(d,vec2(sdCap(g,vec3(0.,1.15,0.),vec3(.54,1.15,.54),.018),7.));',
     '      d=un(d,vec2(sdCap(g,vec3(.54,1.15,.54),vec3(.57,.74,.57),.018),7.));',
     '      d=un(d,vec2(sdCap(g,vec3(.57,.74,.57),vec3(.57,.56,.57),.05),7.));}',
-    '    d=un(d,vec2(sdEll(q-vec3(0.,-.13,1.02),vec3(.115,.2,.15)),12.));',                          // a long nose
-    '    d=un(d,vec2(sdCap(m,vec3(.14,.33,.95),vec3(.43,.31,.85),.03),14.));',       // level brows
+    '    d=un(d,vec2(sdEll(q-vec3(0.,-.17,.99),vec3(.12,.15,.13)),12.));',                           // a soft round nose
+    '    d=un(d,vec2(sdCap(m,vec3(.12,.345,.95),vec3(.3,.375,.9),.019),14.));',                       // soft dark brows, rising a little
+    '    d=un(d,vec2(sdCap(m,vec3(.3,.375,.9),vec3(.44,.345,.835),.016),14.));',
     '    d=un(d,vec2(sdEll(m-vec3(1.01,-.02,.0),vec3(.1,.2,.14)),12.));',                            // ears
     '  }else if(uWear>7.5){',                                      // a wild white mane, a moustache, round dark glasses
     '    float hw=.035*sin(q.x*9.+1.)*sin(q.y*8.+q.z*6.);vec3 m=vec3(abs(q.x),q.y,q.z);',
@@ -195,7 +197,8 @@
     '  vec3 base=vec3(.045);float gloss=.55;',
     '  if(m>1.5&&m<2.5){base=vec3(.29,.28,.9);gloss=.5;}',                                    // indigo accent
     '  else if(m<3.5&&m>2.5){base=vec3(.07,.07,.085);gloss=.08;',                            // felt
-    '    if(uWear>8.5&&q.y<-.7)base*=.75+.25*sin(atan(q.z,q.x)*64.);}',                        // (the polo neck is ribbed)
+    '    if(uWear>8.5&&q.y<-.92&&q.y>-1.5)base*=.9+.1*sin(atan(q.z,q.x)*64.);',
+    '    if(uWear>8.5&&q.y<-1.45)base*=1.-.35*smoothstep(-1.5,-1.62,q.y);}',             // (the polo neck is finely ribbed)
     '  else if(m<4.5&&m>3.5){base=vec3(.9,.9,.92);gloss=.35;',                               // headset shell, dark glass at the front
     '    float g=smoothstep(.55,.8,nl.z);base=mix(base,vec3(.03,.03,.05),g);gloss=mix(gloss,1.,g);}',
     '  else if(m>5.5&&m<6.5){base=vec3(.98,.76,.06);gloss=.6;}',                             // hard-hat yellow
@@ -208,9 +211,15 @@
     '  else if(m>16.5){base=vec3(.2,.3,.5);gloss=.25;}',                                      // the tie
     '  else if(m>15.5){base=vec3(.95,.95,.93);gloss=.05;}',                                   // a white shirt collar
     '  else if(m>14.5){base=vec3(.87,.62,.2)*(.93+.07*sin(q.y*70.));gloss=.03;}',            // a mustard jumper, ribbed
-    '  else if(m>13.5){base=vec3(.36,.36,.38)*(.93+.07*sin(q.y*120.+sin(q.x*30.)*2.));gloss=.04;}',     // short grey hair
+    '  else if(m>13.5){base=vec3(.15,.15,.17)*(.86+.14*sin(q.y*120.+sin(q.x*30.)*2.));gloss=.1;',       // short charcoal hair
+    '    if(uWear>8.5){float gr=smoothstep(.05,-.35,q.y)*smoothstep(.7,.95,abs(q.x));',
+    '      base=mix(base*1.5,vec3(.55,.55,.57),clamp(gr,0.,1.)*.35);}}',                              // his: salt and pepper, grey at the temples
     '  else if(m>12.5){base=vec3(.78,.8,.84);gloss=.9;}',                                     // silver rims
-    '  else if(m>11.5){base=vec3(.97,.72,.6);gloss=.05;}',                                   // skin: the nose (lit like the head, below)
+    '  else if(m>11.5){base=vec3(.97,.72,.6);gloss=.05;',                                    // skin: the nose (lit like the head, below)
+    '    if(uWear>8.5){',                                                                    // his ears are redder inside, the tip of his nose a little pink
+    '      base=mix(base,vec3(.95,.58,.46),smoothstep(.84,.98,abs(q.x))*smoothstep(-.1,.5,q.z+.3)*.55);',
+    '      base=mix(base,vec3(.97,.62,.54),(1.-smoothstep(-.56,-.4,q.y))*smoothstep(.8,.95,q.z)*.6);}',
+    '  }',
     '  else if(m>10.5){float an=atan(q.y-.15,q.x),st=.6*sin(an*44.+q.z*16.+sin(q.y*6.+q.x*4.)*2.4)+.4*sin(an*91.+q.z*31.);',   // white hair, in fine strands
     '    base=mix(vec3(.79,.8,.81),vec3(.93,.93,.91),.5+.5*st);gloss=.03;}',
     '  else if(m>9.5){base=vec3(.03,.03,.035);gloss=.6;}',                                    // and their frames
@@ -293,7 +302,16 @@
     '  d=un(d,vec2(cl,4.));',
     '  return vec2(d.x*1.15,d.y);}',
     'float bot(vec3 q){return botP(q).x;}',
-    'float body(vec3 q){return uForm<1.5?ghost(q):uForm<2.5?chara(q):bot(q);}',
+    // 4 a long head (the Jobs caricature): a ball above the eye line; below it the same ball drawn out 1.4 times as far
+    // and narrowing towards the chin. Its own space (hc, hr in main) keeps the ball at radius 1, so glasses, hair and
+    // hats sit as they do on the orb; what is painted or worn below the eyes is stretched with it.
+    'float longhead(vec3 q){',
+    '  vec3 h=(q-vec3(0.,.28,0.))/.8;h.x/=.82;h.z/=.9;',
+    '  float rx=length(h.xz),yy=max(-h.y,0.)/1.5;',
+    '  rx*=1.+.04*yy*yy;',                                                        // (a little narrower towards the chin)
+    '  float f=h.y<0.?pow(pow(rx,4.2)+pow(yy,4.2),.2381)-1.:length(h)-1.;',      // below the eyes the sides fall straighter than a ball's, to a broad jaw and a round chin
+    '  return f*.8*.82/1.05;}',
+    'float body(vec3 q){return uForm<1.5?ghost(q):uForm<2.5?chara(q):uForm<3.5?bot(q):longhead(q);}',
     'vec3 ghostN(vec3 q){vec2 e=vec2(.004,-.004);return normalize(e.xyy*body(q+e.xyy)+e.yyx*body(q+e.yyx)+e.yxy*body(q+e.yxy)+e.xxx*body(q+e.xxx));}',
     // the colours of the aura, round the ring: orange, pink, violet, blue, cyan, teal, azure, violet, magenta and back.
     // Neighbours always mix cleanly, so no stretch of it turns muddy on a white page. A mood warms or greys it.
@@ -434,7 +452,7 @@
     '      c=mix(c,c*vec3(1.,.8,.78)+vec3(.05,0.,0.),exp(-bq.x*bq.x*26.-bq.y*bq.y*40.)*.55);',                    // warm cheeks
     '      if(uWear>8.5){',
     '        float jaw=smoothstep(-.12,-.42,gQ.y)*smoothstep(.95,.5,abs(gQ.x));',
-    '        c=mix(c,c*.86+vec3(.08,.085,.1),jaw*.42*(.8+.2*sin(gQ.x*160.)*sin(gQ.y*170.)));',                    // a day of stubble
+    '        c=mix(c,c*.8+vec3(.1,.1,.11),jaw*.55);',                                                         // a soft shadow of grey stubble
     '        float sm=gQ.y+.47-.4*gQ.x*gQ.x;',
     '        c=mix(c,vec3(.5,.26,.2),(1.-smoothstep(.006,.02,abs(sm)))*smoothstep(.25,.17,abs(gQ.x))*(1.-uF[7].w)*.85);',   // a thin, closed smile
     '      }else{',
@@ -539,7 +557,7 @@
     '  gA=vec4(0.);if(uSkin>3.5&&uSkin<4.5)gA=aura(p,t);',
     '  vec3 ro=vec3(0.,0.,D),rd=normalize(vec3(p*k,-D)),lo=ro*uRot,ld=rd*uRot;',
     // where the head is: the whole orb, or the top of the ghost. The face and outfits live in the head's own space.
-    '  vec3 hc=uForm>2.5?vec3(0.,.345,0.):uForm>1.5?vec3(0.,-.02,0.):uForm>.5?vec3(0.,.34,0.):vec3(0.);float hr=uForm>2.5?.99:uForm>1.5?.9:uForm>.5?.68:1.,ao=1.;',
+    '  vec3 hc=uForm>3.5?vec3(0.,.28,0.):uForm>2.5?vec3(0.,.345,0.):uForm>1.5?vec3(0.,-.02,0.):uForm>.5?vec3(0.,.34,0.):vec3(0.);float hr=uForm>3.5?.8:uForm>2.5?.99:uForm>1.5?.9:uForm>.5?.68:1.,ao=1.;',
     '  float ts=1e5,al=0.,out0=1e5;vec3 col=vec3(0.),pw=vec3(0.),n=vec3(0.,0.,1.);',
     '  if(uForm<.5){',
     '    float b=dot(ro,rd),h=b*b-(D*D-1.);out0=length(p)-1.;',
@@ -565,6 +583,7 @@
     '  }',
     '  if(al>0.){',
     '    vec3 ql=pw*uRot,qh=(ql-hc)/hr;gQ=uForm>1.5&&uForm<2.5?ql/1.2:ql;',
+    '    if(uForm>3.5){gQ=qh;gQ.x/=.82;gQ.z/=.9;if(gQ.y<0.)gQ.y/=1.5;}',                                   // the long head is painted as the ball it was drawn out from
     '    col=skin(n,pw,rd,p,t)*mix(.84,1.,ao);',
     // goggle lenses: a faint blue glass over the eyes
     '    if(uWear>4.5&&uWear<5.5&&qh.z>0.){',
@@ -576,7 +595,9 @@
     // the face is painted on the front of the head, so it turns with it. On the dark and coloured fills it glows white.
     '    vec2 fu=qh.xy/1.25+.5;',
     // the bot's eyes are lights on its screen: they glow, blink and change with the expression
-    '    if(uForm>2.5){',
+    '    if(uForm>3.5){',
+    '      if(qh.z>0.)col=face(col,gQ.xy,qh.z,aa/hr);',
+    '    }else if(uForm>2.5){',
     '      if(ql.z>0.){vec2 fq=(ql.xy-vec2(0.,.345))*.7;col=face(col,fq,.3+ql.z,aa*.7);}',
     '    }else if(uForm>1.5){',
     // the character's face is small and sits high on its front: two dots with a catch of light, pink cheeks
@@ -600,7 +621,7 @@
     '      vec3 fc=uSkin<.5?f.rgb:mix(vec3(1.),f.rgb,step(.5,dot(f.rgb,vec3(.33))));',
     '      col=mix(col,fc,f.a*uFace*smoothstep(0.,.3,qh.z));}',
     // the caricatures' glasses have glass in them: a faint sheen over the eyes, and a streak of light
-    '    if(uSkin>9.5&&qh.z>0.&&!(uWear>8.5&&uVar>1.5&&uVar<2.5)){',
+    '    if(uSkin>9.5&&qh.z>0.&&!(uWear>8.5&&uVar>1.5&&uVar<3.5)){',
     '      float lens=1.-smoothstep(.165,.18,length(vec2(abs(qh.x)-(uWear>8.5?.285:.27),qh.y-.07)));',
     '      col=mix(col,col*vec3(.93,.96,1.)+.035,lens*.7);',
     '      col+=lens*.22*smoothstep(.022,0.,abs(qh.x*.7+qh.y-.14-.1*sign(qh.x)));}',
@@ -633,7 +654,7 @@
     // the outfit: marched in the head's space, in front of or behind the body
     '  if(uWear>.5){',
     '    vec3 loH=(lo-hc)/hr;',
-    '    float bb=dot(loH,ld),hh=bb*bb-(dot(loH,loH)-3.2);',
+    '    float bb=dot(loH,ld),hh=bb*bb-(dot(loH,loH)-(uForm>3.5?5.:uWear>8.5?4.2:3.2));',
     '    if(hh>0.){',
     '      float sq=sqrt(hh),tt=-bb-sq,te=min(-bb+sq,ts/hr),md=1e5,tm=tt,mm=0.;bool got=false;',
     '      for(int i=0;i<56;i++){',
@@ -1324,7 +1345,7 @@
   function sayLine(say) {
     if (reduce) { showAll(say); return Promise.resolve(); }
     var ws = say.querySelectorAll('.w');
-    return Voice.say(say.textContent, function (i) { if (ws[i]) ws[i].classList.add('on'); }).then(function () { showAll(say); });
+    return Voice.say(say.textContent, function (i) { if (ws[i]) ws[i].classList.add('on'); }).then(function (ok) { showAll(say); return ok; });   // ok is false when it was cut short
   }
   function tell(say, text) {
     Voice.stop();
@@ -1344,18 +1365,30 @@
     setRays(seat.dataset.rays);
     if (!seat.hasAttribute('data-hero-seat')) don(seat.dataset.wear || 'none');      // each section, something new to wear
     seat.classList.add('said');                         // a line only shows once Cue is there to say it
-    if (seat.dataset.spoken) return; seat.dataset.spoken = '1';
+    if (seat.dataset.spoken) { var sy = seat.querySelector('.seat-say'); if (sy) more(seat, sy); return; }
+    seat.dataset.spoken = '1';
     var say = seat.querySelector('.seat-say'); if (!say) return;
     // a line is said once: not again on the way back up the page, nor after a reload or a visit to another page in the
     // same sitting. Then it simply stands there, complete.
     var line = say.dataset.line || say.textContent.trim();
     if (!line) return;
-    if (heard(line)) { showAll(say); return; }
-    heard(line, true); sayOwn(seat, say);
+    if (heard(line)) { showAll(say); more(seat, say); return; }
+    heard(line, true); sayOwn(seat, say, function () { more(seat, say); });
+  }
+  // A look may have a second thing to say at a seat for whoever stays there (lines.<seat>More): said once, a few seconds
+  // after the first, if Cue is still at that seat and nothing else is being said.
+  function more(seat, say) {
+    var own = lookOwn(), key = (say.getAttribute('data-c') || '').replace('buddy.lines.', ''), text = own && own.lines && own.lines[key + 'More'];
+    if (!text || heard(text)) return;
+    setTimeout(function () {
+      if (active !== seat || quipNow || ownBusy || document.documentElement.classList.contains('intro-on') || heard(text)) return;
+      heard(text, true); ownBusy = seat;
+      tell(say, text).then(function () { if (ownBusy === seat) ownBusy = null; });
+    }, 4200);
   }
   // The seat's own line has the floor while it is being said: a click on Cue waits for it (see the click, in init).
   var ownBusy = null;
-  function sayOwn(seat, say) { ownBusy = seat; sayLine(say).then(function () { if (ownBusy === seat) ownBusy = null; }); }
+  function sayOwn(seat, say, then) { ownBusy = seat; sayLine(say).then(function (ok) { if (ownBusy === seat) { ownBusy = null; if (then && ok !== false) then(); } }); }
   // A reload is a fresh start: everything is said again. Going to another page and back in the same sitting is not.
   try { var navs = performance.getEntriesByType && performance.getEntriesByType('navigation'); if (navs && navs[0] && navs[0].type === 'reload') sessionStorage.removeItem('cue-said'); } catch (e) {}
   function heard(line, mark) {
@@ -1376,15 +1409,18 @@
     if (quiet) Voice.stop();
     if (q.say) { setLine(q.say, q.own); showAll(q.say); q.say.classList.remove('swap'); }
   }
-  function quip() {
+  function quip(ver) {
     var own = lookOwn(), list = (own && own.quips) || (window.CONTENT && window.CONTENT.buddy && window.CONTENT.buddy.quips), now = performance.now();
+    // a look with a line for each version a click brings (`clicks`) says that one, or nothing if the version has none
+    if (own && own.clicks) list = ver != null && own.clicks[ver] ? [own.clicks[ver]] : null;
     if (!list || !list.length || !active || now - quipAt < 320) return false;
     if (active.hasAttribute('data-intro') || document.documentElement.classList.contains('intro-on')) return false;   // the hello has the floor
     var n = Math.floor(Math.random() * list.length);
     if (list.length > 1 && n === lastQuip) n = (n + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
     var text = String(list[n] == null ? '' : list[n]).replace(/\s+/g, ' ').trim();
     if (!text) return false;
-    lastQuip = n; quipAt = now;
+    if (list.length > 1) lastQuip = n;
+    quipAt = now;
     var say = active.querySelector('.seat-say'), own = quipNow && quipNow.say === say ? quipNow.own : say ? (say.dataset.line || say.textContent.replace(/\s+/g, ' ').trim()) : '';
     if (quipNow && quipNow.say !== say) endQuip();
     clearTimeout(quipTimer); Voice.stop();
@@ -1440,7 +1476,7 @@
     if (s && s !== active) {
       var was = active; endQuip(true); active = s; speak(s);
       // a look with versions comes to each section as the next one (in the journey its paragraphs choose: see don)
-      if (was && fixedWear && lookVars > 1 && !s.hasAttribute('data-hero-seat')) turnTo((wantVar != null ? wantVar : skinVar) + 1);
+      if (was && !was.hasAttribute('data-intro') && fixedWear && lookVars > 1 && !s.hasAttribute('data-hero-seat')) turnTo((wantVar != null ? wantVar : skinVar) + 1);
     }
     var key = null, want = 0;
     if (active) {
@@ -1525,8 +1561,8 @@
     var shut = faceStep(now, dt, lx, ly) > .5;
     // a poke: one full turn in 3D; the old outfit sinks into the orb on the way round and the new one grows out
     if (spin) {
-      var sp = Math.min(1, (now - spin.t0) / (spin.swap ? SWAP_MS : SPIN_MS));
-      if (!spin.swap) { yaw += inOut(sp) * 2 * Math.PI; pitch += Math.sin(Math.PI * sp) * -.18; }
+      var sp = Math.min(1, (now - spin.t0) / (spin.ms || (spin.swap ? SWAP_MS : SPIN_MS)));
+      if (!spin.swap && !picSet) { yaw += inOut(sp) * 2 * Math.PI; pitch += Math.sin(Math.PI * sp) * -.18; }
       if (spin.keep) { if (sp >= .5 && !spin.done) { spin.done = true; spin.mid(); } }      // the same clothes, another version: nothing comes off
       else if (sp < .5) wearS = 1 - inOut(Math.min(1, sp / .46));
       else {
@@ -1554,6 +1590,7 @@
     hit.style.pointerEvents = shown > .5 ? 'auto' : 'none';
     if (fx.a * shown < .01) return;
     raysStep(now, dt);
+    if (picSet) { picStep(now, shut, yaw, pitch); return; }
     gl.uniform2f(uni.uRes, canvas.width, canvas.height);
     gl.uniform1f(uni.uTime, reduce ? 1.0 : flow);
     gl.uniform1f(uni.uR, st.r * dpr);
@@ -1577,6 +1614,37 @@
   /* ---------- Outfits: click Cue and it turns right round in 3D into the next one, then says a line about it ---------- */
   var SPIN_MS = 1250, SWAP_MS = 860, OUTFITS = (window.CONTENT && window.CONTENT.buddy.outfits) || [];
   var WEAR_ID = { none: 0, phones: 1, beret: 2, headset: 3, hardhat: 4, goggles: 5, gradcap: 6, shades: 7, einstein: 8, jobs: 9 };
+  /* A look made of pictures (its `pics` in LOOKSETS): one picture for each version, with the head in the same place in
+     every one, and two thin layers over it, a mouth open in speech and a pair of closed eyes. It sits where the drawn
+     head would: it leans a little towards the pointer, opens its mouth on each spoken word, blinks, and flips over on its
+     upright axis to change version. The drawn head (form 4) stays underneath as the look's fallback. */
+  var picSet = null, picEl = null, picImg = [], picNow = '', picLoaded = {};
+  function picSrc(n) { return ROOT + picSet.dir + n + '.webp'; }
+  function picApply() {
+    if (!picEl) return;
+    picEl.style.display = picSet ? '' : 'none';
+    if (typeof canvas !== 'undefined' && canvas) canvas.style.visibility = picSet ? 'hidden' : '';
+    picNow = '';
+    if (!picSet) return;
+    picImg[1].src = picSrc(picSet.talk); picImg[2].src = picSrc(picSet.blink);
+    picSet.v.forEach(function (n) { if (!picLoaded[n]) { picLoaded[n] = new Image(); picLoaded[n].src = picSrc(n); } });   // have every version ready
+  }
+  function picStep(now, shut, yaw, pitch) {
+    var size = st.r * picSet.size, flip = 0;
+    if (spin && spin.keep) {                                // a version change: turn edge-on, swap, turn back
+      var sp = Math.min(1, (now - spin.t0) / (spin.ms || SPIN_MS));
+      flip = sp < .5 ? 90 * inOut(sp * 2) : -90 * (1 - outSoft((sp - .5) * 2));
+    }
+    var name = picSet.v[skinVar] || picSet.v[0];
+    if (name !== picNow) { picNow = name; picImg[0].src = picSrc(name); }
+    picEl.style.width = picEl.style.height = size.toFixed(1) + 'px';
+    picEl.style.left = (cssSize / 2 - size / 2).toFixed(1) + 'px'; picEl.style.top = (cssSize / 2 - st.r * picSet.up).toFixed(1) + 'px';
+    picEl.style.transform = 'perspective(' + Math.round(size * 3) + 'px) rotateY(' + (yaw * 20 + flip).toFixed(2) + 'deg) rotateX(' + (-pitch * 14).toFixed(2) + 'deg)';
+    picEl.style.filter = fx.b > .05 ? 'blur(' + fx.b.toFixed(1) + 'px)' : '';
+    var open = !reduce && now - talkAt < 115 && !flip;      // the mouth opens on each word as it is spoken
+    picImg[1].style.opacity = open ? 1 : 0;
+    picImg[2].style.opacity = shut && !flip && picSet.noBlink.indexOf(name) < 0 ? 1 : 0;
+  }
   var lookVars = 0, wantWear = null, wearOnly = null, fixedWear = null;      // fixedWear: what a look wears for good (its hair, its glasses): nothing swaps it
   // A look that wears its things for good can still have versions (uVar). It turns right round and comes back as the
   // one asked for; everything stays on. Each outfit of the journey has a version that stands for it.
@@ -1586,8 +1654,8 @@
     if (spin) return;                                        // it is turning already: the newest one asked for wins (see frame)
     if (v === skinVar) { wantVar = null; return; }
     if (reduce) { skinVar = v; wantVar = null; return; }
-    spin = { t0: performance.now(), to: outfit, keep: true, then: function () {}, mid: function () { skinVar = wantVar == null ? v : wantVar; wantVar = null; if (loud) Sound.pop(); } };
-    if (loud) { hopAt = spin.t0; Sound.whoosh(SPIN_MS / 1000); }
+    spin = { t0: performance.now(), to: outfit, keep: true, ms: picSet ? 620 : 0, then: function () {}, mid: function () { skinVar = wantVar == null ? v : wantVar; wantVar = null; if (loud) Sound.pop(); } };
+    if (loud) { hopAt = spin.t0; Sound.whoosh((spin.ms || SPIN_MS) / 1000); }
   }
   function don(id) {
     if (fixedWear) { if (lookVars > 1 && VAR_OF[id] != null) turnTo(VAR_OF[id]); return; }
@@ -1600,7 +1668,12 @@
   }
   function poke() {
     // a click turns such a look round into its next version
-    if (fixedWear && lookVars > 1) { if (!spin && active) turnTo(skinVar + 1, true); return; }
+    // (a look may name the versions a click goes through: `cycle` in its entry in content.js)
+    if (fixedWear && lookVars > 1) {
+      if (spin || !active) return null;
+      var cyc = (lookOwn() || {}).cycle, to = cyc && cyc.length ? cyc[(cyc.indexOf(skinVar) + 1) % cyc.length] : skinVar + 1;
+      to = ((to % lookVars) + lookVars) % lookVars; turnTo(to, true); return to;
+    }
     if (!wearOk) { if (!reduce) { hopAt = performance.now(); popAt = hopAt + 60; Sound.pop(); } return; }   // nothing to put on: a little hop
     if (spin || !active || !OUTFITS.length) return;
     wantWear = null;
@@ -1637,12 +1710,14 @@
   function style(id, keep) {
     var s = LOOKSETS.filter(function (x) { return x.id === id; })[0] || LOOKSETS[0];
     styleId = s.id; form = s.form; skinId = s.skin; skinVar = s.v || 0;
+    document.documentElement.setAttribute('data-cue', s.id);      // the stylesheet gives a look with a neck a little more room under it
     faceKind = s.face || 'aura'; inkCol = s.ink || [1, 1, 1]; glowAmt = s.glow == null ? 1 : s.glow;
     mouthless = s.mouth === false; tone = s.tone || 0; wearOk = s.wear !== false; wearOnly = Array.isArray(s.wear) ? s.wear : null;
     if (fixedWear || !wearOk || (wearOnly && wearOnly.indexOf(outfit) < 0)) { outfit = 'none'; wantWear = null; spin = null; wearS = 1; }
     fixedWear = s.always || null; lookVars = s.vars || 0;
     if (fixedWear) { wearOk = false; outfit = fixedWear; wantWear = null; spin = null; wearS = 1; }
     wantVar = null;
+    picSet = s.pics || null; picApply();
     if (keep !== false) try { localStorage.setItem('cue-look', s.id); } catch (e) {}
     relabel();
     return s.id;
@@ -1664,12 +1739,15 @@
       rays.cv = document.createElement('canvas'); rays.ctx = rays.cv.getContext('2d');
       if (rays.ctx) { rays.cv.className = 'buddy-rays'; root.appendChild(rays.cv); rayInk(); }
       root.appendChild(canvas);
+      picEl = document.createElement('div'); picEl.className = 'buddy-pic'; root.appendChild(picEl);
+      for (var pi = 0; pi < 3; pi++) { picImg[pi] = document.createElement('img'); picImg[pi].alt = ''; picImg[pi].decoding = 'async'; picImg[pi].draggable = false; picEl.appendChild(picImg[pi]); }
+      picImg[1].style.opacity = picImg[2].style.opacity = 0; picApply();
       hit = document.createElement('div'); hit.className = 'buddy-hit'; root.appendChild(hit);
       hit.setAttribute('aria-label', 'Cue. Click for a new outfit and a line.'); hit.addEventListener('click', function () {
         // its own line comes first: a click while that is being said, or the tap that has just turned the voice on (the
         // line follows at once), changes nothing. After the line, a click is a new version and a joke.
         if ((ownBusy && ownBusy === active) || performance.now() - unlockedAt < 700) return;
-        poke(); quip();
+        quip(poke());
       });
       acc = document.createElement('div'); acc.className = 'buddy-acc'; root.appendChild(acc);
       var css = document.createElement('style'); css.textContent = ACC_CSS; document.head.appendChild(css);
