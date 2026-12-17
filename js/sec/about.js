@@ -129,7 +129,7 @@
       });
       if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
         if (es[0].isIntersecting) clipGo(); else { clipV.pause(); if (!clipV.muted) { clipV.muted = true; } }
-      }, { threshold: .4 }).observe(clipV);
+      }, { threshold: .12 }).observe(clipV);
       else clipGo();
     }
 
