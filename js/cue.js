@@ -141,11 +141,13 @@
     '      d=un(d,vec2(sdCap(g,vec3(.57,.74,.57),vec3(.57,.56,.57),.05),7.));}',
     '    vec3 nq=q-vec3(0.,-.17,.955);float ns=sdEll(nq,vec3(.125,.15,.14));',                         // a soft round nose
     '    float hd=uForm>3.5?longhead(q*.8+vec3(0.,.28,0.))/.8:length(q)-1.;',                         // the head under it,
-    '    ns=smin(ns,max(hd+.05,length(nq)-.3),.17);',                                                // which it grows out of: no seam where they meet
+    '    ns=smin(ns,max(hd+.05,length(nq)-.34),.21);',                                               // which it grows out of: no seam where they meet
     '    d=un(d,vec2(ns,12.));',
-    '    d=un(d,vec2(sdCap(m,vec3(.12,.345,.95),vec3(.3,.375,.9),.019),14.));',                       // soft dark brows, rising a little
-    '    d=un(d,vec2(sdCap(m,vec3(.3,.375,.9),vec3(.44,.345,.835),.016),14.));',
-    '    d=un(d,vec2(sdEll(m-vec3(1.01,-.02,.0),vec3(.1,.2,.14)),12.));',                            // ears
+    '    float br=smin(sdCap(m,vec3(.13,.34,.925),vec3(.3,.37,.885),.026),sdCap(m,vec3(.3,.37,.885),vec3(.43,.344,.825),.021),.05);',
+    '    d=un(d,vec2(br,14.));',                                                                     // soft dark brows, rising a little: one rounded pad each, bedded into the forehead
+    '    vec3 eq=m-vec3(1.,-.02,0.);float es=sdEll(eq,vec3(.11,.2,.15));',                            // ears,
+    '    es=smin(es,max(hd+.05,length(eq)-.34),.14);',                                               // growing out of the head the same way
+    '    d=un(d,vec2(es,12.));',
     '  }else if(uWear>7.5){',                                      // a wild white mane, a moustache, round dark glasses
     '    float hw=.035*sin(q.x*9.+1.)*sin(q.y*8.+q.z*6.);vec3 m=vec3(abs(q.x),q.y,q.z);',
     '    float mane=sdEll(q-vec3(0.,.28,-.22),vec3(1.2,1.02,1.08));',

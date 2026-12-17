@@ -383,7 +383,6 @@ html.motion .ab-sheet.ab-in .ab-ink, html.motion .ab-sheet.ab-in .ab-ink-svg { t
 /* final round: portraits in full colour, a larger square frame where two people share the picture, a larger picture beside the note */
 .ab-people .ab-face img { filter: none; }
 .ab-people .ab-tm.ab-square .ab-face { aspect-ratio: 1; }
-.ab-people .ab-face.ab-no-face { background: var(--well); }
 .ab-topic { text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
 .ab-dialog { width: min(700px, calc(100vw - 28px)); }
 .ab-dialog[open] { grid-template-columns: minmax(120px, 44%) 1fr; }

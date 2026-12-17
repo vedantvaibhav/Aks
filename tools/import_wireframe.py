@@ -13,7 +13,7 @@ generated: its copy lives in content.js.
 import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = '1215d'
+V = '1218-final2'
 LOOKS = ['wink', 'smug', 'happy', 'skeptic', 'starry', 'surprised', 'shy', 'normal']
 SVG_ON = '<svg class="snd-on" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>'
 SVG_OFF = '<svg class="snd-off" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="m10.5 6 4 4m0-4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>'
@@ -41,7 +41,7 @@ def head(r, title, icon):
 {icon}
 <title>{title}</title>
 <meta name="theme-color" content="#ffffff">
-<link rel="stylesheet" href="{r}css/site.css?v=1218-final{V}">
+<link rel="stylesheet" href="{r}css/site.css?v={V}">
 <link rel="stylesheet" href="{r}css/pages.css?v={V}">
 </head>'''
 
@@ -52,11 +52,11 @@ def tail(r):
   <span class="npx">AK. / Imagined by Akshaan</span>
 </footer>
 
-<script src="{r}content.js?v=1218-final{V}"></script>
-<script src="{r}media.js?v=1218-final{V}"></script>
+<script src="{r}content.js?v={V}"></script>
+<script src="{r}media.js?v={V}"></script>
 <script src="{r}voice/manifest.js?v={V}"></script>
-<script src="{r}js/cue.js?v=1218-final{V}"></script>
-<script src="{r}js/app.js?v=1218-final{V}"></script>
+<script src="{r}js/cue.js?v={V}"></script>
+<script src="{r}js/app.js?v={V}"></script>
 </body>
 </html>
 '''
