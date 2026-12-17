@@ -19,11 +19,12 @@
     });
   }
   function progress(el) { var r = el.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight), 0, 1); }
+  d.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'VIDEO' && t.error && t.getAttribute('src')) t.style.visibility = 'hidden'; }, true);
   function safePlay(v) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }      // a refused or interrupted play() is not an error here
   /* A film playing silently in place, over its poster, from the moment its still was taken.
      playIn(holder, clip) starts it (once the picture is moving it fades in); stopIn(holder) takes it away again. */
-  function playIn(holder, c) {
-    if (reduce || !holder || !c || !c.video) return null;
+  function playIn(holder, c, force) {
+    if ((reduce && !force) || !holder || !c || !c.video) return null;
     var v = $('video.inl', holder);
     if (!v) {
       v = d.createElement('video'); v.className = 'inl';
@@ -34,8 +35,26 @@
       holder.appendChild(v);
     }
     safePlay(v);
+    // told to play and still not moving a while later (a stalled request, a play() the browser dropped): load it again, twice at most
+    clearTimeout(v._wd); v._tries = v._tries || 0;
+    v._wd = setTimeout(function () {
+      if (!v.parentNode || !v.getAttribute('src') || v.currentTime > (c.at || 0) + .05 || v._tries >= 2) return;
+      if (holder.classList.contains('is-paused') || d.hidden) return;
+      v._tries++; if (v.readyState < 2) { try { v.load(); } catch (e) {} } v.muted = true; safePlay(v);
+    }, 2500);
     return v;
   }
+  // a browser that held back the silent films until the visitor does something: the first touch, key or scroll starts
+  // every one on screen that has not played yet
+  ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) {
+    addEventListener(ev, function kick() {
+      removeEventListener(ev, kick, true);
+      $$('video.inl, video.scard-vid, video.ab-off-camera').forEach(function (v) {
+        var r = v.getBoundingClientRect();
+        if (v.getAttribute('src') && v.paused && !v.played.length && r.bottom > 0 && r.top < innerHeight) { v.muted = true; safePlay(v); }
+      });
+    }, { capture: true, passive: true });
+  });
   function stopIn(holder, keep) {
     var v = holder && $('video.inl', holder); if (!v) return;
     try { v.pause(); if (!keep) { v.removeAttribute('src'); v.load(); holder.removeChild(v); } } catch (e) {}
@@ -50,8 +69,7 @@
      place wait while it is open; afterPlayer holds what each part of the page does once it closes. */
   var filmPlayer = null, filmPv = null, playerBack = null, afterPlayer = [];
   function playerOpen() { return !!(filmPlayer && filmPlayer.classList.contains('open')); }
-  function openPlayer(src, o) {
-    o = o || {};
+  function readyPlayer() {
     if (!filmPlayer) {
       filmPlayer = $('[data-player]');
       if (!filmPlayer) {
@@ -66,7 +84,17 @@
       $('button', filmPlayer).addEventListener('click', closePlayer);
       filmPlayer.addEventListener('click', function (e) { if (e.target === filmPlayer) closePlayer(); });
       addEventListener('keydown', function (e) { if (e.key === 'Escape' && playerOpen()) closePlayer(); });
+      // a film hosted on YouTube or Vimeo plays in their player, in the same frame, with a link to it at the source
+      var emb = d.createElement('div'); emb.className = 'player-embed';
+      emb.innerHTML = '<p class="player-title"></p><iframe title="Hosted film player" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>' +
+        '<footer><button type="button" class="player-preview" hidden>Play silent preview</button><a class="player-src" target="_blank" rel="noopener noreferrer"></a></footer>';
+      filmPlayer.appendChild(emb);
     }
+  }
+  function openPlayer(src, o) {
+    o = o || {};
+    readyPlayer();
+    filmPlayer.classList.remove('embed'); $('.player-embed iframe', filmPlayer).removeAttribute('src');
     playerBack = o.from || null;
     $$('video.inl').forEach(function (v) { v.pause(); v.muted = true; });
     filmPv.src = src + (o.at > 1 ? '#t=' + o.at.toFixed(1) : '');
@@ -77,8 +105,34 @@
     $('button', filmPlayer).focus();
     if (o.full) goFull(filmPv);
   }
+  // openEmbed(clip, from, title): the clip's own YouTube or Vimeo player (media.js gives it `youtube` or `vimeo`)
+  function openEmbed(c, from, title) {
+    readyPlayer();
+    var url, watch, emb = $('.player-embed', filmPlayer), pv = $('.player-preview', emb), srcA = $('.player-src', emb);
+    if (c.youtube) {
+      url = new URL('https://www.youtube-nocookie.com/embed/' + encodeURIComponent(c.youtube)); url.searchParams.set('rel', '0');
+      watch = 'https://www.youtube.com/watch?v=' + c.youtube; srcA.textContent = 'Watch on YouTube \u2197';
+    } else {
+      var id = String(c.vimeo).split('/');
+      url = new URL('https://player.vimeo.com/video/' + id[0]); if (id[1]) url.searchParams.set('h', id[1]); url.searchParams.set('dnt', '1');
+      watch = 'https://vimeo.com/' + c.vimeo; srcA.textContent = 'Watch on Vimeo \u2197';
+    }
+    url.searchParams.set('autoplay', '1');
+    srcA.href = watch;
+    $('.player-title', emb).textContent = title || '';
+    pv.hidden = !c.video;
+    pv.onclick = function () { openPlayer(c.video, { poster: c.poster, from: from }); };
+    playerBack = from || null;
+    $$('video.inl').forEach(function (v) { v.pause(); v.muted = true; });
+    filmPv.pause(); filmPv.removeAttribute('src');
+    $('iframe', emb).src = url.toString();
+    filmPlayer.classList.add('open', 'embed');
+    var mn = $('main'); if (mn) mn.inert = true;
+    $('button', filmPlayer).focus();
+  }
   function closePlayer() {
     if (d.fullscreenElement && d.exitFullscreen) d.exitFullscreen();
+    var fr = $('.player-embed iframe', filmPlayer); if (fr) fr.removeAttribute('src'); filmPlayer.classList.remove('embed');
     filmPv.pause(); filmPv.removeAttribute('src'); filmPv.load(); filmPlayer.classList.remove('open');
     var mn = $('main'); if (mn) mn.inert = false;
     if (playerBack && playerBack.focus) playerBack.focus();
@@ -111,6 +165,19 @@
       '<div class="vc-row"><button type="button" class="vc-play"></button><button type="button" class="vc-mute"></button><span class="vc-time"></span>' +
       '<button type="button" class="vc-full" aria-label="Full screen">' + vico('full') + '</button></div>';
     host.classList.add('vhost'); host.appendChild(ctl);
+    // o.cta: a plain "Sound on" pill over a film playing by itself without sound, gone once the sound is on
+    var cta = null;
+    if (o.cta) {
+      cta = d.createElement('button'); cta.type = 'button'; cta.className = 'vc-cta'; cta.hidden = true;
+      cta.innerHTML = vico('sound') + '<span>Sound on</span>'; cta.setAttribute('aria-label', 'Turn the sound on');
+      host.appendChild(cta);
+      cta.addEventListener('click', function (e) {
+        e.stopPropagation(); var v = video(), c = o.clip(); if (!v) return;
+        // a silent cut made for this spot has no sound of its own: the sound button brings in the whole film, with it
+        if (c && c.silent && c.full && !v._full) { v._full = 1; v.src = c.full.video; }
+        v.muted = false; me.held = false; safePlay(v); sync();
+      });
+    }
     var bar = ctl.firstChild, playB = $('.vc-play', ctl), muteB = $('.vc-mute', ctl), timeEl = $('.vc-time', ctl), seeking = false, wakeT = 0;
     var video = o.video || function () { return $('video.inl', host); };
     var me = { held: false, bind: bind, sync: sync, open: open, reset: function () { me.held = false; sync(); },
@@ -121,8 +188,9 @@
       var v = video(), c = o.clip(), dur = v && isFinite(v.duration) && v.duration ? v.duration : 0, t = v ? v.currentTime : 0;
       host.classList.toggle('no-film', !c); host.classList.toggle('is-paused', !!c && me.held);
       if (!v || v.paused) face(playB, 'play', 'Play'); else face(playB, 'pause', 'Pause');
-      muteB.hidden = !!(c && c.silent);
+      muteB.hidden = !!(c && c.silent && !(v && v._full));
       if (!v || v.muted) face(muteB, 'mute', 'Turn the sound on'); else face(muteB, 'sound', 'Turn the sound off');
+      if (cta) cta.hidden = !(c && (!c.silent || c.full) && v && v.muted && !v.paused);     // always there while a film plays without its sound
       bar.style.setProperty('--p', dur ? (t / dur).toFixed(4) : 0); bar.setAttribute('aria-valuenow', dur ? Math.round(t / dur * 100) : 0);
       var words = clock(t) + ' / ' + (c && c.dur ? c.dur : clock(dur)); if (timeEl.textContent !== words) timeEl.textContent = words;
     }
@@ -134,7 +202,11 @@
     }
     host.addEventListener('pointerenter', sync); host.addEventListener('focusin', sync);
     // the film player, from where the picture had got to, with the sound on (and straight to full screen if asked)
-    function open(full) { var c = o.clip(), v = video(); if (c) openPlayer(c.video, { poster: c.poster, from: full ? playB : null, at: v ? v.currentTime : 0, full: full }); }
+    function open(full) {
+      var c = o.clip(), v = video(); if (!c) return;
+      if (c.youtube || c.vimeo) openEmbed(c, playB, o.title ? o.title() : '');
+      else openPlayer(c.video, { poster: c.poster, from: full ? playB : null, at: v ? v.currentTime : 0, full: full });
+    }
     function toggle() {
       var v = video();
       if (!v) { me.held = false; o.start(); }
@@ -204,7 +276,7 @@
   if (C.person.cv && $('.nav')) {
     var cvTop = d.createElement('a');
     cvTop.className = 'nav-cv'; cvTop.href = cvHref; cvTop.title = C.tips.cv; cvTop.setAttribute('download', '');
-    cvTop.innerHTML = '<span class="long">Download </span>CV<span class="ico"><span class="a">&darr;</span><span class="b">&darr;</span></span>';
+    cvTop.innerHTML = '<i><span class="long">Download </span>CV<span class="ico"><span class="a">&darr;</span><span class="b">&darr;</span></span></i>';
     d.body.appendChild(cvTop);
   }
 
@@ -442,15 +514,24 @@
     return new Promise(function (res) {
       var lookIs = (C.buddy.looks || {})[Cue.currentStyle()] || {}, VO = window.VOICE || {};
       var say = $('.seat-say', stage), who = $('.who'), lines = lookIs.intro || C.buddy.intro, over = false;      // a look can say hello in its own words
-      var token = 0, at = -1, safety, box = null, picked = false;
+      var token = 0, at = -1, safety, box = null, picked = false, whoCard = null;
       function skipKey(e) {
         if (e.target && e.target.closest && e.target.closest('.intro-ask') && e.key !== 'Escape') return;   // Space and Enter press the buttons
-        if (/^(ArrowDown|ArrowUp|PageDown|PageUp|Space| |End|Home|Escape)$/.test(e.key)) end();
+        if (/^(ArrowDown|ArrowUp|PageDown|PageUp|Space| |End|Home|Escape)$/.test(e.key)) skip();
+      }
+      // while the question is up, the only ways on are its two answers: a scroll or a key counts as "Continue without it"
+      // (and the rest of that same flick of the trackpad does not skip what follows)
+      var calmUntil = 0;
+      function skip() {
+        if (over || performance.now() < calmUntil) return;
+        if (box && !picked) { calmUntil = performance.now() + 1600; pick(false); return; }
+        end();
       }
       function end() {
         if (over) return; over = true;
+        dropWho();
         try { localStorage.setItem('aks-hello', '1'); } catch (e) {}          // the hello is for the first visit only
-        removeEventListener('wheel', end); removeEventListener('touchmove', end); removeEventListener('keydown', skipKey);
+        removeEventListener('wheel', skip); removeEventListener('touchmove', skip); removeEventListener('keydown', skipKey);
         d.removeEventListener('voice-unlocked', again);
         clearTimeout(safety);
         Voice.stop();
@@ -467,12 +548,13 @@
           if (over || tok !== token) return;
           if (i >= lines.length) { wait(html.classList.contains('voice-held') ? 4500 : Sound.on ? 1100 : 1900).then(function () { if (tok === token) end(); }); return; }
           at = i;
-          if (i === lines.length - 1) {                    // "this is Akshaan": he appears, Cue looks his way
-            if (who) who.classList.add('in'); Cue.gaze(-.9, -.55, 420, 2600); Cue.look('proud');
-            // and what he is fades in under his name as Cue gets to saying it (the second sentence)
-            var roleAt = setInterval(function () {
-              var on = say.querySelectorAll('.w.on').length;
-              if (over || tok !== token || on >= 4) { clearInterval(roleAt); if (who && !over && tok === token) who.classList.add('role-in'); }
+          // Steve says it once (no second caption beside him). As he gets to "Akshaan" a handwritten arrow draws to his
+          // photo and Steve looks his way; when the line is done he goes back to his seat
+          if (i === lines.length - 1 && who) {
+            var nameAt = lines[i].split(/\s+/).findIndex(function (w) { return /akshaan/i.test(w); }) + 1;
+            var arrowAt = setInterval(function () {
+              if (over || tok !== token) { clearInterval(arrowAt); return; }
+              if (say.querySelectorAll('.w.on').length >= nameAt) { clearInterval(arrowAt); who.classList.add('in'); Cue.gaze(-.9, -.55, 420, 2600); }
             }, 60);
           }
           Cue.tell(say, lines[i]).then(function () { if (tok === token) wait(90).then(function () { next(i + 1); }); });
@@ -487,9 +569,22 @@
       // the question, under Cue, once it has appeared: nothing is said or written until one of the two is chosen
       function ask() {
         box = d.createElement('div'); box.className = 'intro-ask';
+        var AK = C.ask || {};
+        // who this site is about: a card of its own at the foot of the screen, with his photograph, apart from Cue (who
+        // is someone else), so the page says something before anything is chosen
+        if (AK.name && !whoCard) {
+          // a black and white print inside pencil lines, his introduction written over its edge by hand
+          whoCard = d.createElement('div'); whoCard.className = 'ask-who';
+          whoCard.innerHTML = (M && M.portrait ? '<figure class="aw-photo"><img src="' + ROOT + M.portrait + '" alt="Akshaan Kumar">' +
+              '<svg class="aw-lines" viewBox="0 0 200 240" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M-14 11C40 9 120 12 214 8M9 -14C10 60 7 160 11 254M190 -12C191 80 188 170 192 252M-12 228C60 230 140 227 212 231"/></svg></figure>' : '') +
+            '<div class="aw-note"><b>' + esc(AK.name) + '<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 5c50-3 110-3 196 0M10 10c60-2 120-2 180 1"/></svg></b>' + (AK.line ? '<p>' + esc(AK.line) + '</p>' : '') +
+            ((AK.facts || []).length ? '<ul>' + AK.facts.map(function (f, i) { return '<li style="--i:' + i + '">' + esc(f) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+          d.body.appendChild(whoCard);
+          requestAnimationFrame(function () { requestAnimationFrame(function () { whoCard.classList.add('in'); }); });
+        }
         box.innerHTML = '<button type="button" class="ask-yes"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>' + roll('Unlock voice') + '</button>' +
           '<button type="button" class="ask-no">' + roll('Continue without it') + '</button>';
-        box.firstChild.setAttribute('aria-label', 'Unlock voice'); box.lastChild.setAttribute('aria-label', 'Continue without it');
+        $('.ask-yes', box).setAttribute('aria-label', 'Unlock voice'); $('.ask-no', box).setAttribute('aria-label', 'Continue without it');
         stage.appendChild(box); stage.classList.add('asking'); html.classList.add('asking');
         requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('in'); }); });
         // while it waits Cue is awake: eyes open, looking about, blinking, a small something now and then (Cue.fidget)
@@ -505,20 +600,22 @@
             setTimeout(lookAbout, 1250);
           })();
         }
-        box.firstChild.addEventListener('click', function () { pick(true); });
+        $('.ask-yes', box).addEventListener('click', function () { pick(true); });
         box.lastChild.addEventListener('click', function () { pick(false); });
       }
+      function dropWho() { if (!whoCard) return; var w = whoCard; whoCard = null; w.classList.remove('in'); setTimeout(function () { if (w.parentNode) w.parentNode.removeChild(w); }, 400); }
       function pick(voice) {
         if (over || picked) return; picked = true;
+        dropWho();
         if (Cue.fidget) Cue.fidget(false);
         box.classList.remove('in');
         setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); stage.classList.remove('asking'); html.classList.remove('asking'); }, 220);
         if (voice) { if (Sound.on) Sound.unlock(); else Sound.set(true); }      // the click is what lets the browser play it
         else if (Sound.on) Sound.set(false);
         arm(20000);
-        wait(260).then(function () { if (!over) play(voice ? 0 : lines.length - 1); });
+        wait(260).then(function () { if (!over) play(0); });      // with the voice or without it, he says (or writes) every line
       }
-      addEventListener('wheel', end, { passive: true }); addEventListener('touchmove', end, { passive: true }); addEventListener('keydown', skipKey);
+      addEventListener('wheel', skip, { passive: true }); addEventListener('touchmove', skip, { passive: true }); addEventListener('keydown', skipKey);
       d.addEventListener('voice-unlocked', again);
       scrollTo(0, 0);
       Cue.fx({ a: 0, s: .4 });
@@ -533,7 +630,7 @@
         if (over) return;
         // the question is asked once in a sitting: on a reload Cue introduces him straight away, aloud if the voice is on
         var asked = false; try { asked = !!localStorage.getItem('aks-hello'); } catch (e) {}
-        if (asked) { picked = true; arm(20000); wait(260).then(function () { if (!over) play(Sound.on ? 0 : lines.length - 1); }); }
+        if (asked) { picked = true; arm(20000); wait(260).then(function () { if (!over) play(0); }); }
         else ask();
       });
     });
@@ -670,13 +767,32 @@
     var rowEls = $$('li', statsEl);
     // the photographs: each has its own place, left and right of the words in turn, and stays once it has landed
     var SHOTS = M.shots || {}, shotsEl = $('[data-shots]'), SHAPE = { tall: '4 / 5', wide: '4 / 3', square: '1 / 1' };
-    var SHOT_AT = [{ x: 5, y: 13, w: 10, r: -4 }, { x: 85, y: 15, w: 10, r: 3 }, { x: 5.5, y: 38, w: 10, r: 3 }, { x: 85, y: 34, w: 10, r: -3 },
-      { x: 5, y: 55, w: 10, r: -2.5 }, { x: 85, y: 62, w: 10, r: 2.5 }, { x: 5.5, y: 76, w: 10, r: 3 }];
-    shotsEl.innerHTML = Object.keys(SHOTS).map(function (k) {
-      var sh = SHOTS[k][0], sl = SHOT_AT[k % SHOT_AT.length];
-      return '<figure data-b="' + k + '" style="--x:' + sl.x + ';--y:' + sl.y + ';--w:' + sl.w + ';--r:' + sl.r + 'deg;--d:0ms;aspect-ratio:' + (SHAPE[sh[1]] || '1 / 1') + '"><div class="print"><img src="' + sh[0] + '" alt="" decoding="async" loading="lazy"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></div></figure>';
+    // Every photograph of every paragraph, in order, takes turns between the left edge and the right; each side is a column
+    // laid out by layoutShots so that none overlaps another, however tall the screen is.
+    var SHOT_LIST = [], SHOT_R = [-3.5, 3, 2.5, -2.5, -2, 2.5, 3, -3];
+    Object.keys(SHOTS).forEach(function (k) { (SHOTS[k] || []).forEach(function (sh) { SHOT_LIST.push([k, sh]); }); });
+    shotsEl.innerHTML = SHOT_LIST.map(function (e, i) {
+      var k = e[0], sh = e[1], r = SHOT_R[i % SHOT_R.length];
+      return '<figure data-b="' + k + '" data-side="' + (i % 2 ? 'r' : 'l') + '" data-a="' + ({ tall: 1.25, wide: .75, square: 1 }[sh[1]] || 1) + '" style="--r:' + r + 'deg;--d:0ms;aspect-ratio:' + (SHAPE[sh[1]] || '1 / 1') + '"><div class="print"><img src="' + sh[0] + '" alt="" decoding="async" loading="lazy"' + (sh[2] ? ' style="object-position:' + sh[2] + '"' : '') + '></div></figure>';
     }).join('');
     var shotEls = $$('figure', shotsEl);
+    function layoutShots() {
+      var W = shotsEl.clientWidth, H = shotsEl.clientHeight;
+      if (!W || !H || getComputedStyle(shotsEl).display === 'none') return;
+      ['l', 'r'].forEach(function (side) {
+        var fs = shotEls.filter(function (f) { return f.dataset.side === side; }), n = fs.length; if (!n) return;
+        var top = Math.max(96, H * .11), avail = H - top - H * .05, gap = 26, pad = 12, sumA = 0;
+        fs.forEach(function (f) { sumA += +f.dataset.a; });
+        var w = Math.min(W * .105, 230, (avail - n * pad - (n - 1) * gap) / sumA), y = top;
+        var x = side === 'l' ? W * .035 : W * .965 - w;
+        fs.forEach(function (f) {
+          f.style.left = x + 'px'; f.style.top = y + 'px'; f.style.width = w + 'px';
+          y += w * +f.dataset.a + pad + gap;
+        });
+      });
+    }
+    layoutShots(); addEventListener('resize', layoutShots);
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(layoutShots);
     /* The small computer on the first screen. It writes "hello", then shows two of his photographs in big pixels (each
        one resolves from a few blocks), then says hello again, and so on. A click moves it on at once. It only runs
        while it is on screen; with reduced motion it waits for the click. */
@@ -918,9 +1034,10 @@
     frameEl.innerHTML = hxItems.map(function (it) {
       var w = HW[it.id] || {};
       // the frame takes the shape of its film, as large as fits the stage (1.5 wide to 1 tall), standing on the stage's foot
-      var sr = w.clip && w.clip.w ? w.clip.w / w.clip.h : 1.5, box = sr >= 1.5 ? '--sw:100%;--sh:' + (150 / sr).toFixed(2) + '%' : '--sh:100%;--sw:' + (sr / 1.5 * 100).toFixed(2) + '%';
+      var box = '--sw:100%;--sh:100%';      // every slide the same size, whatever its picture or film
       // a film slide is a small player (the link to its case study is under it); a slide with no film is a link
       return w.clip ? '<div class="slide" style="' + box + '" aria-label="' + esc(it.name) + '"><span class="slide-pic"><img src="' + w.clip.poster + '" alt="" loading="lazy" decoding="async"' + (w.clip.zoom ? ' style="scale:' + w.clip.zoom + '"' : '') + '></span></div>'
+        : w.pic ? '<div class="slide" aria-label="' + esc(it.name) + '"><span class="slide-pic"><img src="' + ROOT + w.pic + '" alt="" loading="lazy" decoding="async"></span></div>'
         : '<a class="slide" style="' + box + '" href="' + ROOT + it.href + '" tabindex="-1" aria-label="' + esc(it.name) + '"><span class="show-plate">' + (w.logo ? '<img src="' + ROOT + w.logo + '" alt="">' : esc(it.name)) + '</span></a>';
     }).join('');
     $('.show-bar', showEl).hidden = HXN < 2; showEl.classList.toggle('one', HXN < 2);     // a single film: no count, arrows or dots, just a line under it saying what it is
@@ -948,9 +1065,9 @@
         hxOpen.classList.remove('swap');
         hxLogo.innerHTML = w.logo ? '<img src="' + ROOT + w.logo + '" alt="' + esc(it.name) + '">' : '';
         hxLogo.hidden = !w.logo;
-        hxName.innerHTML = (w.mark ? '<img class="mark" src="' + ROOT + 'assets/brands/shopos-dark.svg" alt="">' : '') + esc(it.name);   // the ShopOS mark sits beside the name
+        hxName.innerHTML = (it.logo ? '<img class="wordmark" src="' + ROOT + 'assets/brands/shopos-wordmark.svg" alt="ShopOS">' : '') + esc(it.name);   // the ShopOS wordmark begins its own line
         hxName.hidden = !!w.logo || !!it.about;
-        hxBlurb.textContent = it.about || it.blurb;
+        hxBlurb.textContent = it.about || it.blurb || ''; hxBlurb.hidden = !hxBlurb.textContent;
         hxInfo.classList.remove('swap');
       }, 200);
     }
@@ -958,19 +1075,19 @@
     function showClip(i) { var w = HW[hxItems[i].id] || {}; return w.clip && w.clip.video ? w.clip : null; }
     var showCtl = shows.map(function (el, i) {
       var pic = $('.slide-pic', el), c = showClip(i);
-      return pic && c ? filmControls(pic, { clip: function () { return c; }, start: showPlay }) : null;
+      return pic && c ? filmControls(pic, { clip: function () { return c; }, start: showPlay, cta: true }) : null;
     });
     function showPlay() {
       var el = shows[showAt] && $('.slide-pic', shows[showAt]), c = showAt >= 0 && showClip(showAt), ctl = showCtl[showAt];
       if (!el || !c) return;
-      if (ctl.ok(showSeen)) ctl.bind(playIn(el, c)); else stopIn(el, true);
+      if (ctl.ok(showSeen)) ctl.bind(playIn(el, c, true)); else stopIn(el, true);
     }
     // someone watching (paused on a frame, or with the sound on) is not moved along
     function showBusy() { var ctl = showCtl[showAt], v = shows[showAt] && $('video.inl', shows[showAt]); return !!ctl && (ctl.held || !!(v && !v.muted)); }
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { showSeen = es[0].isIntersecting; showPlay(); }, { threshold: .25 }).observe(frameEl);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { var was = showSeen; showSeen = es[0].isIntersecting; if (showSeen && !was) showRestart(); showPlay(); }, { threshold: .25 }).observe(frameEl);   // a fresh turn on arriving: the first slide gets its full time
     function showNext() { if (!showHold && showSeen && !d.hidden && !reduce && !playerOpen() && !showBusy()) hxShow(showAt + 1); }
     // a film gets longer on show than a still
-    function showRestart() { clearTimeout(showT); showT = setTimeout(function () { showNext(); showRestart(); }, showAt >= 0 && showClip(showAt) ? 7600 : 4200); }
+    function showRestart() { clearTimeout(showT); showT = setTimeout(function () { showNext(); showRestart(); }, showAt >= 0 && showClip(showAt) ? 7600 : showAt === 0 ? 5200 : 4200); }
     showEl.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') showHold = true; });
     showEl.addEventListener('pointerleave', function () { showHold = false; });
     showEl.addEventListener('focusin', function () { showHold = true; });
@@ -986,7 +1103,7 @@
     // the reel's films: media.js reel (keys of his own films), each with its title from the films page
     var FT = {}; ((C.films || {}).sections || []).forEach(function (s) { (s.items || []).forEach(function (it) { if (it.vid) FT[it.vid] = it.title + (it.tag ? ' · ' + it.tag : ''); }); });
     var featured = new Set(C.dial.items.map(function (item) { return item.vid; }));
-    ['ai-prime-day', 'sp-sloosh-micro-drama'].forEach(function (key) { featured.add(key); });
+    ['ai-prime-day', 'sp-sloosh-micro-drama', 'shopos-story', 'shopos-studios'].forEach(function (key) { featured.add(key); });
     var reelKeys = new Set((M.reel || []).concat(Object.keys(M.lib || {})));
     var pool = Array.from(reelKeys).filter(function (key) { return !featured.has(key); }).map(function (key) {
       return Object.assign({ key: key, title: FT[key] || '' }, M.own(key));
@@ -1018,12 +1135,12 @@
     }).join('');
     var cards = [].slice.call(card.children), labs = $$('[data-lab]', face), dialSec = $('[data-dial-sec]'), lineEl = $('[data-dial-line]'), dialBadge = $('[data-dial-badge]'), curD = -1, rot = 0;
     function dialVid() { return curD >= 0 ? $('video.inl', cards[curD]) : null; }
-    var dialCtl = filmControls(card, { video: dialVid, clip: function () { return curD >= 0 ? dialClip(curD) : null; }, start: dialPlay });
+    var dialCtl = filmControls(card, { video: dialVid, clip: function () { return curD >= 0 ? dialClip(curD) : null; }, start: dialPlay, cta: true });
     // the card takes the shape of what it shows: wide for a wide film, tall for a vertical one
     function dialBox() {
       if (curD < 0) return;
       var m = dialItem(curD) || {}, r = m.w && m.h && m.h > m.w ? m.w / m.h : 16 / 9, st = card.parentNode;      // every wide film in the same 16:9 box; an upright one keeps its shape
-      var W = st.clientWidth, room = st.parentNode.clientHeight - st.offsetTop - 132;          // leave the line of words under it, and a margin
+      var W = st.clientWidth, room = st.parentNode.clientHeight - st.offsetTop - 170;          // leave the line of words under it, and a margin
       var H = Math.max(140, Math.min(room, W * (r < 1 ? .86 : 1))), w = Math.min(W, H * r);
       st.style.setProperty('--dial-half', Math.round(w / 2) + 'px');
       card.style.width = Math.round(w) + 'px'; card.style.height = Math.round(w / r) + 'px';
@@ -1036,12 +1153,7 @@
       labs.forEach(function (l, j) { l.classList.toggle('on', j === i); l.style.opacity = Math.abs(j - i) > 3 ? '0' : ''; });
       var item = dItems[i];
       dialBadge.hidden = !item.badge;
-      lineEl.textContent = '';
-      if (item.heading) {
-        var heading = d.createElement('strong');
-        heading.textContent = item.heading;
-        lineEl.appendChild(heading);
-      }
+      lineEl.textContent = '';      // one line under the film: the brand is already on the dial above it
       var caption = d.createElement('span');
       caption.textContent = item.line;
       lineEl.appendChild(caption);
@@ -1086,12 +1198,12 @@
           }, dItems[curD].hold);
           return;
         }
-        dialCtl.bind(playIn(cards[curD], m));
+        dialCtl.bind(playIn(cards[curD], m, true));
       } else {
         clearTimeout(dialHoldTimer); dialHoldTimer = 0;
         var cur = dialVid(); if (cur) { cur.pause(); if (!dialSeen) cur.muted = true; } dialCtl.sync(); }
     }
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { dialSeen = es[0].isIntersecting; dialPlay(); }, { threshold: .5 }).observe(card);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { dialSeen = es[0].isIntersecting; dialPlay(); }, { threshold: .3 }).observe(card);
     var dialDue = false, dialKnob = $('.dial-knob'), dialPick = 0, shownRot = 1e9;
     if (reduce) {
       var pickEl = d.createElement('div'); pickEl.className = 'dial-pick';
@@ -1161,12 +1273,24 @@
        logo, or its name in type, on a soft ground. */
     var CASE_TINTS = ['#eef0f4', '#f4efe7', '#ecf2ee', '#f5eeee', '#efeef6', '#f4f2e6'];
     $('[data-series]').innerHTML = C.cases.cards.map(function (c, i) {
-      var lg = /^BMW/.test(c.brand) ? M.logos.BMW : M.logos[c.brand], pic = (M.cases || {})[c.id];
+      var lg = /^BMW/.test(c.brand) ? M.logos.BMW : M.logos[c.brand], pic = (M.cases || {})[c.id], lp = (M.caseLoops || {})[c.id], V = ROOT + 'media/';
       return '<a class="scard" href="case-studies/' + c.id + '.html"><div class="scard-art" style="--tint:' + CASE_TINTS[i % CASE_TINTS.length] + '"><i>' + (i < 9 ? '0' : '') + (i + 1) + '</i>' +
-        (pic ? '<img class="scard-pic" src="' + pic + '" alt="" loading="lazy" decoding="async">' : lg ? '<img class="scard-logo" src="' + ROOT + lg + '" alt="">' : '<b>' + esc(c.brand.replace(/ India$/, '')) + '</b>') +
-        '</div><p class="scard-brand">' + esc(c.brand) + '</p>' +
-        '<h3>' + esc(c.title) + '</h3><p>' + esc(c.meta) + '</p><span class="go">' + esc(C.cases.cta) + '</span></a>';
+        (lp ? '<img class="scard-pic" src="' + V + 'posters/' + lp + '.webp" alt="" loading="lazy" decoding="async"><video class="scard-pic scard-vid" muted loop playsinline preload="none" data-src="' + V + 'previews/' + lp + '.mp4?v=2" aria-hidden="true"></video>'
+          : pic ? '<img class="scard-pic" src="' + pic + '" alt="" loading="lazy" decoding="async">' : lg ? '<img class="scard-logo" src="' + ROOT + lg + '" alt="">' : '<b>' + esc(c.brand.replace(/ India$/, '')) + '</b>') +
+        '</div><h3>' + esc(c.title) + '</h3><span class="go">' + esc(C.cases.cta) + '</span></a>';      // one line under each: the cover says whose it is
     }).join('');
+    // the covers that move: each loop plays while its card is on screen
+    var caseVids = $$('[data-series] .scard-vid');
+    if (!reduce && 'IntersectionObserver' in window) {
+      var caseIO = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          var v = e.target;
+          if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.addEventListener('playing', function () { v.classList.add('on'); }, { once: true }); safePlay(v); }
+          else v.pause();
+        });
+      }, { threshold: .2 });
+      caseVids.forEach(function (v) { caseIO.observe(v); });
+    }
 
     /* The sections that live in their own files (js/sec/<name>.js, css/sec/<name>.css): each registers a function on
        window.AKS.sections and is handed its slot in the page and the helpers below. */
@@ -1248,8 +1372,17 @@
     $$('.film', scope).forEach(function (f) {
       if (f.dataset.wired) return; f.dataset.wired = '1';
       var media = $('.media', f), c = M.own(f.dataset.key), seen = false, ctl = null, dwell = 0; if (!media || !c) return;
+      var ttl = $('h3', f), tag = ttl && $('em', ttl), name = ttl ? (ttl.firstChild.textContent + (tag ? ' \u00b7 ' + tag.textContent : '')).trim() : '';
+      if (!c.video) {      // a film on YouTube: its poster here, and a click plays it there
+        media.classList.add('vhost', 'hosted'); media.setAttribute('role', 'button'); media.tabIndex = 0; media.setAttribute('aria-label', 'Play ' + name);
+        var go = function () { openEmbed(c, media, name); };
+        media.addEventListener('click', go);
+        media.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+        if (ttl) ttl.addEventListener('click', go);
+        return;
+      }
       // the controls are made the first time the card is wanted, not for every card on the page at load
-      function controls() { return ctl || (ctl = filmControls(media, { clip: function () { return c; }, start: function () { seen = true; start(); } })); }
+      function controls() { return ctl || (ctl = filmControls(media, { clip: function () { return c; }, title: function () { return name; }, start: function () { seen = true; start(); } })); }
       function start() { if (controls().ok(seen)) ctl.bind(playIn(media, c)); }
       // On screen for a moment, it plays (scrolling straight past starts nothing). Off screen it is put away, unless
       // the visitor paused it: that one is kept where they left it.
@@ -1260,7 +1393,7 @@
         else { stopIn(media); if (ctl) ctl.sync(); }
       };
       afterPlayer.push(function () { if (ctl) start(); });
-      var title = $('h3', f); if (title) title.addEventListener('click', function () { controls().open(); });
+      if (ttl) ttl.addEventListener('click', function () { controls().open(); });
       if (filmIO) filmIO.observe(f); else f._seen(true);
     });
   }
@@ -1293,7 +1426,12 @@
     var F = C.films, out = '';
     $('[data-films-title]').textContent = F.title; $('[data-films-sub]').textContent = F.sub;
     d.title = 'Films | Imagined by Akshaan';
-    $('[data-subnav]').innerHTML = F.sections.map(function (s) { return '<a href="#' + s.id + '">' + esc(s.label) + '</a>'; }).join('');
+    var bar = $('[data-subnav]');
+    bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Film categories');
+    // once the bar is held at the top, the paper behind it runs up to the top of the screen, so no film shows above it
+    addEventListener('scroll', function () { var st = bar.getBoundingClientRect().top <= parseFloat(getComputedStyle(bar).top) + .5; if (st !== bar.classList.contains('stuck')) bar.classList.toggle('stuck', st); }, { passive: true });
+    bar.innerHTML = '<button type="button" data-cat="" aria-pressed="true">All films</button>' +
+      F.sections.map(function (s) { return '<button type="button" data-cat="' + s.id + '" aria-pressed="false">' + esc(s.label) + '</button>'; }).join('');
     // the page opens on one film, large
     var FF = F.featured, ffc = FF && M.own(FF.vid), featEl = $('[data-films-feat]');
     if (featEl && ffc) featEl.innerHTML = '<div class="film" data-key="' + esc(FF.vid) + '" style="--ar:' + ffc.w + ' / ' + ffc.h + '">' + filmInner(ffc, '', FF.title) +
@@ -1323,6 +1461,18 @@
       out += '</section>';
     });
     $('[data-films]').innerHTML = out;
+    // one category at a time, or all of them; the address keeps the choice (films.html#live-action)
+    function show(id, jump) {
+      if (id && !$('#' + id + '.fsec')) id = '';
+      $$('button', bar).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cat === id)); });
+      $$('.fsec').forEach(function (s) { s.hidden = !!id && s.id !== id; });
+      try { history.replaceState(null, '', id ? '#' + id : location.pathname + location.search); } catch (e) {}
+      if (jump) { var at = id ? $('#' + id) : bar, stuck = (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight; scrollTo({ top: Math.max(0, at.getBoundingClientRect().top + scrollY - (id ? stuck - 36 : 90)), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+      revealAll();
+    }
+    bar.addEventListener('click', function (e) { var b = e.target.closest('button[data-cat]'); if (b) show(b.dataset.cat, true); });
+    function fromHash() { var h = location.hash.slice(1); if (h && /^[\w-]+$/.test(h) && $('#' + h + '.fsec')) { show(h, false); requestAnimationFrame(function () { $('#' + h).scrollIntoView(); }); } }
+    fromHash(); addEventListener('hashchange', fromHash);
 
     wireFilms($('[data-films]'));
     started.then(revealAll);

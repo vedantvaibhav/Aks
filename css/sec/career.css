@@ -41,7 +41,7 @@
 .cx-panel[data-cx-i="4"] .cx-pic { background: #14131c; }
 .cx-pic img[src*="fork-fiction-department"] { object-fit: contain; }
 .cx-pic img[src*="radio-mirchi"] { object-fit: contain; padding: 12%; box-sizing: border-box; }
-.cx-shot figcaption { padding: 12px 10px 15px; font-family: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; font-weight: 500; font-size: 25px; line-height: 1.05; color: #23221d; }
+.cx-shot figcaption { padding: 12px 10px 15px; font-family: var(--hand); font-weight: 400; font-size: 21px; letter-spacing: .06em; word-spacing: .1em; line-height: 1.3; color: #23221d; }
 
 /* ---------- Where you are: the count, the years, the arrows ---------- */
 .cx-bar { display: flex; align-items: center; gap: clamp(22px, 3.4vw, 48px); }

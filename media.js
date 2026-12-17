@@ -51,7 +51,8 @@
     'sp-nothing-teaser': [10.0, 1280, 720], 'sp-rani-jeans': [14.0, 720, 1280], 'sp-shasta-jeans': [14.4, 720, 1280],
     'sp-shein-1': [20.0, 720, 1280], 'sp-sloosh-micro-drama': [136.9, 1280, 720], 'sp-stacie-jeans': [12.4, 720, 1280],
     'sp-thanksgiving': [23.9, 720, 1280], 'sp-van-heusen-diwali': [100.9, 720, 1280], 'sp-video-1': [21.9, 720, 1280],
-    'sp-video-1b': [17.2, 720, 1280], 'teachmint-x': [96.8, 1280, 720], 'teachmint-x2': [41.2, 1280, 720]
+    'sp-video-1b': [17.2, 720, 1280], 'teachmint-x': [96.8, 1280, 720], 'teachmint-x2': [41.2, 1280, 720],
+    'shopos-story': [29, 1280, 720], 'shopos-studios': [12, 1200, 800]
   };
   var PICS = {
     'bmw-bts': [1800, 980], 'bmw-i3': [1200, 1500], 'bmw-white-blue': [1800, 1012], 'bmw-x3x5x7': [1800, 1350], 'bmw-x5x7-zoe': [1800, 1012],
@@ -59,24 +60,56 @@
     'pe-wa-img-4': [1188, 1325], 'kookaburra-activation': [1600, 898], 'glucon-campaign': [1120, 640], 'amazon-brandos-workflow': [1200, 680]
   };
   function mmss(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
-  var posterTimes = { 'ai-jutti': 42.28, 'ai-rhea': 14.47, 'glucon-dance': 4.65, 'teachmint-x': 22.34, 'gail-fire': 16.81 };
+  var posterTimes = { 'shopos-story': 0, 'shopos-studios': 0, 'ai-jutti': 42.28, 'ai-rhea': 14.47, 'glucon-dance': 4.65, 'teachmint-x': 22.34, 'gail-fire': 16.81 };
   function own(k) {
     var e = LIB[k];
     if (!e) return null;
     // Start in-place playback at the poster frame. Most posters use the 30% mark.
     return { video: V + 'films/' + k + '.mp4', preview: V + 'previews/' + k + '.mp4', poster: V + 'posters/' + k + '.webp', dur: mmss(e[0]), at: posterTimes[k] ?? Math.round(e[0] * 3) / 10, w: e[1], h: e[2], v: e[2] > e[1] };
   }
+  /* Films hosted elsewhere, for the Films page. STUDIO: Creatiwe's own studio site, which keeps a short silent preview
+     of each film ([preview file, seconds of the full film or null, width, height, Vimeo id or id/hash or null]); the full
+     film opens from Vimeo. Bengaluru FC has the preview only: the full-film link on the studio site points elsewhere.
+     YT: films on YouTube ([seconds, title on YouTube]); a poster here, the film opens from YouTube. */
+  var STUDIO = {
+    'sensodyne': ['66295f7a23d574a38a78ace8_2F665769838d0467be958ca530_CreatiweStudio_20x_20Sensodyne_20Di_c9dbd0a4.mp4', null, 1280, 720, '951593306'],
+    'leila': ['66295f7a23d574a38a78ace8_2F6657d8e56730ec92af50bc9e_CreatiweStudio_20x_20Netflix_20-_20_4f1c428c.mp4', 132, 1280, 720, '951593356'],
+    'tata': ['66295f7a23d574a38a78ace8_2F6657db6861d307407e116389_Creatiwe-Studio_20x_20Tata_20-_20Ne_b2f0702a.mp4', 301, 1280, 720, '951727359'],
+    'lexus': ['66295f7a23d574a38a78ace8_2F6657d9fe61d307407e104373_CreatiweStudio_20x_20Lexus_20India__d618a42f.mp4', null, 1280, 720, '951592938'],
+    'bmw-joytown': ['66295f7a23d574a38a78ace8_2F6657dbdceea83a568c539b28_CreatiweStudio_20x_20BMW_20India_20_ca3479e0.mp4', 99, 1280, 720, '951724065/1ff91324d2'],
+    'bengaluru-fc': ['66295f7a23d574a38a78ace8_2F6657dc819277c2f00e1663ba_CreatiweStudio_20x_20Bengaluru_20FC_ada6099c.mp4', null, 1280, 720, null],
+    'ola': ['66295f7a23d574a38a78ace8_2F6657de0649d97e75cdea8ce4_CreatiweStudio_20x_20Ola_20_20Speak_26f8cbdf.mp4', null, 1280, 720, '951592809'],
+    'mahindra': ['66295f7a23d574a38a78ace8_2F6657dc370fc77350fa87878f_Creatiwe-Studio_20x_20Mahindra_20-__d7e00778.mp4', 30, 1280, 720, '951727620'],
+    'amrit-ramnath': ['66295f7a23d574a38a78ace8_2F6657dcfdd5082bf627c34507_CreatiweStudio_20x_20Amrit_20Ramnat_6f79cd67.mp4', null, 1280, 675, '951593043'],
+    'techno-fest': ['66295f7a23d574a38a78ace8_2F69f32334d20f4ed12e9d1225_ai_video_a_mp4.mp4', 87.6, 894, 720, null],
+    'ai-music-video': ['66295f7a23d574a38a78ace8_2F694e2876aaf8efbd4303eaf5_AI_20MUSIC_20VIDEO_mp4.mp4', 17.1, 1280, 542, null],
+    'history-tv': ['66295f7a23d574a38a78ace8_2F6657df2d49d97e75cdeb4297_Creatiwe-Studio_20x_20History_2018__5982920d.mp4', 96, 1280, 720, '951727208'],
+    'kirloskar': ['66295f7a23d574a38a78ace8_2F6657df7de136e05165b2df2d_CreatiweStudio_20x_20Kirloskar_20Oi_0e9a6ae2.mp4', null, 1280, 720, '951592872']
+  };
+  var YT = { '4OdqGicOt8M': 112, 'X811HnD3-n8': 50, 'Qp3NQcOXTww': 56, 'olHwsCtQUWY': 37, 'vowvYi1YxEU': 33, 'm3zuFnbaNoE': 30, 'IjD4HPCin6M': 181 };
+  // previews with black bars cut into the frame: scaled up just enough to lose them (the posters are cropped to match)
+  var BARS = { 'bengaluru-fc': 1.125, kirloskar: 1.12, mahindra: 1.085, ola: 1.125, sensodyne: 1.067 };
+  function studio(k) {
+    var e = STUDIO[k]; if (!e) return null;
+    return { video: 'https://studio.creatiwe.in/videos/' + e[0], poster: V + 'posters/studio-' + k + '.webp', dur: e[1] ? mmss(e[1]) : '', at: 0,
+      w: e[2], h: e[3], v: e[3] > e[2], vimeo: e[4], silent: true, zoom: BARS[k], source: 'https://studio.creatiwe.in/work/work-c/index.html' };
+  }
+  function yt(id) {
+    if (!(id in YT)) return null;
+    return { video: null, poster: V + 'posters/youtube-' + id + '.webp', dur: mmss(YT[id]), at: 0, w: 1280, h: 720, v: false, youtube: id };
+  }
+  function anyFilm(k) { return own(k) || (/^studio:/.test(k) ? studio(k.slice(7)) : /^yt:/.test(k) ? yt(k.slice(3)) : null); }
   function me(k) { return V + 'photos/' + k + '-sm.webp'; }   // his own photographs (the PERSONAL PHOTOS folder), 720 px
   function pic(k) { return { src: V + 'photos/' + k + '.webp', sm: V + 'photos/' + k + '-sm.webp', w: (PICS[k] || [])[0], h: (PICS[k] || [])[1] }; }
 
   window.MEDIA = {
     films: {},                      // the old ShopOS-website clips are gone; every film is in LIB (own)
-    own: own,
+    own: anyFilm,
     dialLoop: function (key, film, hasAudio) {
       return Object.assign({}, film, {
         video: V + 'previews/' + key + '.mp4',
         poster: V + 'posters/' + key + '.webp',
-        at: 0, dur: '', silent: !hasAudio
+        at: 0, dur: '', silent: !hasAudio, full: !hasAudio && film && film.video ? film : null
       });
     },
     pic: pic,
@@ -88,15 +121,13 @@
     // how much lower to sit, in percent].
     // Each photo appears once on the page: the journey, the career years and About each have their own.
     shots: {
-      0: [[me('p-3054'), 'tall', '50% 40%']],          // a theatre: stories
-      1: [[me('iima-arrival'), 'tall', '61% 64%']],       // IIM Ahmedabad
-      2: [[me('techsparks-conversation'), 'tall', '50% 43%']],          // a summit stage: entrepreneurship
-      3: [[me('p-5187'), 'tall', '50% 45%']],          // the team he built
-      4: [[me('p-2011'), 'square', '50% 55%']],        // Florence: a renaissance
-      5: [[me('p-2148'), 'tall', '50% 40%']]           // a room where people do their best work
+      0: [[me('p-6953'), 'wide', '55% 45%'], [me('p-3054'), 'tall', '50% 40%']],              // on set; a theatre: the films
+      1: [[me('p-6898'), 'tall', '50% 62%']],                                                 // IIM Ahmedabad: the certificate, in front of the library
+      2: [[me('techsparks-conversation'), 'tall', '50% 43%'], [me('p-1595'), 'wide', '50% 40%']],   // summit stages: the business
+      3: [[me('p-6572'), 'wide', '62% 50%'], [me('p-5187'), 'tall', '50% 45%'], [me('p-3132'), 'wide', '50% 55%']]   // the teams: culture
     },
     // The small computer on the first screen: his own photographs (720 x 476), shown on its screen as they are
-    mac: ['iima-arrival-sm', 'mc-7009', 'mc-2543', 'mc-0903', 'mc-3054', 'mc-2011', 'mc-1651', 'mc-6690', 'mc-3066'].map(function (k) { return V + 'photos/' + k + '.webp'; }),
+    mac: ['iima-arrival-sm', 'mc-7009', 'mc-venice', 'mc-2543', 'mc-iima-library', 'mc-0903', 'mc-aurora', 'mc-3054', 'mc-lectern', 'mc-2011', 'mc-dolomites', 'mc-1651', 'mc-tromso', 'mc-6690', 'mc-coffee', 'mc-3066', 'mc-bergen', 'mc-iima-sign'].map(function (k) { return V + 'photos/' + k + '.webp'; }),
     showreelVimeo: '1149425273',
     showreel: own('ai-prime-day'),
     // Ring icon art: a poster, or a glyph class (see .g-* in site.css)
@@ -119,7 +150,11 @@
     // 02 ShopOS deck: each engagement's film (video + poster) and the brand's logo. A logo of null shows the name set in type;
     // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
     work: {
-      'shopos': { clip: own('sp-sloosh-micro-drama') }   // one film and no words: the launch film of Sloosh, ShopOS's own product
+      // the ShopOS mark, the team (a photograph from the ShopOS site), the Sloosh film, and the studios' cards together
+      'shopos': { pic: 'assets/shopos/rollup.webp?v=5' },
+      'team': { pic: 'assets/shopos/team.webp' },
+      'sloosh': { clip: own('sp-sloosh-micro-drama') },
+      'studios': { pic: 'assets/shopos/studios.webp?v=2' }
     },
     // Career images, most recent job first (placeholders from the current site, confirm with Akshaan)
     // People who shaped his thinking: a picture for each, by name as written in content.js. Empty until they are given.
@@ -135,17 +170,20 @@
     cases: { 'fizzy-goblet': own('ai-jutti').poster, 'glucon-d': pic('glucon-campaign').sm, 'kookaburra': pic('kookaburra-activation').sm, 'van-heusen': own('ai-vh').poster,
       'bmw-official-renders': pic('bmw-x5x7-zoe').sm, 'teachmint': own('teachmint-x').poster,
       'metabloqs': own('meta-kempinski').poster, 'gail-fire-simulation': own('gail-fire').poster },
+    // Cases on the home page: a short silent loop over the cover (previews/<key>.mp4, posters/<key>.webp)
+    caseLoops: { 'van-heusen': 'case-van-heusen', 'glucon-d': 'case-glucon-d', 'fizzy-goblet': 'case-fizzy-goblet', 'gail-fire-simulation': 'case-gail-fire-simulation', 'bmw-official-renders': 'bmw-render-dial' },
     // Education: the art on each record sleeve (made for this site). A place with no entry gets a drawn sleeve.
     sleeves: { 'Prayag Sangeet Samiti': 'assets/edu/music.webp', 'Thapar Institute': 'assets/edu/engineering.webp', 'IIM Ahmedabad': 'assets/edu/iima.webp' },
     // About, How I work: one of his own photographs per principle, in content.js order (none used elsewhere on the page)
     principles: [[me('p-6044'), '50% 50%'], [me('p-2806'), '50% 55%'], [me('p-6690'), '50% 45%'], [me('p-e973f42d'), '50% 35%']],
     // The photo-only scrapbook. Each entry has alternative text and a focal point.
     life: [
-      [me('ranbir'), 'Akshaan with Ranbir Kapoor', '55% 48%'],
       [me('northern-lights'), 'Akshaan looking up at the northern lights', '58% 50%'],
-      [me('entrepreneur-summit'), 'Akshaan with attendees at the Entrepreneur summit', '50% 35%'],
-      [me('studio-group'), 'A behind-the-scenes group photo', '55% 45%'],
-      [me('venice'), 'Akshaan beside a canal in Venice', '65% 42%']
+      [me('p-2945'), 'A selfie with Rajkummar Rao', '50% 40%'],
+      [me('venice'), 'Akshaan beside a canal in Venice', '65% 42%'],
+      [me('studio-group'), 'A behind-the-scenes group photo with Nawazuddin Siddiqui', '50% 12%'],
+      [me('ranbir'), 'Akshaan with Ranbir Kapoor', '55% 48%'],
+      [me('p-6217'), 'Akshaan on a snowy beach', '50% 60%']
     ]
   };
 })();

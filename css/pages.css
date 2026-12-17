@@ -253,3 +253,30 @@ a.cs-card h3 {
   line-height: 1.25;
   text-wrap: pretty;
 }
+
+/* SHEIN: the studio original and two of its AI editorials open the page; below, eight products that open into a full comparison */
+.shein-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 28px 0 18px; }
+.shein-trio figure { margin: 0; }
+.shein-trio img, .shein-sku-comparison img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; background: var(--well); }
+.shein-trio figcaption { margin-top: 7px; font-size: 12px; color: var(--muted); }
+.shein-skus { display: grid; gap: 10px; margin: 22px 0 14px; }
+.shein-sku { border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; }
+.shein-sku summary { display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; cursor: pointer; list-style: none; font-size: 16px; }
+.shein-sku summary::-webkit-details-marker { display: none; }
+.shein-sku summary::after { content: "+"; margin-left: auto; font-size: 20px; color: var(--muted); transition: rotate .25s var(--ease); }
+.shein-sku[open] summary::after { rotate: 45deg; }
+.shein-sku summary small { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); }
+.shein-sku summary:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.shein-sku-preview { display: flex; gap: 4px; flex: none; }
+.shein-sku-preview img { width: 44px; height: 55px; object-fit: cover; border-radius: 6px; background: var(--well); }
+.shein-sku-comparison { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 12px; padding: 5px 14px 14px; }
+.shein-sku-comparison h3 { margin: 0 0 8px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.shein-outputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 640px) {
+  .shein-trio { gap: 6px; }
+  .shein-sku-comparison { grid-template-columns: minmax(0, 1fr); }
+  .shein-sku-comparison > div:first-child img { max-width: 50%; }
+  .shein-outputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.still.still-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.still.still-pair img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
