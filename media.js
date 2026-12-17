@@ -109,7 +109,7 @@
       return Object.assign({}, film, {
         video: V + 'previews/' + key + '.mp4',
         poster: V + 'posters/' + key + '.webp',
-        at: 0, dur: '', silent: !hasAudio
+        at: 0, dur: '', silent: !hasAudio, full: !hasAudio && film && film.video ? film : null
       });
     },
     pic: pic,
@@ -151,7 +151,7 @@
     // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
     work: {
       // the ShopOS mark, the team (a photograph from the ShopOS site), the Sloosh film, and the studios' cards together
-      'shopos': { pic: 'assets/shopos/rollup.webp?v=2' },
+      'shopos': { pic: 'assets/shopos/rollup.webp?v=5' },
       'team': { pic: 'assets/shopos/team.webp' },
       'sloosh': { clip: own('sp-sloosh-micro-drama') },
       'studios': { pic: 'assets/shopos/studios.webp?v=2' }

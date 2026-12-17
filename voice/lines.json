@@ -352,10 +352,10 @@
     },
     {
       "id": "jobs_intro",
-      "caption": "I am Steve Jobs. But enough about me. Let's talk about Akshaan.",
-      "spoken": "I am Steve Jobs. But enough about me. Let's talk about Akshaan.",
+      "caption": "I am Steve Jobs. But enough about me. This is Akshaan.",
+      "spoken": "I am Steve Jobs. But enough about me. This is Akshaan.",
       "takes": {
-        "keynote": "voice/keynote/312863538691.mp3"
+        "keynote": "voice/keynote/e4659918445e.mp3"
       }
     },
     {

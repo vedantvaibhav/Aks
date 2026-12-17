@@ -75,7 +75,7 @@ window.CONTENT = {
     looks: {
       jobs: {
         // He does not introduce himself as Cue. These are the owner's approved lines (16 December 2026).
-        intro: ["I am Steve Jobs. But enough about me. Let's talk about Akshaan.", "This is Akshaan. A creative scientist, among other things."],
+        intro: ["I am Steve Jobs. But enough about me. This is Akshaan."],
         lines: {
           hero: "He built me with Claude Code, Codex and a little bit of love. Mostly the first two.",
           heroMore: "You can scroll. We used a lot of AI credits to make this.",          // said once, a few seconds later, if the visitor is still on the first screen
@@ -153,9 +153,9 @@ window.CONTENT = {
     name: "ShopOS",
     // four slides, one line each: the company, the team, Sloosh, the studios
     items: [
-      { id: "shopos", name: "is a roll-up company that acquires and supercharges agencies.", logo: true, href: "" },
-      { id: "team", name: "The team that makes it work.", href: "" },
+      { id: "shopos", name: "is a roll-up company.", logo: true, href: "" },
       { id: "sloosh", name: "Sloosh, the AI studio where the work gets made.", href: "" },
+      { id: "team", name: "The team that makes it work.", href: "" },
       { id: "studios", name: "And the creative studios it brings together.", href: "" }
     ],
     title: "Building a creative business inside an AI company.",
@@ -176,7 +176,7 @@ window.CONTENT = {
     items: [
       // the owner's order (15 December 2026). `vid` is a film in media/; `pics` stills that take turns; neither, an empty
       // screen until the film arrives. `badge` is a small label on the screen.
-      { brand: "Fizzy Goblet", vid: "ai-jutti", hold: 1400, line: "A festive film with Kareena Kapoor, via ShopOS" },
+      { brand: "Fizzy Goblet", vid: "ai-jutti", line: "A festive film with Kareena Kapoor, via ShopOS" },
       { brand: "Diljit × BMW", pics: ["joytown-aftermovie"], link: "case-studies/diljit-dosanjh.html#films", line: "Live edits for Diljit Dosanjh, BMW social content and The Chainsmokers video" },
       { brand: "Van Heusen", vid: "ai-rhea", loop: "onam-dial", badge: true, heading: "Van Heusen Onam", line: "An AI festive film for Onam." },
       { brand: "Glucon-D", vid: "glucon-dance", loop: "glucon-summer-dial", loopAudio: true, heading: "Glucon-D Summer Campaign", line: "Four TVCs for a multilingual summer campaign." },

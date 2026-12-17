@@ -35,6 +35,13 @@
       holder.appendChild(v);
     }
     safePlay(v);
+    // told to play and still not moving a while later (a stalled request, a play() the browser dropped): load it again, twice at most
+    clearTimeout(v._wd); v._tries = v._tries || 0;
+    v._wd = setTimeout(function () {
+      if (!v.parentNode || !v.getAttribute('src') || v.currentTime > (c.at || 0) + .05 || v._tries >= 2) return;
+      if (holder.classList.contains('is-paused') || d.hidden) return;
+      v._tries++; if (v.readyState < 2) { try { v.load(); } catch (e) {} } v.muted = true; safePlay(v);
+    }, 2500);
     return v;
   }
   // a browser that held back the silent films until the visitor does something: the first touch, key or scroll starts
@@ -164,7 +171,12 @@
       cta = d.createElement('button'); cta.type = 'button'; cta.className = 'vc-cta'; cta.hidden = true;
       cta.innerHTML = vico('sound') + '<span>Sound on</span>'; cta.setAttribute('aria-label', 'Turn the sound on');
       host.appendChild(cta);
-      cta.addEventListener('click', function (e) { e.stopPropagation(); var v = video(); if (!v) return; v.muted = false; me.held = false; if (v.paused) safePlay(v); sync(); });
+      cta.addEventListener('click', function (e) {
+        e.stopPropagation(); var v = video(), c = o.clip(); if (!v) return;
+        // a silent cut made for this spot has no sound of its own: the sound button brings in the whole film, with it
+        if (c && c.silent && c.full && !v._full) { v._full = 1; v.src = c.full.video; }
+        v.muted = false; me.held = false; safePlay(v); sync();
+      });
     }
     var bar = ctl.firstChild, playB = $('.vc-play', ctl), muteB = $('.vc-mute', ctl), timeEl = $('.vc-time', ctl), seeking = false, wakeT = 0;
     var video = o.video || function () { return $('video.inl', host); };
@@ -176,9 +188,9 @@
       var v = video(), c = o.clip(), dur = v && isFinite(v.duration) && v.duration ? v.duration : 0, t = v ? v.currentTime : 0;
       host.classList.toggle('no-film', !c); host.classList.toggle('is-paused', !!c && me.held);
       if (!v || v.paused) face(playB, 'play', 'Play'); else face(playB, 'pause', 'Pause');
-      muteB.hidden = !!(c && c.silent);
+      muteB.hidden = !!(c && c.silent && !(v && v._full));
       if (!v || v.muted) face(muteB, 'mute', 'Turn the sound on'); else face(muteB, 'sound', 'Turn the sound off');
-      if (cta) cta.hidden = !(c && !c.silent && v && v.muted && !v.paused);
+      if (cta) cta.hidden = !(c && (!c.silent || c.full) && v && v.muted && !v.paused);     // always there while a film plays without its sound
       bar.style.setProperty('--p', dur ? (t / dur).toFixed(4) : 0); bar.setAttribute('aria-valuenow', dur ? Math.round(t / dur * 100) : 0);
       var words = clock(t) + ' / ' + (c && c.dur ? c.dur : clock(dur)); if (timeEl.textContent !== words) timeEl.textContent = words;
     }
@@ -1055,12 +1067,12 @@
     function showClip(i) { var w = HW[hxItems[i].id] || {}; return w.clip && w.clip.video ? w.clip : null; }
     var showCtl = shows.map(function (el, i) {
       var pic = $('.slide-pic', el), c = showClip(i);
-      return pic && c ? filmControls(pic, { clip: function () { return c; }, start: showPlay }) : null;
+      return pic && c ? filmControls(pic, { clip: function () { return c; }, start: showPlay, cta: true }) : null;
     });
     function showPlay() {
       var el = shows[showAt] && $('.slide-pic', shows[showAt]), c = showAt >= 0 && showClip(showAt), ctl = showCtl[showAt];
       if (!el || !c) return;
-      if (ctl.ok(showSeen)) ctl.bind(playIn(el, c)); else stopIn(el, true);
+      if (ctl.ok(showSeen)) ctl.bind(playIn(el, c, true)); else stopIn(el, true);
     }
     // someone watching (paused on a frame, or with the sound on) is not moved along
     function showBusy() { var ctl = showCtl[showAt], v = shows[showAt] && $('video.inl', shows[showAt]); return !!ctl && (ctl.held || !!(v && !v.muted)); }

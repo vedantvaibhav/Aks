@@ -427,9 +427,9 @@ video.inl.on { opacity: 1; }
   background: rgba(17, 17, 19, .78); color: #fff; font-size: 11.5px; font-weight: 500; line-height: 1; cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   box-shadow: 0 6px 18px -8px rgba(0,0,0,.45); animation: vc-cta-in .4s var(--ease) both; transition: background .2s var(--ease); }
 .vc-cta[hidden] { display: none; }
-.dial-card .vc-cta { top: 12px; right: 12px; padding: 8px; }      /* on the dial: just the speaker, in the film's top corner */
-.dial-card .vc-cta span { display: none; }
-.dial-card .vc-cta svg { width: 18px; height: 18px; }
+.dial-card .vc-cta, .slide-pic .vc-cta { top: 12px; right: 12px; padding: 8px; }      /* on the dial: just the speaker, in the film's top corner */
+.dial-card .vc-cta span, .slide-pic .vc-cta span { display: none; }
+.dial-card .vc-cta svg, .slide-pic .vc-cta svg { width: 18px; height: 18px; }
 .vc-cta svg { width: 14px; height: 14px; display: block; pointer-events: none; }
 .vc-cta:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (hover: hover) { .vc-cta:hover { background: rgba(17, 17, 19, .92); } }
@@ -439,16 +439,10 @@ video.inl.on { opacity: 1; }
 .dial-card .dpics img.on { opacity: 1; }
 .dial-card .dempty { background: #141414; }                     /* a film still to come: an empty screen */
 /* the Seedance showcase mark: a small badge on the film's top left corner */
-/* the gold Seedance medal, hung over the film's top left corner (the sound button has the right) */
-.seed-showcase { position: absolute; z-index: 5; top: -10px; left: calc(50% - var(--dial-half, 260px)); translate: -24% 0; width: clamp(70px, 7.4vw, 92px); aspect-ratio: 1 / 1.14; rotate: -6deg; isolation: isolate; filter: drop-shadow(2px 5px 4px #19120555); pointer-events: none; }
-.seed-showcase[hidden] { display: none; }
-.seed-medal { --shield: polygon(0 7%, 50% 0, 100% 7%, 96% 67%, 84% 83%, 50% 100%, 16% 83%, 4% 67%); position: relative; height: 100%; isolation: isolate; display: grid; align-content: start; justify-items: center; gap: 3px; box-sizing: border-box; padding: 17% 9% 0; text-align: center; color: #41280c; clip-path: var(--shield); background: linear-gradient(135deg,#fff4b8 4%,#a46620 21%,#f2d37c 40%,#88551e 58%,#f3cf79 82%,#713f15); }
-.seed-medal::before { content: ""; position: absolute; z-index: -1; inset: 5% 5% 6%; clip-path: var(--shield); background: linear-gradient(150deg,#fff7db,#ffe6a8 35%,#cb963f 72%,#a66b29); }
-.seed-medal::after { content: ""; position: absolute; z-index: -1; inset: 8% 8% 10%; clip-path: var(--shield); background: radial-gradient(ellipse at 25% 12%,#fff9e3,#f6db96 48%,#d7a453); }
-.seed-medal img { width: 88%; height: auto; max-height: 18px; margin: 0 0 1px; object-fit: contain; filter: brightness(0); opacity: .72; }
-.seed-medal strong { font-size: clamp(9px, .95vw, 11.5px); line-height: 1; font-weight: 700; }
-.seed-medal span { font-size: clamp(6.5px, .62vw, 8px); line-height: 1.06; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
-.seed-medal .seed-year { margin-top: 1px; font-weight: 700; letter-spacing: .12em; }
+/* the Seedance award: a die-cut sticker stuck beside the film, never over it */
+.seed-sticker { position: absolute; z-index: 5; top: 2px; right: calc(50% + var(--dial-half, 260px) + 18px); width: clamp(104px, 10.5vw, 156px); height: auto; pointer-events: none; rotate: -3deg; transform-origin: 70% 30%; animation: stick .55s cubic-bezier(.2, 1.3, .4, 1) both; }
+.seed-sticker[hidden] { display: none; }
+@keyframes stick { from { opacity: 0; scale: 1.25; rotate: -14deg; } to { opacity: 1; scale: 1; rotate: -3deg; } }
 .dial-line strong { display: block; font-size: clamp(17px, 2.5vw, 22px); line-height: 1.16; font-weight: 600; margin-bottom: 4px; }
 .dial-line > span { display: block; font-size: 14px; color: var(--muted); }
 .dial-all { position: absolute; z-index: 3; right: max(28px, (100vw - 1200px) / 2); bottom: 7vh; box-shadow: none; }
@@ -981,13 +975,9 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
   .dial-face .lab { transform-origin: 0 calc(75vw - 46px); font-size: 12px; }
   .dial-knob { top: calc(max(20vh, 252px) - 26px); }
   .dial-stage { top: calc(max(20vh, 252px) + 18vh); width: 84vw; }
-  .dial-card .vc-cta { top: 8px; right: 8px; padding: 6px; }
-  .dial-card .vc-cta svg { width: 15px; height: 15px; }
-  .seed-showcase { top: -8px; left: calc(50% - var(--dial-half, 160px)); width: 78px; }
-  .seed-medal { padding-top: 15%; gap: 2px; }
-  .seed-medal img { max-height: 12px; }
-  .seed-medal strong { font-size: 9.5px; }
-  .seed-medal span { font-size: 6.4px; }
+  .seed-sticker { top: auto; bottom: calc(100% + 8px); right: auto; left: calc(50% - var(--dial-half, 160px) - 8px); width: 98px; }
+  .dial-card .vc-cta, .slide-pic .vc-cta { top: 8px; right: 8px; padding: 6px; }
+  .dial-card .vc-cta svg, .slide-pic .vc-cta svg { width: 15px; height: 15px; }
   .dial-sec .seat { top: 84px; bottom: auto; left: 18px; right: 18px; transform: none; width: auto; max-width: none; }
   .dial-stage small { margin-top: 18px; }
   .dial-face .lab span { opacity: 0; transition: opacity .3s; }
@@ -1175,17 +1165,20 @@ main { overflow-x: clip; }
 /* ---------- The ShopOS work: a slideshow, the one before it peeking in at the left ---------- */
 .show { position: relative; }
 .show-stage { position: relative; aspect-ratio: 1.5; }
-.slide { position: absolute; inset: auto 0 0 0; margin: 0 auto; width: var(--sw, 100%); height: var(--sh, 100%); padding: 8px; border-radius: 20px; background: #fff;
-  box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 2px 4px rgba(0,0,0,.04), 0 18px 30px -18px rgba(0,0,0,.2);
-  opacity: 0; pointer-events: none; transition: transform 1.1s cubic-bezier(.22, .8, .24, 1), opacity .8s cubic-bezier(.3, .1, .3, 1); }
+.show-stage { border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 2px 4px rgba(0,0,0,.04), 0 18px 30px -18px rgba(0,0,0,.2); }
+/* the white frame belongs to the stage and never moves: each slide is only the picture inside it, which fades in while it
+   drifts into place behind the frame's window */
+.slide { position: absolute; inset: 0; padding: 8px; opacity: 0; pointer-events: none; transition: opacity .7s cubic-bezier(.3, .1, .3, 1); }
 .slide > * { display: block; width: 100%; height: 100%; border-radius: 13px; overflow: hidden; }
 .slide-pic { position: relative; }
 .slide-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.slide.on { z-index: 2; transform: none; opacity: 1; pointer-events: auto; will-change: transform, opacity; }
-.slide.wait-r { transform: translateX(40px) scale(.985); transition: none; }          /* waiting its turn, just off to the side it will come from */
-.slide.wait-l { transform: translateX(-40px) scale(.985); transition: none; }
-.slide.gone-l { z-index: 1; transform: translateX(-40px) scale(.985); }               /* the one that has just left */
-.slide.gone-r { z-index: 1; transform: translateX(40px) scale(.985); }
+.slide-pic > img, .slide-pic > video.inl { transition: transform 1.2s cubic-bezier(.22, .8, .24, 1); }
+.slide.on { z-index: 2; opacity: 1; pointer-events: auto; }
+.slide.gone-l, .slide.gone-r { z-index: 1; }
+.slide.wait-r .slide-pic > img, .slide.wait-r .slide-pic > video.inl { transform: translateX(5%) scale(1.07); transition: none; }     /* waiting its turn, a little to the side it will come from */
+.slide.wait-l .slide-pic > img, .slide.wait-l .slide-pic > video.inl { transform: translateX(-5%) scale(1.07); transition: none; }
+.slide.gone-l .slide-pic > img, .slide.gone-l .slide-pic > video.inl { transform: translateX(-5%) scale(1.07); }                     /* the one that has just left */
+.slide.gone-r .slide-pic > img, .slide.gone-r .slide-pic > video.inl { transform: translateX(5%) scale(1.07); }
 .show-plate { display: grid !important; place-items: center; background: #f1f0ec; color: var(--ink); font-size: 28px; }
 .show-plate img { width: 40%; height: auto; }
 .show-cap { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin: 20px 4px 0; }
