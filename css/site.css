@@ -453,7 +453,7 @@ video.inl.on { opacity: 1; }
 .dial-line { font-size: 17px; line-height: 1.4; letter-spacing: -.01em; color: var(--ink); min-height: 24px; margin-top: 10px; }
 .dial-sec .seat { position: absolute; left: max(28px, (100vw - 1200px) / 2); right: auto; top: auto; bottom: 6vh; z-index: 3; width: auto; max-width: 300px; }   /* low on the left, clear of the names on the rim (View all films takes the right) */
 .dial-sec .seat { align-items: flex-start; text-align: left; }
-.dial-sec .seat-say { font-size: 13.5px; line-height: 1.45; }      /* a quieter aside beside the films */
+.dial-sec .seat-say { font-size: 12.5px; line-height: 1.45; max-width: 250px; }      /* a quieter aside beside the films */
 
 /* ---------- Brands: Cue and a few words on the left, the grid of names on the right ---------- */
 .clients { padding: 16vh 0 14vh; }

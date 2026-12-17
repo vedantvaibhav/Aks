@@ -480,10 +480,10 @@
     },
     {
       "id": "jobs_brands",
-      "caption": "You can swipe. The films are here. The other tab is where he explains how he engineered the films. Both tabs think they're the main tab.",
-      "spoken": "You can swipe. The films are here. The other tab is where he explains how he engineered the films. Both tabs think they're the main tab.",
+      "caption": "Swipe through the films, and see how he engineered them in the other tab.",
+      "spoken": "Swipe through the films, and see how he engineered them in the other tab.",
       "takes": {
-        "keynote": "voice/keynote/c186b5ceabc6.mp3"
+        "keynote": "voice/keynote/a423ed43a134.mp3"
       }
     },
     {

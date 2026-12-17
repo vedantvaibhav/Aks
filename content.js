@@ -79,7 +79,7 @@ window.CONTENT = {
         lines: {
           hero: "He built me with Claude Code, Codex and a little bit of love. Mostly the first two.",
           heroMore: "You can scroll. We used a lot of AI credits to make this.",          // said once, a few seconds later, if the visitor is still on the first screen
-          brands: "You can swipe. The films are here. The other tab is where he explains how he engineered the films. Both tabs think they're the main tab.",
+          brands: "Swipe through the films, and see how he engineered them in the other tab.",
           films: "Keep scrolling. This is the fun part.",
           filmsMore: "Akshaan wanted the work to speak for itself. Then he hired me to introduce everybody.",   // once the whole wall has been seen
           reel: "I've seen the showreel so many times I now anticipate the cut before the music does.",
