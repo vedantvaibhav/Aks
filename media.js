@@ -120,6 +120,8 @@
       // StoryTV's wordmark and the Narayana Health mark are the files ShopOS shows on its own client wall; Schbang is its hashtag mark
       'StoryTV': 'assets/brands/storytv-wordmark.png', 'Narayana Health': 'assets/brands/narayana-health.svg', 'Schbang': 'assets/brands/schbang.png',
       'Airbnb': 'assets/brands/airbnb.svg',
+      // from each brand's own website, supplied by the owner (18 December 2026)
+      'Paragon': 'assets/brands/paragon.png', 'Narayana Health Insurance': 'assets/brands/narayana-health-insurance.svg', 'Ajmal Perfumes': 'assets/brands/ajmal-perfumes.svg',
       // Sensodyne: from the end card of the Creatiwe film for the brand
       'Sensodyne': 'assets/brands/sensodyne.png',
       "Levi's": 'assets/brands/levis.svg', 'Nothing': 'assets/brands/nothing.svg',
@@ -156,10 +158,10 @@
       { video: V + 'films/career-metabloqs-loop.mp4', poster: V + 'posters/career-metabloqs-loop.webp' },
       { src: photos.vr, badge: 'assets/brands/immersio-labs.webp' },
       { marks: [
-        { name: 'Curly Tales', lead: true },
+        { name: 'Curly Tales', src: 'assets/brands/curly-tales.png', lead: true },
         { name: 'Mashable India', src: 'assets/brands/mashable.svg', note: 'India', lead: true },
         { name: 'IGN India', src: 'assets/brands/ign.svg', note: 'India' },
-        { name: 'Hauterfly' },
+        { name: 'Hauterrfly', src: 'assets/brands/hauterrfly.png' },
         { name: 'AskMen India', src: 'assets/brands/askmen.webp', note: 'India' }
       ] },
       'assets/career/mirchi-studio.svg'

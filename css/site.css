@@ -457,6 +457,9 @@ video.inl.on { opacity: 1; }
 .lmark .blogo[data-brand="airbnb"] { height: 34px; }
 .lmark .blogo[data-brand="sensodyne"] { height: 42px; }
 .lmark .blogo[data-brand="narayana-health"] { height: 46px; }
+.lmark .blogo[data-brand="narayana-health-insurance"] { height: 50px; }
+.lmark .blogo[data-brand="paragon"] { height: 44px; }
+.lmark .blogo[data-brand="ajmal-perfumes"] { height: 76px; max-height: 80%; }
 @media (max-width: 900px) {
   .clients-grid { grid-template-columns: 1fr; gap: 34px; }
   .logo-grid { grid-template-columns: repeat(3, 1fr); }

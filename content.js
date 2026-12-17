@@ -251,7 +251,7 @@ window.CONTENT = {
         quote: "Plot twists were easier than production schedules.",
         caption: "I led fiction and branded film production across Fork Media’s digital publishing network." },
       { n: "06", poster: "On Air", place: "Radio Mirchi", role: "Content Creator / Digital Intern", years: "Jul 2018–Sep 2018",
-        logo: "assets/brands/radio-mirchi.png",
+        logo: "assets/brands/mirchi.svg",
         quote: "The first brief came with a microphone.",
         caption: "At Mirchi, I learned to make digital content for an audience that could tune out in seconds." }
     ]
