@@ -41,7 +41,7 @@ def head(r, title, icon):
 {icon}
 <title>{title}</title>
 <meta name="theme-color" content="#ffffff">
-<link rel="stylesheet" href="{r}css/site.css?v={V}">
+<link rel="stylesheet" href="{r}css/site.css?v=1218-final{V}">
 <link rel="stylesheet" href="{r}css/pages.css?v={V}">
 </head>'''
 
@@ -52,11 +52,11 @@ def tail(r):
   <span class="npx">AK. / Imagined by Akshaan</span>
 </footer>
 
-<script src="{r}content.js?v={V}"></script>
-<script src="{r}media.js?v={V}"></script>
+<script src="{r}content.js?v=1218-final{V}"></script>
+<script src="{r}media.js?v=1218-final{V}"></script>
 <script src="{r}voice/manifest.js?v={V}"></script>
-<script src="{r}js/cue.js?v={V}"></script>
-<script src="{r}js/app.js?v={V}"></script>
+<script src="{r}js/cue.js?v=1218-final{V}"></script>
+<script src="{r}js/app.js?v=1218-final{V}"></script>
 </body>
 </html>
 '''

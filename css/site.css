@@ -121,7 +121,7 @@ html[data-cue="jobs"] .hero-top .seat { gap: 20px; }
 html[data-cue="jobs"] .intro-stage .seat-say { margin-top: 44px; }
 html[data-cue="jobs"] .intro-ask { top: calc(150px + 16px + 44px); }
 html[data-cue="jobs"] .story-step { margin-top: 30px; }                    /* the count under him in the journey, clear of his shoulders */
-.seat-say { font-size: 15px; line-height: 1.5; color: var(--faint); text-wrap: balance; transition: opacity .14s var(--ease); }
+.seat-say { font-size: 15px; line-height: 1.5; color: var(--faint); text-wrap: balance; min-height: 3em; transition: opacity .14s var(--ease); }      /* room for two lines always, so nothing moves when a line changes */
 .seat-say.swap { opacity: 0; }
 .seat-say .w { color: var(--faint); transition: color .35s var(--ease); }
 html.js .seat:not(.said) .seat-say { opacity: 0; }
