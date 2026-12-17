@@ -418,7 +418,7 @@ video.inl.on { opacity: 1; }
 .seed-medal { --shield: polygon(0 7%, 50% 0, 100% 7%, 96% 67%, 84% 83%, 50% 100%, 16% 83%, 4% 67%); position: relative; height: 100%; isolation: isolate; display: grid; align-content: start; justify-items: center; gap: 4px; box-sizing: border-box; padding: 16% 9% 0; text-align: center; color: #41280c; clip-path: var(--shield); background: linear-gradient(135deg,#fff4b8 4%,#a46620 21%,#f2d37c 40%,#88551e 58%,#f3cf79 82%,#713f15); }
 .seed-medal::before { content: ""; position: absolute; z-index: -1; inset: 5% 5% 6%; clip-path: var(--shield); background: linear-gradient(150deg,#fff7db,#ffe6a8 35%,#cb963f 72%,#a66b29); }
 .seed-medal::after { content: ""; position: absolute; z-index: -1; inset: 8% 8% 10%; clip-path: var(--shield); background: radial-gradient(ellipse at 25% 12%,#fff9e3,#f6db96 48%,#d7a453); }
-.seed-medal img { width: 95%; height: auto; max-height: 26px; margin: 0 0 2px; object-fit: contain; }
+.seed-medal img { width: 100%; height: auto; max-height: 30px; margin: 0 0 2px; object-fit: contain; filter: brightness(.13); }   /* near-black on the gold face */
 .seed-medal strong { font-size: clamp(10px, 1.64vw, 15px); line-height: 1; }
 .seed-medal span { font: clamp(7px, 1.05vw, 9px)/1.06 var(--font-mono); text-transform: uppercase; letter-spacing: .02em; }
 .seed-medal .seed-year { margin-top: 2px; font-weight: 700; letter-spacing: .12em; }
@@ -696,6 +696,7 @@ html.asking .voice-pill { display: none; }
 .story { min-width: 0; }
 .story-track p { margin: 0 0 1.25em; font-size: 22px; line-height: 1.55; letter-spacing: -.02em; color: var(--faint); transition: opacity .6s var(--ease); }
 .story-track span { transition: color .25s var(--ease); }
+.story-track .sbr { display: block; height: .8em; }      /* a line of its own inside a paragraph (a blank line in content.js) */
 /* landing on a paragraph: it settles into place with a small give, like a detent */
 /* (the give is on `translate`, so it adds to whatever transform the element already has) */
 .settle { animation: settle .5s cubic-bezier(.3, 1.6, .5, 1); }
@@ -1001,7 +1002,14 @@ main { overflow-x: clip; }
 .edu-net .grid-note p { padding: 52px 56px 48px 60px; font-size: 30px; line-height: 1.2; }
 .edu-net .grid-note p b { display: block; margin-bottom: 12px; font-weight: 600; font-size: 36px; line-height: 1.08; }
 .edu-net .grid-note p small { display: block; margin-top: 12px; font-size: 19px; line-height: 1.2; color: #5b6170; }
+/* the note is centred, and the six places he learned sit under the words as their own marks */
+.edu-net .grid-note p { text-align: center; padding-bottom: 20px; }
+.net-marks { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px 30px; margin: 0; padding: 0 44px 44px; list-style: none; font-size: 15px; color: #5b6170; }
+.net-marks img { display: block; height: 30px; width: auto; max-width: 132px; object-fit: contain; }
+.net-marks img[data-mark="substack"] { height: 24px; }
+.net-marks img[data-mark="unreal-engine"] { height: 40px; }
 @media (hover: hover) { .edu-net .grid-note:hover { rotate: .4deg; } }
+@media (max-width: 640px) { .edu-net .grid-note p { padding-bottom: 14px; } .net-marks { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-evenly; justify-items: center; gap: 18px 14px; padding: 0 22px 30px; } .net-marks img { height: 26px; max-width: 84px; } .net-marks img[data-mark="substack"] { height: 16px; } .net-marks img[data-mark="unreal-engine"] { height: 34px; } }
 @media (max-width: 640px) { .edu-net { margin-top: 48px; } .edu-net .grid-note { width: auto; max-width: 100%; } .edu-net .grid-note p { font-size: 21px; padding: 36px 22px 26px 26px; } .edu-net .grid-note p b { font-size: 24px; } .edu-net .grid-note p small { font-size: 17px; } }
 
 /* ---------- 09 Contact, as the footer ---------- */

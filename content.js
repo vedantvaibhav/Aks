@@ -118,19 +118,20 @@ window.CONTENT = {
     rolePrefix: "I'm",
     roles: ["a creative scientist.", "a storyteller.", "a filmmaker.", "a creative technologist.", "an AI-native builder.", "a creative business leader."],
     // The introduction, read a paragraph at a time as the page scrolls.
-    //   text    *stars* mark a phrase for a hand-drawn loop (or an underline if it is long); ~tildes~ always underline
+    //   text    *stars* mark a phrase for a hand-drawn loop (or an underline if it is long); ~tildes~ always underline;
+    //           a blank line (\n\n) starts a new line of its own within the same paragraph
     //   record  rows that join the list on the right while this paragraph is read
     //   wear    what Cue puts on for it: phones, beret, headset, hardhat, goggles, gradcap or none
     //   look    Cue's face while it is read: neutral, welcome, amused, skeptical, contemplative, delighted, deadpan,
     //           surprised, proud, affectionate, confused or playful
     story: [
-      { text: "Over the past eight years, I’ve directed films, built AR and VR experiences, and led creative teams working with AI. I’m happiest when an idea we’ve been talking about finally becomes something we can watch, try, or put in someone’s hands.",
+      { text: "Over the past eight years, I’ve directed films, built *AR and VR* experiences, and led creative teams working with *AI*.\n\nI’m happiest when an idea becomes something you can watch, try, or hold.",
         look: "welcome", wear: "none", record: [{ label: "Years telling stories", value: "8+" }, { label: "Fiction and branded films", value: "100+" }] },
-      { text: "I earned a B.A. in Hindustani Classical Music and a B.Tech. in Mechanical Engineering from Thapar. Running a creative business made me curious about what it takes to grow one, so I went to *IIM Ahmedabad* to study management in creative businesses.",
+      { text: "I earned a B.A. in Hindustani Classical Music and a B.Tech. in Mechanical Engineering from Thapar University. Running a creative business made me curious about what it takes to grow one, so I went to *IIM Ahmedabad* to study management in creative businesses.",
         look: "contemplative", wear: "gradcap", record: [{ label: "Disciplines studied", value: "3" }] },
       { text: "I co-founded *Creatiwe Global* and built it from scratch. At ShopOS, I bring in enterprise projects and lead them from the first conversation to launch. I still write scripts, direct films, and get particular about the edit.",
         look: "proud", wear: "hardhat", record: [{ label: "Views on Creatiwe campaigns", value: "150M+" }, { label: "Programmes delivered at Creatiwe", value: "120+" }, { label: "Creative assets a day, at peak", value: "2,000" }, { label: "Individualised ads at ShopOS", value: "15k" }] },
-      { text: "*Culture is the moat.* Creative businesses are emotional businesses. In the age of AI, I try to create rooms where people enter flow and do the best work of their lives.",
+      { text: "Creative businesses are emotional businesses. In the age of AI, I try to create rooms where people enter flow and do the best work of their lives.\n\n*Culture is the moat.*",
         look: "affectionate", wear: "none", record: [{ label: "People on the ShopOS creative team", value: "29" }] }
     ]
   },
@@ -161,14 +162,16 @@ window.CONTENT = {
     items: [
       // the owner's order (15 December 2026). `vid` is a film in media/; `pics` stills that take turns; neither, an empty
       // screen until the film arrives. `badge` is a small label on the screen.
-      { brand: "Fizzy Goblet", vid: "ai-jutti", hold: 1400, line: "A festive film with Kareena Kapoor, via ShopOS" },
-      { brand: "Diljit × BMW", pics: ["joytown-aftermovie"], link: "case-studies/diljit-dosanjh.html#films", line: "Live edits for Diljit Dosanjh, BMW social content and The Chainsmokers video" },
-      { brand: "Van Heusen", vid: "ai-rhea", loop: "onam-dial", badge: true, heading: "Van Heusen Onam", line: "An AI festive film, selected for the Seedance 2.5 showcase." },
-      { brand: "Glucon-D", vid: "glucon-dance", loop: "glucon-summer-dial", loopAudio: true, heading: "Glucon-D Summer Campaign", line: "Four TVCs for a multilingual summer campaign." },
-      { brand: "Teachmint", vid: "teachmint-x", loop: "teachmint-dial", heading: "Teachmint X · AI-powered interactive classrooms", line: "Eight product films in two shooting days." },
-      { brand: "GAIL", vid: "gail-fire", loop: "gail-dial", line: "Interactive fire simulation" },
-      { brand: "Coke Zero Zero", vid: "sp-coke-zero-zero", heading: "Coke Zero Zero · Social launch", line: "3D product films, AI-generated videos and stills for social." },
-      { brand: "BMW", loop: "bmw-render-dial", heading: "BMW India · Automotive CGI", line: "Blender scene setup, material previews and finished campaign renders.", link: "case-studies/bmw-official-renders.html#visual", linkText: "See the render breakdown ↗" }
+      // `heading` is the approved headline, `line` one sentence on what was made (17 December 2026).
+      { brand: "Fizzy Goblet", vid: "ai-jutti", hold: 1400, heading: "Bebo × AI", line: "We shot Kareena Kapoor Khan on green screen and built the world around her in post." },
+      // a short silent loop cut from the JOYTOWN aftermovie, Diljit first; the backstage opening shot is still to come
+      { brand: "Diljit × BMW", loop: "joytown-dial", heading: "Diljit live. The edit was live, too.", line: "From backstage to the stage, we made social cuts as BMW JOYTOWN unfolded.", link: "case-studies/diljit-dosanjh.html", linkText: "See the JOYTOWN case study ↗" },
+      { brand: "Van Heusen", vid: "ai-rhea", loop: "onam-dial", badge: true, heading: "12,476 AI films for Aditya Birla Group.", line: "A nationwide Van Heusen Innerwear campaign across Onam, Durga Puja and Diwali." },
+      { brand: "Glucon-D", vid: "glucon-dance", loop: "glucon-summer-dial", loopAudio: true, heading: "Four TVCs. Eight languages. One Glucon-D summer.", line: "Four films for four everyday ways to feel the summer heat." },
+      { brand: "Teachmint", vid: "teachmint-x", loop: "teachmint-dial", heading: "A smartboard. Eight films. A sales toolkit.", line: "Two days on set yielded feature-led films that sales partners could show schools." },
+      { brand: "GAIL", vid: "gail-fire", loop: "gail-dial", heading: "The fire drill had a fire. In VR.", line: "A VR drill lets teams practise the decisions they’d make in a real emergency." },
+      { brand: "Coke Zero Zero", vid: "sp-coke-zero-zero", heading: "We launched Coke Zero Zero drinking a Diet Coke.", line: "A launch package of 3D product films, AI video and stills built for social." },
+      { brand: "BMW", loop: "bmw-render-dial", heading: "BMW went for a drive. In Blender.", line: "See how Blender renders were composited into finished BMW campaign imagery.", link: "case-studies/bmw-official-renders.html#visual", linkText: "See the render breakdown ↗" }
     ]
   },
 
@@ -206,12 +209,13 @@ window.CONTENT = {
     cta: "Read the case →",
     // the owner's featured six, in order (15 December 2026)
     cards: [
-      { id: "van-heusen", brand: "Van Heusen", title: "One brand. Thousands of local stories.", meta: "Personalised films at scale · ShopOS" },
-      { id: "glucon-d", brand: "Glucon-D", title: "Four TV spots. One energy campaign.", meta: "Dance · Cycling · Commuting · Family" },
-      { id: "fizzy-goblet", brand: "Fizzy Goblet", title: "Kareena Kapoor Khan in a digitally built palace.", meta: "Green screen · Digital environments · ShopOS" },
-      { id: "gail-fire-simulation", brand: "GAIL / ONGC", title: "A VR fire drill inside a simulated plant.", meta: "Fire and evacuation simulation" },
-      { id: "kookaburra", brand: "Kookaburra India", title: "Taking Kookaburra’s cricket story into India.", meta: "Athlete-led storytelling · Brand strategy" },
-      { id: "bmw-official-renders", brand: "BMW India", title: "Before generative AI, there was craft.", meta: "Automotive CGI · Creative direction" }
+      // `title` is the case page's own headline; `line` says in a sentence what was made (17 December 2026)
+      { id: "van-heusen", brand: "Van Heusen", title: "12,476 AI films for Aditya Birla Group.", line: "A nationwide Van Heusen Innerwear campaign across Onam, Durga Puja and Diwali." },
+      { id: "glucon-d", brand: "Glucon-D", title: "Four TVCs, several languages, one summer for Glucon-D.", line: "Four films for four everyday ways to feel the summer heat." },
+      { id: "fizzy-goblet", brand: "Fizzy Goblet", title: "Bebo × AI", line: "We shot Kareena Kapoor Khan on green screen and built the world around her in post." },
+      { id: "gail-fire-simulation", brand: "GAIL / ONGC", title: "Rehearsing a plant fire before it happens.", line: "A VR drill lets teams practise the decisions they’d make in a real emergency." },
+      { id: "kookaburra", brand: "Kookaburra India", title: "A game plan for Kookaburra in India.", line: "An ongoing engagement linking product strategy, online commerce and athlete-led storytelling for India." },
+      { id: "bmw-official-renders", brand: "BMW India", title: "From Blender viewport to BMW campaign.", line: "See how Blender renders were composited into finished BMW campaign imagery." }
     ]
   },
 
@@ -266,7 +270,9 @@ window.CONTENT = {
     internet: {
       title: "The internet was my other university.",
       // short enough to read at a glance: it is written by hand on a note
-      text: "Thank you, YouTube, Discord, Substack and every creator who taught me without knowing it.",
+      text: "Thank you to every creator who taught me without knowing it.",
+      // the six places he learned, shown as marks under the note (logos in media.js → learning)
+      marks: ["YouTube", "Discord", "Wikipedia", "Substack", "Blender", "Unreal Engine"],
       long: "Some of my best teachers never knew they were teaching me. From Unreal Engine and interface design to cinematography and AI, I owe much of my practical education to the people who shared what they knew online. Thank you, YouTube, Discord, Substack and the countless independent creators who made learning accessible.",   // the full version (not shown)
       tags: ["Unreal Engine", "UI/UX", "Filmmaking", "Cinematography", "Prompt design"]
     }

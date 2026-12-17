@@ -186,7 +186,12 @@
   if (HH && hhY) hhY.innerHTML = HH.years.map(function (y) { return '<span>' + esc(y[0]) + '</span>' + esc(y[1]); }).join(' ');
   var netEl = $('[data-edu-net]'), NET = C.education && C.education.internet;
   if (netEl && NET) netEl.innerHTML = '<div class="grid-note"><div class="gn"><i class="tape"></i>' +
-    '<p><b>' + esc(NET.title) + '</b>' + esc(NET.text) + '</p></div></div>';
+    '<p><b>' + esc(NET.title) + '</b>' + esc(NET.text) + '</p>' +
+    // the places he learned, as their own marks under the words (a name in type where a logo is missing)
+    ((NET.marks || []).length ? '<ul class="net-marks">' + NET.marks.map(function (n) {
+      var src = ((M && M.learning) || {})[n];
+      return '<li>' + (src ? '<img src="' + src + '" alt="' + esc(n) + '" data-mark="' + esc(n.toLowerCase().replace(/[^a-z]+/g, '-')) + '" loading="lazy" decoding="async">' : esc(n)) + '</li>';
+    }).join('') + '</ul>' : '') + '</div></div>';
   else if (netEl) netEl.hidden = true;
 
   /* ---------- Nav: on hover each button's icon rolls away and a second one rolls in ---------- */
@@ -590,12 +595,16 @@
        stays faint. Where the screen is too small to hold still (phones), the paragraphs simply light as they pass. */
     var heroEl = $('[data-hero]'), track = $('[data-story]'), view = track.parentNode, story = C.hero.story, SN = story.length;
     track.innerHTML = story.map(function (s) {
+      // a blank line in the text starts a new line of its own, with a little air above it
       var out = '';
-      s.text.split(/\s+/).forEach(function (w) {
+      s.text.split(/\n\s*\n/).forEach(function (para, pi) {
+        if (pi) out += '<i class="sbr"></i>';
+        para.trim().split(/\s+/).forEach(function (w) {
         if (w[0] === '*') { out += '<em>'; w = w.slice(1); }
         else if (w[0] === '~') { out += '<em class="u">'; w = w.slice(1); }
         var m = /[*~]([.,;:!?]*)$/.exec(w);
         out += '<span>' + esc(m ? w.slice(0, m.index) : w) + '</span>' + (m ? '</em>' + (m[1] ? '<span>' + esc(m[1]) + '</span>' : '') : '') + ' ';
+        });
       });
       return '<p>' + out + '</p>';
     }).join('');
@@ -1165,7 +1174,7 @@
       return '<a class="scard" href="case-studies/' + c.id + '.html"><div class="scard-art" style="--tint:' + CASE_TINTS[i % CASE_TINTS.length] + '"><i>' + (i < 9 ? '0' : '') + (i + 1) + '</i>' +
         (pic ? '<img class="scard-pic" src="' + pic + '" alt="" loading="lazy" decoding="async">' : lg ? '<img class="scard-logo" src="' + ROOT + lg + '" alt="">' : '<b>' + esc(c.brand.replace(/ India$/, '')) + '</b>') +
         '</div><p class="scard-brand">' + esc(c.brand) + '</p>' +
-        '<h3>' + esc(c.title) + '</h3><p>' + esc(c.meta) + '</p><span class="go">' + esc(C.cases.cta) + '</span></a>';
+        '<h3>' + esc(c.title) + '</h3><p>' + esc(c.line || c.meta || '') + '</p><span class="go">' + esc(C.cases.cta) + '</span></a>';
     }).join('');
 
     /* The sections that live in their own files (js/sec/<name>.js, css/sec/<name>.css): each registers a function on

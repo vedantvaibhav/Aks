@@ -98,6 +98,11 @@
     // The small computer on the first screen: his own photographs (720 x 476), shown on its screen as they are
     mac: ['iima-arrival-sm', 'mc-7009', 'mc-2543', 'mc-0903', 'mc-3054', 'mc-2011', 'mc-1651', 'mc-6690', 'mc-3066'].map(function (k) { return V + 'photos/' + k + '.webp'; }),
     showreelVimeo: '1149425273',
+    // the marks under "The internet was my other university" (content.js → education.internet.marks)
+    learning: {
+      'YouTube': R + 'assets/learning/youtube.svg', 'Discord': R + 'assets/learning/discord.svg', 'Wikipedia': R + 'assets/learning/wikipedia.svg',
+      'Substack': R + 'assets/learning/substack.svg', 'Blender': R + 'assets/learning/blender.svg', 'Unreal Engine': R + 'assets/learning/unreal-engine.svg'
+    },
     showreel: own('ai-prime-day'),
     // Ring icon art: a poster, or a glyph class (see .g-* in site.css)
     // Brand logos (official marks, from Wikimedia Commons and the Katalog site). A brand with no entry shows its name in type.
