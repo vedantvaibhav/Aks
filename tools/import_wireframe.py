@@ -104,7 +104,7 @@ def main():
     src = open(sys.argv[1], encoding='utf-8').read()
     i = src.index('const pages=') + len('const pages=')
     pages, _ = json.JSONDecoder().raw_decode(src[i:])
-    icon = re.search(r'<link rel="icon"[^>]*>', open(os.path.join(ROOT, 'index.html')).read()).group(0)
+    icon = '\n'.join(re.findall(r'<link rel="(?:icon|apple-touch-icon)"[^>]*>', open(os.path.join(ROOT, 'index.html')).read()))
     for key, html in pages.items():
         if key in ('home', '404'):
             continue
