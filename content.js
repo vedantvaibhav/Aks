@@ -75,7 +75,7 @@ window.CONTENT = {
     looks: {
       jobs: {
         // He does not introduce himself as Cue. These are the owner's approved lines (16 December 2026).
-        intro: ["I am Steve Jobs. But enough about me. This is Akshaan."],
+        intro: ["I'm Steve Jobs. But enough about me. This is about Akshaan. He's a creative scientist."],
         lines: {
           hero: "He built me with Claude Code, Codex and a little bit of love. Mostly the first two.",
           heroMore: "You can scroll. We used a lot of AI credits to make this.",          // said once, a few seconds later, if the visitor is still on the first screen

@@ -548,7 +548,15 @@
           if (over || tok !== token) return;
           if (i >= lines.length) { wait(html.classList.contains('voice-held') ? 4500 : Sound.on ? 1100 : 1900).then(function () { if (tok === token) end(); }); return; }
           at = i;
-          // Steve says it once: no second caption of who Akshaan is beside him while he says it
+          // Steve says it once (no second caption beside him). As he gets to "Akshaan" a handwritten arrow draws to his
+          // photo and Steve looks his way; when the line is done he goes back to his seat
+          if (i === lines.length - 1 && who) {
+            var nameAt = lines[i].split(/\s+/).findIndex(function (w) { return /akshaan/i.test(w); }) + 1;
+            var arrowAt = setInterval(function () {
+              if (over || tok !== token) { clearInterval(arrowAt); return; }
+              if (say.querySelectorAll('.w.on').length >= nameAt) { clearInterval(arrowAt); who.classList.add('in'); Cue.gaze(-.9, -.55, 420, 2600); }
+            }, 60);
+          }
           Cue.tell(say, lines[i]).then(function () { if (tok === token) wait(90).then(function () { next(i + 1); }); });
         })(from);
       }

@@ -352,10 +352,10 @@
     },
     {
       "id": "jobs_intro",
-      "caption": "I am Steve Jobs. But enough about me. This is Akshaan.",
-      "spoken": "I am Steve Jobs. But enough about me. This is Akshaan.",
+      "caption": "I'm Steve Jobs. But enough about me. This is about Akshaan. He's a creative scientist.",
+      "spoken": "I'm Steve Jobs. But enough about me. This is about Akshaan. He's a creative scientist.",
       "takes": {
-        "keynote": "voice/keynote/e4659918445e.mp3"
+        "keynote": "voice/keynote/75b9f92c7a1d.mp3"
       }
     },
     {
