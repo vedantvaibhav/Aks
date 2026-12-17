@@ -179,7 +179,9 @@ window.CONTENT = {
     // the grid shows twelve at a time and the rest come round; the owner's first seven lead (14 December 2026)
     rows: [
       ["Indian Oil", "BMW", "WLDD", "CRED", "Van Heusen", "Porsche", "Mothercare", "Dabur", "Samsung", "PwC", "Kookaburra", "SHEIN"],
-      ["Saudi Ministry of Investment", "Rediffusion", "One Hand Clap", "Amazon Basics", "Prime Video", "L'Oréal", "Suroskie", "Emami", "Schbang", "RX Global", "StoryTV"]
+      ["Saudi Ministry of Investment", "Rediffusion", "One Hand Clap", "Amazon Basics", "Prime Video", "L'Oréal", "Suroskie", "Emami", "Schbang", "RX Global", "StoryTV"],
+      // added in the final round (17 December 2026)
+      ["Teachmint", "Airbnb", "Paragon", "Sensodyne", "Narayana Health", "Narayana Health Insurance", "Ajmal Perfumes"]
     ]
   },
 

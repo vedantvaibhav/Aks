@@ -448,6 +448,13 @@ video.inl.on { opacity: 1; }
 .lmark .one-hand-clap { font-size: clamp(17px, 2.3vw, 25px); line-height: .98; font-weight: 650; letter-spacing: -.035em; }
 .lmark .blogo { scale: 1; max-width: 100%; max-height: 68%; object-fit: contain; }
 .lmark .blogo[data-brand="indian-oil"], .lmark .blogo[data-brand="cred"] { height: 62px; max-height: 86%; }
+/* the wall's own sizes: StoryTV at about one and a half times its old size, Schbang's mark, and the final-round brands */
+.lmark .blogo[data-brand="storytv"] { height: 33px; }
+.lmark .blogo[data-brand="schbang"] { height: 52px; }
+.lmark .blogo[data-brand="teachmint"] { height: 20px; }
+.lmark .blogo[data-brand="airbnb"] { height: 34px; }
+.lmark .blogo[data-brand="sensodyne"] { height: 42px; }
+.lmark .blogo[data-brand="narayana-health"] { height: 46px; }
 @media (max-width: 900px) {
   .clients-grid { grid-template-columns: 1fr; gap: 34px; }
   .logo-grid { grid-template-columns: repeat(3, 1fr); }

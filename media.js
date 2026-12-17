@@ -111,11 +111,18 @@
       'Rediffusion': 'assets/brands/rediffusion.png',
       'RX Global': 'assets/brands/rx-global.svg',
       // from each brand's Wikipedia page (Wikimedia Commons / en.wikipedia uploads)
-      'CRED': 'assets/brands/cred-mark.png', 'Dabur': 'assets/brands/dabur.svg', 'Kookaburra': 'assets/brands/kookaburra.png', 'Suroskie': 'assets/brands/suroskie.png', 'Emami': 'assets/brands/emami.png', 'StoryTV': 'assets/brands/storytv.png',
+      'CRED': 'assets/brands/cred-mark.png', 'Dabur': 'assets/brands/dabur.svg', 'Kookaburra': 'assets/brands/kookaburra.png', 'Suroskie': 'assets/brands/suroskie.png', 'Emami': 'assets/brands/emami.png',
+      // StoryTV's wordmark and the Narayana Health mark are the files ShopOS shows on its own client wall; Schbang is its hashtag mark
+      'StoryTV': 'assets/brands/storytv-wordmark.png', 'Narayana Health': 'assets/brands/narayana-health.svg', 'Schbang': 'assets/brands/schbang.png',
+      'Airbnb': 'assets/brands/airbnb.svg',
+      // Sensodyne: from the end card of the Creatiwe film for the brand
+      'Sensodyne': 'assets/brands/sensodyne.png',
       "Levi's": 'assets/brands/levis.svg', 'Nothing': 'assets/brands/nothing.svg',
       // taken from the end card of the brand's own film (media/films): Jockey, Teachmint X, Metabloqs
       'Jockey': 'assets/brands/jockey.png', 'Teachmint': 'assets/brands/teachmint-x.png', 'Metabloqs': 'assets/brands/metabloqs.png', 'WLDD': 'assets/brands/wldd.svg'
     },
+    // The brand wall only: the parent Teachmint wordmark (the dial keeps the Teachmint X product mark above)
+    wallLogos: { 'Teachmint': 'assets/brands/teachmint.png' },
     // 02 ShopOS deck: each engagement's film (video + poster) and the brand's logo. A logo of null shows the name set in type;
     // `mark` is the small ShopOS asterisk. No film: the card shows the logo large on a plain ground.
     work: {
