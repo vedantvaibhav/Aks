@@ -53,12 +53,18 @@
           '<h4>' + esc(c.t) + '</h4><p>' + esc(c.b) + '</p></li>';
       }).join('') + '</ol></div>';
 
+    // The people: one row of cards that is swiped, scrolled with the arrow keys or moved with the two buttons.
+    // media.js → people gives each a picture by name: a path, or [path, which part to keep in the frame].
     var faces = M.people || {}, mentors = A.mentors || [];
+    function face(name) { var f = faces[name]; return !f ? null : typeof f === 'string' ? [f, ''] : f; }
+    var chev = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
     h += '<div class="ab-people" id="testimonials"><h3 class="ab-ptitle">' + esc(A.mentorsTitle || '') + '</h3>' +
-      '<p class="ab-context">Feedback from mentors and collaborators. Written comments are paraphrased.</p><ul class="ab-tags">' +
+      '<p class="ab-context">' + esc(A.mentorsIntro || 'Feedback from mentors and collaborators. Written comments are paraphrased.') + '</p>' +
+      '<div class="ab-rail"><ul class="ab-tags" tabindex="0" aria-label="What people said about working with Akshaan">' +
       mentors.map(function (person, i) {
-        var portrait = faces[person.name];
+        var portrait = face(person.name);
         var logo = person.logo ? '<img class="ab-affiliation" src="' + esc(R + person.logo) + '" alt="' + esc(person.logoAlt) + '" loading="lazy">' : '';
+        var topic = person.topic ? '<p class="ab-topic">' + esc(person.topic) + '</p>' : '';
         var byline = '<div class="ab-byline"><h4 class="ab-name">' + esc(person.name) + '</h4>' +
           (person.role ? '<p class="ab-mentor-role">' + esc(person.role) + '</p>' : '') + '</div>';
         if (person.video) {
@@ -68,15 +74,24 @@
             '<span class="ab-play-label" aria-hidden="true">▶ Play full clip</span></button>' +
             '<video class="ab-off-camera" src="' + esc(R + 'media/films/people-off-camera.mp4') + '" poster="' + still +
             '" controls playsinline preload="none" tabindex="0" aria-label="' + esc(person.name) + ' and Akshaan off camera" hidden></video>' +
-            '<p class="ab-testimonial ab-spoken">“' + esc(person.quote) + '”</p>' + byline + '</li>';
+            topic + '<p class="ab-testimonial ab-spoken"' + (person.lang ? ' lang="' + esc(person.lang) + '"' : '') + '>“' + esc(person.quote) + '”</p>' +
+            '<div class="ab-credit">' + byline + '</div></li>';
         }
-        return '<li class="ab-tag">' +
-          (portrait ? '<span class="ab-face"><img src="' + esc(portrait) + '" alt="" loading="lazy" decoding="async"></span>' : '') +
+        // the picture: the person's portrait; a client's mark where there is no portrait; otherwise the frame stays empty
+        var pic = portrait
+          ? '<span class="ab-face"><img src="' + esc(portrait[0]) + '" alt="' + esc(person.photoAlt || '') + '" loading="lazy" decoding="async"' +
+            (portrait[1] ? ' style="object-position:' + esc(portrait[1]) + '"' : '') + '></span>'
+          : person.brandFace
+            ? '<span class="ab-face ab-brand-face"><img src="' + esc(R + person.brandFace) + '" alt="' + esc(person.brandAlt || '') + '" loading="lazy" decoding="async"></span>'
+            : '<span class="ab-face ab-no-face" aria-hidden="true"></span>';
+        return '<li class="ab-tag' + (person.square ? ' ab-square' : '') + '">' + pic + topic +
           '<p class="ab-testimonial">' + esc(person.testimonial || '') + '</p>' +
           '<div class="ab-credit">' + byline + logo + '</div>' +
           (person.note ? '<button class="ab-read" type="button" aria-haspopup="dialog" data-mentor-note="' + i +
             '" aria-label="Read my note on ' + esc(person.name) + '">Read my note ↗</button>' : '') + '</li>';
       }).join('') + '</ul>' +
+      '<div class="ab-nav"><button type="button" class="ab-prev" aria-label="Earlier testimonials">' + chev + '</button>' +
+      '<button type="button" class="ab-next" aria-label="More testimonials">' + chev + '</button></div></div>' +
       '<dialog class="ab-dialog" aria-labelledby="ab-dialog-name"><form method="dialog"><button type="submit" aria-label="Close">×</button></form>' +
       '<img alt=""><div><h3 id="ab-dialog-name"></h3><p class="ab-dialog-role"></p><p class="ab-dialog-label">A note from Akshaan</p><p class="ab-dialog-note"></p></div></dialog></div>';
     root.innerHTML = h;
@@ -86,7 +101,8 @@
       button.addEventListener('click', function () {
         var person = mentors[Number(button.dataset.mentorNote)];
         opener = button;
-        dialog.querySelector('img').src = faces[person.name];
+        var dimg = dialog.querySelector('img'), pf = face(person.name);
+        dimg.hidden = !pf; if (pf) { dimg.src = pf[0]; dimg.alt = person.photoAlt || ''; }
         dialog.querySelector('#ab-dialog-name').textContent = person.name;
         dialog.querySelector('.ab-dialog-role').textContent = person.role;
         dialog.querySelector('.ab-dialog-note').textContent = person.note;
@@ -95,6 +111,27 @@
     });
     dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
     dialog.addEventListener('close', function () { if (opener) opener.focus({ preventScroll: true }); });
+
+    /* The row: the buttons and the arrow keys move it one card at a time; a button goes quiet at its end of the row. */
+    var rail = root.querySelector('.ab-tags'), prev = root.querySelector('.ab-prev'), next = root.querySelector('.ab-next');
+    function cardStep() { var c = rail.children; return c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : rail.clientWidth; }
+    function move(dir) { rail.scrollBy({ left: dir * cardStep(), behavior: api.reduce ? 'auto' : 'smooth' }); }
+    function ends() {
+      var max = rail.scrollWidth - rail.clientWidth;
+      prev.disabled = rail.scrollLeft < 4; next.disabled = rail.scrollLeft > max - 4;
+      rail.parentNode.classList.toggle('ab-fits', max < 4);
+    }
+    prev.addEventListener('click', function () { move(-1); });
+    next.addEventListener('click', function () { move(1); });
+    rail.addEventListener('keydown', function (e) {
+      if (e.target !== rail || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+      e.preventDefault(); move(e.key === 'ArrowRight' ? 1 : -1);
+    });
+    rail.addEventListener('scroll', ends, { passive: true });
+    addEventListener('resize', ends); addEventListener('load', ends); ends();
+    [].forEach.call(rail.querySelectorAll('.ab-face img'), function (img) {
+      img.addEventListener('error', function () { img.parentNode.classList.add('ab-no-face'); img.parentNode.removeChild(img); });
+    });
 
     var play = root.querySelector('[data-mentor-play]');
     if (play) play.addEventListener('click', function () {
@@ -136,7 +173,7 @@
       }, { threshold: innerHeight < sheet.offsetHeight * 1.6 ? .16 : .34 });
       io.observe(sheet);
     }
-    api.reveal('.ab-ptitle, .ab-tag');
+    api.reveal('.ab-ptitle, .ab-rail');
 
     /* With a mouse, a photograph can be nudged a little; let go and it springs back. Touch is left alone so the page scrolls. */
     phs.forEach(function (el) {

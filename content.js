@@ -218,22 +218,32 @@ window.CONTENT = {
   // 06 Career: the chapter carousel, most recent first, then education
   chapters: {
     kicker: "Career",
-    title: "It started with a microphone.",
+    title: "My career at a glance.",
+    // logo: a small mark beside the company name (ink: true draws a white mark in ink). The picture or film for each job
+    // is in media.js → chapters, in the same order.
     items: [
       { n: "01", poster: "The Second Renaissance", place: "ShopOS", role: "Senior Creative Lead", years: "Jul 2026–Present",
-        quote: "The future arrived. It needed a pitch deck.", caption: "Enterprise AI, 29-member team, BrandOS." },
-      { n: "02", poster: "The Founder", place: "Creatiwe Global", role: "Co-Founder & Creative Marketing Head", years: "Jul 2022–Oct 2025",
-        quote: "The business plan was beautifully optimistic.", caption: "25 core team members; 250+ specialists; 120+ programmes; 150M+ cumulative views." },
+        logo: "assets/shopos-mark.svg", ink: true,
+        quote: "The future arrived. It needed a pitch deck.",
+        caption: "I build enterprise creative projects from the first conversation through production, across brand films, AI workflows and commerce content." },
+      { n: "02", poster: "The Founder", place: "Creatiwe Global", role: "Founder & Creative Director", years: "Jul 2022–Oct 2025",
+        logo: "assets/brands/creatiwe-mark.webp",
+        quote: "We built a team that could shoot a film or build a world.",
+        caption: "Led client engagements from discovery and pitch through creative strategy and delivery, translating complex briefs into brand films, CGI and immersive AR and VR experiences." },
       { n: "03", poster: "World 2.0", place: "Metabloqs", role: "Creative Head", years: "Jan 2021–Jun 2022",
-        quote: "Explaining imaginary worlds to very real investors.", caption: "Product narratives and investor communication supporting CHF 1.25M fundraising." },
+        quote: "Explaining imaginary worlds to very real investors.",
+        caption: "I led creative for a virtual world and helped brands see what they could build inside it." },
       { n: "04", poster: "Reality, Extended", place: "Immersio Labs", role: "Experiential Marketing Lead", years: "Mar 2020–Nov 2020",
-        quote: "Reality was apparently not enough.", caption: "AR/VR for Samsung and Indian Oil." },
+        logo: "assets/brands/immersio-labs.webp",
+        quote: "Reality was apparently not enough.",
+        caption: "I developed AR and VR experiences for brands including Indian Oil and Samsung." },
       { n: "05", place: "Fork Media Group", role: "Head of Fiction Content", years: "Oct 2018–Jan 2020",
-        quote: "Plot twists were easier than production schedules.", caption: "100+ fiction and branded films across digital media brands.",
-        about: "An ad-tech and digital media group combining advertising technology with content creation and publishing.",
-        brands: ["Curly Tales", "Mashable India", "IGN India", "Hauterfly", "AskMen India"] },
+        quote: "Plot twists were easier than production schedules.",
+        caption: "I led fiction and branded film production across Fork Media’s digital publishing network." },
       { n: "06", poster: "On Air", place: "Radio Mirchi", role: "Content Creator / Digital Intern", years: "Jul 2018–Sep 2018",
-        quote: "The first brief came with a microphone.", caption: "Early digital content and storytelling." }
+        logo: "assets/brands/radio-mirchi.png",
+        quote: "The first brief came with a microphone.",
+        caption: "At Mirchi, I learned to make digital content for an audience that could tune out in seconds." }
     ]
   },
 
@@ -303,24 +313,35 @@ window.CONTENT = {
       { t: "Making possibilities tangible.", b: "A film, a prototype or a working business model can move a conversation further than a hundred slides." }
     ],
     mentorsTitle: "People who shaped my thinking.",
+    mentorsIntro: "What mentors, collaborators and clients said about working with Akshaan. Written comments are first-person paraphrases.",
+    // The order is the reading order: strategy and client delivery first, Nawazuddin's clip in the middle.
+    // topic: the small label over the words. square: a larger square photograph. brandFace: no portrait, so the client's mark.
     mentors: [
       { name: "Prof. Amit Karna", role: "Professor of Strategy and Dean of Alumni & External Relations, IIM Ahmedabad",
+        topic: "Strategy & leadership", square: true, photoAlt: "Prof. Amit Karna and Akshaan together at IIM Ahmedabad",
         logo: "assets/edu/iima-logo.svg", logoAlt: "IIM Ahmedabad",
-        testimonial: "What stands out is how Akshaan spots opportunities and connects ideas others might keep separate. He brings structure to creative work, thinks strategically about where it can go, and leads people with empathy.",
+        testimonial: "I’ve seen Akshaan spot opportunities, connect the dots and bring structure to creative work. He leads with empathy.",
         note: "Prof. Karna mentored me at IIM Ahmedabad while I was working through the business behind CreativeOS. I took the questions from those conversations back into the way I build." },
-      { name: "Nawazuddin Siddiqui", role: "Actor", video: true, quote: "Maza aa gaya, bhai." },
-      { name: "Nitin Saluja", role: "Government & Public Affairs, LEGO APAC",
-        logo: "assets/brands/lego.svg", logoAlt: "LEGO",
-        testimonial: "Nitin loved the ideas Akshaan brought to the table." },
-      { name: "Megha Shrestha", role: "Co-founder, Metabloqs",
-        logo: "assets/brands/metabloqs.png", logoAlt: "Metabloqs",
-        testimonial: "If Akshaan says he’ll do something, he’ll see it through." },
+      { name: "Chitra Malik", role: "Van Heusen Innerwear",
+        topic: "Client delivery & teamwork", brandFace: "assets/brands/van-heusen.png", brandAlt: "Van Heusen",
+        testimonial: "I loved the AI film. I still can’t believe Akshaan and the team pulled it off in three days." },
       { name: "Marc-André Schauwecker", role: "President, Swiss Association of MBAs",
+        topic: "Storytelling & client relationships",
         logo: "assets/brands/swissmbas.png", logoAlt: "Swiss Association of MBAs",
-        testimonial: "Akshaan was professional, helped us build relationships with clients, and brought a creative eye I trusted." },
+        testimonial: "I liked how Akshaan made complex ideas easy for clients to picture. The way he told the story in a pitch helped us build those relationships." },
+      { name: "Nawazuddin Siddiqui", role: "Actor", topic: "Filmmaking", video: true, quote: "बहुत बढ़िया है यार", lang: "hi" },
       { name: "Anchal Jain", role: "Co-chair, IIM Ahmedabad CCBP · Founding partner, Val-More Action Advisory",
+        topic: "Creative judgment with AI",
         logo: "assets/edu/iima-logo.svg", logoAlt: "IIM Ahmedabad",
-        testimonial: "I’m hard to win over with AI, but I love Akshaan’s films. He has an interesting eye for where AI belongs in filmmaking, and he can take the work from the first idea to the finished film." }
+        testimonial: "I’m sceptical of AI, but I loved Akshaan’s films. He knows where the technology helps the story, and he carries that judgment from the first idea to the final cut." },
+      { name: "Megha Schauwecker", role: "Co-founder, Metabloqs",
+        topic: "Commitment",
+        logo: "assets/brands/metabloqs.png", logoAlt: "Metabloqs",
+        testimonial: "When Akshaan commits to something, I know he’ll see it through." },
+      { name: "Nitin Saluja", role: "Government & Public Affairs, LEGO APAC",
+        topic: "Originality",
+        logo: "assets/brands/lego.svg", logoAlt: "LEGO",
+        testimonial: "I loved Akshaan’s ideas, especially the unexpected directions he took them in." }
     ]
   },
 
