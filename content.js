@@ -161,10 +161,11 @@ window.CONTENT = {
     ],
     // what ShopOS is, under its name; then who backs it (no fund name, no revenue figures)
     tagline: "An AI-native operating system for e-commerce brands.",
-    backing: "Backed by Binny Bansal (Flipkart co-founder) · $20 million raised",
+    backing: "Backed by Binny Bansal",                       // the line that carries the weight, set large
+    backingNote: "Flipkart co-founder · $20 million raised",
     title: "Building a creative business inside an AI company.",
     // the Deployment Strategist positioning (handoff, 18 December 2026); the career card keeps Senior Creative Lead
-    focus: "I work directly with enterprise clients to find where AI can solve a business problem. I map workflows, build and test automations with production artists, and lead delivery from discovery to rollout. My background in engineering and founding an agency shapes how I judge the work. I look at what it changes for the client in turnaround time, production cost and quality at scale.",
+    focus: "I work with enterprise clients to find where AI can solve a business problem, then lead delivery from discovery to rollout. I judge the work by what it changes for the client: turnaround time, production cost and quality at scale.",
     pill: "Senior Creative Lead",
     // figures under the copy. Each shows only once `approved` is true: Akshaan confirms scope, as-of date and permission.
     metrics: [
