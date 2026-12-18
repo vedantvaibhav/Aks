@@ -49,9 +49,9 @@
     var books = lis.map(function (li) { return li.querySelector('.ed-book'); });
 
     /* ---------- the book that is out ---------- */
-    var N = 5;                                     // a leaf is five strips hinged to one another, so it can bend as it turns
-    var DEPTH = 5;                                 // the eye sits this many book widths above the spine
-    var BEND = 11, LIFT = [0, 3, 8, 15, 24];       // how far each strip trails the one before it (degrees); how the first page lifts in the draught
+    var N = 1;                                     // a leaf is one flat sheet: strips hinged to one another could bend, but their joins showed as lines on the paper
+    var DEPTH = 9;                                 // the eye sits this many book widths above the spine: far enough that a rising page barely grows
+    var BEND = 4;                                  // how far each strip trails the one before it (degrees), where a leaf has more than one
     function bez(x1, y1, x2, y2) {                 // a cubic-bezier timing function, as in CSS
       var cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
       return function (t) {
@@ -64,7 +64,6 @@
     var EASE = bez(.16, 1, .3, 1);                 // var(--ease): the flight
     var SWING = bez(.4, 0, .16, 1);                // the same landing with a soft start, for things that turn on a hinge
     function rad(a) { return a * Math.PI / 180; }
-    function puff(p) { return p <= 0 || p >= 1 ? 0 : p < .32 ? Math.sin(p / .32 * Math.PI / 2) : .5 + .5 * Math.cos((p - .32) / .68 * Math.PI); }   // up quickly, down slowly
 
     var live = null, raf = 0, lastW = innerWidth;
 
@@ -72,7 +71,7 @@
       for (var h = '', i = N - 1; i >= 0; i--) h = '<span class="ed-seg' + (i === N - 1 ? ' ed-tip' : '') + '" style="--i:' + i + '">' +
         '<span class="ed-face ed-rf"><span class="ed-slice">' + recto + '</span><span class="ed-dk"></span></span>' +
         '<span class="ed-face ed-vf"><span class="ed-slice">' + verso + '</span><span class="ed-dk"></span></span>' + h + '</span>';
-      return '<span class="ed-leaf ed-leaf-' + id + '" aria-hidden="true" style="--n:' + N + '">' + h + '</span>';
+      return '<span class="ed-leaf ed-leaf-' + id + '" aria-hidden="true" style="--n:' + N + ';--ed-eye:' + DEPTH + '">' + h + '</span>';
     }
     function leafParts(el) {
       var segs = api.$$('.ed-seg', el);
@@ -112,7 +111,7 @@
     }
 
     function draw() {
-      var S = live, T = S.T, f = T.f.v, c = T.c.v, C = 180 * c, i, A = [], B = [];
+      var S = live, T = S.T, f = T.f.v, c = T.c.v, C = 180 * c, i, A = [];
       // where the book belongs in the row, read each frame so it finds its place even while the page moves under it
       var sr = slots[S.k].getBoundingClientRect(), k = S.closing ? 0 : 1;
       var x = (sr.left + sr.width / 2 + S.off.x * k - S.cx) * (1 - f) + S.mid * f * (1 - T.s.v);
@@ -132,10 +131,6 @@
       var th = 180 * T.l.v, bend = BEND * Math.sin(Math.PI * T.l.v) * (S.closing ? -1 : 1), top = Math.max(0, Math.min(180, C - 5));
       for (i = 0; i < N; i++) A[i] = clamp(th - bend * i, 0, top);
       setLeaf(S.la, A, .26 * clamp(1 - C / 100, 0, 1));
-      // and the first page lifts in its draught, then settles
-      var up = puff(T.p.v);
-      for (i = 0; i < N; i++) B[i] = Math.max(0, Math.min(up * LIFT[i], A[i] - 4));
-      setLeaf(S.lb, B, .2 * clamp(1 - th / 100, 0, 1));
     }
 
     // Cue, if it is sitting by this section's title, glances at the middle of the screen where the book has gone
@@ -169,7 +164,7 @@
         '<span class="ed-fine"><span>' + esc(d.course) + '</span><span>' + esc(d.place + ', ' + d.years) + '</span></span></span>';
       var pages = d.book && d.book.pages.map(function (photos, index) {
         return '<span class="ed-sheet ed-photo-page ed-collage-' + (index % 4) + (photos.length === 1 ? ' ed-photo-single' : '') + '">' + photos.map(function (photo) {
-          return '<span class="ed-photo-print"><img src="' + esc(api.ROOT + photo[0]) + '" alt="' + esc(photo[1]) + '" decoding="async"></span>';
+          return '<span class="ed-photo-print"><img src="' + esc(api.ROOT + photo[0]) + '" alt="' + esc(photo[1]) + '"></span>';
         }).join('') + '</span>';
       });
       var step = 2, spread = 0;
@@ -191,7 +186,7 @@
           '<div class="ed-tome">' +
             '<span class="ed-cast"></span><span class="ed-bed"></span><span class="ed-back"></span><span class="ed-pages"></span><span class="ed-ribbon"></span>' +
             '<span class="ed-page">' + sheet + '</span>' +
-            leafHTML('b', sheet, '') + leafHTML('a', '<span class="ed-end"></span>', signed) +
+            leafHTML('a', '<span class="ed-end"></span>', signed) +
             '<span class="ed-verso">' + signed + '</span>' +
             '<span class="ed-cover" aria-hidden="true">' + front(d, true) + '<span class="ed-inside"><span class="ed-dk"></span></span></span>' +
           '</div>' +
@@ -210,6 +205,8 @@
           spread = to;
           veil.querySelector('.ed-page').innerHTML = pages[spread + step - 1];
           veil.querySelector('.ed-verso').innerHTML = pages[spread];
+          // the leaf that turns when the book shuts carries the page that is showing, so nothing changes under it
+          veil.querySelectorAll('.ed-leaf-a .ed-vf > .ed-slice').forEach(function (slice) { slice.innerHTML = pages[spread]; });
           if (!api.reduce && veil.animate) veil.querySelectorAll('.ed-page .ed-photo-page, .ed-verso .ed-photo-page').forEach(function (page) {
             page.animate([{ opacity: .3, transform: 'translateX(' + (direction * 9) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 190, easing: 'ease-out' });
           });
@@ -230,12 +227,12 @@
         k: k, veil: veil, closing: false, landed: false, at: performance.now(), y0: scrollY, wheel: 0, wheelAt: 0, tx: 0, ty: 0,
         fly: veil.querySelector('.ed-fly'), dim: veil.firstChild, loft: veil.querySelector('.ed-loft'), cast: veil.querySelector('.ed-cast'), bed: veil.querySelector('.ed-bed'),
         cover: veil.querySelector('.ed-cover'), dkFront: veil.querySelector('.ed-front > .ed-dk'), dkInside: veil.querySelector('.ed-inside > .ed-dk'),
-        la: leafParts(veil.querySelector('.ed-leaf-a')), lb: leafParts(veil.querySelector('.ed-leaf-b')), x: veil.querySelector('.ed-x'),
+        la: leafParts(veil.querySelector('.ed-leaf-a')), x: veil.querySelector('.ed-x'),
         P: Math.round(W * DEPTH), s0: s0, r0: r0, over: null,
         cx: left + W / 2, cy: topY + W * .7,                                                // the middle of the shut book once the spread has come to rest
         mid: -W / 2,                                  // ... and how far from there it sits while still shut, in the middle of the screen
         off: { x: br.left + br.width / 2 - (sr.left + sr.width / 2), y: br.top + br.height / 2 - (sr.top + sr.height / 2), r: rNow - r0 },
-        T: { f: tw(at), s: tw(at), c: tw(at), l: tw(at), p: tw(at) }                         // the flight, the slide that centres the spread, the cover, the endpaper, the first page's lift
+        T: { f: tw(at), s: tw(at), c: tw(at), l: tw(at) }                                    // the flight, the slide that centres the spread, the cover, the endpaper
       };
       document.body.appendChild(veil);
       draw();
@@ -267,7 +264,6 @@
       go('f', 1, 0, 620, EASE);
       go('s', 1, 300, 800, SWING); go('c', 1, 300, 800, SWING);
       go('l', 1, 520, 800, SWING);
-      go('p', 1, 640, 780, function (q) { return q; });
       run();
     }
 
@@ -279,7 +275,6 @@
       veil.classList.add('is-closing'); veil.classList.remove('is-on', 'is-rest');
       if (api.reduce) { clearTimeout(live.timer); live.timer = setTimeout(teardown, 260); return; }
       // the endpaper first, the cover after it, then home
-      go('p', 1, 0, 180, function (q) { return q; });
       go('l', 0, 0, 470, SWING);
       go('c', 0, 110, 560, SWING); go('s', 0, 110, 560, SWING);
       go('f', 0, 500, 600, EASE);
@@ -328,7 +323,17 @@
     books.forEach(function (b, i) { b.addEventListener('click', function () { open(i); }); });
     addEventListener('resize', function () { if (innerWidth !== lastW) { lastW = innerWidth; close(true); } });   // a phone's address bar coming and going is not a new layout
 
+    // the first spread of each photo book is fetched as the row nears, so its prints are there when the page turns
+    function fetchSpreads() {
+      data.forEach(function (d) {
+        if (d.book) d.book.pages.slice(0, 2).forEach(function (photos) { photos.forEach(function (photo) { new Image().src = api.ROOT + photo[0]; }); });
+      });
+    }
     // the pen lines between the books draw themselves when the row comes into view
+    if ('IntersectionObserver' in window) {
+      var near = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { fetchSpreads(); near.disconnect(); } }, { rootMargin: '600px 0px' });
+      near.observe(row);
+    } else fetchSpreads();
     if (!api.reduce && 'IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { root.classList.add('ed-in'); io.disconnect(); } }, { rootMargin: '0px 0px -22% 0px' });
       io.observe(row);
