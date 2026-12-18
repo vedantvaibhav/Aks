@@ -1362,15 +1362,27 @@
       show(0, true);
     }
     phoneTabs($$('[data-series] .scard'), C.cases.cards.map(function (c) { return c.brand.split(' / ')[0].replace(' India', ''); }), { name: 'Cases', swipe: true, before: $('[data-series]') });
-    phoneTabs([$('.ab-sheet'), $('.ab-how'), $('.ab-people')], ['Scrapbook', 'How I work', 'People'], { name: 'About' });
+    phoneTabs([$('.ab-sheet'), $('.ab-how')], ['Scrapbook', 'How I work'], { name: 'About' });
     /* Phones: the page is four tabs along the top (Overview, Work, Career, About). Only the sections of the tab that is
        on show are in the page; the footer closes every tab. The row is always built; css/site.css shows it, and takes the
        other sections out, only on a phone. A link to a section in another tab switches tabs first. */
-    var TABS = [['Overview', ['top', 'about-intro', 'shopos']], ['Work', ['brands', 'films', 'cases']], ['Career', ['career', 'education']], ['About', ['about']]];
+    var TABS = [['Overview', ['top', 'about-intro', 'people', 'shopos']], ['Work', ['brands', 'films', 'cases']], ['Career', ['career', 'education']], ['About', ['about']]];
     var tabBar = d.createElement('div'), tabNow = -1, phone = window.matchMedia ? matchMedia('(max-width: 640px)') : { matches: false };
     tabBar.className = 'ptabs'; tabBar.setAttribute('role', 'tablist'); tabBar.setAttribute('aria-label', 'Sections');
     tabBar.innerHTML = TABS.map(function (t) { return '<button type="button" role="tab">' + t[0] + '</button>'; }).join('');
     d.body.appendChild(tabBar);
+    /* Phones: what people say about him is part of Overview, straight after the story, so it is met early. Off a phone it
+       stays where it is, at the end of About. */
+    var tmEl = $('.ab-people'), tmHome = tmEl && tmEl.parentNode, tmSec = null;
+    function placePeople() {
+      if (!tmEl) return;
+      if (phone.matches) {
+        if (!tmSec) { tmSec = d.createElement('section'); tmSec.className = 'ptm-sec wrap'; tmSec.id = 'people'; tmSec.setAttribute('aria-label', 'What people say'); }
+        var after = d.getElementById('about-intro'); after.parentNode.insertBefore(tmSec, after.nextSibling); tmSec.appendChild(tmEl);
+      } else if (tmSec && tmSec.parentNode) { tmHome.appendChild(tmEl); tmSec.parentNode.removeChild(tmSec); }
+    }
+    placePeople();
+    if (phone.addEventListener) phone.addEventListener('change', function () { placePeople(); var i = tabNow; tabNow = -1; showTab(i, null, true); });
     var tabBtns = $$('button', tabBar);
     function tabOf(id) { for (var i = 0; i < TABS.length; i++) if (TABS[i][1].indexOf(id) >= 0) return i; return -1; }
     function showTab(i, target, stay) {

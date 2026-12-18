@@ -1316,19 +1316,33 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
    18px in from each side like everything else on a phone. */
 .ptabs { display: none; }
 @media (max-width: 640px) {
-  .ptabs { position: fixed; z-index: 60; top: 70px; left: 18px; right: 18px; height: 40px; box-sizing: border-box; display: flex; gap: 2px; padding: 4px; border-radius: 999px; overflow-x: auto; scrollbar-width: none;
-    background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 4px 14px rgba(0,0,0,.06); transition: opacity 1s var(--ease); }
-  .ptabs::-webkit-scrollbar { display: none; }
-  .ptabs button { flex: 1 0 0; min-width: 0; padding: 0 6px; border-radius: 999px; font-size: 13px; line-height: 1; color: var(--muted); white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: background .25s var(--ease), color .25s var(--ease); }
-  .ptabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
-  .ptabs button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .ptabs { position: fixed; z-index: 49; top: 0; left: 0; right: 0; height: 112px; box-sizing: border-box; display: flex; align-items: stretch; gap: 22px; padding: 70px 18px 0;
+    background: rgba(255,255,255,.86); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); border-bottom: 1px solid rgba(0,0,0,.08); transition: opacity 1s var(--ease); }
+  .ptabs button { position: relative; flex: 0 0 auto; padding: 0 0 2px; font-size: 15px; line-height: 1; letter-spacing: -.01em; color: var(--muted); white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: color .25s var(--ease); }
+  .ptabs button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--ink); transform: scaleX(0); transition: transform .3s var(--ease); }
+  .ptabs button[aria-selected="true"] { color: var(--ink); font-weight: 500; }
+  .ptabs button[aria-selected="true"]::after { transform: none; }
+  .ptabs button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   html.intro-on .ptabs, html.menu-open .ptabs { opacity: 0; pointer-events: none; }
   .ptab-off { display: none !important; }
   .voice-pop { top: 114px; }
   /* Cue's seats stay in the page as markers only (they tell him which section is on screen): no figure, no line */
   .seat:not(.intro-stage) { height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; gap: 0 !important; overflow: hidden; visibility: hidden; pointer-events: none; }
   /* the first screen: his picture and name, then the line and the rest, all on the one left edge */
-  .hero-head { padding-top: 138px; gap: 40px; justify-content: flex-start; }
+  /* the first screen fills the phone: his picture and name at the top, the small computer in the middle with his
+     photographs coming up on it, and the line with the rest at the foot, clear of the voice pill */
+  .hero-head { min-height: 100svh; padding: 136px 0 96px; gap: 20px; justify-content: space-between; }
+  .hh-mac { display: flex; position: static; order: 1; flex: 1 1 0; min-height: 0; width: auto; align-items: center; justify-content: center; }
+  .hh-mac .mac { width: auto; height: 100%; max-height: 250px; max-width: 72vw; aspect-ratio: 734 / 644; }
+  .hh-mac .mac-art { width: 100%; height: 100%; }
+  .hh-copy { order: 2; }
+  .hh-years { display: none; }
+  .hh-acts { margin-top: 20px; }
+  /* what people say, in Overview (js/app.js → placePeople) */
+  .ptm-sec { padding: 48px 0 16px; }
+  .ptm-sec .ab-people { margin-top: 0; }
+  /* the Seedance sticker has a place of its own, up on the left across from the way to all the films */
+  .seed-sticker { bottom: auto; top: -176px; left: -4px; width: 74px; rotate: -6deg; }
   .hero-top { gap: 0; }
   #career { padding-top: 124px; }
   .about-sec { padding-top: 132px; }                  /* the first thing in its tab: clear of the bar along the top */
@@ -1336,3 +1350,4 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
 }
 
 .sf-role { display: block; margin-top: 4px; font-weight: 600; color: var(--ink); }
+@media (max-width: 640px) and (max-height: 640px) { .hh-mac { display: none; } .hero-head .hh-years { display: none; } }
