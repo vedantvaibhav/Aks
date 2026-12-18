@@ -1382,7 +1382,7 @@
         dispatchEvent(new Event('resize'));                    // the sections that have just come in lay themselves out
       }
       if (!phone.matches || stay) return;
-      var y = target && !target.classList.contains('ptab-off') && target.id !== TABS[i][1][0] ? Math.max(0, target.getBoundingClientRect().top + scrollY - 70) : 0;
+      var y = target && !target.classList.contains('ptab-off') && target.id !== TABS[i][1][0] ? Math.max(0, target.getBoundingClientRect().top + scrollY - 118) : 0;
       scrollTo({ top: y, behavior: 'auto' });
     }
     tabBtns.forEach(function (b, i) { b.addEventListener('click', function () { Sound.tick(); showTab(i); }); });

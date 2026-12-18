@@ -1513,7 +1513,7 @@
       // On a phone Cue keeps one place, at the left of the bar along the top, whatever section is on screen: it still
       // changes its look and what it wears as the sections pass, but it never travels and its lines are not shown.
       if (innerWidth <= 640 && !active.hasAttribute('data-intro') && !document.documentElement.classList.contains('intro-on')) {
-        tg.r = 22; tg.x = 18 + 22; tg.y = 38; key = 'dock'; want = 1; ride = false;
+        tg.r = 19; tg.x = 18 + 20; tg.y = 33; key = 'dock'; want = 1; ride = false;
       }
       lastKey = key; lastDocY = docY; lastScroll = scrollY;
     }

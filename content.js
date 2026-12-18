@@ -374,7 +374,7 @@ window.CONTENT = {
         testimonial: "I’ve seen Akshaan spot opportunities, connect the dots and bring structure to creative work. He leads with empathy.",
         note: "Prof. Karna mentored me at IIM Ahmedabad while I was working through the business behind CreativeOS. I took the questions from those conversations back into the way I build." },
       { name: "Nawazuddin Siddiqui", role: "Actor", topic: "Filmmaking", video: true, quote: "बहुत बढ़िया है यार", lang: "hi" },
-      { name: "Chitra Malik", role: "Van Heusen Innerwear",
+      { name: "Chitra Malik", role: "Van Heusen Innerwear", photoAlt: "Chitra Malik in a garden",
         topic: "Client delivery & teamwork", logo: "assets/brands/van-heusen.png", logoAlt: "Van Heusen Innerwear",
         testimonial: "I loved the AI film. I still can’t believe Akshaan and the team pulled it off in three days." },
       { name: "Marc-André Schauwecker", role: "President, Swiss Association of MBAs",

@@ -176,7 +176,8 @@
     people: {
       'Prof. Amit Karna': V + 'photos/amit-karna.webp', 'Nitin Saluja': V + 'photos/nitin-saluja.webp',
       'Anchal Jain': [V + 'photos/anchal-jain.webp', '46% 30%'], 'Megha Schauwecker': [V + 'photos/megha-schauwecker.webp', '50% 30%'],
-      'Marc-André Schauwecker': [V + 'photos/marc-schauwecker.webp', '50% 22%']
+      'Marc-André Schauwecker': [V + 'photos/marc-schauwecker.webp', '50% 22%'],
+      'Chitra Malik': [V + 'photos/chitra-malik.webp', '50% 22%']
     },
     // ShopOS and Creatiwe use his photographs, and Metabloqs uses a frame from its virtual Paris.
     // One entry per job, in content.js order. A plain path is a still. Otherwise an object:
