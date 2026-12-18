@@ -333,7 +333,7 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
 .ab-ph { padding: 0 !important; background: none; box-shadow: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.16)) drop-shadow(0 calc(10 * var(--u)) calc(12 * var(--u)) rgba(0,0,0,.14)); }
 .ab-card { display: block; padding: calc(9 * var(--u)); background: #fbfaf7; clip-path: var(--torn); }
 .ab-pol .ab-card { padding-bottom: calc(26 * var(--u)); }
-.ab-img img { filter: grayscale(1) contrast(1.1) brightness(1.03); }
+.ab-img img { filter: none; }      /* the prints in their source colours (handoff, 18 December 2026) */
 .ab-p0 .ab-clip, .ab-p5 .ab-clip { --clip: #b3272d; }
 .ab-p2 .ab-clip { --clip: #d8a521; }
 .ab-clip { width: calc(30 * var(--u)); top: calc(-24 * var(--u)); }

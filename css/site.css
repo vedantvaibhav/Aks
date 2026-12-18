@@ -1308,7 +1308,7 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
   .about-sec .ab-how, .about-sec .ab-people { margin-top: 8px; }
 
   /* less to read */
-  .launched-note p:not(.launched-anchor), .ab-context { display: none; }
+  .ab-context { display: none; }
 }
 
 /* Phone header (18 December 2026, second round): one row along the top. Cue has a fixed place at its left (js/cue.js
@@ -1332,6 +1332,8 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
   /* the first screen: his picture and name, then the line and the rest, all on the one left edge */
   .hero-head { padding-top: 96px; gap: 40px; justify-content: flex-start; }
   .hero-top { gap: 0; }
-  #career { padding-top: 30px; }                  /* the first thing in its tab: clear of the bar along the top */
+  #career { padding-top: 78px; }                  /* the first thing in its tab: clear of the bar along the top */
   .about-sec .ab-sheet { margin-top: 26px; }     /* its handwritten label sits under the tabs, not on them */
 }
+
+.sf-role { display: block; margin-top: 4px; font-weight: 600; color: var(--ink); }

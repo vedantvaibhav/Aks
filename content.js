@@ -163,7 +163,8 @@ window.CONTENT = {
     tagline: "An AI-native operating system for e-commerce brands.",
     backing: "Backed by Binny Bansal (Flipkart co-founder) · $20 million raised",
     title: "Building a creative business inside an AI company.",
-    focus: "I bring enterprise projects into ShopOS and lead them from the first pitch to the final frame. Some briefs need a film. Others need a workflow the team can run again tomorrow.",
+    // the Deployment Strategist positioning (handoff, 18 December 2026); the career card keeps Senior Creative Lead
+    focus: "I work directly with enterprise clients to find where AI can solve a business problem. I map workflows, build and test automations with production artists, and lead delivery from discovery to rollout. My background in engineering and founding an agency shapes how I judge the work. I look at what it changes for the client in turnaround time, production cost and quality at scale.",
     pill: "Senior Creative Lead",
     // figures under the copy. Each shows only once `approved` is true: Akshaan confirms scope, as-of date and permission.
     metrics: [
@@ -244,31 +245,45 @@ window.CONTENT = {
   chapters: {
     kicker: "Career",
     title: "My career at a glance.",
+    // The six cards as approved in the handoff of 18 December 2026: where, two short paragraphs (caption, about) and the
+    // skill labels; mark is the phrase the pen underlines in the quote, fig the figure it loops in the caption.
     // logo: a small mark beside the company name (ink: true draws a white mark in ink). The picture or film for each job
     // is in media.js → chapters, in the same order.
     items: [
-      { n: "01", poster: "The Second Renaissance", place: "ShopOS", role: "Senior Creative Lead", years: "Jul 2026–Present",
+      { n: "01", poster: "The Second Renaissance", place: "ShopOS", role: "Senior Creative Lead", years: "Jul 2026–Present", where: "Bangalore",
         logo: "assets/shopos-mark.svg", ink: true,
-        quote: "The future arrived. It needed a pitch deck.",
-        caption: "I build enterprise creative projects from the first conversation through production, across brand films, AI workflows and commerce content." },
-      { n: "02", poster: "The Founder", place: "Creatiwe Global", role: "Founder & Creative Director", years: "Jul 2022–Oct 2025",
+        quote: "A campaign brief became a production system.", mark: "production system",
+        caption: "Build Python scripts, ComfyUI pipelines and model API integrations for banner versioning, video localisation and catalogue imagery.",
+        about: "Lead creative teams from pitch to delivery, with review steps for brand consistency and product fidelity.",
+        skills: ["Deployment strategy", "Strategic storytelling", "Production automation", "Workflow design", "Creative quality control"] },
+      { n: "02", poster: "The Founder", place: "Creatiwe Global", role: "Founder & Creative Director", years: "Jul 2022–Oct 2025", where: "Delhi",
         logo: "assets/brands/creatiwe-mark.webp",
-        quote: "We built a team that could shoot a film or build a world.",
-        caption: "Led client engagements from discovery and pitch through creative strategy and delivery, translating complex briefs into brand films, CGI and immersive AR and VR experiences." },
-      { n: "03", poster: "World 2.0", place: "Metabloqs", role: "Creative Head", years: "Jan 2021–Jun 2022",
-        quote: "Explaining imaginary worlds to very real investors.",
-        caption: "I led creative for a virtual world and helped brands see what they could build inside it." },
-      { n: "04", poster: "Reality, Extended", place: "Immersio Labs", role: "Experiential Marketing Lead", years: "Mar 2020–Nov 2020",
+        quote: "We built a team that could shoot a film or build a world.", mark: "build a world",
+        caption: "Founded a creative technology studio and built an in-house team backed by a network of 250+ specialists across India.",
+        about: "Led client engagements from discovery and pitch through creative strategy and delivery, translating complex briefs into brand films, CGI and immersive AR and VR experiences.",
+        skills: ["Agency building", "Brand strategy", "Client advisory", "Film production", "Immersive technology"] },
+      { n: "03", poster: "World 2.0", place: "Metabloqs", role: "Creative Head", years: "Jan 2021–Jun 2022", where: "Switzerland",
+        logo: "assets/brands/swiss-flag.svg",
+        quote: "I pitched a Paris you could walk through.", mark: "walk through",
+        caption: "Led product design for virtual Paris, the flagship city of Switzerland’s first metaverse. We planned and built the 3D city for real-time exploration in Unreal Engine.", fig: "3D",
+        about: "Created investor films and pitch decks during a CHF 1.25M raise, and translated partner briefs into immersive prototypes.",
+        skills: ["Product storytelling", "Investor communications", "Immersive design", "3D prototyping"] },
+      { n: "04", poster: "Reality, Extended", place: "Immersio Labs", role: "Experiential Marketing Lead", years: "Mar 2020–Nov 2020", where: "Delhi",
         logo: "assets/brands/immersio-labs.webp",
-        quote: "Reality was apparently not enough.",
-        caption: "I developed AR and VR experiences for brands including Indian Oil and Samsung." },
-      { n: "05", place: "Fork Media Group", role: "Head of Fiction Content", years: "Oct 2018–Jan 2020",
-        quote: "Plot twists were easier than production schedules.",
-        caption: "I led fiction and branded film production across Fork Media’s digital publishing network." },
-      { n: "06", poster: "On Air", place: "Radio Mirchi", role: "Content Creator / Digital Intern", years: "Jul 2018–Sep 2018",
-        logo: "assets/brands/mirchi.svg",
-        quote: "The first brief came with a microphone.",
-        caption: "At Mirchi, I learned to make digital content for an audience that could tune out in seconds." }
+        quote: "Safety training became something you could step into.", mark: "step into",
+        caption: "Designed a VR safety simulation for an oil and gas client and developed immersive films for a consumer electronics brand.",
+        about: "Prototyped interactions in Figma and led design and production sprints across AR and VR projects.",
+        skills: ["VR simulation", "Interactive UX", "Technical storytelling", "Agile production"] },
+      { n: "05", place: "Fork Media Group", role: "Head of Fiction Content", years: "Oct 2018–Jan 2020", where: "Mumbai",
+        quote: "Plot twists were easier than production schedules.", mark: "production schedules",
+        caption: "Built the scripted video pipeline from writers’ room to post, leading teams that delivered 100+ fiction and branded films.",
+        about: "Developed original formats and turned sponsor briefs into stories that fit each publication’s audience.",
+        skills: ["Scripted storytelling", "Original IP", "Branded content", "Production leadership"] },
+      { n: "06", poster: "On Air", place: "Radio Mirchi", role: "Content Creator / Digital Intern", years: "Jul 2018–Sep 2018", where: "Chandigarh",
+        logo: "assets/brands/radio-mirchi.png",
+        quote: "The first brief came with a microphone.", mark: "a microphone",
+        caption: "I started in digital content at Radio Mirchi. It taught me to find the hook early and write for the ear.",
+        skills: ["Digital content", "Audience-first writing", "Audio storytelling"] }
     ]
   },
 
@@ -292,7 +307,14 @@ window.CONTENT = {
         ] } },
       { place: "Thapar Institute", detail: "Mechanical Engineering · Logic & systems", years: "Apr 2014–Jun 2018", logo: "assets/edu/thapar-logo.png",
         full: "Thapar Institute of Engineering & Technology", credential: "Bachelor of Technology (B.Tech.), Mechanical Engineering",
-        notes: ["Engineering taught me to think in systems: how design decisions, constraints and components shape the whole."] },
+        notes: ["Engineering taught me to think in systems: how design decisions, constraints and components shape the whole."],
+        // five supplied photos: two spreads on a desk, four pages one at a time (the two monochrome ones are the originals)
+        book: { pages: [
+          [["media/photos/thapar-7406.webp", "Friends in kurtas at a college festival night"], ["media/photos/thapar-7409.webp", "A poster for the play Ek Deewana Tha, one day to go"]],
+          [["media/photos/thapar-7407.webp", "The hostel group gathered for a photo"]],
+          [["media/photos/thapar-7408.webp", "Classmates in suits at Thapar Institute"]],
+          [["media/photos/thapar-7410.webp", "Three friends on a hilltop in the mist"]]
+        ] } },
       { place: "Prayag Sangeet Samiti", detail: "B.A. Hindustani Classical Music · Emotion & expression", years: "2012",
         full: "Prayag Sangeet Samiti", credential: "Bachelor of Arts, Hindustani Classical Music",
         notes: ["Five-year programme", "First Division with Distinction"] }
@@ -385,7 +407,8 @@ window.CONTENT = {
   },
 
   footer: {
-    line: "Imagined by Akshaan, in Bengaluru. Cue says hi."
+    line: "Imagined by Akshaan, in Bengaluru.",
+    role: "Creative Technologist / Deployment Strategist (DS)"
   },
 
   films: {

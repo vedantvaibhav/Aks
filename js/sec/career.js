@@ -36,10 +36,11 @@
         return '<li class="' + (k.lead ? 'cx-lead' : 'cx-minor') + '">' +
           (k.src ? '<img src="' + esc(local(k.src)) + '" alt="' + esc(k.name) + '" decoding="async" loading="lazy">' + (k.note ? '<span aria-hidden="true">' + esc(k.note) + '</span>' : '') : '<b>' + esc(k.name) + '</b>') + '</li>';
       }).join('') + '</ul>';
-      return '<img alt="' + esc(c.place) + '" decoding="async" data-cx-src="' + esc(m.src) + '">' +
+      return '<img alt="' + esc(m.alt || c.place) + '" decoding="async" data-cx-src="' + esc(m.src) + '">' +
+        (m.logo ? '<img class="cx-photo-logo" src="' + esc(local(m.logo)) + '" alt="" decoding="async" loading="lazy">' : '') +
         (m.badge ? '<span class="cx-badge"><img src="' + esc(local(m.badge)) + '" alt="" decoding="async" loading="lazy"></span>' : '');
     }
-    function kind(m) { return !m || typeof m === 'string' ? '' : m.video ? ' cx-has-film' : m.marks ? ' cx-has-logos' : m.banner ? ' cx-banner' : ''; }
+    function kind(m) { return !m || typeof m === 'string' ? '' : m.video ? ' cx-has-film' : m.marks ? ' cx-has-logos' : m.banner ? ' cx-banner' : m.wide ? ' cx-wide' : ''; }
     function years(s) { return String(s).replace(/\s*[‒-―-]\s*/g, ' to ').replace(/Present/, 'present'); }
 
     /* ---------- The words that get a pen mark ---------- */
@@ -77,13 +78,15 @@
         '<div class="cx-view"><ol class="cx-track">' + jobs.map(function (c, i) {
           return '<li class="cx-panel" data-cx-i="' + i + '" style="--cx-r:' + (i % 2 ? -1.3 : 1.5) + 'deg">' +
             '<div class="cx-text">' +
-              '<p class="cx-when"><span>' + esc(years(c.years)) + '</span><i aria-hidden="true"></i><b>' + esc(c.place) + '</b>' +
+              '<p class="cx-when"><b>' + esc(c.place) + '</b>' +
                 (c.logo ? '<img class="cx-logo' + (c.ink ? ' cx-logo-ink' : '') + '" src="' + esc(local(c.logo)) + '" alt="" decoding="async">' : '') + '</p>' +
               '<h3 class="cx-role">' + esc(c.role).replace(/ \/ /g, '&nbsp;/ ') + '</h3>' +
+              '<p class="cx-meta"><span>' + esc(years(c.years)) + '</span>' + (c.where ? '<i aria-hidden="true"></i><span>' + esc(c.where) + '</span>' : '') + '</p>' +
               '<div class="cx-body' + (i % 2 ? ' cx-alt' : '') + '">' +
                 '<p class="cx-quote">' + withMarks(c.quote, keyPhrase(c), 'cx-k') + '</p>' +
-                '<p class="cx-facts">' + withMarks(c.caption, figure(c.caption), 'cx-fig') + '</p>' +
+                '<p class="cx-facts">' + withMarks(c.caption, c.fig ? [c.fig] : figure(c.caption), 'cx-fig') + '</p>' +
                 (c.about ? '<p class="cx-about">' + esc(c.about) + '</p>' : '') +
+                (c.skills ? '<ul class="cx-brands cx-skills" aria-label="Skills">' + c.skills.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' : '') +
                 (c.brands ? '<ul class="cx-brands" aria-label="Brands in the group">' + c.brands.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' : '') +
                 '<svg class="cx-marks" aria-hidden="true"></svg>' +
               '</div>' +
