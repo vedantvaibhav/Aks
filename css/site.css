@@ -1314,12 +1314,12 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
 
 /* Phone header (18 December 2026): two rows along the top. The first is the nav as everywhere else, with Cue in a fixed
    place at its left (js/cue.js docks him there). The four tabs have a row of their own under it (js/app.js → showTab),
-   18px in from each side like everything else on a phone. */
+   four equal tabs across the whole width of the screen. */
 .ptabs { display: none; }
 @media (max-width: 640px) {
-  .ptabs { position: fixed; z-index: 49; top: 0; left: 0; right: 0; height: var(--ph-bar); box-sizing: border-box; display: flex; align-items: stretch; gap: 22px; padding: 86px 18px 0;
+  .ptabs { position: fixed; z-index: 49; top: 0; left: 0; right: 0; height: var(--ph-bar); box-sizing: border-box; display: flex; align-items: stretch; padding: 86px 0 0;
     background: rgba(255,255,255,.86); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); border-bottom: 1px solid rgba(0,0,0,.08); transition: opacity 1s var(--ease); }
-  .ptabs button { position: relative; flex: 0 0 auto; padding: 0 0 2px; font-size: 15px; line-height: 1; letter-spacing: -.01em; color: var(--muted); white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: color .25s var(--ease); }
+  .ptabs button { position: relative; flex: 1 1 0; min-width: 0; padding: 0 0 2px; text-align: center; font-size: 15px; line-height: 1; letter-spacing: -.01em; color: var(--muted); white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: color .25s var(--ease); }
   .ptabs button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--ink); transform: scaleX(0); transition: transform .3s var(--ease); }
   .ptabs button[aria-selected="true"] { color: var(--ink); font-weight: 500; }
   .ptabs button[aria-selected="true"]::after { transform: none; }
@@ -1332,9 +1332,9 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
   /* the first screen fills the phone: his picture and name at the top, the small computer in the middle with his
      photographs coming up on it, and the line with the rest at the foot, clear of the voice pill */
   .hero-head { min-height: 100svh; padding: calc(var(--ph-bar) + 24px) 0 96px; gap: 20px; justify-content: space-between; }
-  .hh-mac { display: flex; position: static; order: 1; flex: 1 1 0; min-height: 0; width: auto; align-items: center; justify-content: center; }
-  .hh-mac .mac { width: auto; height: 100%; max-height: 250px; max-width: 72vw; aspect-ratio: 734 / 644; }
-  .hh-mac .mac-art { width: 100%; height: 100%; }
+  /* the computer has a size of its own, worked out from the height of the screen (never from the room left over), so
+     it cannot run into the words under it; on a short screen the words tighten, and under 600px it is left out */
+  .hh-mac { display: block; position: static; order: 1; flex: 0 0 auto; width: min(72vw, calc(clamp(110px, 100svh - 594px, 250px) * 1.14)); margin: 0 auto; }
   .hh-copy { order: 2; }
   .hh-years { display: none; }
   .hh-acts { margin-top: 20px; }
@@ -1344,10 +1344,12 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
   /* the Seedance sticker has a place of its own, up on the left across from the way to all the films */
   .seed-sticker { bottom: auto; top: -176px; left: -4px; width: 74px; rotate: -6deg; }
   .hero-top { gap: 0; }
-  #career { padding-top: calc(var(--ph-bar) + 12px); }
-  .about-sec { padding-top: calc(var(--ph-bar) + 20px); }                  /* the first thing in its tab: clear of the bar along the top */
+  #career { padding-top: 72px; }
+  html[data-ptab="2"] #career { padding-top: calc(var(--ph-bar) + 12px); }     /* first in its tab: clear of the bar along the top */
+  html[data-ptab="3"] .about-sec { padding-top: calc(var(--ph-bar) + 20px); }                  /* the first thing in its tab: clear of the bar along the top */
   .about-sec .ab-sheet { margin-top: 26px; }     /* its handwritten label sits under the tabs, not on them */
 }
 
 .sf-role { display: block; margin-top: 4px; font-weight: 600; color: var(--ink); }
-@media (max-width: 640px) and (max-height: 640px) { .hh-mac { display: none; } }    /* a short phone: no room for the computer */
+@media (max-width: 640px) and (max-height: 700px) { .hero-head { gap: 14px; } .hh-now { display: none; } .hh-roles { margin-top: 10px; } .hh-acts { margin-top: 14px; } }
+@media (max-width: 640px) and (max-height: 600px) { .hh-mac { display: none; } }    /* a short phone: no room for the computer */
