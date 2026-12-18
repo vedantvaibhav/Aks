@@ -280,3 +280,9 @@ a.cs-card h3 {
 }
 .still.still-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
 .still.still-pair img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+
+/* a case with two client marks above its heading (Amazon Basics leads, Amazon alongside): small and readable */
+.cs-client-logos { display: flex; align-items: center; gap: 16px; margin: 0 0 18px; }
+.cs-client-logos img { display: block; height: 34px; width: auto; }
+.cs-client-logos img + i + img { height: 30px; }
+.cs-client-logos i { width: 1px; height: 34px; background: var(--line); }

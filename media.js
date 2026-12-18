@@ -50,7 +50,7 @@
     'sp-jockey': [22.2, 1698, 720], 'sp-levis-editorial': [20.2, 720, 1280], 'sp-levis-lifestyle': [27.0, 720, 1280],
     'sp-nothing-teaser': [10.0, 1280, 720], 'sp-rani-jeans': [14.0, 720, 1280], 'sp-shasta-jeans': [14.4, 720, 1280],
     'shopos-life': [22.0, 1280, 720], 'sp-shein-1': [20.0, 720, 1280], 'sp-sloosh-micro-drama': [136.9, 1280, 720], 'sp-stacie-jeans': [12.4, 720, 1280],
-    'sp-thanksgiving': [23.9, 720, 1280], 'sp-van-heusen-diwali': [100.9, 720, 1280], 'sp-video-1': [21.9, 720, 1280],
+    'sp-thanksgiving': [23.9, 720, 1280], 'sp-van-heusen-diwali': [100.9, 720, 1280], 'vh-pujo': [74.2, 720, 1280], 'sp-video-1': [21.9, 720, 1280],
     'sp-video-1b': [17.2, 720, 1280], 'teachmint-x': [96.8, 1280, 720], 'teachmint-x2': [41.2, 1280, 720],
     'shopos-story': [29, 1280, 720], 'shopos-studios': [12, 1200, 800]
   };
@@ -176,28 +176,25 @@
     people: {
       'Prof. Amit Karna': V + 'photos/amit-karna.webp', 'Nitin Saluja': V + 'photos/nitin-saluja.webp',
       'Anchal Jain': [V + 'photos/anchal-jain.webp', '46% 30%'], 'Megha Schauwecker': [V + 'photos/megha-schauwecker.webp', '50% 30%'],
-      'Marc-André Schauwecker': [V + 'photos/marc-schauwecker.webp', '50% 22%']
+      'Marc-André Schauwecker': [V + 'photos/marc-schauwecker.webp', '50% 22%'],
+      'Chitra Malik': [V + 'photos/chitra-malik.webp', '50% 22%']
     },
     // ShopOS and Creatiwe use his photographs, and Metabloqs uses a frame from its virtual Paris.
     // One entry per job, in content.js order. A plain path is a still. Otherwise an object:
     //   { video, poster }        a short silent loop that plays while its job is the one showing
     //   { src, banner: true, ground }   a wide wordmark shown whole; ground is the CSS background that carries its colours to the frame's edges
     //   { src, badge }           a still with a small brand mark in the corner
+    //   { src, wide, logo, alt } wide: a 16:9 frame; logo: a mark laid over the photo's upper-left corner; alt: its description
     //   { marks: [...] }         brand marks set out in the frame; lead: true for the large ones, note: a word set beside the mark,
     //                            and a mark with no src shows its name in type
     chapters: [
       me('p-6529'),
-      { src: 'assets/career/creatiwe-wordmark.webp', banner: true, ground: 'linear-gradient(#deead9 39%, #f2e2c3 50%, #fcd4a4 61%)' },
-      { video: V + 'films/career-metabloqs-loop.mp4', poster: V + 'posters/career-metabloqs-loop.webp' },
-      { src: photos.vr, badge: 'assets/brands/immersio-labs.webp' },
-      { marks: [
-        { name: 'Curly Tales', src: 'assets/brands/curly-tales.png', lead: true },
-        { name: 'Mashable India', src: 'assets/brands/mashable.svg', note: 'India', lead: true },
-        { name: 'IGN India', src: 'assets/brands/ign.svg', note: 'India' },
-        { name: 'Hauterrfly', src: 'assets/brands/hauterrfly.png' },
-        { name: 'AskMen India', src: 'assets/brands/askmen.webp', note: 'India' }
-      ] },
-      'assets/career/mirchi-studio.svg'
+      // the backstage group photo at 16:9, the standalone Creatiwe symbol in its clear upper-left corner
+      { src: V + 'photos/p-2949-sm.webp', wide: true, logo: 'assets/brands/creatiwe-mark.webp', alt: 'Creatiwe Global team gathered backstage' },
+      { src: 'assets/career/metabloqs-paris.webp', wide: true, alt: 'Virtual Paris in Metabloqs, with the Eiffel Tower and hot-air balloons' },
+      { src: photos.vr, alt: 'A person in a headset among floating AR panels' },
+      { src: 'assets/career/fmg-fiction.webp', alt: 'Fork Media Group, Head of Fiction: Curly Tales, Mashable India, IGN India, Hauterfly, AskMen India' },
+      { src: 'assets/career/mirchi-studio.webp', alt: 'A Radio Mirchi studio: microphones over a yellow desk' }
     ],
     // The first films on the reel. The home page follows these with the remaining library.
     reel: ['cgi-jiomart-1', 'cgi-dabur-gulabari', 'cgi-jiomart-2', 'cgi-dabur-marching', 'cgi-dabur-ram-mandir',

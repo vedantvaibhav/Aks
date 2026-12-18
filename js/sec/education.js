@@ -38,7 +38,7 @@
             '<span class="ed-back"></span><span class="ed-pages"></span><span class="ed-ribbon"></span>' +
             '<span class="ed-cover" aria-hidden="true">' + front(d) + '</span>' +
           '</button><span class="ed-hint" aria-hidden="true">click me<svg viewBox="0 0 34 30"><path d="M30 3C22 5 12 10 8 24"/><path d="M2 16L8 25L15 18"/></svg></span></div>' +
-          '<div class="ed-cap">' + (d.logo ? '<img class="ed-logo" src="' + api.ROOT + d.logo + '" alt="">' : '<span class="ed-logo"></span>') + '<p class="ed-yr">' + esc(d.years) + '</p><h3 class="ed-place">' + esc(d.full) + '</h3><p class="ed-course">' + esc(d.cred) + '</p>' +
+          '<div class="ed-cap">' + (d.logo ? '<img class="ed-logo" src="' + api.ROOT + d.logo + '" alt="">' : '<span class="ed-logo"></span>') + '<p class="ed-yr">' + esc(d.years) + '</p><h3 class="ed-place"><span class="ed-full">' + esc(d.full) + '</span><span class="ed-short">' + esc(d.place) + '</span></h3><p class="ed-course">' + esc(d.cred) + '</p>' +
             (d.notes.length ? '<ul class="ed-notes">' + d.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
             (d.gave ? '<p class="ed-gave">' + esc(d.gave) + '<svg viewBox="0 0 200 8" preserveAspectRatio="none" fill="none" aria-hidden="true"><path class="ed-pen" pathLength="1" d="M2 5c32-3 64-4 98-3 34 1 66 1 98-1"/></svg></p>' : '') + '</div>' +
         '</li>';
@@ -51,7 +51,6 @@
     /* ---------- the book that is out ---------- */
     var N = 5;                                     // a leaf is five strips hinged to one another, so it can bend as it turns
     var DEPTH = 5;                                 // the eye sits this many book widths above the spine
-    var STRIP = 56;                                // on a phone: how much of the endpaper stays in sight beside the page
     var BEND = 11, LIFT = [0, 3, 8, 15, 24];       // how far each strip trails the one before it (degrees); how the first page lifts in the draught
     function bez(x1, y1, x2, y2) {                 // a cubic-bezier timing function, as in CSS
       var cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
@@ -156,10 +155,11 @@
       var vw = document.documentElement.clientWidth, vh = innerHeight;
       var sr = slots[k].getBoundingClientRect(), br = book.getBoundingClientRect(), w0 = sr.width;
       if (!w0) return;
-      // the size it grows to: both pages where they fit; on a narrow screen the page alone, with a strip of endpaper beside it
-      var both = (vw - 48) / 2.056, narrow = both < w0 * 1.15, room = (vh - (narrow ? 150 : 130)) / 1.428;
-      var W = Math.max(120, Math.round(Math.min(w0 * 1.75, narrow ? (vw - 28 - STRIP) / 1.028 : both, room)));
-      var left = Math.round(narrow ? (vw - W * 1.028 + STRIP) / 2 : vw / 2), topY = Math.round((vh - W * 1.428) / 2);
+      // the size it grows to: both pages, always, so the whole open book is in sight; on a phone that is a small book
+      // that fills the width of the screen
+      var both = (vw - (vw <= 640 ? 20 : 48)) / 2.056, room = (vh - 130) / 1.428;
+      var W = Math.max(120, Math.round(Math.min(Math.max(w0 * 1.75, 250), both, room)));
+      var left = Math.round(vw / 2), topY = Math.round((vh - W * 1.428) / 2);
       // how it is lying right now (it may be lifted under the pointer)
       var m = /matrix(?:3d)?\(([^)]+)\)/.exec(getComputedStyle(book).transform), mv = m ? m[1].split(',') : null;
       var r0 = parseFloat(getComputedStyle(li).getPropertyValue('--ed-r')) || 0, rNow = mv ? Math.atan2(+mv[1], +mv[0]) * 180 / Math.PI : r0;
@@ -172,17 +172,17 @@
           return '<span class="ed-photo-print"><img src="' + esc(api.ROOT + photo[0]) + '" alt="' + esc(photo[1]) + '" decoding="async"></span>';
         }).join('') + '</span>';
       });
-      var step = narrow ? 1 : 2, spread = 0;
+      var step = 2, spread = 0;
       var signed = '<span class="ed-end ed-end-v"><span class="ed-sign">' + esc((who ? who + ', ' : '') + d.years) + '</span></span>';
       if (pages) {
         sheet = pages[step - 1];
-        signed = narrow ? '<span class="ed-end"></span>' : pages[0];
+        signed = pages[0];
       }
       var bx = left + W * 1.028 + 16, by = topY - 4;                                     // the way out: beside the top of the page, or above it where there is no room
-      if (narrow || bx + 40 > vw - 12) { bx = left + W * 1.028 - 40; by = topY - 54; }
+      if (bx + 40 > vw - 12) { bx = left + W * 1.028 - 40; by = topY - 54; }
 
       var veil = document.createElement('div');
-      veil.className = 'ed-veil ed-' + d.kind + (narrow ? ' ed-narrow' : '') + (api.reduce ? ' ed-calm' : '');
+      veil.className = 'ed-veil ed-' + d.kind + (api.reduce ? ' ed-calm' : '');
       veil.setAttribute('role', 'dialog'); veil.setAttribute('aria-modal', 'true');
       veil.setAttribute('aria-label', d.course + ', ' + d.place + ', ' + d.years);
       veil.innerHTML = '<div class="ed-dim"></div>' +
@@ -209,7 +209,7 @@
           if (to < 0 || to >= pages.length) return;
           spread = to;
           veil.querySelector('.ed-page').innerHTML = pages[spread + step - 1];
-          if (!narrow) veil.querySelector('.ed-verso').innerHTML = pages[spread];
+          veil.querySelector('.ed-verso').innerHTML = pages[spread];
           if (!api.reduce && veil.animate) veil.querySelectorAll('.ed-page .ed-photo-page, .ed-verso .ed-photo-page').forEach(function (page) {
             page.animate([{ opacity: .3, transform: 'translateX(' + (direction * 9) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 190, easing: 'ease-out' });
           });
@@ -233,7 +233,7 @@
         la: leafParts(veil.querySelector('.ed-leaf-a')), lb: leafParts(veil.querySelector('.ed-leaf-b')), x: veil.querySelector('.ed-x'),
         P: Math.round(W * DEPTH), s0: s0, r0: r0, over: null,
         cx: left + W / 2, cy: topY + W * .7,                                                // the middle of the shut book once the spread has come to rest
-        mid: narrow ? vw / 2 - (left + W * .514) : -W / 2,                                  // ... and how far from there it sits while still shut, in the middle of the screen
+        mid: -W / 2,                                  // ... and how far from there it sits while still shut, in the middle of the screen
         off: { x: br.left + br.width / 2 - (sr.left + sr.width / 2), y: br.top + br.height / 2 - (sr.top + sr.height / 2), r: rNow - r0 },
         T: { f: tw(at), s: tw(at), c: tw(at), l: tw(at), p: tw(at) }                         // the flight, the slide that centres the spread, the cover, the endpaper, the first page's lift
       };

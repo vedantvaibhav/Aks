@@ -172,7 +172,6 @@
 }
 
 /* a narrow screen: the page takes the width and the endpaper is a strip beside it, signed along the spine */
-.ed-narrow .ed-sign { left: calc(100% - 20 * var(--ed-u)); bottom: calc(34 * var(--ed-u)); transform-origin: 0 100%; rotate: -90deg; }
 
 /* without motion: the open book fades in over the veil, and fades out */
 .ed-calm { opacity: 0; transition: opacity .25s ease; }
@@ -212,3 +211,22 @@
 .ed-collage-3 .ed-photo-print:first-child { width: 68%; left: 18%; top: 7%; }
 .ed-collage-3 .ed-photo-print:nth-child(2) { width: 70%; left: 11%; top: 49%; }
 .ed-photo-single .ed-photo-print:first-child { width: 82%; height: 78%; left: 9%; top: 11%; rotate: 3deg; }
+
+/* Phones: the three books sit in one row, small, with a short caption each (the year, the short name, what it gave
+   him); the full wording is inside the book. An open book shows both its pages across the screen. */
+.ed-short { display: none; }
+@media (max-width: 640px) {
+  .ed { --ed-w: calc((100vw - 36px - 28px) / 3); }
+  .ed-row { display: grid; grid-template-columns: repeat(3, var(--ed-w)); gap: 14px; margin: 0; padding: 0; overflow: visible; scroll-snap-type: none; }
+  .ed-item { width: auto; }
+  .ed-cap { margin-top: 22px; }
+  .ed-logo { height: 26px; max-width: 100%; margin-bottom: 10px; }
+  .ed-yr { font-size: 12px; }
+  .ed-place { margin: 3px 0 2px; font-size: 14px; line-height: 1.3; }
+  .ed-full, .ed-course, .ed-notes { display: none; }
+  .ed-short { display: inline; }
+  .ed-gave { margin-top: 5px; font-size: 13px; line-height: 1.35; }
+  .ed-veil .ed-fine { font-size: max(8.5px, calc(10.5 * var(--ed-u))); }
+  .ed-turn { bottom: 92px; }                       /* clear of the voice button at the foot of the screen */
+  .ed-sign { font-size: calc(19 * var(--ed-u)); }
+}
