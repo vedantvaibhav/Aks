@@ -38,7 +38,7 @@
             '<span class="ed-back"></span><span class="ed-pages"></span><span class="ed-ribbon"></span>' +
             '<span class="ed-cover" aria-hidden="true">' + front(d) + '</span>' +
           '</button><span class="ed-hint" aria-hidden="true">click me<svg viewBox="0 0 34 30"><path d="M30 3C22 5 12 10 8 24"/><path d="M2 16L8 25L15 18"/></svg></span></div>' +
-          '<div class="ed-cap">' + (d.logo ? '<img class="ed-logo" src="' + api.ROOT + d.logo + '" alt="">' : '<span class="ed-logo"></span>') + '<p class="ed-yr">' + esc(d.years) + '</p><h3 class="ed-place">' + esc(d.full) + '</h3><p class="ed-course">' + esc(d.cred) + '</p>' +
+          '<div class="ed-cap">' + (d.logo ? '<img class="ed-logo" src="' + api.ROOT + d.logo + '" alt="">' : '<span class="ed-logo"></span>') + '<p class="ed-yr">' + esc(d.years) + '</p><h3 class="ed-place"><span class="ed-full">' + esc(d.full) + '</span><span class="ed-short">' + esc(d.place) + '</span></h3><p class="ed-course">' + esc(d.cred) + '</p>' +
             (d.notes.length ? '<ul class="ed-notes">' + d.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
             (d.gave ? '<p class="ed-gave">' + esc(d.gave) + '<svg viewBox="0 0 200 8" preserveAspectRatio="none" fill="none" aria-hidden="true"><path class="ed-pen" pathLength="1" d="M2 5c32-3 64-4 98-3 34 1 66 1 98-1"/></svg></p>' : '') + '</div>' +
         '</li>';
@@ -156,9 +156,10 @@
       var vw = document.documentElement.clientWidth, vh = innerHeight;
       var sr = slots[k].getBoundingClientRect(), br = book.getBoundingClientRect(), w0 = sr.width;
       if (!w0) return;
-      // the size it grows to: both pages where they fit; on a narrow screen the page alone, with a strip of endpaper beside it
-      var both = (vw - 48) / 2.056, narrow = both < w0 * 1.15, room = (vh - (narrow ? 150 : 130)) / 1.428;
-      var W = Math.max(120, Math.round(Math.min(w0 * 1.75, narrow ? (vw - 28 - STRIP) / 1.028 : both, room)));
+      // the size it grows to: both pages, always, so the whole open book is in sight; on a phone that is a small book
+      // that fills the width of the screen
+      var both = (vw - (vw <= 640 ? 20 : 48)) / 2.056, narrow = false, room = (vh - (narrow ? 150 : 130)) / 1.428;
+      var W = Math.max(120, Math.round(Math.min(Math.max(w0 * 1.75, 250), narrow ? (vw - 28 - STRIP) / 1.028 : both, room)));
       var left = Math.round(narrow ? (vw - W * 1.028 + STRIP) / 2 : vw / 2), topY = Math.round((vh - W * 1.428) / 2);
       // how it is lying right now (it may be lifted under the pointer)
       var m = /matrix(?:3d)?\(([^)]+)\)/.exec(getComputedStyle(book).transform), mv = m ? m[1].split(',') : null;

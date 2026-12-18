@@ -133,3 +133,7 @@
   .cx-bar { flex-wrap: wrap; row-gap: 18px; }
   .cx-ticks { order: -1; flex: 1 0 100%; max-width: none; }
 }
+/* Phones: the six names under the picture are shown whole, on two lines where one is too short */
+@media (max-width: 640px) {
+  .cx-ticks button { font-size: 11px; line-height: 1.25; white-space: normal; overflow: visible; text-overflow: clip; padding-right: 6px; hyphens: none; }
+}

@@ -152,13 +152,12 @@ window.CONTENT = {
   // 02 ShopOS: the ring holds the ShopOS work; the words below it are the wireframe's
   carousel: {
     name: "ShopOS",
-    // four slides, one line each: the company, the team, Sloosh, the studios
+    // three slides, one line each: the company, Sloosh, the team (the studios slide was taken out: no roll-up framing)
     items: [
       // the first slide is the Life at ShopOS film (final round, 17 December 2026); its line is the caption under it
       { id: "shopos", name: "A look inside ShopOS, from the first pitch to the final frame.", href: "" },
       { id: "sloosh", name: "Sloosh, the AI studio where the work gets made.", href: "" },
-      { id: "team", name: "The team that makes it work.", href: "" },
-      { id: "studios", name: "And the creative studios it brings together.", href: "" }
+      { id: "team", name: "The team that makes it work.", href: "" }
     ],
     // what ShopOS is, under its name; then who backs it (no fund name, no revenue figures)
     tagline: "An AI-native operating system for e-commerce brands.",

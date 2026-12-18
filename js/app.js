@@ -869,7 +869,7 @@
     var heroOffs = null;
     addEventListener('resize', function () { heroOffs = null; });
     if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { heroOffs = null; });
-    var tY = null, opP = [], wideHero = window.matchMedia ? matchMedia('(min-width: 1101px)') : { matches: true };
+    var tY = null, opP = [], phoneHero = false, wideHero = window.matchMedia ? matchMedia('(min-width: 1101px)') : { matches: true };
     function two(n) { return (n < 10 ? '0' : '') + n; }
     function smooth(t) { return t * t * (3 - 2 * t); }
     // Words darken one after another at a reading pace, however fast the scroll gets there (a snap jumps straight to the
@@ -938,11 +938,11 @@
       // where the reading is: on paragraph b, gliding towards the next one in the last part of its stretch
       var g = b + (b < SN - 1 ? smooth(clamp((frac - READ) / (1 - READ), 0, 1)) : 0);
       var offs = heroOffs || (heroOffs = ps.map(function (p) { return p.offsetTop; }));
-      var target = view.clientHeight * (wideHero.matches ? .14 : .1) - at(offs, g);
+      var target = (phoneHero ? 4 : view.clientHeight * (wideHero.matches ? .14 : .1)) - at(offs, g);
       tY = tY == null ? target : tY + (target - tY) * .1;                  // unhurried
       if (Math.abs(target - tY) < .2) tY = target;
       track.style.transform = 'translate3d(0,' + tY.toFixed(2) + 'px,0)';
-      fade(ps, opP, g, 0, .28);   // read ones are gone, upcoming ones stay faint
+      fade(ps, opP, g, 0, phoneHero ? 0 : .28);   // read ones are gone, upcoming ones stay faint (on a phone only the one being read shows)
       [].forEach.call(marksSvg.children, function (mg) { var o = opP[+mg.dataset.p]; if (o != null) mg.style.opacity = o; });   // and their marks with them
       if (beatDue && Math.abs(target - tY) < 1.5) {              // it has come to rest: now it lands (if the hero is what is on screen)
         beatDue = false;
@@ -951,13 +951,20 @@
       }
     }
     function heroMode() {
-      // the screen holds still on anything wider than a phone and tall enough to fit both columns
-      pinned = !reduce && innerWidth > 640 && innerHeight >= 600;
+      // the screen holds still wherever it is tall enough: on a phone that is one paragraph at a time, Cue above it in
+      // the middle and that paragraph's figures under it; a very short screen lets the paragraphs pass instead
+      var wasPhone = phoneHero;
+      pinned = !reduce && innerHeight >= 600;
+      phoneHero = pinned && innerWidth <= 640;
       heroEl.classList.toggle('pinned', pinned);
+      // room for the longest paragraph, so the figures under it never move as the paragraphs change
+      view.style.height = phoneHero ? Math.max.apply(null, ps.map(function (p) { return p.offsetHeight; })) + 12 + 'px' : '';
+      if (phoneHero !== wasPhone) { opP = []; heroOffs = null; }
       heroEl.style.height = pinned ? 'calc(100svh + ' + Math.round(TOTAL * 68) + 'vh)' : '';      // a good stretch of scroll per paragraph, so it reads slowly
       if (!pinned) { track.style.transform = ''; ps.forEach(function (el) { el.style.opacity = ''; }); opP = []; tY = null; }
     }
     heroMode(); addEventListener('resize', heroMode);
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(heroMode);
     // When the scroll stops inside the first screen it settles on a paragraph, fully read: the next one if the scroll went
     // down, the one before if it went up. A big flick carries past several and settles on the next one after where it
     // stopped; once past the last paragraph the page is free to leave.
@@ -1322,6 +1329,41 @@
       var fn = AKS.sections[el.dataset.sec];
       if (fn) { try { fn(el, AKS.api); } catch (err) { if (window.console) console.error('section ' + el.dataset.sec, err); } }
     });
+    /* Phones: a long section becomes a row of tabs with one part on show, so it is switched in place instead of scrolled
+       through. The row is always built; css/site.css shows it, and hides the parts that are off, only on a phone. A part
+       that is off keeps its width (it has no height), so whatever measures itself still can. */
+    function phoneTabs(parts, labels, o) {
+      parts = parts.filter(Boolean); o = o || {};
+      if (parts.length < 2) return;
+      var bar = d.createElement('div'), now = 0;
+      bar.className = 'mtabs' + (o.cls ? ' ' + o.cls : ''); bar.setAttribute('role', 'tablist'); if (o.name) bar.setAttribute('aria-label', o.name);
+      bar.innerHTML = parts.map(function (el, i) { return '<button type="button" role="tab">' + esc(labels[i]) + '</button>'; }).join('');
+      var tabs = $$('button', bar);
+      function show(i, quiet) {
+        now = i;
+        parts.forEach(function (el, j) { el.classList.toggle('mtab-off', j !== i); });
+        tabs.forEach(function (t, j) { t.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+        var t = tabs[i]; bar.scrollTo({ left: t.offsetLeft - (bar.clientWidth - t.offsetWidth) / 2, behavior: quiet || reduce ? 'auto' : 'smooth' });
+        if (!quiet) { Sound.tick(); dispatchEvent(new Event('resize')); }      // what was off lays itself out now that it has room
+      }
+      tabs.forEach(function (t, i) { t.addEventListener('click', function () { show(i); }); });
+      var first = o.before || parts[0]; first.parentNode.insertBefore(bar, first);
+      if (o.swipe) {                                           // a sideways swipe on the part goes to the next one
+        var sx = 0, sy = 0;
+        parts.forEach(function (el) {
+          el.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+          el.addEventListener('touchend', function (e) {
+            if (getComputedStyle(bar).display === 'none') return;
+            var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy, to = now + (dx < 0 ? 1 : -1);
+            if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.6 && to >= 0 && to < parts.length) show(to);
+          }, { passive: true });
+        });
+      }
+      show(0, true);
+    }
+    phoneTabs($$('[data-series] .scard'), C.cases.cards.map(function (c) { return c.brand.split(' / ')[0].replace(' India', ''); }), { name: 'Cases', swipe: true, before: $('[data-series]') });
+    phoneTabs([$('.work-brands'), $('.reel-side')], ['Brands', 'Films'], { name: 'Brands and films', before: $('.work-grid') });
+    phoneTabs([$('.ab-sheet'), $('.ab-how'), $('.ab-people')], ['Scrapbook', 'How I work', 'People'], { name: 'About' });
     if (cueOk && Cue.rescan) Cue.rescan();
 
     /* Scroll-driven frame */

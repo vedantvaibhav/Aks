@@ -390,3 +390,10 @@ html.motion .ab-sheet.ab-in .ab-ink, html.motion .ab-sheet.ab-in .ab-ink-svg { t
   .ab-dialog[open] { grid-template-columns: 1fr; }
   .ab-dialog img { max-width: min(100%, 300px); }
 }
+/* Phones: the section is three tabs (js/app.js → phoneTabs), so How I work fits one screen as a two by two */
+@media (max-width: 640px) {
+  .ab-how > .ab-ptitle { display: none; }
+  .ab-hgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
+  .ab-hcard h4 { font-size: 14px; }
+  .ab-hcard p { font-size: 12px; line-height: 1.45; }
+}
