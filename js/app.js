@@ -674,7 +674,8 @@
     var roleEl = $('[data-role]'), roles = C.hero.roles, ri = 0;
     function roleSpan(t) { var s = d.createElement('span'); s.textContent = t; return s; }
     var roleNow = roleSpan(roles[0]); roleEl.appendChild(roleNow);
-    if (!reduce) setInterval(function () {
+    if (roles.length < 2) roleEl.classList.add('role-one');
+    else if (!reduce) setInterval(function () {
       if (scrollY > innerHeight * 1.5 || d.hidden) return;
       if (d.hidden || html.classList.contains('intro-on')) return;
       ri = (ri + 1) % roles.length;

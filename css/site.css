@@ -724,6 +724,7 @@ html.menu-open .buddy { display: none; }
 .role > span { grid-area: 1 / 1; justify-self: start; transition: transform .6s var(--ease), opacity .45s var(--ease); }
 .role > .below { transform: translateY(100%); opacity: 0; }
 .role > .above { transform: translateY(-100%); opacity: 0; }
+.role.role-one { display: inline; white-space: normal; clip-path: none; font-weight: 600; color: var(--ink); }   /* a single role does not roll: it stays, in bold, and may wrap */
 
 /* Cue's hello: a seat in the middle of the page, its line underneath. When it closes, Cue leaves for its seat in the hero. */
 .intro-stage { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 45; display: none; flex-direction: column; gap: 16px; width: min(480px, calc(100vw - 48px)); max-width: none; text-align: center; pointer-events: none; }

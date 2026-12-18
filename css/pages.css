@@ -286,3 +286,16 @@ a.cs-card h3 {
 .cs-client-logos img { display: block; height: 34px; width: auto; }
 .cs-client-logos img + i + img { height: 30px; }
 .cs-client-logos i { width: 1px; height: 34px; background: var(--line); }
+
+/* A public reference video: its still links out to where it is published, with a play mark over it */
+.cs-ref { position: relative; display: block; margin: 22px 0 10px; max-width: 760px; color: var(--ink); text-decoration: none; }
+.cs-ref .pic { position: relative; }
+.cs-ref .pic img { transition: filter .3s var(--ease); }
+.cs-ref:hover .pic img { filter: brightness(.9); }
+.cs-ref-play { position: absolute; left: 50%; top: calc((100% - 30px) / 2); width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(20, 20, 20, .78); pointer-events: none; }
+.cs-ref-play::after { content: ""; position: absolute; left: 22px; top: 18px; border: solid transparent; border-width: 10px 0 10px 16px; border-left-color: #fff; }
+.cs-ref b { display: block; margin-top: 10px; font-size: 14px; font-weight: 500; line-height: 20px; }
+#reference-media > .pic { max-width: 760px; }
+.cs-links { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; }
+.cs-links a, .cs-note a { color: var(--ink); }
+#system .tech-node small { display: block; margin-bottom: 4px; }

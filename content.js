@@ -128,8 +128,9 @@ window.CONTENT = {
 
   hero: {
     hello: "Hello, I'm Akshaan.",
-    rolePrefix: "I'm",
-    roles: ["a creative scientist.", "a storyteller.", "a filmmaker.", "a creative technologist.", "an AI-native builder.", "a creative business leader."],
+    rolePrefix: "I'm a",
+    // one role stays put, in bold (handoff, 18 Dec 2026); list several and they roll through one after another
+    roles: ["Creative Technologist / Deployment Strategist (DS)."],
     // The introduction, read a paragraph at a time as the page scrolls.
     //   text    *stars* mark a phrase for a hand-drawn loop (or an underline if it is long); ~tildes~ always underline;
     //           a blank line (\n\n) starts a new line of its own within the same paragraph
@@ -374,8 +375,8 @@ window.CONTENT = {
         logo: "assets/edu/iima-logo.svg", logoAlt: "IIM Ahmedabad",
         testimonial: "I’ve seen Akshaan spot opportunities, connect the dots and bring structure to creative work. He leads with empathy.",
         note: "Prof. Karna mentored me at IIM Ahmedabad while I was working through the business behind CreativeOS. I took the questions from those conversations back into the way I build." },
-      { name: "Nawazuddin Siddiqui", role: "Actor", topic: "Filmmaking", video: true, quote: "बहुत बढ़िया है यार", lang: "hi" },
-      { name: "Chitra Malik", role: "Van Heusen Innerwear", photoAlt: "Chitra Malik in a garden",
+      { name: "Nawazuddin Siddiqui", role: "Hindi cinema actor · National Film Award winner · Two Filmfare OTT wins · International Emmy nominee", topic: "Filmmaking", video: true, quote: "बहुत बढ़िया है यार", lang: "hi" },
+      { name: "Chitra Malik", role: "Assistant Vice President | Head Marketing and Ecommerce, Van Heusen", photoAlt: "Chitra Malik in a garden",
         topic: "Client delivery & teamwork", logo: "assets/brands/van-heusen.png", logoAlt: "Van Heusen Innerwear",
         testimonial: "I loved the AI film. I still can’t believe Akshaan and the team pulled it off in three days." },
       { name: "Marc-André Schauwecker", role: "President, Swiss Association of MBAs",
