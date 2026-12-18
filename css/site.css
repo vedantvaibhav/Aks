@@ -1268,13 +1268,11 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
    Phone pass (18 December 2026): less on each screen, and nothing sitting on top of anything else.
    ===================================================================================================== */
 @media (max-width: 640px) {
-  /* The journey holds still (js/app.js → heroMode): Cue in the middle, changing with each paragraph; one paragraph at a
-     time under him; then that paragraph's figures. */
+  /* The journey holds still (js/app.js → heroMode): one paragraph at a
+     time; then that paragraph's figures. Cue is in his place at the top of the screen (see the end of this file). */
   .hero.pinned .hero-pin { height: 100svh; min-height: 0; padding: 72px 0 84px; display: flex; flex-direction: column; justify-content: center; }
   .hero.pinned .hero-main { margin-top: 0; text-align: center; }
-  .hero.pinned .hero-cue { justify-content: center; margin: 0 0 6px; }
-  .hero.pinned .hero-cue .seat-slot { margin: 0 auto; width: 72px; height: 72px; }
-  .hero.pinned .story-step { display: block; margin-bottom: 12px; font-size: 13px; }
+  .hero.pinned .story-step { display: block; margin: 0 0 12px; font-size: 13px; }
   .hero.pinned .story-view { -webkit-mask-image: none; mask-image: none; overflow: hidden; }
   .hero.pinned .story-track p { font-size: clamp(17px, 2.7svh, 19px); line-height: 1.5; text-wrap: pretty; }
   .hero.pinned .stats.record { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; row-gap: 12px; margin: 14px 0 0; max-width: none; min-height: 122px; }
@@ -1288,9 +1286,10 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
   .dial { width: 250vw; }
   .dial-face .tick { transform-origin: 50% 125vw; }
   .dial-face .lab { transform-origin: 0 calc(125vw - 46px); }
-  .dial-stage { top: calc(max(20vh, 252px) + 104px); }
-  .dial-all { top: 96px; bottom: auto; right: 18px; padding: 9px 14px; font-size: 13px; }
-  .dial-sec .seat { right: 150px; }
+  .dial { top: 150px; }
+  .dial-knob { top: 124px; }
+  .dial-stage { top: 254px; width: 88vw; }
+  .dial-all { top: 78px; bottom: auto; right: 18px; padding: 9px 14px; font-size: 13px; }
 }
 @keyframes rec-in { from { opacity: 0; transform: translateY(8px); } }
 
@@ -1310,4 +1309,29 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
 
   /* less to read */
   .launched-note p:not(.launched-anchor), .ab-context { display: none; }
+}
+
+/* Phone header (18 December 2026, second round): one row along the top. Cue has a fixed place at its left (js/cue.js
+   docks him there), the four tabs take the middle (js/app.js → showTab), and the sound button is at the right. Home, the
+   menu and the CV button give way to the tabs; the CV is on the first screen and in the footer. */
+.ptabs { display: none; }
+@media (max-width: 640px) {
+  .ptabs { position: fixed; z-index: 60; top: 18px; left: 66px; right: 66px; height: 40px; box-sizing: border-box; display: flex; gap: 2px; padding: 4px; border-radius: 999px; overflow-x: auto; scrollbar-width: none;
+    background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 4px 14px rgba(0,0,0,.06); transition: opacity 1s var(--ease); }
+  .ptabs::-webkit-scrollbar { display: none; }
+  .ptabs button { flex: 1 0 auto; padding: 0 clamp(6px, 2.4vw, 10px); border-radius: 999px; font-size: clamp(12px, 3.4vw, 13px); line-height: 1; color: var(--muted); white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: background .25s var(--ease), color .25s var(--ease); }
+  .ptabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+  .ptabs button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  html.intro-on .ptabs, html.menu-open .ptabs { opacity: 0; pointer-events: none; }
+  .ptab-off { display: none !important; }
+  .nav { left: auto; right: 18px; transform: none; }
+  html.intro-on .nav { transform: translateY(-12px); }
+  .nav .nav-btn:not([data-sound-toggle]), .nav-cv { display: none; }
+  /* Cue's seats stay in the page as markers only (they tell him which section is on screen): no figure, no line */
+  .seat:not(.intro-stage) { height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; gap: 0 !important; overflow: hidden; visibility: hidden; pointer-events: none; }
+  /* the first screen: his picture and name, then the line and the rest, all on the one left edge */
+  .hero-head { padding-top: 96px; gap: 40px; justify-content: flex-start; }
+  .hero-top { gap: 0; }
+  #career { padding-top: 30px; }                  /* the first thing in its tab: clear of the bar along the top */
+  .about-sec .ab-sheet { margin-top: 26px; }     /* its handwritten label sits under the tabs, not on them */
 }

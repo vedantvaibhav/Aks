@@ -1362,8 +1362,40 @@
       show(0, true);
     }
     phoneTabs($$('[data-series] .scard'), C.cases.cards.map(function (c) { return c.brand.split(' / ')[0].replace(' India', ''); }), { name: 'Cases', swipe: true, before: $('[data-series]') });
-    phoneTabs([$('.work-brands'), $('.reel-side')], ['Brands', 'Films'], { name: 'Brands and films', before: $('.work-grid') });
     phoneTabs([$('.ab-sheet'), $('.ab-how'), $('.ab-people')], ['Scrapbook', 'How I work', 'People'], { name: 'About' });
+    /* Phones: the page is four tabs along the top (Overview, Work, Career, About). Only the sections of the tab that is
+       on show are in the page; the footer closes every tab. The row is always built; css/site.css shows it, and takes the
+       other sections out, only on a phone. A link to a section in another tab switches tabs first. */
+    var TABS = [['Overview', ['top', 'about-intro', 'shopos']], ['Work', ['brands', 'films', 'cases']], ['Career', ['career', 'education']], ['About', ['about']]];
+    var tabBar = d.createElement('div'), tabNow = -1, phone = window.matchMedia ? matchMedia('(max-width: 640px)') : { matches: false };
+    tabBar.className = 'ptabs'; tabBar.setAttribute('role', 'tablist'); tabBar.setAttribute('aria-label', 'Sections');
+    tabBar.innerHTML = TABS.map(function (t) { return '<button type="button" role="tab">' + t[0] + '</button>'; }).join('');
+    d.body.appendChild(tabBar);
+    var tabBtns = $$('button', tabBar);
+    function tabOf(id) { for (var i = 0; i < TABS.length; i++) if (TABS[i][1].indexOf(id) >= 0) return i; return -1; }
+    function showTab(i, target, stay) {
+      if (i !== tabNow) {
+        tabNow = i;
+        TABS.forEach(function (t, j) { t[1].forEach(function (id) { var el = d.getElementById(id); if (el) el.classList.toggle('ptab-off', j !== i); }); });
+        tabBtns.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+        var b = tabBtns[i]; tabBar.scrollTo({ left: b.offsetLeft - (tabBar.clientWidth - b.offsetWidth) / 2, behavior: 'auto' });
+        dispatchEvent(new Event('resize'));                    // the sections that have just come in lay themselves out
+      }
+      if (!phone.matches || stay) return;
+      var y = target && !target.classList.contains('ptab-off') && target.id !== TABS[i][1][0] ? Math.max(0, target.getBoundingClientRect().top + scrollY - 70) : 0;
+      scrollTo({ top: y, behavior: 'auto' });
+    }
+    tabBtns.forEach(function (b, i) { b.addEventListener('click', function () { Sound.tick(); showTab(i); }); });
+    d.addEventListener('click', function (e) {                 // a link to a section: its tab first, then the section
+      if (!phone.matches) return;
+      var a = e.target.closest && e.target.closest('a[href^="#"]'), id = a && a.getAttribute('href').slice(1), el = id && d.getElementById(id);
+      if (!el) return;
+      var sec = el.closest('main > section') || el, i = tabOf(sec.id);
+      if (i < 0) return;                                       // the footer is in every tab
+      e.preventDefault(); showTab(i, el);
+    }, true);
+    var tab0 = location.hash && d.getElementById(location.hash.slice(1)); tab0 = tab0 && (tab0.closest('main > section') || tab0);
+    showTab(Math.max(0, tab0 ? tabOf(tab0.id) : 0), null, true);
     if (cueOk && Cue.rescan) Cue.rescan();
 
     /* Scroll-driven frame */

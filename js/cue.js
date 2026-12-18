@@ -1510,6 +1510,11 @@
       else if (key !== lastKey) ride = true;
       else if (Math.abs(docY - lastDocY) > .5) ride = false;
       else if (scrollY !== lastScroll) ride = true;
+      // On a phone Cue keeps one place, at the left of the bar along the top, whatever section is on screen: it still
+      // changes its look and what it wears as the sections pass, but it never travels and its lines are not shown.
+      if (innerWidth <= 640 && !active.hasAttribute('data-intro') && !document.documentElement.classList.contains('intro-on')) {
+        tg.r = 22; tg.x = 18 + 22; tg.y = 38; key = 'dock'; want = 1; ride = false;
+      }
       lastKey = key; lastDocY = docY; lastScroll = scrollY;
     }
     if (key && key !== curKey) {
