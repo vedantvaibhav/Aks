@@ -1336,7 +1336,7 @@
       parts = parts.filter(Boolean); o = o || {};
       if (parts.length < 2) return;
       var bar = d.createElement('div'), now = 0;
-      bar.className = 'mtabs' + (o.cls ? ' ' + o.cls : ''); bar.setAttribute('role', 'tablist'); if (o.name) bar.setAttribute('aria-label', o.name);
+      bar.className = 'mtabs'; bar.setAttribute('role', 'tablist'); if (o.name) bar.setAttribute('aria-label', o.name);
       bar.innerHTML = parts.map(function (el, i) { return '<button type="button" role="tab">' + esc(labels[i]) + '</button>'; }).join('');
       var tabs = $$('button', bar);
       function show(i, quiet) {
@@ -1353,7 +1353,7 @@
         parts.forEach(function (el) {
           el.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
           el.addEventListener('touchend', function (e) {
-            if (getComputedStyle(bar).display === 'none') return;
+            if (!phone.matches) return;
             var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy, to = now + (dx < 0 ? 1 : -1);
             if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.6 && to >= 0 && to < parts.length) show(to);
           }, { passive: true });
@@ -1390,11 +1390,10 @@
         tabNow = i;
         TABS.forEach(function (t, j) { t[1].forEach(function (id) { var el = d.getElementById(id); if (el) el.classList.toggle('ptab-off', j !== i); }); });
         tabBtns.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
-        var b = tabBtns[i]; tabBar.scrollTo({ left: b.offsetLeft - (tabBar.clientWidth - b.offsetWidth) / 2, behavior: 'auto' });
-        dispatchEvent(new Event('resize'));                    // the sections that have just come in lay themselves out
+        if (phone.matches) dispatchEvent(new Event('resize'));                    // the sections that have just come in lay themselves out
       }
       if (!phone.matches || stay) return;
-      var y = target && !target.classList.contains('ptab-off') && target.id !== TABS[i][1][0] ? Math.max(0, target.getBoundingClientRect().top + scrollY - 134) : 0;
+      var y = target && !target.classList.contains('ptab-off') && target.id !== TABS[i][1][0] ? Math.max(0, target.getBoundingClientRect().top + scrollY - tabBar.offsetHeight - 6) : 0;
       scrollTo({ top: y, behavior: 'auto' });
     }
     tabBtns.forEach(function (b, i) { b.addEventListener('click', function () { Sound.tick(); showTab(i); }); });

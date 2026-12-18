@@ -172,7 +172,6 @@
 }
 
 /* a narrow screen: the page takes the width and the endpaper is a strip beside it, signed along the spine */
-.ed-narrow .ed-sign { left: calc(100% - 20 * var(--ed-u)); bottom: calc(34 * var(--ed-u)); transform-origin: 0 100%; rotate: -90deg; }
 
 /* without motion: the open book fades in over the veil, and fades out */
 .ed-calm { opacity: 0; transition: opacity .25s ease; }
@@ -228,8 +227,6 @@
   .ed-short { display: inline; }
   .ed-gave { margin-top: 5px; font-size: 13px; line-height: 1.35; }
   .ed-veil .ed-fine { font-size: max(8.5px, calc(10.5 * var(--ed-u))); }
-}
-@media (max-width: 640px) {
   .ed-turn { bottom: 92px; }                       /* clear of the voice button at the foot of the screen */
   .ed-sign { font-size: calc(19 * var(--ed-u)); }
 }
