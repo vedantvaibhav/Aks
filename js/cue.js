@@ -1482,6 +1482,7 @@
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
   var rotM = new Float32Array(9), drape = [0, 0];
+  var wasDocked = false, dockSeat = null;      // the seat whose line is put away while Cue waits on top of it
   function frame(now) {
     requestAnimationFrame(frame);
     var t = (now - t0) / 1000, small = innerWidth < 700, dt = Math.min(.05, (now - (lastNow || now)) / 1000);
@@ -1506,6 +1507,8 @@
       tg.x = Math.max(reach, Math.min(document.documentElement.clientWidth - reach, tg.x));
       // A seated Cue rides the page itself, so the browser scrolls it in step with its seat and it cannot shake.
       var docY = r.top + scrollY;
+      // while Cue waits under the nav it would stand on its own line, so the line steps back until Cue is seated again
+      if (docked !== wasDocked || active !== dockSeat) { if (dockSeat) dockSeat.classList.remove('cue-over'); dockSeat = active; wasDocked = docked; active.classList.toggle('cue-over', docked); }
       if (key === 'park' || docked) ride = false;
       else if (key !== lastKey) ride = true;
       else if (Math.abs(docY - lastDocY) > .5) ride = false;

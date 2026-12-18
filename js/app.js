@@ -1254,7 +1254,7 @@
     function mark(name) {
       var wall = (M.wallLogos || {})[name];              // a mark used on the wall only (media.js, wallLogos)
       var label = name === 'One Hand Clap' ? '<span class="one-hand-clap">One Hand<br>Clap</span>' : wall ? brandMark(name).replace(LOGOS[name], wall) : brandMark(name);
-      return '<span class="lmark">' + label + '</span>';
+      return '<span class="lmark">' + label.replace(' loading="lazy"', '') + '</span>';      // on the wall a mark loads at once: it is on screen, and a lazy one can stay empty after a swap
     }
     gridEl.innerHTML = shown.map(function (n) { return '<div class="lcell">' + mark(n).replace('lmark', 'lmark in') + '</div>'; }).join('');
     var lcells = [].slice.call(gridEl.children);
@@ -1272,9 +1272,17 @@
       shown[i] = next;
       lastCell = i;
       cell.insertAdjacentHTML('beforeend', mark(next));
-      var neu = cell.lastChild;
-      requestAnimationFrame(function () { requestAnimationFrame(function () { if (old) { old.classList.remove('in'); old.classList.add('out'); } neu.classList.add('in'); }); });
-      setTimeout(function () { if (old && old.parentNode) old.parentNode.removeChild(old); }, 700);
+      var neu = cell.lastChild, img = neu.querySelector('img');
+      // The old mark leaves only once the new one can be seen: its picture has arrived (or failed, and its name shows),
+      // and the change of class does not wait on an animation frame, which a busy or throttled page may not give.
+      var swap = function () {
+        if (!neu.parentNode || neu.classList.contains('in')) return;
+        void neu.offsetWidth;
+        if (old) { old.classList.remove('in'); old.classList.add('out'); }
+        neu.classList.add('in');
+        setTimeout(function () { if (old && old.parentNode) old.parentNode.removeChild(old); }, 700);
+      };
+      if (!img || img.complete) swap(); else { img.addEventListener('load', swap); img.addEventListener('error', swap); }
       // Cue glances at it, if it is sitting here
       var seat = $('#films .seat');
       if (cueOk && Cue.at() === seat) {

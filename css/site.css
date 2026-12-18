@@ -91,6 +91,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- Buddy (chrome guide) ---------- */
 /* Cue lives in a strip across the top of the page that is as wide as the screen and clips sideways only: Cue rides the
    page in page coordinates (see js/cue.js), so it can be anywhere below, but near the right edge it never widens the page */
+.seat.cue-over .seat-say { opacity: 0; transition: opacity .2s var(--ease); }      /* js/cue.js: Cue is waiting under the nav, on top of this line */
 .buddy-layer { position: absolute; left: 0; top: 0; width: 100%; height: 0; overflow-x: clip; overflow-y: visible; z-index: 50; pointer-events: none; }
 html.menu-open .buddy-layer { display: none; }
 .buddy {
