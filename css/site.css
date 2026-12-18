@@ -1270,7 +1270,7 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
 @media (max-width: 640px) {
   /* The journey holds still (js/app.js → heroMode): one paragraph at a
      time; then that paragraph's figures. Cue is in his place at the top of the screen (see the end of this file). */
-  .hero.pinned .hero-pin { height: 100svh; min-height: 0; padding: 114px 0 84px; display: flex; flex-direction: column; justify-content: center; }
+  .hero.pinned .hero-pin { height: 100svh; min-height: 0; padding: 130px 0 84px; display: flex; flex-direction: column; justify-content: center; }
   .hero.pinned .hero-main { margin-top: 0; text-align: center; }
   .hero.pinned .story-step { display: block; margin: 0 0 12px; font-size: 13px; }
   .hero.pinned .story-view { -webkit-mask-image: none; mask-image: none; overflow: hidden; }
@@ -1286,10 +1286,10 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
   .dial { width: 250vw; }
   .dial-face .tick { transform-origin: 50% 125vw; }
   .dial-face .lab { transform-origin: 0 calc(125vw - 46px); }
-  .dial { top: 192px; }
-  .dial-knob { top: 166px; }
-  .dial-stage { top: 292px; width: 88vw; }
-  .dial-all { top: 118px; bottom: auto; right: 18px; padding: 9px 14px; font-size: 13px; }
+  .dial { top: 208px; }
+  .dial-knob { top: 182px; }
+  .dial-stage { top: 308px; width: 88vw; }
+  .dial-all { top: 134px; bottom: auto; right: 18px; padding: 9px 14px; font-size: 13px; }
 }
 @keyframes rec-in { from { opacity: 0; transform: translateY(8px); } }
 
@@ -1316,7 +1316,7 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
    18px in from each side like everything else on a phone. */
 .ptabs { display: none; }
 @media (max-width: 640px) {
-  .ptabs { position: fixed; z-index: 49; top: 0; left: 0; right: 0; height: 112px; box-sizing: border-box; display: flex; align-items: stretch; gap: 22px; padding: 70px 18px 0;
+  .ptabs { position: fixed; z-index: 49; top: 0; left: 0; right: 0; height: 128px; box-sizing: border-box; display: flex; align-items: stretch; gap: 22px; padding: 86px 18px 0;
     background: rgba(255,255,255,.86); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); border-bottom: 1px solid rgba(0,0,0,.08); transition: opacity 1s var(--ease); }
   .ptabs button { position: relative; flex: 0 0 auto; padding: 0 0 2px; font-size: 15px; line-height: 1; letter-spacing: -.01em; color: var(--muted); white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: color .25s var(--ease); }
   .ptabs button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--ink); transform: scaleX(0); transition: transform .3s var(--ease); }
@@ -1325,13 +1325,13 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
   .ptabs button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   html.intro-on .ptabs, html.menu-open .ptabs { opacity: 0; pointer-events: none; }
   .ptab-off { display: none !important; }
-  .voice-pop { top: 114px; }
+  .voice-pop { top: 130px; }
   /* Cue's seats stay in the page as markers only (they tell him which section is on screen): no figure, no line */
   .seat:not(.intro-stage) { height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; gap: 0 !important; overflow: hidden; visibility: hidden; pointer-events: none; }
   /* the first screen: his picture and name, then the line and the rest, all on the one left edge */
   /* the first screen fills the phone: his picture and name at the top, the small computer in the middle with his
      photographs coming up on it, and the line with the rest at the foot, clear of the voice pill */
-  .hero-head { min-height: 100svh; padding: 136px 0 96px; gap: 20px; justify-content: space-between; }
+  .hero-head { min-height: 100svh; padding: 152px 0 96px; gap: 20px; justify-content: space-between; }
   .hh-mac { display: flex; position: static; order: 1; flex: 1 1 0; min-height: 0; width: auto; align-items: center; justify-content: center; }
   .hh-mac .mac { width: auto; height: 100%; max-height: 250px; max-width: 72vw; aspect-ratio: 734 / 644; }
   .hh-mac .mac-art { width: 100%; height: 100%; }
@@ -1344,8 +1344,8 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
   /* the Seedance sticker has a place of its own, up on the left across from the way to all the films */
   .seed-sticker { bottom: auto; top: -176px; left: -4px; width: 74px; rotate: -6deg; }
   .hero-top { gap: 0; }
-  #career { padding-top: 124px; }
-  .about-sec { padding-top: 132px; }                  /* the first thing in its tab: clear of the bar along the top */
+  #career { padding-top: 140px; }
+  .about-sec { padding-top: 148px; }                  /* the first thing in its tab: clear of the bar along the top */
   .about-sec .ab-sheet { margin-top: 26px; }     /* its handwritten label sits under the tabs, not on them */
 }
 
