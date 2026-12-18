@@ -1254,7 +1254,7 @@
     function mark(name) {
       var wall = (M.wallLogos || {})[name];              // a mark used on the wall only (media.js, wallLogos)
       var label = name === 'One Hand Clap' ? '<span class="one-hand-clap">One Hand<br>Clap</span>' : wall ? brandMark(name).replace(LOGOS[name], wall) : brandMark(name);
-      return '<span class="lmark">' + label + '</span>';
+      return '<span class="lmark">' + label.replace(' loading="lazy"', '') + '</span>';      // on the wall a mark loads at once: it is on screen, and a lazy one can stay empty after a swap
     }
     gridEl.innerHTML = shown.map(function (n) { return '<div class="lcell">' + mark(n).replace('lmark', 'lmark in') + '</div>'; }).join('');
     var lcells = [].slice.call(gridEl.children);
@@ -1272,9 +1272,17 @@
       shown[i] = next;
       lastCell = i;
       cell.insertAdjacentHTML('beforeend', mark(next));
-      var neu = cell.lastChild;
-      requestAnimationFrame(function () { requestAnimationFrame(function () { if (old) { old.classList.remove('in'); old.classList.add('out'); } neu.classList.add('in'); }); });
-      setTimeout(function () { if (old && old.parentNode) old.parentNode.removeChild(old); }, 700);
+      var neu = cell.lastChild, img = neu.querySelector('img');
+      // The old mark leaves only once the new one can be seen: its picture has arrived (or failed, and its name shows),
+      // and the change of class does not wait on an animation frame, which a busy or throttled page may not give.
+      var swap = function () {
+        if (!neu.parentNode || neu.classList.contains('in')) return;
+        void neu.offsetWidth;
+        if (old) { old.classList.remove('in'); old.classList.add('out'); }
+        neu.classList.add('in');
+        setTimeout(function () { if (old && old.parentNode) old.parentNode.removeChild(old); }, 700);
+      };
+      if (!img || img.complete) swap(); else { img.addEventListener('load', swap); img.addEventListener('error', swap); }
       // Cue glances at it, if it is sitting here
       var seat = $('#films .seat');
       if (cueOk && Cue.at() === seat) {
@@ -1363,10 +1371,10 @@
     }
     phoneTabs($$('[data-series] .scard'), C.cases.cards.map(function (c) { return c.brand.split(' / ')[0].replace(' India', ''); }), { name: 'Cases', swipe: true, before: $('[data-series]') });
     phoneTabs([$('.ab-sheet'), $('.ab-how')], ['Scrapbook', 'How I work'], { name: 'About' });
-    /* Phones: the page is four tabs along the top (Overview, Work, Career, About). Only the sections of the tab that is
-       on show are in the page; the footer closes every tab. The row is always built; css/site.css shows it, and takes the
-       other sections out, only on a phone. A link to a section in another tab switches tabs first. */
-    var TABS = [['Overview', ['top', 'about-intro', 'people', 'shopos']], ['Work', ['brands', 'films', 'cases']], ['Career', ['career', 'education']], ['About', ['about']]];
+    /* Phones: four tabs along the top. Overview is the whole page, every section in order; Work, Career and About show
+       only their own sections. The footer closes every tab. The row is always built; css/site.css shows it, and takes
+       the other sections out, only on a phone. A link to a section that is not in the tab on show goes to Overview. */
+    var TABS = [['Overview', ['top', 'about-intro', 'people', 'shopos', 'brands', 'films', 'cases', 'career', 'education', 'about']], ['Work', ['brands', 'films', 'cases']], ['Career', ['career', 'education']], ['About', ['about']]];
     var tabBar = d.createElement('div'), tabNow = -1, phone = window.matchMedia ? matchMedia('(max-width: 640px)') : { matches: false };
     tabBar.className = 'ptabs'; tabBar.setAttribute('role', 'tablist'); tabBar.setAttribute('aria-label', 'Sections');
     tabBar.innerHTML = TABS.map(function (t) { return '<button type="button" role="tab">' + t[0] + '</button>'; }).join('');
@@ -1384,11 +1392,12 @@
     placePeople();
     if (phone.addEventListener) phone.addEventListener('change', function () { placePeople(); var i = tabNow; tabNow = -1; showTab(i, null, true); });
     var tabBtns = $$('button', tabBar);
-    function tabOf(id) { for (var i = 0; i < TABS.length; i++) if (TABS[i][1].indexOf(id) >= 0) return i; return -1; }
+    function tabOf(id) { return tabNow >= 0 && TABS[tabNow][1].indexOf(id) >= 0 ? tabNow : TABS[0][1].indexOf(id) >= 0 ? 0 : -1; }
     function showTab(i, target, stay) {
       if (i !== tabNow) {
         tabNow = i;
-        TABS.forEach(function (t, j) { t[1].forEach(function (id) { var el = d.getElementById(id); if (el) el.classList.toggle('ptab-off', j !== i); }); });
+        TABS[0][1].forEach(function (id) { var el = d.getElementById(id); if (el) el.classList.toggle('ptab-off', TABS[i][1].indexOf(id) < 0); });
+        html.setAttribute('data-ptab', i);
         tabBtns.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
         if (phone.matches) dispatchEvent(new Event('resize'));                    // the sections that have just come in lay themselves out
       }
