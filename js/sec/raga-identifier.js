@@ -1,32 +1,25 @@
 (() => {
-  const motion = document.querySelector('[data-raga-motion]');
-  const replay = motion.querySelector('[data-raga-replay]');
+  const flow = document.querySelector('[data-raga-motion]');
+  const pause = flow.querySelector('[data-raga-pause]');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-
-  function playFlow() {
-    motion.classList.remove('is-flowing');
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        if (!reducedMotion.matches) motion.classList.add('is-flowing');
-      });
-    });
-  }
+  let paused = false;
 
   function updateMotionPreference() {
-    replay.hidden = reducedMotion.matches;
-    if (reducedMotion.matches) motion.classList.remove('is-flowing');
+    pause.hidden = reducedMotion.matches;
   }
 
   updateMotionPreference();
   reducedMotion.addEventListener('change', updateMotionPreference);
-  replay.addEventListener('click', playFlow);
+  pause.addEventListener('click', () => {
+    paused = !paused;
+    flow.classList.toggle('is-paused', paused);
+    pause.textContent = paused ? 'Resume animation' : 'Pause animation';
+  });
 
   const flowObserver = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    playFlow();
-    flowObserver.disconnect();
-  }, { threshold: 0.25 });
-  flowObserver.observe(motion);
+    flow.classList.toggle('is-visible', entry.isIntersecting);
+  });
+  flowObserver.observe(flow);
 
   const slider = document.querySelector('#raga-shift');
   const dial = document.querySelector('.raga-dial');
