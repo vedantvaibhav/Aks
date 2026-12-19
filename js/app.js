@@ -699,8 +699,8 @@
       s.text.split(/\n\s*\n/).forEach(function (para, pi) {
         if (pi) out += '<i class="sbr"></i>';
         para.trim().split(/\s+/).forEach(function (w) {
-        var pic = /^\{([\w-]+)\}$/.exec(w);              // {photo-name}: one of his photographs, as a small print on a line of its own
-        if (pic) { out += '<img class="s-pic" src="' + M.pic(pic[1]).sm + '" alt="" decoding="async">'; return; }
+        var pic = /^\{([\w-]+)\}$/.exec(w);              // {photo-name}: one of his photographs, as a small print at the side of the words, on screens too narrow for the side photographs
+        if (pic) { out += '<img class="s-pic" src="' + M.pic(pic[1]).sm + '" alt="" decoding="async" loading="lazy">'; return; }
         if (w[0] === '*') { out += '<em>'; w = w.slice(1); }
         else if (w[0] === '~') { out += '<em class="u">'; w = w.slice(1); }
         else if (w[0] === '^') { out += '<b class="s-tint">'; w = w.slice(1); }      // ^like this^: a little tint and weight, no pen

@@ -147,7 +147,7 @@ window.CONTENT = {
       { text: "I earned a ^B.A.^ in Hindustani Classical Music and a ^B.Tech.^ in Mechanical Engineering from ^Thapar University^.\n\nRunning a creative business made me ask how to grow it.",
         look: "contemplative", wear: "gradcap", record: [{ label: "Disciplines studied", value: "3" }] },
       // IIM Ahmedabad has a beat of its own: its line, the campus arrival photo straight under it, then what he studied
-      { text: "I went to *IIM Ahmedabad*.\n\nI studied management in creative businesses.\n\n{iima-arrival}",
+      { text: "{iima-arrival} I went to *IIM Ahmedabad*.\n\nI studied management in creative businesses.",
         pen: "yellow", look: "contemplative", wear: "gradcap" },
       { text: "I built *Creatiwe Global* from scratch. At ShopOS, I bring in enterprise projects and lead them from the first conversation to launch. I still write scripts, direct films, and get particular about the edit.",
         pen: "yellow", look: "proud", wear: "hardhat", record: [{ label: "Views on Creatiwe campaigns", value: "150M+" }, { label: "Programmes delivered at Creatiwe", value: "120+" }, { label: "Creative assets a day, at peak", value: "2,000" }, { label: "Individualised ads at ShopOS", value: "15k" }] },

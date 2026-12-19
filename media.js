@@ -125,6 +125,7 @@
     shots: {
       0: [[me('p-6953'), 'wide', '55% 45%'], [me('p-3054'), 'tall', '50% 40%']],              // on set; a theatre: the films
       1: [[me('p-e973f42d'), 'tall', '50% 42%']],                                             // IIM Ahmedabad: at the lectern (the certificate is in the IIM book)
+      2: [[me('iima-arrival'), 'tall', '50% 60%']],                                           // arriving at IIM Ahmedabad, beside the words (never in the middle: vedant, 19 December 2026)
       3: [[me('techsparks-conversation'), 'tall', '50% 43%'], [me('p-1595'), 'wide', '50% 40%']],   // summit stages: the business
       4: [[me('p-6572'), 'wide', '62% 50%'], [me('p-8336'), 'tall', '50% 32%'], [me('p-6044'), 'wide', '50% 45%']]   // the teams: culture
     },
