@@ -125,20 +125,123 @@
 .raga-control { justify-self: end; min-height: 44px; padding: 7px 13px; border: 1px solid #c3ae97; border-radius: 100px; font: inherit; font-size: 13px; color: var(--raga-accent); background: #fff; cursor: pointer; margin-bottom: 16px; }
 .raga-listen { margin: 8px 0 4px; }
 .raga-control:hover { background: #f0dfce; }
-.raga-node { width: 100%; border: 1px solid var(--raga-line); border-radius: 16px; padding: 16px; background: #fff; }
-.raga-end { width: min(100%, 320px); text-align: center; }
-.raga-end > span { display: inline-block; color: var(--raga-accent); margin-bottom: 4px; }
-.raga-lanes { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.raga-lanes .raga-kicker { color: var(--raga-accent); margin-bottom: 5px; }
-.raga-wire { position: relative; width: 50%; height: 30px; border-bottom: 1px solid #b18f73; }
-.raga-wire::before { position: absolute; left: 50%; top: 0; height: 100%; width: 1px; background: #b18f73; content: ""; }
-.raga-wire::after { position: absolute; left: calc(50% - 4px); top: 0; width: 9px; height: 9px; background: #a84325; border-radius: 50%; opacity: 0; content: ""; }
-.raga-wire-output { border-bottom: 0; border-top: 1px solid #b18f73; }
-.is-flowing .raga-wire::after { animation: raga-signal .7s ease-in both; }
-.is-flowing .raga-wire-output::after { animation-delay: .95s; }
-.is-flowing .raga-lanes .raga-node { animation: raga-node .65s .5s ease-out; }
-@keyframes raga-signal { 0% { opacity: 0; } 20%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(22px); } }
-@keyframes raga-node { 45% { border-color: #ba6d50; background: #fbebdf; } }
+.raga-flow {
+  --cycle: 9s;
+  --play-state: paused;
+  --copper: #a84325;
+  --gold: #a66a38;
+  margin-inline: 0;
+  background: radial-gradient(ellipse at 50% 0, #fbf8ef, #eee4d4);
+}
+
+.raga-flow.is-visible:not(.is-paused) { --play-state: running; }
+.raga-flow-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin-bottom: 20px; }
+.raga-flow-header > span { color: var(--raga-muted); font-size: 13px; }
+.raga-pause { min-height: 38px; margin: 0; }
+.raga-node { width: 100%; border: 1px solid #dbcbb8; border-radius: 16px; padding: clamp(12px, 2vw, 20px); background: #fffaf1; }
+.raga-node .raga-kicker { color: var(--raga-accent); margin-bottom: 6px; }
+
+.raga-input {
+  width: min(100%, 530px);
+  color: #fff0d7;
+  border-color: #4e3d31;
+  background: linear-gradient(145deg, #3e3329, #211e19);
+  box-shadow: 0 7px 15px #5a42252b;
+}
+
+.raga-input .raga-kicker { color: #f3a775; }
+.raga-input-wave { display: flex; align-items: center; justify-content: center; gap: 3%; margin-top: 8px; height: 50px; }
+.raga-input-wave i {
+  flex: 1;
+  max-width: 13px;
+  height: var(--height);
+  border-radius: 8px;
+  background: #ffae73;
+  transform-origin: center;
+  animation: raga-hum var(--cycle) calc(var(--i) * 30ms) infinite both;
+  animation-play-state: var(--play-state);
+}
+
+.raga-lanes { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(7px, 2vw, 18px); }
+.raga-trace {
+  display: grid;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  height: 69px;
+  margin: 10px 0;
+  border-radius: 7px;
+  background: repeating-linear-gradient(90deg, #79543714 0 1px, transparent 1px 14px), #efe1ce;
+}
+
+.raga-trace-spectrum { gap: 4px; padding: 8px; }
+.raga-trace-spectrum i {
+  height: 100%;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, #8a3a23 0 3%, #da9a68 3% 7%, transparent 7% 9%, #bb613d 9% 13%, #e1a473 13% 18%);
+  animation: raga-decode var(--cycle) infinite both;
+  animation-play-state: var(--play-state);
+}
+
+.raga-trace-spectrum i:nth-child(2) { width: 86%; opacity: .71; }
+.raga-trace-spectrum i:nth-child(3) { width: 92%; opacity: .43; }
+.raga-trace-pitch { display: flex; align-items: stretch; padding: 3px 7px; }
+.raga-trace-pitch i { position: relative; flex: 1; animation: raga-decode var(--cycle) calc(var(--i) * 45ms) infinite both; animation-play-state: var(--play-state); }
+.raga-trace-pitch i::before { content: ""; position: absolute; inset: var(--pitch) 0 auto; height: 4px; border-radius: 5px; background: #a84325; }
+
+.raga-wire { position: relative; width: calc(50% + 5px); height: 42px; }
+.raga-wire::before { position: absolute; inset: 0 calc(50% - .5px); background: #b09272; content: ""; }
+.raga-wire::after { position: absolute; inset: 50% 0 0; border: 1px solid #b09272; border-width: 1px 1px 0; border-radius: 7px 7px 0 0; content: ""; }
+.raga-wire-merge::after { inset: 0 0 50%; border-width: 0 1px 1px; border-radius: 0 0 7px 7px; }
+.raga-wire i { position: absolute; z-index: 1; top: 0; left: 50%; width: 9px; height: 9px; border-radius: 50%; translate: -50% -50%; background: var(--copper); box-shadow: 0 0 8px #d27849; opacity: 0; --destination: 0%; }
+.raga-wire i:nth-child(2) { --destination: 100%; background: var(--gold); }
+.raga-wire-split i { animation: raga-split var(--cycle) infinite both; animation-play-state: var(--play-state); }
+.raga-wire-merge i { animation: raga-merge var(--cycle) infinite both; animation-play-state: var(--play-state); }
+
+.raga-ranking { width: min(100%, 530px); }
+.doc .raga-ranks { display: grid; gap: 8px; list-style: none; padding: 0; margin: 13px 0 0; }
+.raga-ranks li { display: grid; grid-template-columns: 22px minmax(0, 1.1fr) 1fr; gap: 8px; align-items: center; padding: 5px 0; }
+.raga-ranks li::before { content: none; }
+.raga-ranks li > span { color: #775c45; font: 600 11px/1 ui-monospace, monospace; }
+.raga-ranks li b { font-size: clamp(12px, 1.5vw, 15px); font-weight: 650; overflow-wrap: anywhere; }
+.raga-ranks li i { position: relative; display: block; height: 7px; border-radius: 20px; background: #e8dac8; }
+.raga-ranks li i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--reach); border-radius: inherit; transform-origin: left; background: #c28355; animation: raga-rank var(--cycle) var(--lag) infinite both; animation-play-state: var(--play-state); }
+.raga-ranks li:first-child i::after { background: var(--copper); }
+
+@keyframes raga-hum {
+  0%, 21%, 100% { transform: scaleY(.52); opacity: .56; }
+  4%, 14% { transform: scaleY(1); opacity: 1; }
+  9% { transform: scaleY(.7); opacity: .82; }
+}
+
+@keyframes raga-split {
+  0%, 15% { top: 0; left: 50%; opacity: 0; }
+  17% { opacity: 1; }
+  21% { top: 50%; left: 50%; }
+  29% { top: 50%; left: var(--destination); }
+  33% { top: 100%; left: var(--destination); opacity: 1; }
+  35%, 100% { opacity: 0; }
+}
+
+@keyframes raga-decode {
+  0%, 25%, 100% { clip-path: inset(0 100% 0 0); opacity: .22; }
+  46%, 84% { clip-path: inset(0); opacity: 1; }
+  98% { clip-path: inset(0); opacity: .22; }
+}
+
+@keyframes raga-merge {
+  0%, 46% { top: 0; left: var(--destination); opacity: 0; }
+  48% { opacity: 1; }
+  51% { top: 50%; left: var(--destination); }
+  59% { top: 50%; left: 50%; }
+  64% { top: 100%; left: 50%; opacity: 1; }
+  66%, 100% { opacity: 0; }
+}
+
+@keyframes raga-rank {
+  0%, 60%, 100% { transform: scaleX(0); opacity: 0; }
+  75%, 91% { transform: scaleX(1); opacity: 1; }
+}
 
 .raga-tonic { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: center; }
 .raga-slider:not([hidden]) { display: block; margin-top: 18px; }
