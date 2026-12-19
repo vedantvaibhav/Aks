@@ -1180,7 +1180,12 @@
       lineEl.appendChild(caption);
       if (item.figure) {            // the proof point, on a line of its own; its numbers count up once where motion is welcome
         var fig = d.createElement('b'); fig.className = 'dial-fig';
-        [].concat(item.figure).forEach(function (t) { var one = d.createElement('span'); one.textContent = t; fig.appendChild(one); if (!firstD) figUp(one); });
+        [].concat(item.figure).forEach(function (t) {
+          var one = d.createElement('span'), m = /^(\S+)\s+(.*)$/.exec(t), num = d.createElement('strong');
+          num.textContent = m ? m[1] : t; one.appendChild(num);
+          if (m) { var lab = d.createElement('small'); lab.textContent = m[2]; one.appendChild(lab); }
+          fig.appendChild(one); if (!firstD) figUp(num);
+        });
         if (item.figureNote) { var note = d.createElement('em'); note.textContent = item.figureNote; fig.appendChild(note); }
         lineEl.appendChild(fig);
       }

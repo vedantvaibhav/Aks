@@ -57,7 +57,7 @@
   var PICS = {
     'bmw-bts': [1800, 980], 'bmw-i3': [1200, 1500], 'bmw-white-blue': [1800, 1012], 'bmw-x3x5x7': [1800, 1350], 'bmw-x5x7-zoe': [1800, 1012],
     'bmw-x5x7': [1800, 1350], 'bmw-x7': [1800, 1012], 'pe-wa-img-1': [712, 590], 'pe-wa-img-2': [712, 1315], 'pe-wa-img-3': [1600, 900],
-    'pe-wa-img-4': [1188, 1325], 'kookaburra-activation': [1600, 898], 'glucon-campaign': [1120, 640], 'amazon-brandos-workflow': [1200, 680],
+    'pe-wa-img-4': [1188, 1325], 'kookaburra-activation': [1600, 898], 'glucon-campaign': [1120, 640], 'amazon-brandos-workflow': [1200, 680], 'amazon-brandos-tile': [1600, 900],
     'rockwell-emulate3d': [1280, 720], 'rockwell-apotea': [1600, 668], 'rockwell-workstation': [1455, 1050],
     'glucon-sb-dance': [1440, 765], 'glucon-sb-cycling': [1440, 765], 'glucon-sb-commute': [1440, 765], 'glucon-sb-park': [1440, 765], 'glucon-plan-park': [1440, 765], 'glucon-plan-dance': [1440, 765], 'metabloqs-paris': [1200, 900]
   };
@@ -126,7 +126,7 @@
       0: [[me('p-6953'), 'wide', '55% 45%'], [me('p-3054'), 'tall', '50% 40%']],              // on set; a theatre: the films
       1: [[me('p-e973f42d'), 'tall', '50% 42%']],                                             // IIM Ahmedabad: at the lectern (the certificate is in the IIM book)
       3: [[me('techsparks-conversation'), 'tall', '50% 43%'], [me('p-1595'), 'wide', '50% 40%']],   // summit stages: the business
-      4: [[me('p-6572'), 'wide', '62% 50%'], [me('p-5187'), 'tall', '50% 45%'], [me('p-3132'), 'wide', '50% 55%']]   // the teams: culture
+      4: [[me('p-6572'), 'wide', '62% 50%'], [me('p-8336'), 'tall', '50% 32%'], [me('p-6044'), 'wide', '50% 45%']]   // the teams: culture
     },
     // The small computer on the first screen: his own photographs (720 x 476), shown on its screen as they are
     // No picture here is shown anywhere else on the page (vedant, 19 December 2026): the IIM, Venice, aurora, beach and lectern frames live in the story, the books and the scrapbook
@@ -220,7 +220,7 @@
       [me('p-2945'), 'A selfie with Rajkummar Rao', '50% 40%'],
       [me('venice'), 'Akshaan beside a canal in Venice', '65% 42%'],
       [me('studio-group'), 'A behind-the-scenes group photo with Nawazuddin Siddiqui', '50% 12%'],
-      [me('p-8336'), 'Akshaan with two friends on a night out', '50% 30%'],      // Ranbir's photo is on his testimonial card
+      [me('p-3132'), 'A night out with friends', '50% 45%'],      // the designer's pick for the pinned centre; Ranbir's photo is on his testimonial card
       [me('p-6217'), 'Akshaan on a snowy beach', '50% 60%']
     ]
   };

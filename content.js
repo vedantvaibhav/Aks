@@ -147,7 +147,7 @@ window.CONTENT = {
       { text: "I earned a ^B.A.^ in Hindustani Classical Music and a ^B.Tech.^ in Mechanical Engineering from ^Thapar University^.\n\nRunning a creative business made me ask how to grow it.",
         look: "contemplative", wear: "gradcap", record: [{ label: "Disciplines studied", value: "3" }] },
       // IIM Ahmedabad has a beat of its own: its line, the campus arrival photo straight under it, then what he studied
-      { text: "{iima-arrival}\n\nI went to *IIM Ahmedabad*.\n\nI studied management in creative businesses.",
+      { text: "I went to *IIM Ahmedabad*.\n\nI studied management in creative businesses.\n\n{iima-arrival}",
         pen: "yellow", look: "contemplative", wear: "gradcap" },
       { text: "I built *Creatiwe Global* from scratch. At ShopOS, I bring in enterprise projects and lead them from the first conversation to launch. I still write scripts, direct films, and get particular about the edit.",
         pen: "yellow", look: "proud", wear: "hardhat", record: [{ label: "Views on Creatiwe campaigns", value: "150M+" }, { label: "Programmes delivered at Creatiwe", value: "120+" }, { label: "Creative assets a day, at peak", value: "2,000" }, { label: "Individualised ads at ShopOS", value: "15k" }] },
@@ -372,24 +372,25 @@ window.CONTENT = {
     ink: { name: "AKSHAAN, OFF THE CLOCK", placeLabel: "LOCATION:", placeStruck: "SOMEWHERE COLD", place: "BENGALURU, INDIA" },
     mentorsIntro: "What mentors, collaborators and clients said about working with Akshaan. Written comments are first-person paraphrases.",
     // The row runs from the page's left edge to the edge of the screen. Order from the handoff of 19 December 2026:
-    // Amit, Chitra, Marc, Nawazuddin, Anchal, Megha, Nitin. Ranbir Kapoor leads the row (vedant, 19 December 2026).
+    // Amit, Chitra, Marc, Nawazuddin, Anchal, Megha, Nitin. Then the designer handoff "latest changes" of the same day: Amit, Nawazuddin, Marc, Ranbir, with Chitra after them.
+    // Ranbir and Nawazuddin must both show on arrival (vedant): keep them in the first four.
     // topic: the small label over the words. Every picture has the same frame. A person with no portrait shows their logo.
     mentors: [
-      { name: "Ranbir Kapoor", role: "Actor", topic: "On set", photoAlt: "Akshaan with Ranbir Kapoor",
-        quote: "Akshaan’s energy on a film set is unmatched. He’s the real rockstar!" },
       { name: "Prof. Amit Karna", role: "Professor of Strategy and Dean of Alumni & External Relations, IIM Ahmedabad",
         topic: "Strategy & leadership", photoAlt: "Prof. Amit Karna and Akshaan together at IIM Ahmedabad",
         logo: "assets/edu/iima-logo.svg", logoAlt: "IIM Ahmedabad",
         testimonial: "I’ve seen Akshaan spot opportunities, connect the dots and bring structure to creative work. He leads with empathy.",
         note: "Prof. Karna mentored me at IIM Ahmedabad while I was working through the business behind CreativeOS. I took the questions from those conversations back into the way I build." },
-      { name: "Chitra Malik", role: "Assistant Vice President | Head Marketing and Ecommerce, Van Heusen", photoAlt: "Chitra Malik in a garden",
-        topic: "Client delivery & teamwork", logo: "assets/brands/van-heusen.png", logoAlt: "Van Heusen Innerwear",
-        testimonial: "I loved the AI film. I still can’t believe Akshaan and the team pulled it off in three days." },
+      { name: "Nawazuddin Siddiqui", role: "Hindi cinema actor · National Film Award winner · Two Filmfare OTT wins · International Emmy nominee", topic: "Filmmaking", video: true, quote: "बहुत बढ़िया है यार", lang: "hi" },
       { name: "Marc-André Schauwecker", role: "President, Swiss Association of MBAs",
         topic: "Storytelling & client relationships",
         logo: "assets/brands/swissmbas.png", logoAlt: "Swiss Association of MBAs",
         testimonial: "I liked how Akshaan made complex ideas easy for clients to picture. The way he told the story in a pitch helped us build those relationships." },
-      { name: "Nawazuddin Siddiqui", role: "Hindi cinema actor · National Film Award winner · Two Filmfare OTT wins · International Emmy nominee", topic: "Filmmaking", video: true, quote: "बहुत बढ़िया है यार", lang: "hi" },
+      { name: "Ranbir Kapoor", role: "Hindi cinema actor known for Rockstar, Barfi! and Sanju", topic: "On set", photoAlt: "Akshaan with Ranbir Kapoor",
+        quote: "Akshaan’s energy on a film set is unmatched. He’s the real rockstar!" },
+      { name: "Chitra Malik", role: "Assistant Vice President | Head Marketing and Ecommerce, Van Heusen", photoAlt: "Chitra Malik in a garden",
+        topic: "Client delivery & teamwork", logo: "assets/brands/van-heusen.png", logoAlt: "Van Heusen Innerwear",
+        testimonial: "I loved the AI film. I still can’t believe Akshaan and the team pulled it off in three days." },
       { name: "Anchal Jain", role: "Co-chair, IIM Ahmedabad CCBP · Founding partner, Val-More Action Advisory",
         topic: "Creative judgment with AI",
         logo: "assets/edu/iima-logo.svg", logoAlt: "IIM Ahmedabad",
