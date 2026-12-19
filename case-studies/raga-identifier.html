@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Covered+By+Your+Grace&family=Inter:wght@400..700&display=swap">
 <link rel="stylesheet" href="../css/site.css?v=1225">
 <link rel="stylesheet" href="../css/pages.css?v=1225">
-<link rel="stylesheet" href="../css/raga-identifier.css?v=1">
+<link rel="stylesheet" href="../css/raga-identifier.css?v=2">
 </head>
 <body data-page="sub" data-root="../">
 
@@ -38,12 +38,18 @@
         <a href="#demos">Watch the humming demos <span aria-hidden="true">↓</span></a>
       </div>
       <div class="raga-object" aria-hidden="true">
-        <div class="raga-orbit raga-orbit-outer"></div>
-        <div class="raga-orbit raga-orbit-inner"></div>
-        <div class="raga-core">Sa</div>
-        <span class="raga-emote raga-emote-note">♫</span>
-        <span class="raga-emote raga-emote-ai">✦</span>
-        <span class="raga-emote raga-emote-depth">◇</span>
+        <div class="raga-instrument">
+          <div class="raga-instrument-label"><span>♫ &nbsp; RAGA</span><span>✦ &nbsp; AI</span></div>
+          <div class="raga-instrument-display">
+            <span class="raga-display-label">MELODIC CONTOUR</span>
+            <div class="raga-wave"><i style="--height:14%"></i><i style="--height:25%"></i><i style="--height:36%"></i><i style="--height:23%"></i><i style="--height:46%"></i><i style="--height:65%"></i><i style="--height:36%"></i><i style="--height:57%"></i><i style="--height:79%"></i><i style="--height:57%"></i><i style="--height:37%"></i><i style="--height:50%"></i><i style="--height:85%"></i><i style="--height:100%"></i><i style="--height:73%"></i><i style="--height:54%"></i><i style="--height:68%"></i><i style="--height:46%"></i><i style="--height:30%"></i><i style="--height:44%"></i><i style="--height:28%"></i><i style="--height:17%"></i><i style="--height:25%"></i><i style="--height:12%"></i></div>
+          </div>
+          <div class="raga-instrument-controls">
+            <span class="raga-grille"></span>
+            <span class="raga-key"></span><span class="raga-key"></span>
+            <span class="raga-knob">Sa</span>
+          </div>
+        </div>
       </div>
     </div>
     <nav class="cs-nav raga-nav" aria-label="Case study sections">
@@ -117,6 +123,7 @@
           <span>Transpose <output id="raga-shift-value" for="raga-shift">0 semitones</output></span>
           <input id="raga-shift" type="range" min="0" max="11" value="0" step="1">
         </label>
+        <button type="button" class="raga-control raga-listen" id="raga-listen" hidden>▶ Hear the phrase</button>
         <p class="raga-tonic-note">Illustrative octave ring. The actual model uses finer pitch bins.</p>
       </div>
       <div class="raga-dial" aria-hidden="true">
@@ -159,6 +166,6 @@
 <script src="../voice/manifest.js?v=1217zd"></script>
 <script src="../js/cue.js?v=1225"></script>
 <script src="../js/app.js?v=1225"></script>
-<script src="../js/sec/raga-identifier.js?v=1" defer></script>
+<script src="../js/sec/raga-identifier.js?v=2" defer></script>
 </body>
 </html>
