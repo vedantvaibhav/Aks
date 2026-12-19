@@ -2,17 +2,18 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const watchReels = 'IntersectionObserver' in window;
   const reelObserver = watchReels ? new IntersectionObserver(entries => {
-    for (const { target: card, isIntersecting } of entries) {
+    for (const { target: card, intersectionRatio } of entries) {
       const video = card.querySelector('video');
-      if (isIntersecting) {
+      if (intersectionRatio >= .55) {
         if (!video.hasAttribute('src')) loadReel(video);
         else if (card.dataset.resume === 'true') video.play().catch(() => {});
-      } else {
-        card.dataset.resume = String(!video.paused);
+      } else if (video.hasAttribute('src')) {
+        card.dataset.resume = String(!video.paused || (video.autoplay && video.readyState < 2));
+        video.autoplay = false;
         video.pause();
       }
     }
-  }, { threshold: .25 }) : null;
+  }, { threshold: .55 }) : null;
 
   function loadReel(video) {
     video.preload = 'auto';
