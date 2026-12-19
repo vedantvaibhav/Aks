@@ -134,7 +134,7 @@
 }
 /* Phones: the six names under the picture are shown whole, on two lines where one is too short */
 @media (max-width: 640px) {
-  .cx-ticks button { font-size: 11px; line-height: 1.25; white-space: normal; overflow: visible; text-overflow: clip; padding-right: 6px; hyphens: none; }
+  .cx-ticks button { font-size: 10px; letter-spacing: -.01em; line-height: 1.25; white-space: normal; overflow: visible; text-overflow: clip; padding-right: 6px; hyphens: none; }      /* six names across a phone, none touching the next */
 }
 
 /* The cards as approved on 18 December 2026: the company and its mark, the role, then the years and the place; two

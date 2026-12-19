@@ -129,9 +129,10 @@ window.CONTENT = {
 
   hero: {
     hello: "Hello, I'm Akshaan.",
-    rolePrefix: "I'm a",
-    // one role stays put, in bold (handoff, 18 Dec 2026); list several and they roll through one after another
-    roles: ["Creative Technologist / Deployment Strategist (DS)."],
+    rolePrefix: "I'm",
+    // the roles roll through one after another (vedant, 19 December 2026: bring the changing word back, with the deployment strategist in it);
+    // a single entry would stay put, in bold
+    roles: ["a creative technologist.", "a deployment strategist.", "a creative scientist.", "a storyteller.", "a filmmaker.", "an engineer.", "an AI-native builder.", "a creative business leader."],
     // The introduction, read a paragraph at a time as the page scrolls.
     //   text    *stars* mark a phrase for a hand-drawn loop (or an underline if it is long); ~tildes~ always underline;
     //           a blank line (\n\n) starts a new line of its own within the same paragraph
@@ -368,8 +369,8 @@ window.CONTENT = {
     kicker: "About",
     title: "Not everything needs a business model.",
     mentorsTitle: "Some lovely people he’s met along the way",
-    // handwritten round the photographs, in blue ink
-    ink: { name: "AKSHAAN, OFF THE CLOCK", placeLabel: "LOCATION:", placeStruck: "SOMEWHERE COLD", place: "BENGALURU, INDIA" },
+    // handwritten round the photographs, in the same pen as the notes elsewhere
+    ink: { name: "Akshaan, off the clock", placeLabel: "Location:", placeStruck: "somewhere cold", place: "Bengaluru, India" },
     mentorsIntro: "What mentors, collaborators and clients said about working with Akshaan. Written comments are first-person paraphrases.",
     // The row runs from the page's left edge to the edge of the screen. Order from the handoff of 19 December 2026:
     // Amit, Chitra, Marc, Nawazuddin, Anchal, Megha, Nitin. Then the designer handoff "latest changes" of the same day: Amit, Nawazuddin, Marc, Ranbir, with Chitra after them.

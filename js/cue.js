@@ -1459,6 +1459,8 @@
   document.addEventListener('sound-change', function (e) { if (e.detail) setTimeout(replay, 350); });
   function pickSeat() {
     var vh = innerHeight, best = null, bd = 1e9;
+    // during the hello Cue belongs to its opening spot, wherever on the screen that is
+    if (document.documentElement.classList.contains('intro-on') && seats[0] && seats[0].hasAttribute('data-intro')) return seats[0];
     // at the very foot of the page nothing below can ever reach the middle of the screen: the lowest seat in view has it
     var foot = innerHeight + scrollY >= document.documentElement.scrollHeight - 4, low = null, lowY = -1;
     seats.forEach(function (s) {

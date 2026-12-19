@@ -24,22 +24,6 @@
   var SCRIBBLE_LINE = '<svg class="ab-ink-under" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6c40-3 90-4 194-1M8 11c50-3 110-3 186 0"/></svg>';
   var CLIP_D ='M8 17v29a5 5 0 0 0 10 0V13a8.5 8.5 0 0 0-17 0v35a12 12 0 0 0 24 0V20';
   var CLIP = '<svg class="ab-clip" viewBox="-2 -2 30 68" aria-hidden="true"><path d="' + CLIP_D + '"/><path class="hi" d="' + CLIP_D + '"/></svg>';
-  // a pen circle: a little more than one turn, never quite round (the same hand as the marks on the first screen)
-  function rnd(n) { var x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }
-  function ring(seed) {
-    var pts = [], n = 20, a0 = Math.PI * (1.02 + rnd(seed) * .3), d, i;
-    for (i = 0; i <= n; i++) {
-      var t = i / n, a = a0 + t * Math.PI * 2.2, wob = 1 + (rnd(seed * 7 + i) - .5) * .08 + t * .07;
-      pts.push([32 + Math.cos(a) * 28 * wob, 32 + Math.sin(a) * 27 * wob - t * 2]);
-    }
-    d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
-    for (i = 0; i < pts.length - 1; i++) {
-      var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-      d += 'C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' +
-        (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
-    }
-    return d;
-  }
   AKS.sections.about = function (root, api) {
     var C = api.C, M = api.M, esc = api.esc, A = C.about || {}, R = api.ROOT || '';
     var life = ((M && M.life) || []).filter(function (t) { return t && t[0]; }).slice(0, SLOTS.length);
@@ -51,15 +35,11 @@
       h += '<figure class="ab-ph ab-it ab-p' + i + ' ab-' + s.kind + '" style="--r:' + s.r + 'deg;--i:' + i + '">' + hold +
         '<span class="ab-card" style="--torn:' + TORN[i % TORN.length] + '"><span class="ab-img"><img src="' + esc(t[0]) + '" alt="' + esc(t[1]) + '" loading="lazy" decoding="async" draggable="false" style="object-position:' + esc(t[2] || s.pos) + '"></span></span></figure>';
     });
-    // blue ink round the photographs: who, where, and a few doodles
+    // a few words in pen round the photographs, in the same hand and ink as the notes elsewhere on the page: who, and where
     var INK = A.ink || {};
-    if (INK.name) h += '<p class="ab-ink ab-n0" aria-hidden="true"><span>' + esc(INK.name) + '</span>' + SCRIBBLE_LINE + '</p>' +
-      '<svg class="ab-ink-svg ab-n1" viewBox="0 0 60 70" aria-hidden="true"><path d="M48 4C30 10 16 26 18 62"/><path d="M8 50l10 13 9-14"/></svg>';
-    if (INK.place) h += '<p class="ab-ink ab-n2"><span class="ab-ink-label">' + esc(INK.placeLabel || '') + '</span>' +
+    if (INK.name) h += '<p class="ab-ink ab-n0" aria-hidden="true"><span>' + esc(INK.name) + '</span>' + SCRIBBLE_LINE + '</p>';
+    if (INK.place) h += '<p class="ab-ink ab-n2"><span class="ab-ink-label">' + esc(INK.placeLabel || '') + '</span> ' +
       '<span>' + (INK.placeStruck ? '<s>' + esc(INK.placeStruck) + '</s> ' : '') + esc(INK.place) + '</span></p>';
-    h += '<svg class="ab-ink-svg ab-n3" viewBox="0 0 90 90" aria-hidden="true"><path d="M44 8c-2 14-10 30-22 44M44 8c6 16 16 28 26 38M44 8c8-4 16-3 22 2-6 4-14 4-22-2z"/><circle cx="20" cy="62" r="10"/><circle cx="70" cy="56" r="10"/></svg>' +
-      '<svg class="ab-ink-svg ab-n4" viewBox="0 0 70 60" aria-hidden="true"><path d="' + ring(3) + '" transform="translate(4 -2) scale(.9)"/><path d="' + ring(8) + '" transform="translate(10 4) scale(.7)"/></svg>' +
-      '<svg class="ab-ink-svg ab-n5" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v32M6 12l28 16M34 12L6 28"/></svg>';
     h += '</div>';
 
     // Kind words: one row of matched cards that swipes (arrows on a desk). A picture on each: their photo, the clip with
