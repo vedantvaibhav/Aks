@@ -247,7 +247,6 @@
   var mail = 'mailto:' + C.person.email;
   var cvHref = C.person.cv ? ROOT + C.person.cv : mail + '?subject=' + encodeURIComponent('Could you send me your CV?');
   $$('[data-mail]').forEach(function (a) { a.href = mail; });
-  $$('[data-mail-text]').forEach(function (a) { a.textContent = C.person.email; });      // the address itself, written out
   $$('[data-linkedin]').forEach(function (a) { a.href = C.person.linkedin; });
   $$('[data-cv]').forEach(function (a) { a.href = cvHref; a.title = C.tips.cv; if (C.person.cv) a.setAttribute('download', ''); });
   $$('[data-tip]').forEach(function (a) { if (C.tips[a.dataset.tip]) a.title = C.tips[a.dataset.tip]; });
@@ -717,7 +716,7 @@
     var NS = 'http://www.w3.org/2000/svg', marksSvg = document.createElementNS(NS, 'svg'), allEms = [];
     marksSvg.setAttribute('class', 'marks'); marksSvg.setAttribute('aria-hidden', 'true');
     track.appendChild(marksSvg);
-    ems.forEach(function (list, pi) { list.forEach(function (em) { em._pi = pi; em._pen = story[pi].pen; allEms.push(em); }); });
+    ems.forEach(function (list, pi) { list.forEach(function (em) { em._pi = pi; allEms.push(em); }); });
     function rnd(seed) { var x = Math.sin(seed * 999.13) * 43758.5453; return x - Math.floor(x); }
     function smoothPath(pts) {                          // Catmull-Rom through the points, as cubic Béziers
       var d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
@@ -756,7 +755,7 @@
         });
         if (!rects.length) return;
         var r0 = rects[0], short = !em.classList.contains('u') && rects.length === 1 && em.textContent.length <= 20;
-        if (em._pen ? em._pen === 'violet' : k % 2) g.setAttribute('class', 'v');           // every other mark is in the violet pen, the rest in yellow, unless the paragraph names its pen
+        if (story[em._pi].pen ? story[em._pi].pen === 'violet' : k % 2) g.setAttribute('class', 'v');           // every other mark is in the violet pen, the rest in yellow, unless the paragraph names its pen
         if (short) {
           var x = r0.left - base.left, y = r0.top - base.top, w = r0.width, h = r0.height;
           html += '<path class="pen" d="' + loop(x, y + 2, w, h - 4, k * 7) + '"/>';
@@ -1181,7 +1180,7 @@
       lineEl.appendChild(caption);
       if (item.figure) {            // the proof point, on a line of its own; its numbers count up once where motion is welcome
         var fig = d.createElement('b'); fig.className = 'dial-fig';
-        [].concat(item.figure).forEach(function (t) { var one = d.createElement('span'); one.textContent = t; fig.appendChild(one); countUp(one); });
+        [].concat(item.figure).forEach(function (t) { var one = d.createElement('span'); one.textContent = t; fig.appendChild(one); if (!firstD) figUp(one); });
         if (item.figureNote) { var note = d.createElement('em'); note.textContent = item.figureNote; fig.appendChild(note); }
         lineEl.appendChild(fig);
       }
@@ -1207,16 +1206,14 @@
        screen for six seconds, only for a visitor who turned the voice on, and once a visit. A pause, another slide
        or scrolling away takes the line back. */
     var cueT = 0, cueSay = null, cueBack = 0;
-    function cueKey(i) { return 'dial-cue-' + i; }
-    function cueDone(i) { try { return sessionStorage.getItem(cueKey(i)); } catch (e) { return false; } }
     function cueArm() {
       var i = curD, text = dItems[i].cue;
-      if (cueT || cueSay || !text || !Sound.on || !window.Cue || cueDone(i)) return;
+      if (cueT || cueSay || !text || !Sound.on || !window.Cue || Cue.heard(text)) return;
       cueT = setTimeout(function () {
         cueT = 0;
         var v = dialVid(), seat = Cue.at(), say = seat && dialSec.contains(seat) && $('.seat-say', seat);
         if (i !== curD || !v || v.paused || !dialSeen || !Sound.on || !say) return;
-        try { sessionStorage.setItem(cueKey(i), '1'); } catch (e) {}
+        Cue.heard(text, true);
         cueSay = { say: say, own: say.dataset.line };
         Cue.tell(say, text).then(function (ok) { if (ok !== false && cueSay) cueBack = setTimeout(cueHush, 2600); });
       }, 6000);
@@ -1225,11 +1222,10 @@
       clearTimeout(cueT); clearTimeout(cueBack); cueT = 0;
       var c = cueSay; if (!c) return;
       cueSay = null; Voice.stop();
-      c.say.dataset.line = c.own; Cue.setLine(c.say, c.own);
-      $$('.w', c.say).forEach(function (w) { w.classList.add('on'); });
+      c.say.dataset.line = c.own; Cue.setLine(c.say, c.own); Cue.showAll(c.say);
     }
     // a figure's first number runs up from nothing in half a second ("12,476 films" keeps its comma, "7.2M+" its decimal)
-    function countUp(el) {
+    function figUp(el) {
       var text = el.textContent, m = /\d[\d,]*(\.\d+)?/.exec(text);
       if (reduce || !m) return;
       var to = parseFloat(m[0].replace(/,/g, '')), dec = m[1] ? m[1].length - 1 : 0, t0 = performance.now();

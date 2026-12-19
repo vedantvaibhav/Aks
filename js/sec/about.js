@@ -80,7 +80,7 @@
       '<div class="ab-pnav"><button type="button" class="ab-pbtn" data-tm="-1" aria-label="Previous">&larr;</button><button type="button" class="ab-pbtn" data-tm="1" aria-label="Next">&rarr;</button></div></div>' +
       '<ul class="ab-tags ab-track">' +
       mentors.map(function (person, i) {
-        var f = faces[person.name], portrait = !f ? null : typeof f === 'string' ? f : f[0], focus = f && typeof f !== 'string' ? f[1] : '', zoom = f && typeof f !== 'string' && f[2], media;
+        var f = face(person.name) || [], portrait = f[0] || null, focus = f[1] || '', zoom = f[2], media;
         if (person.video) {
           var still = esc(R + 'media/posters/people-off-camera-smile.webp');
           // the clip plays by itself, without sound, while the card is on screen; one tap turns the sound on

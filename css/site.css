@@ -308,7 +308,6 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .launched-backing span { display: block; }
 .launched-note .launched-anchor { margin: 0 0 8px; font-weight: 600; color: var(--ink); }
 .launched-note p + p:not(.launched-anchor) { margin-top: 14px; }
-.launched-note .launched-anchor + p { margin-top: 12px; }
 .launched-stats { list-style: none; margin: 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 28px; }
 .launched-stats b { display: block; font-weight: 400; font-size: 32px; line-height: 1.1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .launched-stats span { display: block; margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--muted); }
@@ -812,7 +811,7 @@ html.asking .voice-pill { display: none; }
 .story-track .sbr { display: block; height: .8em; }
 .story-track .s-tint { font-weight: 600; }                                    /* degrees and the university: a little weight, and a quiet tint once read */
 .story-track .s-tint span.lit { color: #3d3a8f; }
-.story-track .s-pic { display: block; height: clamp(96px, 17vh, 170px); width: auto; aspect-ratio: 562 / 1000; margin: .2em auto .15em; padding: 4px; background: #fff; border-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 8px 20px rgba(0,0,0,.12); rotate: -2deg; object-fit: cover; }      /* a line of its own inside a paragraph (a blank line in content.js) */
+.story-track .s-pic { display: block; height: clamp(96px, 17vh, 170px); width: auto; aspect-ratio: 562 / 1000; margin: .2em auto .15em; padding: 4px; background: #fff; border-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 8px 20px rgba(0,0,0,.12); rotate: -2deg; object-fit: cover; }
 /* landing on a paragraph: it settles into place with a small give, like a detent */
 /* (the give is on `translate`, so it adds to whatever transform the element already has) */
 .settle { animation: settle .5s cubic-bezier(.3, 1.6, .5, 1); }

@@ -177,7 +177,8 @@
     // A plain path, or [path, which part of the picture to keep in the card's frame].
     people: {
       'Prof. Amit Karna': V + 'photos/amit-karna.webp', 'Nitin Saluja': V + 'photos/nitin-saluja.webp',
-      'Anchal Jain': [V + 'photos/anchal-jain.webp', '46% 30%', 1.3],      // a third value brings the portrait in closer 'Megha Schauwecker': [V + 'photos/megha-schauwecker.webp', '50% 30%'],
+      'Anchal Jain': [V + 'photos/anchal-jain.webp', '46% 4%', 1.3],      // a third value brings the portrait in closer
+      'Megha Schauwecker': [V + 'photos/megha-schauwecker.webp', '50% 30%'],
       'Marc-André Schauwecker': [V + 'photos/marc-schauwecker.webp', '50% 22%'],
       'Chitra Malik': [V + 'photos/chitra-malik.webp', '50% 22%']
     },
