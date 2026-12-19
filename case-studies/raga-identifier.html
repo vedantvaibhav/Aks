@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Covered+By+Your+Grace&family=Inter:wght@400..700&display=swap">
 <link rel="stylesheet" href="../css/site.css?v=1225">
 <link rel="stylesheet" href="../css/pages.css?v=1225">
-<link rel="stylesheet" href="../css/raga-identifier.css?v=2">
+<link rel="stylesheet" href="../css/raga-identifier.css?v=3">
 </head>
 <body data-page="sub" data-root="../">
 
@@ -90,25 +90,48 @@
     <div class="eyebrow">02 / Signal flow</div>
     <h2>Two ways to listen.</h2>
     <p>One model hears the whole recording. The other follows the pitch over time, so it has a signal to work with even when the input is a bare hum.</p>
-    <div class="raga-panel raga-flow" data-raga-motion>
-      <button type="button" class="raga-control" data-raga-replay hidden>Replay signal flow</button>
-      <div class="raga-node raga-end"><span aria-hidden="true">♫</span><h3>Hum or recording</h3></div>
-      <div class="raga-wire" aria-hidden="true"></div>
+    <figure class="raga-panel raga-flow" data-raga-motion>
+      <figcaption class="raga-flow-header">
+        <span>Illustrative signal trace</span>
+        <button type="button" class="raga-control raga-pause" data-raga-pause hidden>Pause animation</button>
+      </figcaption>
+
+      <div class="raga-node raga-input">
+        <div class="raga-kicker">01 / INPUT</div>
+        <h3>A hummed phrase</h3>
+        <div class="raga-input-wave" aria-hidden="true"><i style="--height:15%;--i:0"></i><i style="--height:31%;--i:1"></i><i style="--height:65%;--i:2"></i><i style="--height:93%;--i:3"></i><i style="--height:61%;--i:4"></i><i style="--height:29%;--i:5"></i><i style="--height:47%;--i:6"></i><i style="--height:76%;--i:7"></i><i style="--height:96%;--i:8"></i><i style="--height:58%;--i:9"></i><i style="--height:27%;--i:10"></i><i style="--height:58%;--i:11"></i><i style="--height:82%;--i:12"></i><i style="--height:48%;--i:13"></i><i style="--height:32%;--i:14"></i><i style="--height:15%;--i:15"></i></div>
+      </div>
+
+      <div class="raga-wire raga-wire-split" aria-hidden="true"><i></i><i></i></div>
+
       <div class="raga-lanes">
         <div class="raga-node raga-audio">
-          <div class="raga-kicker">FULL AUDIO</div>
+          <div class="raga-kicker">02A / FULL AUDIO</div>
           <h3>Recording classifier</h3>
-          <p>A pretrained concert-audio model scores the full sound, including accompaniment.</p>
+          <div class="raga-trace raga-trace-spectrum" aria-hidden="true"><i></i><i></i><i></i></div>
+          <p>Scores the whole recording, including timbre and any accompaniment.</p>
         </div>
         <div class="raga-node raga-melody">
-          <div class="raga-kicker">PITCH CONTOUR</div>
+          <div class="raga-kicker">02B / PITCH CONTOUR</div>
           <h3>Melody classifier</h3>
-          <p>Melodia traces the pitch. A circular convolutional network reads the resulting melodic contour.</p>
+          <div class="raga-trace raga-trace-pitch" aria-hidden="true"><i style="--pitch:65%;--i:0"></i><i style="--pitch:65%;--i:1"></i><i style="--pitch:52%;--i:2"></i><i style="--pitch:36%;--i:3"></i><i style="--pitch:46%;--i:4"></i><i style="--pitch:46%;--i:5"></i><i style="--pitch:32%;--i:6"></i><i style="--pitch:18%;--i:7"></i><i style="--pitch:23%;--i:8"></i><i style="--pitch:41%;--i:9"></i><i style="--pitch:55%;--i:10"></i><i style="--pitch:55%;--i:11"></i></div>
+          <p>Melodia traces the pitch over time. A circular network scores the resulting contour.</p>
         </div>
       </div>
-      <div class="raga-wire raga-wire-output" aria-hidden="true"></div>
-      <div class="raga-node raga-end"><span aria-hidden="true">✦</span><h3>Ranked ragas</h3><p>Combine the model scores with equal weights.</p></div>
-    </div>
+
+      <div class="raga-wire raga-wire-merge" aria-hidden="true"><i></i><i></i></div>
+
+      <div class="raga-node raga-ranking">
+        <div class="raga-kicker">03 / COMBINED SCORES</div>
+        <h3>Ranked ragas</h3>
+        <p>The two scores for each raga are averaged and sorted.</p>
+        <ol class="raga-ranks" aria-label="Example ranking">
+          <li><span>01</span><b>Hamsadhwani</b><i aria-hidden="true" style="--reach:90%;--lag:0s"></i></li>
+          <li><span>02</span><b>Mohanam</b><i aria-hidden="true" style="--reach:64%;--lag:.24s"></i></li>
+          <li><span>03</span><b>Vasantha</b><i aria-hidden="true" style="--reach:38%;--lag:.48s"></i></li>
+        </ol>
+      </div>
+    </figure>
   </section>
 
   <section class="cs-section raga-section" id="tonic">
@@ -166,6 +189,6 @@
 <script src="../voice/manifest.js?v=1217zd"></script>
 <script src="../js/cue.js?v=1225"></script>
 <script src="../js/app.js?v=1225"></script>
-<script src="../js/sec/raga-identifier.js?v=2" defer></script>
+<script src="../js/sec/raga-identifier.js?v=3" defer></script>
 </body>
 </html>
