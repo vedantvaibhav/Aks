@@ -516,6 +516,15 @@
      Without, it goes straight to its last line ("This is Akshaan...") in writing only, and the site stays quiet.
      Scrolling cuts the whole thing short. ---------- */
   function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+  /* The question about the voice can be scrolled past without an answer. That is not a "no": the pill at the foot of the
+     screen stays, on later visits too, until the voice is turned on or the sound button is used either way. */
+  function voiceOffer(on) {
+    html.classList.toggle('voice-offer', on);
+    try { if (on) localStorage.setItem('aks-voice-offer', '1'); else localStorage.removeItem('aks-voice-offer'); } catch (e) {}
+  }
+  try { if (localStorage.getItem('aks-voice-offer') && !Sound.on) html.classList.add('voice-offer'); } catch (e) {}
+  d.addEventListener('sound-change', function () { voiceOffer(false); });
+  d.addEventListener('click', function (e) { if (html.classList.contains('voice-offer') && e.target.closest('.voice-pill')) Sound.set(true); });
   function hello() {
     return new Promise(function (res) {
       var lookIs = (C.buddy.looks || {})[Cue.currentStyle()] || {}, VO = window.VOICE || {};
@@ -530,7 +539,7 @@
       var calmUntil = 0;
       function skip() {
         if (over || performance.now() < calmUntil) return;
-        if (box && !picked) { calmUntil = performance.now() + 1600; pick(false); return; }
+        if (box && !picked) { calmUntil = performance.now() + 1600; pick(false); voiceOffer(true); return; }      // scrolled past, not answered: the offer stays (see voiceOffer)
         end();
       }
       function end() {
