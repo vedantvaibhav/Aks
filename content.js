@@ -417,8 +417,7 @@ window.CONTENT = {
   },
 
   footer: {
-    line: "Imagined by Akshaan, in Bengaluru.",
-    role: "Creative Technologist / Deployment Strategist (DS)"
+    line: "Imagined by Akshaan, in Bengaluru."
   },
 
   films: {

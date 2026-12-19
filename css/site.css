@@ -1163,8 +1163,6 @@ main { overflow-x: clip; }
 @media (hover: hover) { .key:hover i { translate: 0 1px; box-shadow: inset 0 2px 0 rgba(255,255,255,.38), inset 0 -3px 0 rgba(0,0,0,.2), 0 1px 0 rgba(0,0,0,.35); } }
 .key:active i { translate: 0 2px; box-shadow: inset 0 2px 0 rgba(255,255,255,.3), inset 0 -2px 0 rgba(0,0,0,.2), 0 0 0 rgba(0,0,0,.35); }
 .key:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.sf-mail { margin: 22px 0 0; font-size: 17px; letter-spacing: -.01em; }
-.sf-mail a { color: var(--ink); border-bottom: 1px solid currentColor; }
 .sf-side { display: flex; flex-direction: column; align-items: flex-end; gap: 44px; }
 .sf-side .seat { width: auto; }
 .sf-links { display: flex; flex-direction: column; align-items: flex-end; gap: 9px; font-size: 17px; letter-spacing: -.01em; }
@@ -1368,6 +1366,5 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
   .about-sec .ab-sheet { margin-top: 26px; }     /* its handwritten label sits under the tabs, not on them */
 }
 
-.sf-role { display: block; margin-top: 4px; font-weight: 600; color: var(--ink); }
 @media (max-width: 640px) and (max-height: 700px) { .hero-head { gap: 12px; } .hh-years { display: none; } .hh-roles { margin-top: 8px; } .hh-now { margin-top: 4px; } .hh-acts { margin-top: 12px; } }
 @media (max-width: 640px) and (max-height: 600px) { .hh-mac { display: none; } }    /* a short phone: no room for the computer */

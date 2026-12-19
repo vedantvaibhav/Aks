@@ -253,7 +253,7 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
 .ab-people .ab-tag .ab-mentor-role { max-width: none; text-wrap: pretty; color: var(--muted); }
 .ab-affiliation { display: block; flex: none; width: 44px; height: 28px; object-fit: contain; }
 .ab-people .ab-read { align-self: flex-start; }
-.ab-people .ab-video-card { align-self: stretch; background: var(--well); }
+.ab-people .ab-video-card { align-self: stretch; }
 .ab-video-preview {
   aspect-ratio: 16 / 10;
   position: relative;
@@ -299,7 +299,6 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
 .ab-track::-webkit-scrollbar { display: none; }
 .ab-people .ab-track .ab-tag { flex: 0 0 clamp(260px, 31%, 320px); scroll-snap-align: start; display: flex; flex-direction: column; background: #fff;
   box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 10px 24px -16px rgba(0,0,0,.25); }
-.ab-people .ab-track .ab-video-card { background: #f6f5f1; }
 .ab-people .ab-face { aspect-ratio: 4 / 3; border-radius: 10px; }
 .ab-people .ab-clip-face { overflow: hidden; background: #13111c; }
 .ab-people .ab-clip-face .ab-video-preview, .ab-people .ab-clip-face .ab-off-camera { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
