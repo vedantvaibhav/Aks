@@ -1808,7 +1808,7 @@
     rays: function (kind) { return arguments.length ? setRays(kind) : rays.kind; }, raysKinds: RAY_KINDS,
     // fidget(true): eyes open, looking about, until fidget(false). Safe before init, and to call twice.
     fidget: fidget,
-    setLine: setLine, sayLine: sayLine,
+    setLine: setLine, sayLine: sayLine, showAll: showAll, heard: heard,
     faceAlpha: function (v) { faceAlpha = v; },
     state: st
   };

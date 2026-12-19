@@ -113,6 +113,7 @@ window.CONTENT = {
   ask: {
     name: "Akshaan Kumar",
     line: "Creative scientist. Filmmaker, creative technologist and entrepreneur.",
+    role: "AI Deployment Strategist",            // on its own line, above the facts (handoff, 19 December 2026)
     facts: ["8+ years telling stories", "100+ films", "Senior Creative Lead at ShopOS"]
   },
 
@@ -128,24 +129,30 @@ window.CONTENT = {
 
   hero: {
     hello: "Hello, I'm Akshaan.",
-    rolePrefix: "I'm",
-    roles: ["a creative scientist.", "a storyteller.", "a filmmaker.", "a creative technologist.", "an AI-native builder.", "a creative business leader."],
+    rolePrefix: "I'm a",
+    // one role stays put, in bold (handoff, 18 Dec 2026); list several and they roll through one after another
+    roles: ["Creative Technologist / Deployment Strategist (DS)."],
     // The introduction, read a paragraph at a time as the page scrolls.
     //   text    *stars* mark a phrase for a hand-drawn loop (or an underline if it is long); ~tildes~ always underline;
     //           a blank line (\n\n) starts a new line of its own within the same paragraph
+    //           ^carets^ give a phrase a little tint and weight; {photo-name} sets one of his photographs on its own line
+    //   pen     "yellow" or "violet": the pen for this paragraph's marks (left out, the two take turns)
     //   record  rows that join the list on the right while this paragraph is read
     //   wear    what Cue puts on for it: phones, beret, headset, hardhat, goggles, gradcap or none
     //   look    Cue's face while it is read: neutral, welcome, amused, skeptical, contemplative, delighted, deadpan,
     //           surprised, proud, affectionate, confused or playful
     story: [
-      { text: "Over the past eight years, I’ve directed films, built *AR and VR* experiences, and led creative teams working with *AI*.\n\nI’m happiest when an idea becomes something you can watch, try, or hold.",
+      { text: "Over the past ^8 years^, I’ve directed films, created *AR/VR* experiences, and built *AI* workflows for production teams.\n\nI’m happiest when an idea becomes something you can watch, try, or hold.",
         look: "welcome", wear: "none", record: [{ label: "Years telling stories", value: "8+" }, { label: "Fiction and branded films", value: "100+" }] },
-      { text: "I earned a B.A. in Hindustani Classical Music and a B.Tech. in Mechanical Engineering from Thapar University. Running a creative business made me curious about what it takes to grow one, so I went to *IIM Ahmedabad* to study management in creative businesses.",
+      { text: "I earned a ^B.A.^ in Hindustani Classical Music and a ^B.Tech.^ in Mechanical Engineering from ^Thapar University^.\n\nRunning a creative business made me ask how to grow it.",
         look: "contemplative", wear: "gradcap", record: [{ label: "Disciplines studied", value: "3" }] },
-      { text: "I co-founded *Creatiwe Global* and built it from scratch. At ShopOS, I bring in enterprise projects and lead them from the first conversation to launch. I still write scripts, direct films, and get particular about the edit.",
-        look: "proud", wear: "hardhat", record: [{ label: "Views on Creatiwe campaigns", value: "150M+" }, { label: "Programmes delivered at Creatiwe", value: "120+" }, { label: "Creative assets a day, at peak", value: "2,000" }, { label: "Individualised ads at ShopOS", value: "15k" }] },
+      // IIM Ahmedabad has a beat of its own: its line, the campus arrival photo straight under it, then what he studied
+      { text: "I went to *IIM Ahmedabad*.\n\n{iima-arrival}\n\nI studied management in creative businesses.",
+        pen: "yellow", look: "contemplative", wear: "gradcap" },
+      { text: "I built *Creatiwe Global* from scratch. At ShopOS, I bring in enterprise projects and lead them from the first conversation to launch. I still write scripts, direct films, and get particular about the edit.",
+        pen: "yellow", look: "proud", wear: "hardhat", record: [{ label: "Views on Creatiwe campaigns", value: "150M+" }, { label: "Programmes delivered at Creatiwe", value: "120+" }, { label: "Creative assets a day, at peak", value: "2,000" }, { label: "Individualised ads at ShopOS", value: "15k" }] },
       { text: "Creative businesses are emotional businesses. In the age of AI, I try to create rooms where people enter flow and do the best work of their lives.\n\n*Culture is the moat.*",
-        look: "affectionate", wear: "none", record: [{ label: "People on the ShopOS creative team", value: "29" }] }
+        pen: "yellow", look: "affectionate", wear: "none", record: [{ label: "People on the ShopOS creative team", value: "29" }] }
     ]
   },
 
@@ -161,10 +168,12 @@ window.CONTENT = {
     ],
     // what ShopOS is, under its name; then who backs it (no fund name, no revenue figures)
     tagline: "An AI-native operating system for e-commerce brands.",
-    backing: "Backed by Binny Bansal (Flipkart co-founder) · $20 million raised",
-    title: "Building a creative business inside an AI company.",
-    // the Deployment Strategist positioning (handoff, 18 December 2026); the career card keeps Senior Creative Lead
-    focus: "I work directly with enterprise clients to find where AI can solve a business problem. I map workflows, build and test automations with production artists, and lead delivery from discovery to rollout. My background in engineering and founding an agency shapes how I judge the work. I look at what it changes for the client in turnaround time, production cost and quality at scale.",
+    backing: "Backed by Binny Bansal",                       // the line that carries the weight, set large
+    backingNote: "Flipkart co-founder · $20 million raised",
+    // "What I do today": a lead in bold, then two paragraphs, each with its own space (handoff, 19 December 2026)
+    title: "I lead the team building ShopOS’s creative practice.",
+    focus: "I work with enterprise clients from the first brief through launch. We make brand films, adapt campaigns for local audiences and build AI workflows for catalogue imagery.",
+    focus2: "I hire and mentor creatives and bring production artists and engineers together early. That gives the team room to test ideas and agree on what good looks like before we scale production.",
     pill: "Senior Creative Lead",
     // figures under the copy. Each shows only once `approved` is true: Akshaan confirms scope, as-of date and permission.
     metrics: [
@@ -183,15 +192,16 @@ window.CONTENT = {
       // the owner's order (15 December 2026). `vid` is a film in media/; `pics` stills that take turns; neither, an empty
       // screen until the film arrives. `badge` is a small label on the screen.
       // `heading` is the approved headline, `line` one sentence on what was made (17 December 2026).
-      { brand: "Fizzy Goblet", vid: "ai-jutti", hold: 1400, heading: "Bebo × AI", line: "We shot Kareena Kapoor Khan on green screen and built the world around her in post." },
+      // `figure` is the campaign's proof point, on its own line under the caption (19 December 2026); a list keeps results apart.
+      { brand: "Fizzy Goblet", vid: "ai-jutti", hold: 1400, heading: "Bebo × AI", line: "We shot Kareena Kapoor Khan on green screen and built the world around her in post.", figure: "3.8M main film views" },
       // a short silent loop cut from the JOYTOWN aftermovie, Diljit first; the backstage opening shot is still to come
-      { brand: "Diljit × BMW", loop: "joytown-dial", heading: "Diljit live. The edit was live, too.", line: "From backstage to the stage, we made social cuts as BMW JOYTOWN unfolded.", link: "case-studies/diljit-dosanjh.html", linkText: "See the JOYTOWN case study ↗" },
-      { brand: "Van Heusen", vid: "ai-rhea", loop: "onam-dial", badge: true, heading: "12,476 AI films for Aditya Birla Group.", line: "A nationwide Van Heusen Innerwear campaign across Onam, Durga Puja and Diwali." },
-      { brand: "Glucon-D", vid: "glucon-dance", loop: "glucon-summer-dial", loopAudio: true, heading: "Four TVCs. Several languages. One Glucon-D summer.", line: "Four films for four everyday ways to feel the summer heat." },
-      { brand: "Teachmint", vid: "teachmint-x", loop: "teachmint-dial", heading: "A smartboard. Eight films. A sales toolkit.", line: "Two days on set yielded feature-led films that sales partners could show schools." },
-      { brand: "GAIL", vid: "gail-fire", loop: "gail-dial", heading: "The fire drill had a fire. In VR.", line: "A VR drill lets teams practise the decisions they’d make in a real emergency." },
-      { brand: "Coke Zero Zero", vid: "sp-coke-zero-zero", heading: "We launched Coke Zero Zero drinking a Diet Coke.", line: "A launch package of 3D product films, AI video and stills built for social." },
-      { brand: "BMW", loop: "bmw-render-dial", heading: "BMW went for a drive. In Blender.", line: "See how Blender renders were composited into finished BMW campaign imagery.", link: "case-studies/bmw-official-renders.html#visual", linkText: "See the render breakdown ↗" }
+      { brand: "Diljit × BMW", loop: "joytown-dial", heading: "Diljit live. The edit was live, too.", line: "From backstage to the stage, we made social cuts as BMW JOYTOWN unfolded.", link: "case-studies/diljit-dosanjh.html", linkText: "See the JOYTOWN case study ↗", figure: "2 days of live coverage" },
+      { brand: "Van Heusen", vid: "ai-rhea", loop: "onam-dial", badge: true, heading: "12,476 AI films for Aditya Birla Group.", line: "A nationwide Van Heusen Innerwear campaign across Onam, Durga Puja and Diwali.", figure: "12,476 films delivered" },
+      { brand: "Glucon-D", vid: "glucon-dance", loop: "glucon-summer-dial", loopAudio: true, heading: "Four TVCs. Eight languages. One Glucon-D summer.", line: "Four films for four everyday ways to feel the summer heat.", figure: "150M reported views across channels" },
+      { brand: "Teachmint", vid: "teachmint-x", loop: "teachmint-dial", heading: "A smartboard. Eight films. A sales toolkit.", line: "Two days on set yielded feature-led films that sales partners could show schools.", figure: "2 days on set", link: "case-studies/teachmint.html", linkText: "See the Teachmint case study ↗" },
+      { brand: "GAIL", vid: "gail-fire", loop: "gail-dial", cue: "Akshaan built a fire drill in Unreal before generative AI. The fire was virtual. The UX research and the team meetings were very real.", heading: "Rehearsing a plant fire before it happens.", line: "A VR drill lets teams practise the decisions they’d make in a real emergency." },
+      { brand: "Coke Zero Zero", vid: "sp-coke-zero-zero", heading: "We launched Coke Zero Zero drinking a Diet Coke.", line: "A launch package of 3D product films, AI video and stills built for social.", figure: ["7.2M+ views", "4.7M+ views"], figureNote: "across two campaign videos" },
+      { brand: "BMW", loop: "bmw-render-dial", cue: "Before Astra or Fable, Akshaan lit these BMWs in Blender. Back then, a prompt was a Teams message asking, ‘Can we move the light?’", heading: "From Blender viewport to BMW campaign.", line: "See how Blender renders were composited into finished BMW campaign imagery.", link: "case-studies/bmw-official-renders.html#visual", linkText: "See the render breakdown ↗" }
     ]
   },
 
@@ -201,7 +211,7 @@ window.CONTENT = {
     caption: "Selected engagements and collaborations across my career.",
     // the grid shows twelve at a time and the rest come round; the owner's first seven lead (14 December 2026)
     rows: [
-      ["Indian Oil", "BMW", "WLDD", "CRED", "Van Heusen", "Porsche", "Mothercare", "Dabur", "Samsung", "PwC", "Kookaburra", "SHEIN"],
+      ["Indian Oil", "BMW", "WLDD", "CRED", "Van Heusen", "Aditya Birla Group", "Porsche", "Mothercare", "Dabur", "Samsung", "PwC", "Kookaburra", "SHEIN"],
       ["Saudi Ministry of Investment", "Rediffusion", "One Hand Clap", "Amazon Basics", "Prime Video", "L'Oréal", "Suroskie", "Emami", "Schbang", "RX Global", "StoryTV"],
       // added in the final round (17 December 2026)
       ["Teachmint", "Airbnb", "Paragon", "Sensodyne", "Narayana Health", "Narayana Health Insurance", "Ajmal Perfumes"]
@@ -233,7 +243,7 @@ window.CONTENT = {
     cards: [
       // `title` is the case page's own headline; `line` says in a sentence what was made (17 December 2026)
       { id: "van-heusen", brand: "Van Heusen", title: "12,476 AI films for Aditya Birla Group.", line: "A nationwide Van Heusen Innerwear campaign across Onam, Durga Puja and Diwali." },
-      { id: "glucon-d", brand: "Glucon-D", title: "Four TVCs, several languages, one summer for Glucon-D.", line: "Four films for four everyday ways to feel the summer heat." },
+      { id: "glucon-d", brand: "Glucon-D", title: "Four TVCs. Eight languages. One Glucon-D summer.", line: "Four films for four everyday ways to feel the summer heat." },
       { id: "fizzy-goblet", brand: "Fizzy Goblet", title: "Bebo × AI", line: "We shot Kareena Kapoor Khan on green screen and built the world around her in post." },
       { id: "gail-fire-simulation", brand: "GAIL / ONGC", title: "Rehearsing a plant fire before it happens.", line: "A VR drill lets teams practise the decisions they’d make in a real emergency." },
       { id: "kookaburra", brand: "Kookaburra India", title: "A game plan for Kookaburra in India.", line: "An ongoing engagement linking product strategy, online commerce and athlete-led storytelling for India." },
@@ -308,16 +318,23 @@ window.CONTENT = {
       { place: "Thapar Institute", detail: "Mechanical Engineering · Logic & systems", years: "Apr 2014–Jun 2018", logo: "assets/edu/thapar-logo.png",
         full: "Thapar Institute of Engineering & Technology", credential: "Bachelor of Technology (B.Tech.), Mechanical Engineering",
         notes: ["Engineering taught me to think in systems: how design decisions, constraints and components shape the whole."],
-        // five supplied photos: two spreads on a desk, four pages one at a time (the two monochrome ones are the originals)
+        // the scrapbook handoff of 19 December 2026: two photos a page, in the order of its manifest
         book: { pages: [
-          [["media/photos/thapar-7406.webp", "Friends in kurtas at a college festival night"], ["media/photos/thapar-7409.webp", "A poster for the play Ek Deewana Tha, one day to go"]],
-          [["media/photos/thapar-7407.webp", "The hostel group gathered for a photo"]],
-          [["media/photos/thapar-7408.webp", "Classmates in suits at Thapar Institute"]],
-          [["media/photos/thapar-7410.webp", "Three friends on a hilltop in the mist"]]
+          [["media/photos/thapar/thaparian-food-festival.webp", "Group portrait in front of the 2016 Thapar food festival backdrop"], ["media/photos/thapar/campus-festival-group.webp", "Friends wearing festival passes at Thapar University"]],
+          [["media/photos/thapar/IMG_7407.webp", "Classmates gathered for a candid indoor group photo"], ["media/photos/thapar/IMG_7409.webp", "Cast group on the Ek Deewana Tha campus theatre poster"]],
+          [["media/photos/music/electric-guitar.webp", "Akshaan playing electric guitar under green stage lighting"], ["media/photos/music/stage-group.webp", "Group posing beside colourful stage lettering"]],
+          [["media/photos/music/outdoor-acoustic.webp", "Akshaan performing on acoustic guitar for an outdoor audience"], ["media/photos/thapar/outdoor-theatre.webp", "Outdoor theatre performance at Thapar University"]],
+          [["media/photos/thapar-7406.webp", "Friends in kurtas at a college festival night"], ["media/photos/music/izhaar-vocal.webp", "Akshaan singing on the Izhaar stage"]],
+          [["media/photos/thapar/IMG_7408.webp", "Six classmates in formal dress at Thapar"], ["media/photos/thapar/IMG_7410.webp", "Black-and-white photo of three friends on a hillside"]]
         ] } },
       { place: "Prayag Sangeet Samiti", detail: "B.A. Hindustani Classical Music · Emotion & expression", years: "2012",
         full: "Prayag Sangeet Samiti", credential: "Bachelor of Arts, Hindustani Classical Music",
-        notes: ["Five-year programme", "First Division with Distinction"] }
+        notes: ["Five-year programme", "First Division with Distinction"],
+        book: { pages: [
+          [["media/photos/music/performer-and-crowd.webp", "Akshaan facing the crowd during a live performance"], ["media/photos/music/live-band-vocal.webp", "Akshaan singing with a live band in front of an audience"]],
+          [["media/photos/music/izhaar-vocal.webp", "Akshaan singing on the Izhaar stage"], ["media/photos/music/vocal-close-up.webp", "Close-up of Akshaan singing into a microphone"]],
+          [["media/photos/thapar/concert-from-stage.webp", "A Thapar University performance viewed from the stage"], ["media/photos/music/electric-guitar.webp", "Akshaan playing electric guitar under green stage lighting"]]
+        ] } }
     ],
     // learning that is not a qualification: a card after the books
     internet: {
@@ -361,11 +378,12 @@ window.CONTENT = {
       { t: "The business of beautiful ideas.", b: "Shakespeare was a shareholder. Michelangelo worked on commission." },
       { t: "Making possibilities tangible.", b: "A film, a prototype or a working business model can move a conversation further than a hundred slides." }
     ],
-    mentorsTitle: "People who shaped my thinking.",
+    mentorsTitle: "Some lovely people he’s met along the way",
     // handwritten round the photographs, in blue ink
     ink: { name: "AKSHAAN, OFF THE CLOCK", placeLabel: "LOCATION:", placeStruck: "SOMEWHERE COLD", place: "BENGALURU, INDIA" },
     mentorsIntro: "What mentors, collaborators and clients said about working with Akshaan. Written comments are first-person paraphrases.",
-    // The row runs from the page's left edge to the edge of the screen; Nawazuddin's clip is second, so it shows on arrival.
+    // The row runs from the page's left edge to the edge of the screen. Order from the handoff of 19 December 2026:
+    // Amit, Chitra, Marc, Nawazuddin, Anchal, Megha, Nitin.
     // topic: the small label over the words. square: a larger square photograph. A person with no portrait shows their logo.
     mentors: [
       { name: "Prof. Amit Karna", role: "Professor of Strategy and Dean of Alumni & External Relations, IIM Ahmedabad",
@@ -373,14 +391,14 @@ window.CONTENT = {
         logo: "assets/edu/iima-logo.svg", logoAlt: "IIM Ahmedabad",
         testimonial: "I’ve seen Akshaan spot opportunities, connect the dots and bring structure to creative work. He leads with empathy.",
         note: "Prof. Karna mentored me at IIM Ahmedabad while I was working through the business behind CreativeOS. I took the questions from those conversations back into the way I build." },
-      { name: "Nawazuddin Siddiqui", role: "Actor", topic: "Filmmaking", video: true, quote: "बहुत बढ़िया है यार", lang: "hi" },
-      { name: "Chitra Malik", role: "Van Heusen Innerwear", photoAlt: "Chitra Malik in a garden",
+      { name: "Chitra Malik", role: "Assistant Vice President | Head Marketing and Ecommerce, Van Heusen", photoAlt: "Chitra Malik in a garden",
         topic: "Client delivery & teamwork", logo: "assets/brands/van-heusen.png", logoAlt: "Van Heusen Innerwear",
         testimonial: "I loved the AI film. I still can’t believe Akshaan and the team pulled it off in three days." },
       { name: "Marc-André Schauwecker", role: "President, Swiss Association of MBAs",
         topic: "Storytelling & client relationships",
         logo: "assets/brands/swissmbas.png", logoAlt: "Swiss Association of MBAs",
         testimonial: "I liked how Akshaan made complex ideas easy for clients to picture. The way he told the story in a pitch helped us build those relationships." },
+      { name: "Nawazuddin Siddiqui", role: "Hindi cinema actor · National Film Award winner · Two Filmfare OTT wins · International Emmy nominee", topic: "Filmmaking", video: true, quote: "बहुत बढ़िया है यार", lang: "hi" },
       { name: "Anchal Jain", role: "Co-chair, IIM Ahmedabad CCBP · Founding partner, Val-More Action Advisory",
         topic: "Creative judgment with AI",
         logo: "assets/edu/iima-logo.svg", logoAlt: "IIM Ahmedabad",
@@ -389,7 +407,7 @@ window.CONTENT = {
         topic: "Commitment",
         logo: "assets/brands/metabloqs.png", logoAlt: "Metabloqs",
         testimonial: "When Akshaan commits to something, I know he’ll see it through." },
-      { name: "Nitin Saluja", role: "Government & Public Affairs, LEGO APAC",
+      { name: "Nitin Saluja", role: "Government & Public Affairs, LEGO APAC", role2: "London School of Economics",
         topic: "Originality",
         logo: "assets/brands/lego.svg", logoAlt: "LEGO",
         testimonial: "I loved Akshaan’s ideas, especially the unexpected directions he took them in." }
@@ -423,7 +441,7 @@ window.CONTENT = {
         items: [
           { vid: "ai-vh", title: "Van Heusen", link: "case-studies/van-heusen.html" },
           { vid: "ai-jutti", title: "Fizzy Goblet", tag: "Festive jutti film", link: "case-studies/fizzy-goblet.html" },
-          { vid: "ai-rhea", title: "Rhea", tag: "AI film" },
+          { vid: "ai-rhea", title: "Van Heusen Onam Banger", tag: "AI film" },
           { vid: "ai-prime-day", title: "10th Prime Day" },
           { vid: "ai-fodl-01", title: "AI film", tag: "01" },
           { vid: "ai-fodl-abluka", title: "Abluka", tag: "AI film" },
@@ -537,7 +555,6 @@ window.CONTENT = {
         title: "Places you can walk into.",
         body: "Virtual worlds, a fire-safety simulator, a VR science lab and product films for an interactive panel.",
         items: [
-          { vid: "gail-walkthrough", title: "GAIL fire simulator", tag: "Walkthrough", link: "case-studies/gail-fire-simulation.html" },
           { vid: "gail-fire", title: "GAIL fire simulator", tag: "Fire", link: "case-studies/gail-fire-simulation.html" },
           { vid: "gail-cinematics", title: "GAIL", tag: "Cinematic" },
           { vid: "cgi-metabloqs-retail", title: "Metabloqs", tag: "The next era of retail", link: "case-studies/metabloqs.html" },

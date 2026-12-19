@@ -80,14 +80,14 @@
       '<div class="ab-pnav"><button type="button" class="ab-pbtn" data-tm="-1" aria-label="Previous">&larr;</button><button type="button" class="ab-pbtn" data-tm="1" aria-label="Next">&rarr;</button></div></div>' +
       '<ul class="ab-tags ab-track">' +
       mentors.map(function (person, i) {
-        var f = faces[person.name], portrait = !f ? null : typeof f === 'string' ? f : f[0], focus = f && typeof f !== 'string' ? f[1] : '', media;
+        var f = face(person.name) || [], portrait = f[0] || null, focus = f[1] || '', zoom = f[2], media;
         if (person.video) {
           var still = esc(R + 'media/posters/people-off-camera-smile.webp');
           // the clip plays by itself, without sound, while the card is on screen; one tap turns the sound on
           media = '<div class="ab-face ab-clip-face"><video class="ab-off-camera" src="' + esc(R + 'media/films/people-off-camera.mp4') + '" poster="' + still +
             '" muted loop playsinline preload="metadata" tabindex="-1" aria-label="' + esc(person.name) + ' and Akshaan off camera"></video>' +
             '<button class="ab-sound" type="button" data-mentor-play aria-label="Turn the sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Sound on</span></button></div>';
-        } else if (portrait) media = '<span class="ab-face"><img src="' + esc(portrait) + '" alt="' + esc(person.photoAlt || person.name) + '" loading="lazy" decoding="async"' + (focus ? ' style="object-position:' + esc(focus) + '"' : '') + '></span>';
+        } else if (portrait) media = '<span class="ab-face"><img src="' + esc(portrait) + '" alt="' + esc(person.photoAlt || person.name) + '" loading="lazy" decoding="async"' + (focus ? ' style="object-position:' + esc(focus) + (zoom ? ';scale:' + zoom + ';transform-origin:' + esc(focus) : '') + '"' : '') + '></span>';
         else media = '<span class="ab-face ab-brand-face' + (person.logoDark ? ' on-dark' : '') + '"><img src="' + esc(R + person.logo) + '" alt="' + esc(person.logoAlt || '') + '" loading="lazy" decoding="async"></span>';
         var logo = person.logo && (portrait || person.video) ? '<img class="ab-affiliation" src="' + esc(R + person.logo) + '" alt="' + esc(person.logoAlt) + '" loading="lazy">' : '';
         var byline = '<div class="ab-byline"><h4 class="ab-name">' + esc(person.name) + '</h4>' +

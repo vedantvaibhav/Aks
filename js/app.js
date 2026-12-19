@@ -247,7 +247,6 @@
   var mail = 'mailto:' + C.person.email;
   var cvHref = C.person.cv ? ROOT + C.person.cv : mail + '?subject=' + encodeURIComponent('Could you send me your CV?');
   $$('[data-mail]').forEach(function (a) { a.href = mail; });
-  $$('[data-mail-text]').forEach(function (a) { a.textContent = C.person.email; });      // the address itself, written out
   $$('[data-linkedin]').forEach(function (a) { a.href = C.person.linkedin; });
   $$('[data-cv]').forEach(function (a) { a.href = cvHref; a.title = C.tips.cv; if (C.person.cv) a.setAttribute('download', ''); });
   $$('[data-tip]').forEach(function (a) { if (C.tips[a.dataset.tip]) a.title = C.tips[a.dataset.tip]; });
@@ -432,12 +431,11 @@
       return true;
     });
   }
-  // the feel of landing somewhere: a tick (with sound on), a short buzz where the device allows it, a small give
+  // the feel of landing somewhere: a tick (with sound on) and a small give (no vibration: handoff, 19 December 2026)
   var landAt = 0;
   function landed(el, strong) {                       // strong: a paragraph of the journey locking in, a firmer click and a bigger give
     var now = performance.now(); if (now - landAt < 140) return; landAt = now;      // one arrival at a time: a long jump across the page is not a drum roll
     if (strong && Sound.tock) Sound.tock(); else Sound.tick();
-    if (navigator.vibrate) { try { navigator.vibrate(strong ? 16 : 8); } catch (e) {} }
     if (el) { el.classList.remove('settle'); el.classList.remove('settle-big'); void el.offsetWidth; el.classList.add(strong ? 'settle-big' : 'settle'); }
   }
   function smoothScroll() {
@@ -453,7 +451,10 @@
       scrollTo(0, cur);
       if (running) requestAnimationFrame(step);
     }
-    addEventListener('wheel', function (e) {
+    // The wheel is the browser's own (handoff, 19 December 2026: keep native page scrolling). Set this to true to ease
+    // wheel input toward its target again, with the guards and pin stops below.
+    var EASED_WHEEL = false;
+    if (EASED_WHEEL) addEventListener('wheel', function (e) {
       if (e.ctrlKey || html.classList.contains('intro-on')) return;
       if (e.target.closest && e.target.closest('.menu.open, .player.open, [data-lenis-prevent]')) return;
       var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
@@ -582,7 +583,7 @@
           whoCard = d.createElement('div'); whoCard.className = 'ask-who';
           whoCard.innerHTML = (M && M.portrait ? '<figure class="aw-photo"><img src="' + ROOT + M.portrait + '" alt="Akshaan Kumar">' +
               '<svg class="aw-lines" viewBox="0 0 200 240" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M-14 11C40 9 120 12 214 8M9 -14C10 60 7 160 11 254M190 -12C191 80 188 170 192 252M-12 228C60 230 140 227 212 231"/></svg></figure>' : '') +
-            '<div class="aw-note"><b>' + esc(AK.name) + '<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 5c50-3 110-3 196 0M10 10c60-2 120-2 180 1"/></svg></b>' + (AK.line ? '<p>' + esc(AK.line) + '</p>' : '') +
+            '<div class="aw-note"><b>' + esc(AK.name) + '<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 5c50-3 110-3 196 0M10 10c60-2 120-2 180 1"/></svg></b>' + (AK.line ? '<p>' + esc(AK.line) + '</p>' : '') + (AK.role ? '<p class="aw-role">' + esc(AK.role) + '</p>' : '') +
             ((AK.facts || []).length ? '<ul>' + AK.facts.map(function (f, i) { return '<li style="--i:' + i + '">' + esc(f) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
           d.body.appendChild(whoCard);
           requestAnimationFrame(function () { requestAnimationFrame(function () { whoCard.classList.add('in'); }); });
@@ -674,7 +675,8 @@
     var roleEl = $('[data-role]'), roles = C.hero.roles, ri = 0;
     function roleSpan(t) { var s = d.createElement('span'); s.textContent = t; return s; }
     var roleNow = roleSpan(roles[0]); roleEl.appendChild(roleNow);
-    if (!reduce) setInterval(function () {
+    if (roles.length < 2) roleEl.classList.add('role-one');
+    else if (!reduce) setInterval(function () {
       if (scrollY > innerHeight * 1.5 || d.hidden) return;
       if (d.hidden || html.classList.contains('intro-on')) return;
       ri = (ri + 1) % roles.length;
@@ -697,10 +699,13 @@
       s.text.split(/\n\s*\n/).forEach(function (para, pi) {
         if (pi) out += '<i class="sbr"></i>';
         para.trim().split(/\s+/).forEach(function (w) {
+        var pic = /^\{([\w-]+)\}$/.exec(w);              // {photo-name}: one of his photographs, as a small print on a line of its own
+        if (pic) { out += '<img class="s-pic" src="' + M.pic(pic[1]).sm + '" alt="" decoding="async">'; return; }
         if (w[0] === '*') { out += '<em>'; w = w.slice(1); }
         else if (w[0] === '~') { out += '<em class="u">'; w = w.slice(1); }
-        var m = /[*~]([.,;:!?]*)$/.exec(w);
-        out += '<span>' + esc(m ? w.slice(0, m.index) : w) + '</span>' + (m ? '</em>' + (m[1] ? '<span>' + esc(m[1]) + '</span>' : '') : '') + ' ';
+        else if (w[0] === '^') { out += '<b class="s-tint">'; w = w.slice(1); }      // ^like this^: a little tint and weight, no pen
+        var m = /([*~^])([.,;:!?]*)$/.exec(w);
+        out += '<span>' + esc(m ? w.slice(0, m.index) : w) + '</span>' + (m ? (m[1] === '^' ? '</b>' : '</em>') + (m[2] ? '<span>' + esc(m[2]) + '</span>' : '') : '') + ' ';
         });
       });
       return '<p>' + out + '</p>';
@@ -750,7 +755,7 @@
         });
         if (!rects.length) return;
         var r0 = rects[0], short = !em.classList.contains('u') && rects.length === 1 && em.textContent.length <= 20;
-        if (k % 2) g.setAttribute('class', 'v');           // every other mark is in the violet pen, the rest in yellow
+        if (story[em._pi].pen ? story[em._pi].pen === 'violet' : k % 2) g.setAttribute('class', 'v');           // every other mark is in the violet pen, the rest in yellow, unless the paragraph names its pen
         if (short) {
           var x = r0.left - base.left, y = r0.top - base.top, w = r0.width, h = r0.height;
           html += '<path class="pen" d="' + loop(x, y + 2, w, h - 4, k * 7) + '"/>';
@@ -1173,6 +1178,12 @@
       var caption = d.createElement('span');
       caption.textContent = item.line;
       lineEl.appendChild(caption);
+      if (item.figure) {            // the proof point, on a line of its own; its numbers count up once where motion is welcome
+        var fig = d.createElement('b'); fig.className = 'dial-fig';
+        [].concat(item.figure).forEach(function (t) { var one = d.createElement('span'); one.textContent = t; fig.appendChild(one); if (!firstD) figUp(one); });
+        if (item.figureNote) { var note = d.createElement('em'); note.textContent = item.figureNote; fig.appendChild(note); }
+        lineEl.appendChild(fig);
+      }
       if (dItems[i].link) {
         var link = d.createElement('a');
         link.href = dItems[i].link;
@@ -1188,8 +1199,42 @@
       dialBox();
       clearTimeout(dialVT); clearTimeout(dialHoldTimer); dialReady = !dItems[i].hold;
       cards.forEach(function (c, j) { if (j !== i) stopIn(c); });
-      dialCtl.reset(); dialPics();
+      dialCtl.reset(); dialPics(); cueHush();
       dialVT = setTimeout(dialPlay, 420);
+    }
+    /* A few dial films carry a line of Steve's own (item.cue). He says it in his caption once the film has played on
+       screen for six seconds, only for a visitor who turned the voice on, and once a visit. A pause, another slide
+       or scrolling away takes the line back. */
+    var cueT = 0, cueSay = null, cueBack = 0;
+    function cueArm() {
+      var i = curD, text = dItems[i].cue;
+      if (cueT || cueSay || !text || !Sound.on || !window.Cue || Cue.heard(text)) return;
+      cueT = setTimeout(function () {
+        cueT = 0;
+        var v = dialVid(), seat = Cue.at(), say = seat && dialSec.contains(seat) && $('.seat-say', seat);
+        if (i !== curD || !v || v.paused || !dialSeen || !Sound.on || !say) return;
+        Cue.heard(text, true);
+        cueSay = { say: say, own: say.dataset.line };
+        Cue.tell(say, text).then(function (ok) { if (ok !== false && cueSay) cueBack = setTimeout(cueHush, 2600); });
+      }, 6000);
+    }
+    function cueHush() {
+      clearTimeout(cueT); clearTimeout(cueBack); cueT = 0;
+      var c = cueSay; if (!c) return;
+      cueSay = null; Voice.stop();
+      c.say.dataset.line = c.own; Cue.setLine(c.say, c.own); Cue.showAll(c.say);
+    }
+    // a figure's first number runs up from nothing in half a second ("12,476 films" keeps its comma, "7.2M+" its decimal)
+    function figUp(el) {
+      var text = el.textContent, m = /\d[\d,]*(\.\d+)?/.exec(text);
+      if (reduce || !m) return;
+      var to = parseFloat(m[0].replace(/,/g, '')), dec = m[1] ? m[1].length - 1 : 0, t0 = performance.now();
+      (function step(now) {
+        var q = Math.min(1, (now - t0) / 520), v = to * (1 - Math.pow(1 - q, 3));
+        if (!el.isConnected) return;
+        el.textContent = q < 1 ? text.replace(m[0], dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US')) : text;
+        if (q < 1) requestAnimationFrame(step);
+      })(t0);
     }
     var dialVT = 0, dialHoldTimer = 0, dialReady = false, dialSeen = !('IntersectionObserver' in window);
     function dialClip(i) { var m = dialItem(i); return m && m.video ? m : null; }
@@ -1215,9 +1260,10 @@
           return;
         }
         dialCtl.bind(playIn(cards[curD], m, true));
+        cueArm();
       } else {
         clearTimeout(dialHoldTimer); dialHoldTimer = 0;
-        var cur = dialVid(); if (cur) { cur.pause(); if (!dialSeen) cur.muted = true; } dialCtl.sync(); }
+        var cur = dialVid(); if (cur) { cur.pause(); if (!dialSeen) cur.muted = true; } dialCtl.sync(); cueHush(); }
     }
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { dialSeen = es[0].isIntersecting; dialPlay(); }, { threshold: .3 }).observe(card);
     var dialDue = false, dialKnob = $('.dial-knob'), dialPick = 0, shownRot = 1e9;
@@ -1389,13 +1435,22 @@
         var after = d.getElementById('about-intro'); after.parentNode.insertBefore(tmSec, after.nextSibling); tmSec.appendChild(tmEl);
       } else if (tmSec && tmSec.parentNode) { tmHome.appendChild(tmEl); tmSec.parentNode.removeChild(tmSec); }
     }
-    placePeople();
-    if (phone.addEventListener) phone.addEventListener('change', function () { placePeople(); var i = tabNow; tabNow = -1; showTab(i, null, true); });
+    // On a phone's Overview, Education comes straight after the introduction, ahead of the testimonials and the films
+    // (handoff, 19 December 2026). In the Career tab, and off phones, it stays after the career.
+    var eduEl = d.getElementById('education'), eduHome = eduEl && eduEl.parentNode, eduNext = eduEl && eduEl.nextSibling;
+    function placeEdu() {
+      if (!eduEl) return;
+      var intro = d.getElementById('about-intro');
+      if (phone.matches && tabNow <= 0 && intro) intro.parentNode.insertBefore(eduEl, intro.nextSibling);
+      else if (eduEl.nextSibling !== eduNext) eduHome.insertBefore(eduEl, eduNext);
+    }
+    placePeople(); placeEdu();
+    if (phone.addEventListener) phone.addEventListener('change', function () { placePeople(); placeEdu(); var i = tabNow; tabNow = -1; showTab(i, null, true); });
     var tabBtns = $$('button', tabBar);
     function tabOf(id) { return tabNow >= 0 && TABS[tabNow][1].indexOf(id) >= 0 ? tabNow : TABS[0][1].indexOf(id) >= 0 ? 0 : -1; }
     function showTab(i, target, stay) {
       if (i !== tabNow) {
-        tabNow = i;
+        tabNow = i; placeEdu();
         TABS[0][1].forEach(function (id) { var el = d.getElementById(id); if (el) el.classList.toggle('ptab-off', TABS[i][1].indexOf(id) < 0); });
         html.setAttribute('data-ptab', i);
         tabBtns.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
@@ -1473,10 +1528,14 @@
   var filmIO = 'IntersectionObserver' in window
     ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.target._seen) e.target._seen(e.isIntersecting); }); }, { threshold: .5 })
     : null;
+  // films that carry the gold Seedance sticker wherever they are shown: the ones the dial marks with `badge`
+  var GOLD = {};
+  ((C.dial && C.dial.items) || []).forEach(function (it) { if (it.badge && it.vid) GOLD[it.vid] = 1; });
   function wireFilms(scope) {
     $$('.film', scope).forEach(function (f) {
       if (f.dataset.wired) return; f.dataset.wired = '1';
       var media = $('.media', f), c = M.own(f.dataset.key), seen = false, ctl = null, dwell = 0; if (!media || !c) return;
+      if (GOLD[f.dataset.key]) media.insertAdjacentHTML('beforeend', '<i class="film-badge" role="img" aria-label="ByteDance Seedance 2.5, Showcase Select 2026"></i>');
       var ttl = $('h3', f), tag = ttl && $('em', ttl), name = ttl ? (ttl.firstChild.textContent + (tag ? ' \u00b7 ' + tag.textContent : '')).trim() : '';
       if (!c.video) {      // a film on YouTube: its poster here, and a click plays it there
         media.classList.add('vhost', 'hosted'); media.setAttribute('role', 'button'); media.tabIndex = 0; media.setAttribute('aria-label', 'Play ' + name);

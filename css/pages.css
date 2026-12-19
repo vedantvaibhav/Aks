@@ -286,3 +286,28 @@ a.cs-card h3 {
 .cs-client-logos img { display: block; height: 34px; width: auto; }
 .cs-client-logos img + i + img { height: 30px; }
 .cs-client-logos i { width: 1px; height: 34px; background: var(--line); }
+
+/* A public reference video: its still links out to where it is published, with a play mark over it */
+.cs-ref { position: relative; display: block; margin: 22px 0 10px; max-width: 760px; color: var(--ink); text-decoration: none; }
+.cs-ref .pic { position: relative; }
+.cs-ref .pic img { transition: filter .3s var(--ease); }
+.cs-ref:hover .pic img { filter: brightness(.9); }
+.cs-ref-play { position: absolute; left: 50%; top: calc((100% - 30px) / 2); width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(20, 20, 20, .78); pointer-events: none; }
+.cs-ref-play::after { content: ""; position: absolute; left: 22px; top: 18px; border: solid transparent; border-width: 10px 0 10px 16px; border-left-color: #fff; }
+.cs-ref b { display: block; margin-top: 10px; font-size: 14px; font-weight: 500; line-height: 20px; }
+#reference-media > .pic { max-width: 760px; }
+.cs-links { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; }
+.cs-links a, .cs-note a { color: var(--ink); }
+#system .tech-node small { display: block; margin-bottom: 4px; }
+
+.cz-views { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 520px; }
+
+/* Glucon-D: each film beside the storyboard it opened with */
+.sb-pairs { display: grid; gap: 34px; margin: 26px 0 40px; }
+.sb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; align-items: start; }
+.sb-row h3 { grid-column: 1 / -1; margin: 0; font-size: 16px; font-weight: 500; }
+.sb-row small { display: block; margin-bottom: 8px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+.sb-row .pic, .sb-row .film { margin: 0; }
+.sb-row .pic img { border-radius: 12px; border: 1px solid var(--line); }
+.sb-plan-title { margin: 0 0 4px; font-size: 16px; font-weight: 500; }
+@media (max-width: 640px) { .sb-row { grid-template-columns: 1fr; } .sb-row > div + div { margin-top: 8px; } }

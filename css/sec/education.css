@@ -123,8 +123,7 @@
 .ed-veil.is-landed .ed-gist .ed-pen { stroke-dashoffset: 0; transition: stroke-dashoffset .7s cubic-bezier(.6, .05, .3, 1) .12s; }
 
 /* a leaf that turns: strips hinged one to the next (so it bends), each with a front and a back that show their slice of the sheet */
-.ed-leaf { left: 0; right: calc(1 * var(--ed-u)); --lw: calc(249 * var(--ed-u)); --sw: calc(var(--lw) / var(--n)); transform: perspective(calc(var(--ed-w) * 5)); transform-origin: 0 50%; transform-style: preserve-3d; pointer-events: none; }
-.ed-leaf-b { z-index: 5; }
+.ed-leaf { left: 0; right: calc(1 * var(--ed-u)); --lw: calc(249 * var(--ed-u)); --sw: calc(var(--lw) / var(--n)); transform: perspective(calc(var(--ed-w) * var(--ed-eye, 9))); transform-origin: 0 50%; transform-style: preserve-3d; pointer-events: none; }
 .ed-leaf-a { z-index: 6; }
 .ed-seg { position: absolute; display: block; top: 0; height: 100%; left: 100%; width: 100%; transform-origin: 0 50%; transform-style: preserve-3d; }
 .ed-leaf > .ed-seg { left: 0; width: var(--sw); }
