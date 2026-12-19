@@ -524,7 +524,7 @@
   }
   try { if (localStorage.getItem('aks-voice-offer') && !Sound.on) html.classList.add('voice-offer'); } catch (e) {}
   d.addEventListener('sound-change', function () { voiceOffer(false); });
-  d.addEventListener('click', function (e) { if (html.classList.contains('voice-offer') && e.target.closest && e.target.closest('.voice-pill')) Sound.set(true); });
+  d.addEventListener('click', function (e) { if (html.classList.contains('voice-offer') && e.target.closest('.voice-pill')) Sound.set(true); });
   function hello() {
     return new Promise(function (res) {
       var lookIs = (C.buddy.looks || {})[Cue.currentStyle()] || {}, VO = window.VOICE || {};

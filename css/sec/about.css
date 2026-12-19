@@ -317,8 +317,7 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
 .ab-people .ab-brand-face.on-dark { background: #1d1c21; }
 
 /* ---------- the scrapbook as a page of prints: black and white, torn at the edges, held by coloured clips,
-   with notes and doodles in blue ink (after the reference the owner chose, 16 December 2026) ---------- */
-.ab-sheet { --ink: #1f2f8c; }
+   with a few notes in pen (after the reference the owner chose, 16 December 2026) ---------- */
 .ab-ph { padding: 0 !important; background: none; box-shadow: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.16)) drop-shadow(0 calc(10 * var(--u)) calc(12 * var(--u)) rgba(0,0,0,.14)); }
 .ab-card { display: block; padding: calc(9 * var(--u)); background: #fbfaf7; clip-path: var(--torn); }
 .ab-pol .ab-card { padding-bottom: calc(26 * var(--u)); }
@@ -333,9 +332,9 @@ html.motion .ab-tag.rv.in .ab-mono path { transition: stroke-dashoffset .8s cubi
 .ab-ink s { text-decoration-thickness: 2px; text-decoration-color: var(--pen); }
 .ab-ink-under { display: block; width: 100%; height: calc(10 * var(--u)); margin-top: calc(2 * var(--u)); overflow: visible; }
 .ab-ink-under path { fill: none; stroke: var(--pen); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.ab-ink-label { display: inline !important; }
+.ab-ink .ab-ink-label { display: inline; }
 .ab-n0 { left: calc(66 * var(--u)); top: calc(56 * var(--u)); rotate: -1.5deg; }
-.ab-n2 { left: auto; right: calc(46 * var(--u)); top: calc(740 * var(--u)); rotate: -1deg; text-align: right; }
+.ab-n2 { right: calc(46 * var(--u)); top: calc(740 * var(--u)); rotate: -1deg; text-align: right; }
 /* room for the notes: the prints sit a little lower on a taller page */
 .ab-sheet { --dh: 800; }
 .ab-p0 { --y: 148; } .ab-p1 { --y: 136; } .ab-p2 { --y: 156; }
