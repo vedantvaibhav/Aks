@@ -170,6 +170,7 @@
       var step = 2, spread = 0;
       var signed = '<span class="ed-end ed-end-v"><span class="ed-sign">' + esc((who ? who + ', ' : '') + d.years) + '</span></span>';
       if (pages) {
+        if (pages.length % 2) pages.push('<span class="ed-sheet ed-photo-page"></span>');      // an odd number of pages: the last right-hand page is plain paper
         sheet = pages[step - 1];
         signed = pages[0];
       }

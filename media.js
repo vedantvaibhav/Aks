@@ -58,7 +58,8 @@
     'bmw-bts': [1800, 980], 'bmw-i3': [1200, 1500], 'bmw-white-blue': [1800, 1012], 'bmw-x3x5x7': [1800, 1350], 'bmw-x5x7-zoe': [1800, 1012],
     'bmw-x5x7': [1800, 1350], 'bmw-x7': [1800, 1012], 'pe-wa-img-1': [712, 590], 'pe-wa-img-2': [712, 1315], 'pe-wa-img-3': [1600, 900],
     'pe-wa-img-4': [1188, 1325], 'kookaburra-activation': [1600, 898], 'glucon-campaign': [1120, 640], 'amazon-brandos-workflow': [1200, 680],
-    'rockwell-emulate3d': [1280, 720], 'rockwell-apotea': [1600, 668], 'rockwell-workstation': [1455, 1050]
+    'rockwell-emulate3d': [1280, 720], 'rockwell-apotea': [1600, 668], 'rockwell-workstation': [1455, 1050],
+    'glucon-sb-dance': [1440, 765], 'glucon-sb-cycling': [1440, 765], 'glucon-sb-commute': [1440, 765], 'glucon-sb-park': [1440, 765], 'glucon-plan-park': [1440, 765], 'glucon-plan-dance': [1440, 765], 'metabloqs-paris': [1200, 900]
   };
   function mmss(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
   var posterTimes = { 'shopos-life': 0, 'shopos-story': 0, 'shopos-studios': 0, 'ai-jutti': 42.28, 'ai-rhea': 14.47, 'glucon-dance': 4.65, 'teachmint-x': 22.34, 'gail-fire': 16.81 };
@@ -124,11 +125,11 @@
     shots: {
       0: [[me('p-6953'), 'wide', '55% 45%'], [me('p-3054'), 'tall', '50% 40%']],              // on set; a theatre: the films
       1: [[me('p-6898'), 'tall', '50% 62%']],                                                 // IIM Ahmedabad: the certificate, in front of the library
-      2: [[me('techsparks-conversation'), 'tall', '50% 43%'], [me('p-1595'), 'wide', '50% 40%']],   // summit stages: the business
-      3: [[me('p-6572'), 'wide', '62% 50%'], [me('p-5187'), 'tall', '50% 45%'], [me('p-3132'), 'wide', '50% 55%']]   // the teams: culture
+      3: [[me('techsparks-conversation'), 'tall', '50% 43%'], [me('p-1595'), 'wide', '50% 40%']],   // summit stages: the business
+      4: [[me('p-6572'), 'wide', '62% 50%'], [me('p-5187'), 'tall', '50% 45%'], [me('p-3132'), 'wide', '50% 55%']]   // the teams: culture
     },
     // The small computer on the first screen: his own photographs (720 x 476), shown on its screen as they are
-    mac: ['iima-arrival-sm', 'mc-7009', 'mc-venice', 'mc-2543', 'mc-iima-library', 'mc-0903', 'mc-aurora', 'mc-3054', 'mc-lectern', 'mc-2011', 'mc-dolomites', 'mc-1651', 'mc-tromso', 'mc-6690', 'mc-coffee', 'mc-3066', 'mc-bergen', 'mc-iima-sign'].map(function (k) { return V + 'photos/' + k + '.webp'; }),
+    mac: ['iima-arrival-sm', 'mc-7009', 'mc-venice', 'mc-2543', 'mc-iima-library', 'mc-0903', 'mc-northern-lights', 'mc-aurora', 'mc-3054', 'mc-lectern', 'mc-2011', 'mc-dolomites', 'mc-1651', 'mc-tromso', 'mc-6690', 'mc-coffee', 'mc-3066', 'mc-bergen', 'mc-iima-sign'].map(function (k) { return V + 'photos/' + k + '.webp'; }),
     showreelVimeo: '1149425273',
     // the marks under "The internet was my other university" (content.js → education.internet.marks)
     learning: {
@@ -140,7 +141,7 @@
     // Brand logos (official marks, from Wikimedia Commons and the Katalog site). A brand with no entry shows its name in type.
     logos: {
       'Saudi Ministry of Investment': 'assets/brands/saudi-ministry-of-investment.webp',
-      'Prime Video': 'assets/brands/prime-video.svg', 'SHEIN': 'assets/brands/shein.svg', 'Van Heusen': 'assets/brands/van-heusen.png',
+      'Prime Video': 'assets/brands/prime-video.svg', 'SHEIN': 'assets/brands/shein.svg', 'Van Heusen': 'assets/brands/van-heusen.png', 'Aditya Birla Group': 'assets/brands/aditya-birla-group.webp',
       'BMW': 'assets/brands/bmw.svg', 'LEGO': 'assets/brands/lego.svg', "L'Oréal": 'assets/brands/loreal.svg', 'Samsung': 'assets/brands/samsung-blue.png',
       'Porsche': 'assets/brands/porsche-crest.webp', 'Mothercare': 'assets/brands/mothercare.svg', 'Amazon Basics': 'assets/brands/amazon-basics.png',
       'Indian Oil': 'assets/brands/indian-oil.svg', 'PwC': 'assets/brands/pwc.svg',
@@ -176,7 +177,7 @@
     // A plain path, or [path, which part of the picture to keep in the card's frame].
     people: {
       'Prof. Amit Karna': V + 'photos/amit-karna.webp', 'Nitin Saluja': V + 'photos/nitin-saluja.webp',
-      'Anchal Jain': [V + 'photos/anchal-jain.webp', '46% 30%'], 'Megha Schauwecker': [V + 'photos/megha-schauwecker.webp', '50% 30%'],
+      'Anchal Jain': [V + 'photos/anchal-jain.webp', '46% 30%', 1.3],      // a third value brings the portrait in closer 'Megha Schauwecker': [V + 'photos/megha-schauwecker.webp', '50% 30%'],
       'Marc-André Schauwecker': [V + 'photos/marc-schauwecker.webp', '50% 22%'],
       'Chitra Malik': [V + 'photos/chitra-malik.webp', '50% 22%']
     },
