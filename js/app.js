@@ -1416,7 +1416,6 @@
       show(0, true);
     }
     phoneTabs($$('[data-series] .scard'), C.cases.cards.map(function (c) { return c.brand.split(' / ')[0].replace(' India', ''); }), { name: 'Cases', swipe: true, before: $('[data-series]') });
-    phoneTabs([$('.ab-sheet'), $('.ab-how')], ['Scrapbook', 'How I work'], { name: 'About' });
     /* Phones: four tabs along the top. Overview is the whole page, every section in order; Work, Career and About show
        only their own sections. The footer closes every tab. The row is always built; css/site.css shows it, and takes
        the other sections out, only on a phone. A link to a section that is not in the tab on show goes to Overview. */

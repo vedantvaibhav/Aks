@@ -303,9 +303,7 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
   clip-path: polygon(0 8%, 6% 0, 18% 6%, 31% 1%, 47% 5%, 62% 0, 78% 6%, 92% 1%, 100% 9%, 98% 52%, 100% 93%, 88% 100%, 72% 95%, 55% 100%, 39% 94%, 22% 100%, 8% 95%, 0 100%, 2% 50%);
   filter: drop-shadow(0 1px 1px rgba(40,30,10,.18)); }      /* a strip of paper, cut out and stuck on */
 .launched-note p { margin: 0; font-size: clamp(16px, 1.55vw, 19px); line-height: 1.7; color: #6b6a66; text-wrap: pretty; }
-.launched-backing { margin: 18px 0 0; font: 12px/1.5 var(--font-mono); color: var(--muted); }
-.launched-backing b { display: block; margin-bottom: 3px; font: 600 clamp(18px, 1.7vw, 22px)/1.25 var(--font-sans); letter-spacing: -.02em; color: var(--ink); }      /* who backs it: the line that is read first after the name */
-.launched-backing span { display: block; }
+.launched-backing { margin: 18px 0 0; font: 600 clamp(16px, 1.45vw, 19px)/1.35 var(--font-sans); letter-spacing: -.015em; color: var(--ink); text-wrap: balance; }      /* who backs it, in one line and one style */
 .launched-note .launched-anchor { margin: 0 0 8px; font-weight: 600; color: var(--ink); }
 .launched-note p + p:not(.launched-anchor) { margin-top: 14px; }
 .launched-stats { list-style: none; margin: 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 28px; }
@@ -758,7 +756,7 @@ html.intro-on .intro-stage, .intro-stage.leave { display: flex; }
 .aw-note b { position: relative; display: inline-block; font-weight: 400; font-size: 27px; line-height: 1.1; background: rgba(255,255,255,.9); padding: 0 6px; margin-left: -40px; }
 .aw-note b svg { display: block; width: 100%; height: 9px; margin-top: 1px; overflow: visible; }
 .aw-note p { margin: 10px 0 0; padding-left: 6px; font-size: 17px; line-height: 1.6; max-width: 30ch; }
-.aw-note .aw-role { margin-top: 4px; font-weight: 700; }
+.aw-note .aw-role { margin-top: 4px; }
 .aw-note ul { margin: 8px 0 0; padding: 0 0 0 6px; list-style: none; font-size: 16px; line-height: 1.35; }
 .aw-note li::before { content: "\2192\00a0"; }
 .aw-note b { color: #1d1e22; }
@@ -1320,7 +1318,6 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
   .mtab-off { height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; visibility: hidden; }
   .series-grid, .work-grid { display: block; }
   .series-sec .more { margin-top: 30px; }
-  .about-sec .ab-how { margin-top: 8px; }
 
   /* less to read */
   .ab-context { display: none; }

@@ -149,7 +149,6 @@
 .cx-about { margin-top: 9px; font-size: 13px; line-height: 1.55; max-width: 29em; text-wrap: pretty; }
 .cx-skills { margin-top: 14px; gap: 6px 7px; }
 .cx-skills li { font-size: 11.5px; padding: 3px 10px; }
-.cx-pic.cx-wide { aspect-ratio: 16 / 9; }
 .cx-pic .cx-photo-logo { position: absolute; top: 5%; left: 4%; width: clamp(30px, 13%, 60px); height: auto; object-fit: contain; mix-blend-mode: multiply; }
 /* Phones: one paragraph and the labels, so the card still fits the screen */
 @media (max-width: 640px) {

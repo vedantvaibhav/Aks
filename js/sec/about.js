@@ -62,15 +62,6 @@
       '<svg class="ab-ink-svg ab-n5" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v32M6 12l28 16M34 12L6 28"/></svg>';
     h += '</div>';
 
-    // How I work: four short cards, a photograph of his own over each (content.js about.how, media.js principles)
-    var PR = (M && M.principles) || [];
-    if ((A.how || []).length) h += '<div class="ab-how"><h3 class="ab-ptitle">' + esc(A.howTitle || '') + '</h3><ol class="ab-hgrid">' +
-      A.how.map(function (c, i) {
-        var ph = PR[i];
-        return '<li class="ab-hcard">' + (ph ? '<span class="ab-himg"><img src="' + esc(ph[0]) + '" alt="" loading="lazy" decoding="async" draggable="false" style="object-position:' + esc(ph[1] || '50% 50%') + '"></span>' : '') +
-          '<h4>' + esc(c.t) + '</h4><p>' + esc(c.b) + '</p></li>';
-      }).join('') + '</ol></div>';
-
     // Kind words: one row of matched cards that swipes (arrows on a desk). A picture on each: their photo, the clip with
     // Nawazuddin, or the mark of the place they speak from. Quotation marks only round their own words.
     var faces = M.people || {}, mentors = A.mentors || [];
@@ -96,7 +87,7 @@
         var message = person.quote
           ? '<blockquote class="ab-testimonial' + (person.video ? ' ab-spoken' : '') + '"' + (person.lang ? ' lang="' + esc(person.lang) + '"' : '') + '>“' + esc(person.quote) + '”</blockquote>'
           : '<p class="ab-testimonial">' + esc(person.testimonial || '') + '</p>';
-        return '<li class="ab-tag ab-tm' + (person.video ? ' ab-video-card' : '') + (person.square ? ' ab-square' : '') + '">' + media +
+        return '<li class="ab-tag ab-tm' + (person.video ? ' ab-video-card' : '') + '">' + media +
           (person.topic ? '<p class="ab-topic">' + esc(person.topic) + '</p>' : '') + message +
           '<div class="ab-credit">' + byline + logo + '</div>' +
           (person.note ? '<button class="ab-read" type="button" aria-haspopup="dialog" data-mentor-note="' + i +

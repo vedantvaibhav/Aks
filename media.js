@@ -50,7 +50,7 @@
     'sp-jockey': [22.2, 1698, 720], 'sp-levis-editorial': [20.2, 720, 1280], 'sp-levis-lifestyle': [27.0, 720, 1280],
     'sp-nothing-teaser': [10.0, 1280, 720], 'sp-rani-jeans': [14.0, 720, 1280], 'sp-shasta-jeans': [14.4, 720, 1280],
     'shopos-life': [22.0, 1280, 720], 'sp-shein-1': [20.0, 720, 1280], 'sp-sloosh-micro-drama': [136.9, 1280, 720], 'sp-stacie-jeans': [12.4, 720, 1280],
-    'sp-thanksgiving': [23.9, 720, 1280], 'sp-van-heusen-diwali': [100.9, 720, 1280], 'vh-pujo': [74.2, 720, 1280], 'sp-video-1': [21.9, 720, 1280],
+    'sp-thanksgiving': [23.9, 720, 1280], 'sp-van-heusen-diwali': [100.9, 720, 1280], 'vh-pujo': [74.2, 720, 1280], 'kookaburra-sound': [77.2, 1280, 720], 'sp-video-1': [21.9, 720, 1280],
     'sp-video-1b': [17.2, 720, 1280], 'teachmint-x': [96.8, 1280, 720], 'teachmint-x2': [41.2, 1280, 720],
     'shopos-story': [29, 1280, 720], 'shopos-studios': [12, 1200, 800]
   };
@@ -124,12 +124,13 @@
     // Each photo appears once on the page: the journey, the career years and About each have their own.
     shots: {
       0: [[me('p-6953'), 'wide', '55% 45%'], [me('p-3054'), 'tall', '50% 40%']],              // on set; a theatre: the films
-      1: [[me('p-6898'), 'tall', '50% 62%']],                                                 // IIM Ahmedabad: the certificate, in front of the library
+      1: [[me('p-e973f42d'), 'tall', '50% 42%']],                                             // IIM Ahmedabad: at the lectern (the certificate is in the IIM book)
       3: [[me('techsparks-conversation'), 'tall', '50% 43%'], [me('p-1595'), 'wide', '50% 40%']],   // summit stages: the business
       4: [[me('p-6572'), 'wide', '62% 50%'], [me('p-5187'), 'tall', '50% 45%'], [me('p-3132'), 'wide', '50% 55%']]   // the teams: culture
     },
     // The small computer on the first screen: his own photographs (720 x 476), shown on its screen as they are
-    mac: ['iima-arrival-sm', 'mc-7009', 'mc-venice', 'mc-2543', 'mc-iima-library', 'mc-0903', 'mc-northern-lights', 'mc-aurora', 'mc-3054', 'mc-lectern', 'mc-2011', 'mc-dolomites', 'mc-1651', 'mc-tromso', 'mc-6690', 'mc-coffee', 'mc-3066', 'mc-bergen', 'mc-iima-sign'].map(function (k) { return V + 'photos/' + k + '.webp'; }),
+    // No picture here is shown anywhere else on the page (vedant, 19 December 2026): the IIM, Venice, aurora, beach and lectern frames live in the story, the books and the scrapbook
+    mac: ['mc-7009', 'mc-2543', 'mc-2806', 'mc-0903', 'mc-northern-lights', 'mc-2011', 'mc-dolomites', 'mc-1651', 'mc-6690', 'mc-coffee', 'mc-3066', 'mc-bergen'].map(function (k) { return V + 'photos/' + k + '.webp'; }),
     showreelVimeo: '1149425273',
     // the marks under "The internet was my other university" (content.js → education.internet.marks)
     learning: {
@@ -176,6 +177,7 @@
     // People who shaped his thinking: a picture for each, by name as written in content.js. Empty until they are given.
     // A plain path, or [path, which part of the picture to keep in the card's frame].
     people: {
+      'Ranbir Kapoor': [V + 'photos/ranbir-sm.webp', '55% 40%'],
       'Prof. Amit Karna': V + 'photos/amit-karna.webp', 'Nitin Saluja': V + 'photos/nitin-saluja.webp',
       'Anchal Jain': [V + 'photos/anchal-jain.webp', '46% 4%', 1.3],      // a third value brings the portrait in closer
       'Megha Schauwecker': [V + 'photos/megha-schauwecker.webp', '50% 30%'],
@@ -212,15 +214,13 @@
     caseLoops: { 'van-heusen': 'case-van-heusen', 'glucon-d': 'case-glucon-d', 'fizzy-goblet': 'case-fizzy-goblet', 'gail-fire-simulation': 'case-gail-fire-simulation', 'bmw-official-renders': 'bmw-render-dial' },
     // Education: the art on each record sleeve (made for this site). A place with no entry gets a drawn sleeve.
     sleeves: { 'Prayag Sangeet Samiti': 'assets/edu/music.webp', 'Thapar Institute': 'assets/edu/engineering.webp', 'IIM Ahmedabad': 'assets/edu/iima.webp' },
-    // About, How I work: one of his own photographs per principle, in content.js order (none used elsewhere on the page)
-    principles: [[me('p-6044'), '50% 50%'], [me('p-2806'), '50% 55%'], [me('p-6690'), '50% 45%'], [me('p-e973f42d'), '50% 35%']],
     // The photo-only scrapbook. Each entry has alternative text and a focal point.
     life: [
       [me('northern-lights'), 'Akshaan looking up at the northern lights', '58% 50%'],
       [me('p-2945'), 'A selfie with Rajkummar Rao', '50% 40%'],
       [me('venice'), 'Akshaan beside a canal in Venice', '65% 42%'],
       [me('studio-group'), 'A behind-the-scenes group photo with Nawazuddin Siddiqui', '50% 12%'],
-      [me('ranbir'), 'Akshaan with Ranbir Kapoor', '55% 48%'],
+      [me('p-8336'), 'Akshaan with two friends on a night out', '50% 30%'],      // Ranbir's photo is on his testimonial card
       [me('p-6217'), 'Akshaan on a snowy beach', '50% 60%']
     ]
   };
