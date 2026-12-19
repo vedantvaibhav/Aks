@@ -99,6 +99,21 @@
   94%, 100% { transform: translateY(-245%); }
 }
 @media (max-width: 640px) {
-  .kb-reels { grid-template-columns: 1fr; }
-  .kb-reel-screen { width: min(100%, 310px); margin-inline: auto; }
+  #jake-fraser-mcgurk-interview { margin: 22px 0 26px; }
+  #jake-fraser-mcgurk-interview figcaption { margin-top: 10px; }
+  .kb-reels {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(79%, 260px);
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    padding-bottom: 10px;
+  }
+  .kb-reel { scroll-snap-align: start; }
+  .kb-reel:last-child { scroll-snap-align: end; }
+  .kb-demo { padding: 12px 8px; border-radius: 16px; }
+  .kb-lid { width: 97%; }
+  .kb-tour-toggle { min-height: 44px; padding-inline: 14px; }
 }
