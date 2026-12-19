@@ -699,8 +699,8 @@
       s.text.split(/\n\s*\n/).forEach(function (para, pi) {
         if (pi) out += '<i class="sbr"></i>';
         para.trim().split(/\s+/).forEach(function (w) {
-        var pic = /^\{([\w-]+)\}$/.exec(w);              // {photo-name}: one of his photographs, as a small print on a line of its own
-        if (pic) { out += '<img class="s-pic" src="' + M.pic(pic[1]).sm + '" alt="" decoding="async">'; return; }
+        var pic = /^\{([\w-]+)\}$/.exec(w);              // {photo-name}: one of his photographs, as a small print at the side of the words, on screens too narrow for the side photographs
+        if (pic) { out += '<img class="s-pic" src="' + M.pic(pic[1]).sm + '" alt="" decoding="async" loading="lazy">'; return; }
         if (w[0] === '*') { out += '<em>'; w = w.slice(1); }
         else if (w[0] === '~') { out += '<em class="u">'; w = w.slice(1); }
         else if (w[0] === '^') { out += '<b class="s-tint">'; w = w.slice(1); }      // ^like this^: a little tint and weight, no pen
@@ -1180,7 +1180,12 @@
       lineEl.appendChild(caption);
       if (item.figure) {            // the proof point, on a line of its own; its numbers count up once where motion is welcome
         var fig = d.createElement('b'); fig.className = 'dial-fig';
-        [].concat(item.figure).forEach(function (t) { var one = d.createElement('span'); one.textContent = t; fig.appendChild(one); if (!firstD) figUp(one); });
+        [].concat(item.figure).forEach(function (t) {
+          var one = d.createElement('span'), m = /^(\S+)\s+(.*)$/.exec(t), num = d.createElement('strong');
+          num.textContent = m ? m[1] : t; one.appendChild(num);
+          if (m) { var lab = d.createElement('small'); lab.textContent = m[2]; one.appendChild(lab); }
+          fig.appendChild(one); if (!firstD) figUp(num);
+        });
         if (item.figureNote) { var note = d.createElement('em'); note.textContent = item.figureNote; fig.appendChild(note); }
         lineEl.appendChild(fig);
       }
@@ -1416,7 +1421,6 @@
       show(0, true);
     }
     phoneTabs($$('[data-series] .scard'), C.cases.cards.map(function (c) { return c.brand.split(' / ')[0].replace(' India', ''); }), { name: 'Cases', swipe: true, before: $('[data-series]') });
-    phoneTabs([$('.ab-sheet'), $('.ab-how')], ['Scrapbook', 'How I work'], { name: 'About' });
     /* Phones: four tabs along the top. Overview is the whole page, every section in order; Work, Career and About show
        only their own sections. The footer closes every tab. The row is always built; css/site.css shows it, and takes
        the other sections out, only on a phone. A link to a section that is not in the tab on show goes to Overview. */

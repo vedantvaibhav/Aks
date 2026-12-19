@@ -303,9 +303,7 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
   clip-path: polygon(0 8%, 6% 0, 18% 6%, 31% 1%, 47% 5%, 62% 0, 78% 6%, 92% 1%, 100% 9%, 98% 52%, 100% 93%, 88% 100%, 72% 95%, 55% 100%, 39% 94%, 22% 100%, 8% 95%, 0 100%, 2% 50%);
   filter: drop-shadow(0 1px 1px rgba(40,30,10,.18)); }      /* a strip of paper, cut out and stuck on */
 .launched-note p { margin: 0; font-size: clamp(16px, 1.55vw, 19px); line-height: 1.7; color: #6b6a66; text-wrap: pretty; }
-.launched-backing { margin: 18px 0 0; font: 12px/1.5 var(--font-mono); color: var(--muted); }
-.launched-backing b { display: block; margin-bottom: 3px; font: 600 clamp(18px, 1.7vw, 22px)/1.25 var(--font-sans); letter-spacing: -.02em; color: var(--ink); }      /* who backs it: the line that is read first after the name */
-.launched-backing span { display: block; }
+.launched-backing { margin: 18px 0 0; font: 600 clamp(16px, 1.45vw, 19px)/1.35 var(--font-sans); letter-spacing: -.015em; color: var(--ink); text-wrap: balance; }      /* who backs it, in one line and one style */
 .launched-note .launched-anchor { margin: 0 0 8px; font-weight: 600; color: var(--ink); }
 .launched-note p + p:not(.launched-anchor) { margin-top: 14px; }
 .launched-stats { list-style: none; margin: 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 28px; }
@@ -456,9 +454,13 @@ video.inl.on { opacity: 1; }
 .dial-all:hover { box-shadow: none; }
 .dial-card .wordcard { display: grid; place-items: center; font-size: 34px; font-weight: 400; letter-spacing: -.035em; background: #fff; }
 .dial-stage small { display: block; margin-top: 26px; font-size: 15px; color: var(--muted); }
-.dial-fig { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; margin-top: 6px; font-size: 14px; font-weight: 600; letter-spacing: -.005em; font-variant-numeric: tabular-nums; }
-.dial-fig span + span { padding-left: 14px; border-left: 1px solid var(--line); }
-.dial-fig em { flex-basis: 100%; font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.dial-fig { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; margin-top: 10px; font-weight: 400; font-variant-numeric: tabular-nums; }      /* the proof point: more room than the caption above it */
+.dial-fig span { display: flex; flex-direction: column; align-items: center; }
+.dial-fig strong { font-size: clamp(24px, 2.3vw, 32px); line-height: 1.05; font-weight: 700; letter-spacing: -.025em; color: var(--ink); }
+.dial-fig small { margin-top: 3px; font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.dial-fig span + span { padding-left: 22px; border-left: 1px solid var(--line); }
+.dial-fig em { flex-basis: 100%; font-style: normal; font-size: 12px; color: var(--muted); }
+@media (max-width: 640px) { .dial-fig { margin-top: 6px; } .dial-fig span { flex-direction: row; align-items: baseline; gap: 6px; } .dial-fig strong { font-size: 19px; } .dial-fig small { margin-top: 0; font-size: 10px; } }      /* phones: number and label on one line, clear of the voice pill */
 /* the gold Seedance sticker on a film's own card and player: top right, clear of the label and the controls */
 .film-badge { position: absolute; z-index: 3; top: 10px; right: 10px; width: clamp(54px, 15%, 92px); aspect-ratio: 637 / 705; background: url(../assets/brands/seedance-sticker.webp?v=2) center / contain no-repeat; rotate: 4deg; pointer-events: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
 .dial-after-link { display: block; width: fit-content; margin: 4px auto 0; font-size: 13px; text-underline-offset: 3px; }
@@ -758,7 +760,7 @@ html.intro-on .intro-stage, .intro-stage.leave { display: flex; }
 .aw-note b { position: relative; display: inline-block; font-weight: 400; font-size: 27px; line-height: 1.1; background: rgba(255,255,255,.9); padding: 0 6px; margin-left: -40px; }
 .aw-note b svg { display: block; width: 100%; height: 9px; margin-top: 1px; overflow: visible; }
 .aw-note p { margin: 10px 0 0; padding-left: 6px; font-size: 17px; line-height: 1.6; max-width: 30ch; }
-.aw-note .aw-role { margin-top: 4px; font-weight: 700; }
+.aw-note .aw-role { margin-top: 4px; }
 .aw-note ul { margin: 8px 0 0; padding: 0 0 0 6px; list-style: none; font-size: 16px; line-height: 1.35; }
 .aw-note li::before { content: "\2192\00a0"; }
 .aw-note b { color: #1d1e22; }
@@ -811,7 +813,8 @@ html.asking .voice-pill { display: none; }
 .story-track .sbr { display: block; height: .8em; }
 .story-track .s-tint { font-weight: 600; }                                    /* degrees and the university: a little weight, and a quiet tint once read */
 .story-track .s-tint span.lit { color: #3d3a8f; }
-.story-track .s-pic { display: block; height: clamp(96px, 17vh, 170px); width: auto; aspect-ratio: 562 / 1000; margin: .2em auto .15em; padding: 4px; background: #fff; border-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 8px 20px rgba(0,0,0,.12); rotate: -2deg; object-fit: cover; }
+.story-track .s-pic { display: none; float: right; height: clamp(96px, 17vh, 150px); width: auto; aspect-ratio: 562 / 1000; margin: .1em 2px .3em 16px; padding: 4px; background: #fff; border-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 8px 20px rgba(0,0,0,.12); rotate: 2deg; object-fit: cover; }
+@media (max-width: 1100px) { .story-track .s-pic { display: block; } }   /* wider screens show it among the side photographs instead */
 /* landing on a paragraph: it settles into place with a small give, like a detent */
 /* (the give is on `translate`, so it adds to whatever transform the element already has) */
 .settle { animation: settle .5s cubic-bezier(.3, 1.6, .5, 1); }
@@ -1320,7 +1323,6 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
   .mtab-off { height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; visibility: hidden; }
   .series-grid, .work-grid { display: block; }
   .series-sec .more { margin-top: 30px; }
-  .about-sec .ab-how { margin-top: 8px; }
 
   /* less to read */
   .ab-context { display: none; }

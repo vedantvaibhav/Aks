@@ -147,7 +147,7 @@ window.CONTENT = {
       { text: "I earned a ^B.A.^ in Hindustani Classical Music and a ^B.Tech.^ in Mechanical Engineering from ^Thapar University^.\n\nRunning a creative business made me ask how to grow it.",
         look: "contemplative", wear: "gradcap", record: [{ label: "Disciplines studied", value: "3" }] },
       // IIM Ahmedabad has a beat of its own: its line, the campus arrival photo straight under it, then what he studied
-      { text: "I went to *IIM Ahmedabad*.\n\n{iima-arrival}\n\nI studied management in creative businesses.",
+      { text: "{iima-arrival} I went to *IIM Ahmedabad*.\n\nI studied management in creative businesses.",
         pen: "yellow", look: "contemplative", wear: "gradcap" },
       { text: "I built *Creatiwe Global* from scratch. At ShopOS, I bring in enterprise projects and lead them from the first conversation to launch. I still write scripts, direct films, and get particular about the edit.",
         pen: "yellow", look: "proud", wear: "hardhat", record: [{ label: "Views on Creatiwe campaigns", value: "150M+" }, { label: "Programmes delivered at Creatiwe", value: "120+" }, { label: "Creative assets a day, at peak", value: "2,000" }, { label: "Individualised ads at ShopOS", value: "15k" }] },
@@ -168,12 +168,11 @@ window.CONTENT = {
     ],
     // what ShopOS is, under its name; then who backs it (no fund name, no revenue figures)
     tagline: "An AI-native operating system for e-commerce brands.",
-    backing: "Backed by Binny Bansal",                       // the line that carries the weight, set large
-    backingNote: "Flipkart co-founder · $20 million raised",
+    backing: "Backed by Binny Bansal, Flipkart co-founder · $20 million raised",      // one line, one style
     // "What I do today": a lead in bold, then two paragraphs, each with its own space (handoff, 19 December 2026)
     title: "I lead the team building ShopOS’s creative practice.",
-    focus: "I work with enterprise clients from the first brief through launch. We make brand films, adapt campaigns for local audiences and build AI workflows for catalogue imagery.",
-    focus2: "I hire and mentor creatives and bring production artists and engineers together early. That gives the team room to test ideas and agree on what good looks like before we scale production.",
+    focus: "I work with enterprise clients from first brief to launch: brand films, local campaign versions and AI workflows for catalogue imagery.",
+    focus2: "I hire and mentor creatives, and bring artists and engineers together early so we agree on what good looks like before we scale.",
     pill: "Senior Creative Lead",
     // figures under the copy. Each shows only once `approved` is true: Akshaan confirms scope, as-of date and permission.
     metrics: [
@@ -308,23 +307,21 @@ window.CONTENT = {
         full: "Indian Institute of Management Ahmedabad", credential: "Management in Creative Businesses, Creative & Cultural Business Programme (CCBP)",
         notes: ["Mentored by Prof. Amit Karna", "CreativeOS concept selected by IIMA Ventures"],
         book: { pages: [
-          [["assets/edu/iima/campus.webp", "The brick courtyard at IIM Ahmedabad"], ["media/photos/iima-arrival-sm.webp", "Akshaan at the IIM Ahmedabad entrance"]],
+          [["assets/edu/iima/campus.webp", "The brick courtyard at IIM Ahmedabad"], ["media/photos/iima-classmates-sm.webp", "Akshaan with classmates in an IIM Ahmedabad classroom"]],
           [["assets/edu/iima/workshop.webp", "An IIM Ahmedabad workshop"], ["assets/edu/iima/cohort.webp", "The cohort with its Draw Yourself project"]],
           [["assets/edu/iima/classroom.webp", "A classroom discussion"], ["media/photos/p-iap8674-sm.webp", "Speakers at the IIM Ahmedabad lectern"]],
-          [["assets/edu/iima/after-class.webp", "Akshaan with Prof. Amit Karna and classmates"], ["media/photos/amit-karna.webp", "Akshaan with Prof. Amit Karna"]],
-          [["media/photos/iima-stage-sm.webp", "Akshaan receiving his programme certificate"]],
+          [["assets/edu/iima/after-class.webp", "Akshaan with Prof. Amit Karna and classmates"], ["media/photos/iima-stage-sm.webp", "Akshaan receiving his programme certificate"]],
           [["media/photos/iima-certificate-sm.webp", "Akshaan with his certificate on campus"]]
         ] } },
       { place: "Thapar Institute", detail: "Mechanical Engineering · Logic & systems", years: "Apr 2014–Jun 2018", logo: "assets/edu/thapar-logo.png",
         full: "Thapar Institute of Engineering & Technology", credential: "Bachelor of Technology (B.Tech.), Mechanical Engineering",
         notes: ["Engineering taught me to think in systems: how design decisions, constraints and components shape the whole."],
-        // the scrapbook handoff of 19 December 2026: two photos a page, in the order of its manifest
+        // the scrapbook handoff of 19 December 2026: two photos a page; the two stage photos that are in the music book are left out here
         book: { pages: [
           [["media/photos/thapar/thaparian-food-festival.webp", "Group portrait in front of the 2016 Thapar food festival backdrop"], ["media/photos/thapar/campus-festival-group.webp", "Friends wearing festival passes at Thapar University"]],
           [["media/photos/thapar/IMG_7407.webp", "Classmates gathered for a candid indoor group photo"], ["media/photos/thapar/IMG_7409.webp", "Cast group on the Ek Deewana Tha campus theatre poster"]],
-          [["media/photos/music/electric-guitar.webp", "Akshaan playing electric guitar under green stage lighting"], ["media/photos/music/stage-group.webp", "Group posing beside colourful stage lettering"]],
+          [["media/photos/thapar-7406.webp", "Friends in kurtas at a college festival night"], ["media/photos/music/stage-group.webp", "Group posing beside colourful stage lettering"]],
           [["media/photos/music/outdoor-acoustic.webp", "Akshaan performing on acoustic guitar for an outdoor audience"], ["media/photos/thapar/outdoor-theatre.webp", "Outdoor theatre performance at Thapar University"]],
-          [["media/photos/thapar-7406.webp", "Friends in kurtas at a college festival night"], ["media/photos/music/izhaar-vocal.webp", "Akshaan singing on the Izhaar stage"]],
           [["media/photos/thapar/IMG_7408.webp", "Six classmates in formal dress at Thapar"], ["media/photos/thapar/IMG_7410.webp", "Black-and-white photo of three friends on a hillside"]]
         ] } },
       { place: "Prayag Sangeet Samiti", detail: "B.A. Hindustani Classical Music · Emotion & expression", years: "2012",
@@ -370,35 +367,30 @@ window.CONTENT = {
   about: {
     kicker: "About",
     title: "Not everything needs a business model.",
-    // How I work: exactly four principles (designer brief v2.6, section 10). Each has one of his own photographs (media.js, principles).
-    howTitle: "How I work.",
-    how: [
-      { t: "Thinking through making.", b: "A prototype is often my way of asking a question." },
-      { t: "Finding the missing dot.", b: "Sometimes the answer isn't a new invention. It's a relationship between things that already exist." },
-      { t: "The business of beautiful ideas.", b: "Shakespeare was a shareholder. Michelangelo worked on commission." },
-      { t: "Making possibilities tangible.", b: "A film, a prototype or a working business model can move a conversation further than a hundred slides." }
-    ],
     mentorsTitle: "Some lovely people he’s met along the way",
     // handwritten round the photographs, in blue ink
     ink: { name: "AKSHAAN, OFF THE CLOCK", placeLabel: "LOCATION:", placeStruck: "SOMEWHERE COLD", place: "BENGALURU, INDIA" },
     mentorsIntro: "What mentors, collaborators and clients said about working with Akshaan. Written comments are first-person paraphrases.",
     // The row runs from the page's left edge to the edge of the screen. Order from the handoff of 19 December 2026:
-    // Amit, Chitra, Marc, Nawazuddin, Anchal, Megha, Nitin.
-    // topic: the small label over the words. square: a larger square photograph. A person with no portrait shows their logo.
+    // Amit, Chitra, Marc, Nawazuddin, Anchal, Megha, Nitin. Then the designer handoff "latest changes" of the same day: Amit, Nawazuddin, Marc, Ranbir, with Chitra after them.
+    // Ranbir and Nawazuddin must both show on arrival (vedant): keep them in the first four.
+    // topic: the small label over the words. Every picture has the same frame. A person with no portrait shows their logo.
     mentors: [
       { name: "Prof. Amit Karna", role: "Professor of Strategy and Dean of Alumni & External Relations, IIM Ahmedabad",
-        topic: "Strategy & leadership", square: true, photoAlt: "Prof. Amit Karna and Akshaan together at IIM Ahmedabad",
+        topic: "Strategy & leadership", photoAlt: "Prof. Amit Karna and Akshaan together at IIM Ahmedabad",
         logo: "assets/edu/iima-logo.svg", logoAlt: "IIM Ahmedabad",
         testimonial: "I’ve seen Akshaan spot opportunities, connect the dots and bring structure to creative work. He leads with empathy.",
         note: "Prof. Karna mentored me at IIM Ahmedabad while I was working through the business behind CreativeOS. I took the questions from those conversations back into the way I build." },
-      { name: "Chitra Malik", role: "Assistant Vice President | Head Marketing and Ecommerce, Van Heusen", photoAlt: "Chitra Malik in a garden",
-        topic: "Client delivery & teamwork", logo: "assets/brands/van-heusen.png", logoAlt: "Van Heusen Innerwear",
-        testimonial: "I loved the AI film. I still can’t believe Akshaan and the team pulled it off in three days." },
+      { name: "Nawazuddin Siddiqui", role: "Hindi cinema actor · National Film Award winner · Two Filmfare OTT wins · International Emmy nominee", topic: "Filmmaking", video: true, quote: "बहुत बढ़िया है यार", lang: "hi" },
       { name: "Marc-André Schauwecker", role: "President, Swiss Association of MBAs",
         topic: "Storytelling & client relationships",
         logo: "assets/brands/swissmbas.png", logoAlt: "Swiss Association of MBAs",
         testimonial: "I liked how Akshaan made complex ideas easy for clients to picture. The way he told the story in a pitch helped us build those relationships." },
-      { name: "Nawazuddin Siddiqui", role: "Hindi cinema actor · National Film Award winner · Two Filmfare OTT wins · International Emmy nominee", topic: "Filmmaking", video: true, quote: "बहुत बढ़िया है यार", lang: "hi" },
+      { name: "Ranbir Kapoor", role: "Hindi cinema actor known for Rockstar, Barfi! and Sanju", topic: "On set", photoAlt: "Akshaan with Ranbir Kapoor",
+        quote: "Akshaan’s energy on a film set is unmatched. He’s the real rockstar!" },
+      { name: "Chitra Malik", role: "Assistant Vice President | Head Marketing and Ecommerce, Van Heusen", photoAlt: "Chitra Malik in a garden",
+        topic: "Client delivery & teamwork", logo: "assets/brands/van-heusen.png", logoAlt: "Van Heusen Innerwear",
+        testimonial: "I loved the AI film. I still can’t believe Akshaan and the team pulled it off in three days." },
       { name: "Anchal Jain", role: "Co-chair, IIM Ahmedabad CCBP · Founding partner, Val-More Action Advisory",
         topic: "Creative judgment with AI",
         logo: "assets/edu/iima-logo.svg", logoAlt: "IIM Ahmedabad",
