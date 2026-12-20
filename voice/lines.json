@@ -573,6 +573,54 @@
       "takes": {
         "keynote": "voice/keynote/6ee1e635cba7.mp3"
       }
+    },
+    {
+      "id": "jobs_click_5b",
+      "caption": "I told a class of graduates to stay hungry. Akshaan took it literally and skipped lunch to move one pixel.",
+      "spoken": "I told a class of graduates to stay hungry. Akshaan took it literally and skipped lunch to move one pixel.",
+      "takes": {
+        "keynote": "https://cdn.pro.shopos.ai/sloosh/o/d0bff2845026352a/01a291c1-db47-7a67-bd22-8e76cbaf0832.mp3"
+      }
+    },
+    {
+      "id": "jobs_click_3b",
+      "caption": "I put a thousand songs in your pocket. He has a thousand films on one drive, and every one is called final.",
+      "spoken": "I put a thousand songs in your pocket. He has a thousand films on one drive, and every one is called final.",
+      "takes": {
+        "keynote": "https://cdn.pro.shopos.ai/sloosh/o/d0bff2845026352a/01a291c1-e7d5-7ad9-b267-0249ac2f11de.mp3"
+      }
+    },
+    {
+      "id": "jobs_click_1b",
+      "caption": "One more thing. With Akshaan there is always one more thing. Usually a revision.",
+      "spoken": "One more thing. With Akshaan there is always one more thing. Usually a revision.",
+      "takes": {
+        "keynote": "https://cdn.pro.shopos.ai/sloosh/o/d0bff2845026352a/01a291c1-df1d-79f5-934c-c9e89ea3ada7.mp3"
+      }
+    },
+    {
+      "id": "jobs_click_0b",
+      "caption": "I asked people to think different. He thought so differently he hired a dead man to host his website.",
+      "spoken": "I asked people to think different. He thought so differently he hired a dead man to host his website.",
+      "takes": {
+        "keynote": "https://cdn.pro.shopos.ai/sloosh/o/d0bff2845026352a/01a291c1-e44d-740d-b4de-6c30d4482a25.mp3"
+      }
+    },
+    {
+      "id": "jobs_click_4",
+      "caption": "Newton got gravity from an apple. I got a company. Akshaan got a fruit salad and a deadline.",
+      "spoken": "Newton got gravity from an apple. I got a company. Akshaan got a fruit salad and a deadline.",
+      "takes": {
+        "keynote": "https://cdn.pro.shopos.ai/sloosh/o/d0bff2845026352a/01a291c1-e09f-74d0-be3a-60f79a872fba.mp3"
+      }
+    },
+    {
+      "id": "jobs_click_2",
+      "caption": "These are not sunglasses. This is dark mode. Akshaan insisted.",
+      "spoken": "These are not sunglasses. This is dark mode. Akshaan insisted.",
+      "takes": {
+        "keynote": "https://cdn.pro.shopos.ai/sloosh/o/d0bff2845026352a/01a291c1-eacf-7d3a-8801-f22929047fa4.mp3"
+      }
     }
   ]
 }
