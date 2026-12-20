@@ -1323,16 +1323,7 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
 }
 @keyframes rec-in { from { opacity: 0; transform: translateY(8px); } }
 
-/* Phone tabs (js/app.js → phoneTabs): a soft pill of names with the one on show in white. Off a phone the row is not
-   there and every part shows. */
-.mtabs { display: none; }
 @media (max-width: 640px) {
-  .mtabs { display: flex; gap: 2px; margin: 0 0 24px; padding: 4px; border-radius: 999px; background: var(--well); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
-  .mtabs::-webkit-scrollbar { display: none; }
-  .mtabs button { flex: 1 0 auto; padding: 9px 15px; border-radius: 999px; font-size: 13px; line-height: 1.2; color: var(--muted); white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: background .25s var(--ease), color .25s var(--ease); }
-  .mtabs button[aria-selected="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.03); }
-  .mtabs button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
-  .mtab-off { height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; visibility: hidden; }
   .series-grid, .work-grid { display: block; }
   .series-sec .more { margin-top: 30px; }
 
@@ -1368,9 +1359,6 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
   .hh-years { margin-top: 8px; font-size: 14px; }
   .hh-now { margin-top: 8px; font-size: 15px; font-weight: 600; color: var(--ink); }
   .hh-acts { margin-top: 20px; }
-  /* what people say, in Overview (js/app.js → placePeople) */
-  .ptm-sec { padding: 48px 0 16px; }
-  .ptm-sec .ab-people { margin-top: 0; }
   /* the Seedance sticker has a place of its own, up on the left across from the way to all the films */
   .seed-sticker { bottom: auto; top: -176px; left: -4px; width: 74px; rotate: -6deg; }
   .hero-top { gap: 0; }

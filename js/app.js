@@ -1397,73 +1397,24 @@
       var fn = AKS.sections[el.dataset.sec];
       if (fn) { try { fn(el, AKS.api); } catch (err) { if (window.console) console.error('section ' + el.dataset.sec, err); } }
     });
-    /* Phones: a long section becomes a row of tabs with one part on show, so it is switched in place instead of scrolled
-       through. The row is always built; css/site.css shows it, and hides the parts that are off, only on a phone. A part
-       that is off keeps its width (it has no height), so whatever measures itself still can. */
-    function phoneTabs(parts, labels, o) {
-      parts = parts.filter(Boolean); o = o || {};
-      if (parts.length < 2) return;
-      var bar = d.createElement('div'), now = 0;
-      bar.className = 'mtabs'; bar.setAttribute('role', 'tablist'); if (o.name) bar.setAttribute('aria-label', o.name);
-      bar.innerHTML = parts.map(function (el, i) { return '<button type="button" role="tab">' + esc(labels[i]) + '</button>'; }).join('');
-      var tabs = $$('button', bar);
-      function show(i, quiet) {
-        now = i;
-        parts.forEach(function (el, j) { el.classList.toggle('mtab-off', j !== i); });
-        tabs.forEach(function (t, j) { t.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
-        var t = tabs[i]; bar.scrollTo({ left: t.offsetLeft - (bar.clientWidth - t.offsetWidth) / 2, behavior: quiet || reduce ? 'auto' : 'smooth' });
-        if (!quiet) { Sound.tick(); dispatchEvent(new Event('resize')); }      // what was off lays itself out now that it has room
-      }
-      tabs.forEach(function (t, i) { t.addEventListener('click', function () { show(i); }); });
-      var first = o.before || parts[0]; first.parentNode.insertBefore(bar, first);
-      if (o.swipe) {                                           // a sideways swipe on the part goes to the next one
-        var sx = 0, sy = 0;
-        parts.forEach(function (el) {
-          el.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-          el.addEventListener('touchend', function (e) {
-            if (!phone.matches) return;
-            var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy, to = now + (dx < 0 ? 1 : -1);
-            if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.6 && to >= 0 && to < parts.length) show(to);
-          }, { passive: true });
-        });
-      }
-      show(0, true);
-    }
-    phoneTabs($$('[data-series] .scard'), C.cases.cards.map(function (c) { return c.brand.split(' / ')[0].replace(' India', ''); }), { name: 'Cases', swipe: true, before: $('[data-series]') });
+    // (Phones used to show the case studies one at a time behind a row of names; they now stack, as on desktop.)
     /* Phones: four tabs along the top. Overview is the whole page, every section in order; Work, Career and About show
        only their own sections. The footer closes every tab. The row is always built; css/site.css shows it, and takes
        the other sections out, only on a phone. A link to a section that is not in the tab on show goes to Overview. */
-    var TABS = [['Overview', ['top', 'about-intro', 'people', 'shopos', 'brands', 'films', 'cases', 'career', 'education', 'about']], ['Work', ['brands', 'films', 'cases']], ['Career', ['career', 'education']], ['About', ['about']]];
+    var TABS = [['Overview', ['top', 'about-intro', 'shopos', 'brands', 'films', 'cases', 'career', 'education', 'about']], ['Work', ['brands', 'films', 'cases']], ['Career', ['career', 'education']], ['About', ['about']]];
     var tabBar = d.createElement('div'), tabNow = -1, phone = window.matchMedia ? matchMedia('(max-width: 640px)') : { matches: false };
     tabBar.className = 'ptabs'; tabBar.setAttribute('role', 'tablist'); tabBar.setAttribute('aria-label', 'Sections');
     tabBar.innerHTML = TABS.map(function (t) { return '<button type="button" role="tab">' + t[0] + '</button>'; }).join('');
     d.body.appendChild(tabBar);
-    /* Phones: what people say about him is part of Overview, straight after the story, so it is met early. Off a phone it
-       stays where it is, at the end of About. */
-    var tmEl = $('.ab-people'), tmHome = tmEl && tmEl.parentNode, tmSec = null;
-    function placePeople() {
-      if (!tmEl) return;
-      if (phone.matches) {
-        if (!tmSec) { tmSec = d.createElement('section'); tmSec.className = 'ptm-sec wrap'; tmSec.id = 'people'; tmSec.setAttribute('aria-label', 'What people say'); }
-        var after = d.getElementById('about-intro'); after.parentNode.insertBefore(tmSec, after.nextSibling); tmSec.appendChild(tmEl);
-      } else if (tmSec && tmSec.parentNode) { tmHome.appendChild(tmEl); tmSec.parentNode.removeChild(tmSec); }
-    }
-    // On a phone's Overview, Education comes straight after the introduction, ahead of the testimonials and the films
-    // (handoff, 19 December 2026). In the Career tab, and off phones, it stays after the career.
-    var eduEl = d.getElementById('education'), eduHome = eduEl && eduEl.parentNode, eduNext = eduEl && eduEl.nextSibling;
-    function placeEdu() {
-      if (!eduEl) return;
-      var intro = d.getElementById('about-intro');
-      if (phone.matches && tabNow <= 0 && intro) intro.parentNode.insertBefore(eduEl, intro.nextSibling);
-      else if (eduEl.nextSibling !== eduNext) eduHome.insertBefore(eduEl, eduNext);
-    }
-    placePeople(); placeEdu();
-    if (phone.addEventListener) phone.addEventListener('change', function () { placePeople(); placeEdu(); var i = tabNow; tabNow = -1; showTab(i, null, true); });
+    // Phones show the sections in the same order as desktop: education after the career, the testimonials at the end of
+    // About (vedant, 20 December 2026, after visitors found the phone flow different; this replaces the moves to the top
+    // of Overview asked for on 18 and 19 December).
+    if (phone.addEventListener) phone.addEventListener('change', function () { var i = tabNow; tabNow = -1; showTab(i, null, true); });
     var tabBtns = $$('button', tabBar);
     function tabOf(id) { return tabNow >= 0 && TABS[tabNow][1].indexOf(id) >= 0 ? tabNow : TABS[0][1].indexOf(id) >= 0 ? 0 : -1; }
     function showTab(i, target, stay) {
       if (i !== tabNow) {
-        tabNow = i; placeEdu();
+        tabNow = i;
         TABS[0][1].forEach(function (id) { var el = d.getElementById(id); if (el) el.classList.toggle('ptab-off', TABS[i][1].indexOf(id) < 0); });
         html.setAttribute('data-ptab', i);
         tabBtns.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
