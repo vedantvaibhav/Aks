@@ -215,7 +215,7 @@ section { position: relative; }
 /* 01 the first screen: his picture and name with Cue across from him at the top, the line and where he is now at the foot */
 .hero-head { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; min-height: 100svh; padding: 100px 0 64px; }
 .hh-title { margin: 0; font-size: clamp(28px, 3vw, 42px); line-height: 1.1; font-weight: 400; letter-spacing: -.035em; max-width: 14em; text-wrap: balance; }
-.hh-roles { margin: 16px 0 0; font-size: 17px; line-height: 1.45; letter-spacing: -.01em; color: var(--ink); }
+.hh-roles { max-width: 40ch; margin: 16px 0 0; font-size: 17px; line-height: 1.45; letter-spacing: -.01em; color: var(--ink); text-wrap: pretty; }
 .hh-years { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
 .hh-years span { color: var(--ink); }
 .hh-now { margin: 2px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
@@ -1369,6 +1369,7 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
   .hh-years { margin-top: 8px; font-size: 14px; }
   .hh-now { margin-top: 8px; font-size: 15px; font-weight: 600; color: var(--ink); }
   .hh-acts { margin-top: 20px; }
+  .hh-acts [data-cv] { display: none; }                  /* the CV is in the bar at the top on a phone: two links fit on one line */
   /* the Seedance sticker has a place of its own, up on the left across from the way to all the films */
   .seed-sticker { bottom: auto; top: -176px; left: -4px; width: 74px; rotate: -6deg; }
   .hero-top { gap: 0; }
