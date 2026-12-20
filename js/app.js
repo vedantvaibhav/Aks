@@ -1668,6 +1668,19 @@
   })();
   if (page === 'films') films();
   if (page === 'sub') caseLayout();
+  // The list of case studies: one kind of work at a time, or all of it; the address keeps the choice (case-studies.html#tech)
+  (function () {
+    var bar = $('[data-case-filter]'); if (!bar) return;
+    var cards = $$('.cs-card[data-cat]');
+    function show(cat) {
+      if (cat && !$('button[data-cat="' + cat + '"]', bar)) cat = '';
+      $$('button', bar).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cat === cat)); });
+      cards.forEach(function (c) { c.hidden = !!cat && c.dataset.cat.split(' ').indexOf(cat) < 0; });
+      try { history.replaceState(null, '', cat ? '#' + cat : location.pathname + location.search); } catch (e) {}
+    }
+    bar.addEventListener('click', function (e) { var b = e.target.closest('button[data-cat]'); if (b) { Sound.tick(); show(b.dataset.cat); } });
+    var h = location.hash.slice(1); if (/^[a-z]+$/.test(h)) show(h);
+  })();
   vids();
   if (page === 'sub') started.then(revealAll);
   groupReveal(page === 'home'

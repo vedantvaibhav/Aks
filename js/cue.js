@@ -1386,6 +1386,8 @@
     var line = say.dataset.line || say.textContent.trim();
     if (!line) return;
     if (heard(line)) { showAll(say); more(seat, say); return; }
+    // on a case study page the line just stands there as it is scrolled to: nothing is said and nothing ticks
+    if (document.body.dataset.page === 'sub') { heard(line, true); showAll(say); return; }
     heard(line, true); sayOwn(seat, say, function () { more(seat, say); });
   }
   // A look may have a second thing to say at a seat for whoever stays there (lines.<seat>More): said once, a few seconds
@@ -1415,7 +1417,7 @@
   /* A click also gets a quip: one short line from CONTENT.buddy.quips, said in the caption of the seat Cue is at (and
      out loud when the voice has a clip for it). Afterwards the seat's own line comes back, complete and unspoken.
      A seat with no caption just hears it. Never the same quip twice running. */
-  var quipNow = null, quipTimer = 0, lastQuip = -1, quipAt = -1e9;
+  var quipNow = null, quipTimer = 0, lastQuip = -1, quipAt = -1e9, clickTurn = {};
   function endQuip(quiet) {
     var q = quipNow; if (!q) return;
     quipNow = null; clearTimeout(quipTimer);
@@ -1425,7 +1427,11 @@
   function quip(ver) {
     var own = lookOwn(), list = (own && own.quips) || (window.CONTENT && window.CONTENT.buddy && window.CONTENT.buddy.quips), now = performance.now();
     // a look with a line for each version a click brings (`clicks`) says that one, or nothing if the version has none
-    if (own && own.clicks) list = ver != null && own.clicks[ver] ? [own.clicks[ver]] : null;
+    // (several lines for one version are said in turn, one each time the clicks come round to it)
+    if (own && own.clicks) {
+      var turns = [].concat((ver != null && own.clicks[ver]) || []), turn = (clickTurn[ver] || 0) % (turns.length || 1);
+      list = turns.length ? [turns[turn]] : null; clickTurn[ver] = turn + 1;
+    }
     if (!list || !list.length || !active || now - quipAt < 320) return false;
     if (active.hasAttribute('data-intro') || document.documentElement.classList.contains('intro-on')) return false;   // the hello has the floor
     var n = Math.floor(Math.random() * list.length);

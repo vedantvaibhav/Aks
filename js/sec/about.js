@@ -54,10 +54,10 @@
         var f = face(person.name) || [], portrait = f[0] || null, focus = f[1] || '', zoom = f[2], media;
         if (person.video) {
           var still = esc(R + 'media/posters/people-off-camera-smile.webp');
-          // the clip plays by itself, without sound, while the card is on screen; one tap turns the sound on
+          // the clip plays by itself, without sound, while the card is on screen; one tap on the pill turns the sound on, and the pill is back whenever the clip is silent again
           media = '<div class="ab-face ab-clip-face"><video class="ab-off-camera" src="' + esc(R + 'media/films/people-off-camera.mp4') + '" poster="' + still +
             '" muted loop playsinline preload="metadata" tabindex="-1" aria-label="' + esc(person.name) + ' and Akshaan off camera"></video>' +
-            '<button class="ab-sound" type="button" data-mentor-play aria-label="Turn the sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Sound on</span></button></div>';
+            '<button class="ab-sound" type="button" data-mentor-play aria-label="Unlock voice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Unlock voice</span></button></div>';
         } else if (portrait) media = '<span class="ab-face"><img src="' + esc(portrait) + '" alt="' + esc(person.photoAlt || person.name) + '" loading="lazy" decoding="async"' + (focus ? ' style="object-position:' + esc(focus) + (zoom ? ';scale:' + zoom + ';transform-origin:' + esc(focus) : '') + '"' : '') + '></span>';
         else media = '<span class="ab-face ab-brand-face' + (person.logoDark ? ' on-dark' : '') + '"><img src="' + esc(R + person.logo) + '" alt="' + esc(person.logoAlt || '') + '" loading="lazy" decoding="async"></span>';
         var logo = person.logo && (portrait || person.video) ? '<img class="ab-affiliation" src="' + esc(R + person.logo) + '" alt="' + esc(person.logoAlt) + '" loading="lazy">' : '';
@@ -100,6 +100,10 @@
         clipV.muted = false; clipV.loop = false; clipV.currentTime = 0; clipV.controls = true; clipV.tabIndex = 0;
         play.hidden = true; clipGo(); clipV.focus({ preventScroll: true });
       });
+      // silent again (scrolled away, muted by hand, or the clip has run out): the pill returns and the clip loops as before
+      function clipQuiet() { if (!play.hidden) return; clipV.muted = true; clipV.loop = true; clipV.controls = false; clipV.tabIndex = -1; play.hidden = false; }
+      clipV.addEventListener('volumechange', function () { if (clipV.muted || !clipV.volume) clipQuiet(); });
+      clipV.addEventListener('ended', function () { clipQuiet(); clipGo(); });
       if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
         if (es[0].isIntersecting) clipGo(); else { clipV.pause(); if (!clipV.muted) { clipV.muted = true; } }
       }, { threshold: .12 }).observe(clipV);

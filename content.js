@@ -91,10 +91,11 @@ window.CONTENT = {
         // earphones, 1 cap, 0 as he comes) and he says that version's line. The other versions are for the sections.
         cycle: [5, 3, 1, 0],
         clicks: {
-          5: "Yes, I am Steve. Steve Jobs. Wanted to introduce you to Akshaan!",
-          3: "Yes! I made Pixar and Apple. Move on! Focus on Akshaan.",
-          1: "Filmmaker, creative technologist and engineer.",
-          0: "I don't have more time for this. My ghost has to look after the design team of iPhone 20. They really need some new features."
+          // a version with several lines says the next one each time the clicks come round to it
+          5: ["Yes, I am Steve. Steve Jobs. Wanted to introduce you to Akshaan!", "I told a class of graduates to stay hungry. Akshaan took it literally and skipped lunch to move one pixel."],
+          3: ["Yes! I made Pixar and Apple. Move on! Focus on Akshaan.", "I put a thousand songs in your pocket. He has a thousand films on one drive, and every one is called final."],
+          1: ["Filmmaker, creative technologist and engineer.", "One more thing. With Akshaan there is always one more thing. Usually a revision."],
+          0: ["I don't have more time for this. My ghost has to look after the design team of iPhone 20. They really need some new features.", "I asked people to think different. He thought so differently he hired a dead man to host his website."]
         }
       }
     },
