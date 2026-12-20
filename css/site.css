@@ -1354,8 +1354,8 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
   html:is(.voice-offer, .voice-held) .hero-head { padding-bottom: 84px; }      /* the words sit at the foot, clear of the voice pill only while it is there */
   /* the computer has a size of its own, worked out from the height of the screen (never from the room left over), so
      it cannot run into the words under it; on a short screen the words tighten, and under 600px it is left out */
-  /* the computer takes all the room between the greeting and the words, as big as fits (Akshaan, 20 December 2026) */
-  .hh-mac { display: flex; justify-content: center; align-items: center; position: static; order: 1; flex: 1 1 0; min-height: 150px; width: 100%; margin: 0; container-type: size; }
+  /* the computer takes the room between the greeting and the words, as big as fits (Akshaan, 20 December 2026) */
+  .hh-mac { display: flex; justify-content: flex-start; align-items: center; position: static; order: 1; flex: 1 1 0; min-height: 150px; width: 100%; margin: 14px 0 10px; container-type: size; }      /* on the left, in line with the words, with room above and below (Akshaan, 20 December 2026) */
   .hh-mac .mac { display: block; width: min(100cqw, 82vw, 100cqh * 734 / 644); }
   .hh-copy { order: 2; }
   .hh-roles { margin-top: 10px; font-size: 15px; color: var(--muted); }                  /* three lines, each its own: the roles, the experience, where he is now */
