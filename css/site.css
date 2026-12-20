@@ -605,6 +605,7 @@ video.inl.on { opacity: 1; }
 .foot a:hover { color: var(--ink); }
 .foot .npx { font-family: var(--font-mono); background: var(--well); border-radius: 8px; padding: 6px 10px; color: var(--ink-2); }
 .foot .npx b { color: #1f7a43; font-weight: 400; }
+.foot-tribute, .sf-tribute { display: block; margin-top: 6px; color: var(--faint); }      /* the narrator is a fictional tribute (every footer) */
 
 /* ---------- Films page ---------- */
 /* the films page: a title with Cue beside it, one film large, then the kinds of film as pills */
