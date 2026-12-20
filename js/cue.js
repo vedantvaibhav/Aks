@@ -669,13 +669,17 @@
     '    vec3 loH=(lo-hc)/hr;',
     '    float bb=dot(loH,ld),hh=bb*bb-(dot(loH,loH)-(uForm>3.5?5.:uWear>8.5?4.2:3.2));',
     '    if(hh>0.){',
-    '      float sq=sqrt(hh),tt=-bb-sq,te=min(-bb+sq,ts/hr),md=1e5,tm=tt,mm=0.;bool got=false;',
+    // (at the head's soft rim the hair just behind it is marched too, or a pale hairline shows between hair and head)
+    '      float sq=sqrt(hh),tt=-bb-sq,te=min(-bb+sq,al>.98||uWear<8.5?ts/hr:1e5),md=1e5,tm=tt,mm=0.;bool got=false;',
     '      for(int i=0;i<56;i++){',
     '        if(tt>te)break;',
     '        vec2 d=wear(loH+ld*tt);',
     '        if(d.x<md){md=d.x;tm=tt;mm=d.y;}',
     '        if(d.x<.0015){got=true;break;}',
     '        tt+=d.x*.85;}',
+    // a ray that grazes the thin hair round the scalp can run out of steps before it reaches it, which left a sliver of
+    // bare head between the hair and its edge on some screens: where the ray meets the scalp under the hair, it is hair
+    '      if(!got&&uWear>8.5&&ts<1e4){vec3 qs=loH+ld*(ts/hr);vec2 ds=wear(qs);if(ds.x<0.&&ds.y>13.5&&ds.y<14.5){got=true;tm=ts/hr;mm=ds.y;}}',
     '      float cov=got?1.:1.-smoothstep(0.,aa*1.6/hr,md);',     // near misses soften the outfit's edge
     '      if(cov>0.){',
     '        vec3 c=clamp(shadeWear(loH+ld*tm,mm,rd),0.,1.);',
@@ -1418,7 +1422,19 @@
      out loud when the voice has a clip for it). Afterwards the seat's own line comes back, complete and unspoken.
      A seat with no caption just hears it. Never the same quip twice running. */
   var quipNow = null, quipTimer = 0, lastQuip = -1, quipAt = -1e9, clickTurn = {};
+  // Where the seat's caption cannot be seen (Cue waiting in the corner, Cue in the bar on a phone, a seat with no line),
+  // the joke shows in a small note beside Cue instead.
+  var noteEl = null, noteT = 0;
+  function note(text, ms) {
+    if (!noteEl) { noteEl = document.createElement('p'); noteEl.className = 'buddy-note'; noteEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(noteEl); }
+    clearTimeout(noteT);
+    noteEl.textContent = text; noteEl.classList.toggle('top', lastKey === 'dock');
+    void noteEl.offsetWidth; noteEl.classList.add('on');
+    noteT = setTimeout(noteOff, ms);
+  }
+  function noteOff() { clearTimeout(noteT); if (noteEl) noteEl.classList.remove('on'); }
   function endQuip(quiet) {
+    noteOff();
     var q = quipNow; if (!q) return;
     quipNow = null; clearTimeout(quipTimer);
     if (quiet) Voice.stop();
@@ -1451,7 +1467,12 @@
       q.say.classList.add('swap');
       quipTimer = setTimeout(function () { if (quipNow === q) endQuip(); }, 140);
     }
-    if (!say) { if (reduce) { quipNow = null; return true; } Voice.say(text).then(function () { if (quipNow === q) quipNow = null; }); return true; }
+    if (!say || lastKey === 'park' || lastKey === 'dock') {
+      q.say = null; noteEl && noteEl.classList.remove('on');
+      note(text, Math.max(2600, 1600 + text.length * 55));
+      if (reduce) { quipNow = null; return true; }
+      Voice.say(text).then(function () { if (quipNow === q) quipNow = null; }); return true;
+    }
     active.classList.add('said');
     say.classList.add('swap');
     quipTimer = setTimeout(function () {
@@ -1699,9 +1720,13 @@
     // a click turns such a look round into its next version
     // (a look may name the versions a click goes through: `cycle` in its entry in content.js)
     if (fixedWear && lookVars > 1) {
-      if (spin || !active) return null;
-      var cyc = (lookOwn() || {}).cycle, to = cyc && cyc.length ? cyc[(cyc.indexOf(skinVar) + 1) % cyc.length] : skinVar + 1;
-      to = ((to % lookVars) + lookVars) % lookVars; turnTo(to, true); return to;
+      if (!active) return null;
+      // a click while he is still turning is not lost: it asks for the version after the one he is turning into
+      var from = wantVar != null ? wantVar : skinVar;
+      var cyc = (lookOwn() || {}).cycle, to = cyc && cyc.length ? cyc[(cyc.indexOf(from) + 1) % cyc.length] : from + 1;
+      to = ((to % lookVars) + lookVars) % lookVars;
+      if (spin) { wantVar = to; return to; }
+      turnTo(to, true); return to;
     }
     if (!wearOk) { if (!reduce) { hopAt = performance.now(); popAt = hopAt + 60; Sound.pop(); } return; }   // nothing to put on: a little hop
     if (spin || !active || !OUTFITS.length) return;
@@ -1773,9 +1798,10 @@
       picImg[1].style.opacity = picImg[2].style.opacity = 0; picApply();
       hit = document.createElement('div'); hit.className = 'buddy-hit'; root.appendChild(hit);
       hit.setAttribute('aria-label', 'Cue. Click for a new outfit and a line.'); hit.addEventListener('click', function () {
-        // its own line comes first: a click while that is being said, or the tap that has just turned the voice on (the
-        // line follows at once), changes nothing. After the line, a click is a new version and a joke.
-        if ((ownBusy && ownBusy === active) || performance.now() - unlockedAt < 700) return;
+        // the tap that has just turned the voice on changes nothing (its line follows at once). Any other click is a
+        // new version and a joke, wherever Cue is.
+        if (performance.now() - unlockedAt < 700) return;
+        if (ownBusy && ownBusy === active) { ownBusy = null; Voice.stop(); }      // a click cuts its own line short: every click is a new version and a joke
         quip(poke());
       });
       acc = document.createElement('div'); acc.className = 'buddy-acc'; root.appendChild(acc);
@@ -1809,7 +1835,7 @@
       scrollTo(0, 0);
       location.href = ROOT + 'index.html';
     },
-    poke: poke, don: don, tell: tell, at: function () { return active; }, replay: replay, style: style, styles: LOOKSETS, currentStyle: function () { return styleId; },
+    poke: poke, don: don, tell: tell, at: function () { return active; }, version: function () { return wantVar != null ? wantVar : skinVar; }, replay: replay, style: style, styles: LOOKSETS, currentStyle: function () { return styleId; },
     look: look, expression: function () { return expr; }, expressions: EXPRESSIONS,
     accent: function (kind, hold) { showAccent(kind, hold); }, quip: quip,
     // rays('sun') sets the marks round the orb until Cue moves to another seat (which brings its own); rays() reads them
