@@ -669,13 +669,17 @@
     '    vec3 loH=(lo-hc)/hr;',
     '    float bb=dot(loH,ld),hh=bb*bb-(dot(loH,loH)-(uForm>3.5?5.:uWear>8.5?4.2:3.2));',
     '    if(hh>0.){',
-    '      float sq=sqrt(hh),tt=-bb-sq,te=min(-bb+sq,ts/hr),md=1e5,tm=tt,mm=0.;bool got=false;',
+    // (at the head's soft rim the hair just behind it is marched too, or a pale hairline shows between hair and head)
+    '      float sq=sqrt(hh),tt=-bb-sq,te=min(-bb+sq,al>.98||uWear<8.5?ts/hr:1e5),md=1e5,tm=tt,mm=0.;bool got=false;',
     '      for(int i=0;i<56;i++){',
     '        if(tt>te)break;',
     '        vec2 d=wear(loH+ld*tt);',
     '        if(d.x<md){md=d.x;tm=tt;mm=d.y;}',
     '        if(d.x<.0015){got=true;break;}',
     '        tt+=d.x*.85;}',
+    // a ray that grazes the thin hair round the scalp can run out of steps before it reaches it, which left a sliver of
+    // bare head between the hair and its edge on some screens: where the ray meets the scalp under the hair, it is hair
+    '      if(!got&&uWear>8.5&&ts<1e4){vec3 qs=loH+ld*(ts/hr);vec2 ds=wear(qs);if(ds.x<0.&&ds.y>13.5&&ds.y<14.5){got=true;tm=ts/hr;mm=ds.y;}}',
     '      float cov=got?1.:1.-smoothstep(0.,aa*1.6/hr,md);',     // near misses soften the outfit's edge
     '      if(cov>0.){',
     '        vec3 c=clamp(shadeWear(loH+ld*tm,mm,rd),0.,1.);',
