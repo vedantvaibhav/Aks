@@ -1602,7 +1602,7 @@
   function films() {
     var F = C.films, out = '';
     $('[data-films-title]').textContent = F.title; $('[data-films-sub]').textContent = F.sub;
-    d.title = 'Films | Imagined by Akshaan';
+    d.title = 'Films by Akshaan Kumar | Imagined by Akshaan';
     var bar = $('[data-subnav]');
     bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Film categories');
     // once the bar is held at the top, the paper behind it runs up to the top of the screen, so no film shows above it
