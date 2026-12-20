@@ -88,13 +88,15 @@ window.CONTENT = {
           outro: "I will follow you to whichever page you pick. You can rely on me."
         },
         // A click turns him into the next of these versions (see uVar in js/cue.js: 5 mortarboard, 3 dark lenses and
-        // earphones, 1 cap, 0 as he comes) and he says that version's line. The other versions are for the sections.
-        cycle: [5, 3, 1, 0],
+        // earphones, 1 cap, 4 an apple on his head, 2 dark lenses, 0 as he comes) and he says that version's line.
+        cycle: [5, 3, 1, 4, 2, 0],
         clicks: {
           // a version with several lines says the next one each time the clicks come round to it
           5: ["Yes, I am Steve. Steve Jobs. Wanted to introduce you to Akshaan!", "I told a class of graduates to stay hungry. Akshaan took it literally and skipped lunch to move one pixel."],
           3: ["Yes! I made Pixar and Apple. Move on! Focus on Akshaan.", "I put a thousand songs in your pocket. He has a thousand films on one drive, and every one is called final."],
           1: ["Filmmaker, creative technologist and engineer.", "One more thing. With Akshaan there is always one more thing. Usually a revision."],
+          4: ["Newton got gravity from an apple. I got a company. Akshaan got a fruit salad and a deadline."],
+          2: ["These are not sunglasses. This is dark mode. Akshaan insisted."],
           0: ["I don't have more time for this. My ghost has to look after the design team of iPhone 20. They really need some new features.", "I asked people to think different. He thought so differently he hired a dead man to host his website."]
         }
       }

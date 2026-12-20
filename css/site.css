@@ -109,6 +109,12 @@ html.menu-open .buddy-layer { display: none; }
 .buddy-face .lid { transition: transform .09s ease; transform-box: fill-box; transform-origin: center; }
 .buddy.blink .buddy-face .lid { transform: scaleY(.1); }
 .buddy-hit { position: absolute; border-radius: 50%; pointer-events: auto; cursor: pointer; }
+/* what Cue says on a click when its seat's caption is out of sight: a note beside it in the corner (under the bar on a phone) */
+.buddy-note { position: fixed; right: 78px; bottom: 24px; z-index: 51; max-width: min(300px, calc(100vw - 104px)); margin: 0; padding: 10px 14px; border-radius: 16px 16px 4px 16px;
+  background: #111; color: #fff; font-size: 13.5px; line-height: 1.4; opacity: 0; transform: translateY(6px); transition: opacity .2s var(--ease), transform .2s var(--ease); pointer-events: none; }
+.buddy-note.on { opacity: 1; transform: none; }
+.buddy-note.top { top: 64px; left: 12px; right: auto; bottom: auto; max-width: calc(100vw - 24px); border-radius: 4px 16px 16px 16px; }
+html.menu-open .buddy-note, html.intro-on .buddy-note { display: none; }
 html:not(.js) .buddy { display: none; }
 
 /* Seats: where the guide sits, with its line */
