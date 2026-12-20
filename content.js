@@ -14,8 +14,8 @@ window.CONTENT = {
   },
 
   meta: {
-    title: "Imagined by Akshaan | Akshaan Kumar, creative scientist",
-    description: "A creative scientist working where storytelling, technology, business and human creativity meet. 8+ years across films, creative businesses and AI. Senior Creative Lead at ShopOS, Bengaluru."
+    title: "Akshaan Kumar, creative scientist | Imagined by Akshaan",
+    description: "Akshaan Kumar is a creative scientist working where storytelling, technology, business and human creativity meet. 8+ years across films, creative businesses and AI. Senior Creative Lead at ShopOS, Bengaluru."
   },
 
   // the menu, in the wireframe's order
