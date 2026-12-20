@@ -1350,10 +1350,13 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
   .seat:not(.intro-stage) { height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; gap: 0 !important; overflow: hidden; visibility: hidden; pointer-events: none; }
   /* the first screen fills the phone: his picture and name at the top, the small computer in the middle with his
      photographs coming up on it, and the line with the rest at the foot, clear of the voice pill */
-  .hero-head { min-height: 100svh; padding: calc(var(--ph-bar) + 24px) 0 96px; gap: 20px; justify-content: flex-start; }
+  .hero-head { min-height: 100svh; padding: calc(var(--ph-bar) + 24px) 0 28px; gap: 20px; justify-content: flex-start; }
+  html:is(.voice-offer, .voice-held) .hero-head { padding-bottom: 84px; }      /* the words sit at the foot, clear of the voice pill only while it is there */
   /* the computer has a size of its own, worked out from the height of the screen (never from the room left over), so
      it cannot run into the words under it; on a short screen the words tighten, and under 600px it is left out */
-  .hh-mac { display: block; position: static; order: 1; flex: 0 0 auto; width: min(76vw, calc(clamp(108px, 100svh - 644px, 250px) * 1.14)); margin: auto auto 0; }      /* the top margin takes whatever room is left: the greeting stays at the top, the computer and the words sit together at the foot (vedant, 19 December 2026) */
+  /* the computer takes the room between the greeting and the words, as big as fits (Akshaan, 20 December 2026) */
+  .hh-mac { display: flex; justify-content: flex-start; align-items: center; position: static; order: 1; flex: 1 1 0; min-height: 150px; width: 100%; margin: 14px 0 10px; container-type: size; }      /* on the left, in line with the words, with room above and below (Akshaan, 20 December 2026) */
+  .hh-mac .mac { display: block; width: min(100cqw, 82vw, 100cqh * 734 / 644); }
   .hh-copy { order: 2; }
   .hh-roles { margin-top: 10px; font-size: 15px; color: var(--muted); }                  /* three lines, each its own: the roles, the experience, where he is now */
   .hh-years { margin-top: 8px; font-size: 14px; }
