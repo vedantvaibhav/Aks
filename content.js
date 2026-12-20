@@ -134,10 +134,11 @@ window.CONTENT = {
 
   heroHead: {
     title: "Weaving humanity into technology.",
-    roles: "Artist. Engineer. Entrepreneur. Creative Technologist.",
+    roles: "I tell stories, build creative systems and turn emerging technology into solutions people can actually use.",      // the supporting line (copy brief)
     years: [["8+ years", " of professional experience."], ["30 years", " of creative living."]],
     now: "Senior Creative Lead at ShopOS · Bengaluru, India",
-    work: "Selected work",
+    work: "Selected work",                       // to the case studies
+    films: "Watch the films",                     // to the film library
     cv: "Download CV ↓",
     mac: "AKSHAAN"                                   // pressed into the front of the small computer
   },
@@ -147,7 +148,7 @@ window.CONTENT = {
     rolePrefix: "I'm",
     // the roles roll through one after another (vedant, 19 December 2026: bring the changing word back, with the deployment strategist in it);
     // a single entry would stay put, in bold
-    roles: ["a creative technologist.", "a deployment strategist.", "a creative scientist.", "a storyteller.", "a filmmaker.", "an engineer.", "an AI-native builder.", "a creative business leader."],
+    roles: ["a storyteller.", "a filmmaker.", "a creative technologist.", "an AI deployment strategist.", "a systems thinker.", "an entrepreneur."],      // the copy brief (20 December 2026)
     // The introduction, read a paragraph at a time as the page scrolls.
     //   text    *stars* mark a phrase for a hand-drawn loop (or an underline if it is long); ~tildes~ always underline;
     //           a blank line (\n\n) starts a new line of its own within the same paragraph
@@ -157,18 +158,16 @@ window.CONTENT = {
     //   wear    what Cue puts on for it: phones, beret, headset, hardhat, goggles, gradcap or none
     //   look    Cue's face while it is read: neutral, welcome, amused, skeptical, contemplative, delighted, deadpan,
     //           surprised, proud, affectionate, confused or playful
+    // The four paragraphs of the website copy brief (20 December 2026), in its order; the figures are the ones already approved
     story: [
-      { text: "Over the past ^8 years^, I’ve directed films, created *AR/VR* experiences, and built *AI* workflows for production teams.\n\nI’m happiest when an idea becomes something you can watch, try, or hold.",
+      { text: "I’ve spent the past ^eight years^ moving between film sets, enterprise meetings and emerging technology.\n\nI’ve directed *films*, built *immersive experiences*, founded a creative business and helped build a creative practice inside an AI company.",
         look: "welcome", wear: "none", record: [{ label: "Years telling stories", value: "8+" }, { label: "Fiction and branded films", value: "100+" }] },
-      { text: "I earned a ^B.A.^ in Hindustani Classical Music and a ^B.Tech.^ in Mechanical Engineering from ^Thapar University^.\n\nRunning a creative business made me ask how to grow it.",
+      { text: "Today, I work where ~storytelling meets system design~: customer discovery, creative strategy, AI workflows and the journey from an idea to a deliverable that actually works.",
+        pen: "yellow", look: "proud", wear: "hardhat", record: [{ label: "Views on Creatiwe campaigns", value: "150M+" }, { label: "Programmes delivered at Creatiwe", value: "120+" }, { label: "Creative assets a day, at peak", value: "2,000" }, { label: "Individualised ads at ShopOS", value: "15k" }, { label: "People on the ShopOS creative team", value: "29" }] },
+      { text: "{iima-arrival} My education spans ^Hindustani classical music^, ^mechanical engineering^ at Thapar and ^management in creative businesses^ at *IIM Ahmedabad*.\n\nThree disciplines, one instinct: *connect the dots.*",
         look: "contemplative", wear: "gradcap", record: [{ label: "Disciplines studied", value: "3" }] },
-      // IIM Ahmedabad has a beat of its own: its line, the campus arrival photo straight under it, then what he studied
-      { text: "{iima-arrival} I went to *IIM Ahmedabad*.\n\nI studied management in creative businesses.",
-        pen: "yellow", look: "contemplative", wear: "gradcap" },
-      { text: "I built *Creatiwe Global* from scratch. At ShopOS, I bring in enterprise projects and lead them from the first conversation to launch. I still write scripts, direct films, and get particular about the edit.",
-        pen: "yellow", look: "proud", wear: "hardhat", record: [{ label: "Views on Creatiwe campaigns", value: "150M+" }, { label: "Programmes delivered at Creatiwe", value: "120+" }, { label: "Creative assets a day, at peak", value: "2,000" }, { label: "Individualised ads at ShopOS", value: "15k" }] },
-      { text: "Creative businesses are emotional businesses. In the age of AI, I try to create rooms where people enter flow and do the best work of their lives.\n\n*Culture is the moat.*",
-        pen: "yellow", look: "affectionate", wear: "none", record: [{ label: "People on the ShopOS creative team", value: "29" }] }
+      { text: "I’m happiest when an idea becomes something you can *watch, try or hold.*",
+        pen: "yellow", look: "affectionate", wear: "none" }
     ]
   },
 
@@ -186,9 +185,17 @@ window.CONTENT = {
     tagline: "An AI-native operating system for e-commerce brands.",
     backing: "Backed by Binny Bansal, Flipkart co-founder · $20 million raised",      // one line, one style
     // "What I do today": a lead in bold, then two paragraphs, each with its own space (handoff, 19 December 2026)
-    title: "I lead the team building ShopOS’s creative practice.",
-    focus: "I work with enterprise clients from first brief to launch: brand films, local campaign versions and AI workflows for catalogue imagery.",
-    focus2: "I hire and mentor creatives, and bring artists and engineers together early so we agree on what good looks like before we scale.",
+    // the copy brief (20 December 2026): a heading, three paragraphs and the four workstreams
+    title: "Building a creative business inside an AI company.",
+    focus: "At ShopOS, I help build the creative practice inside an AI-native commerce platform. I work with enterprise clients from discovery and commercial conversations through creative strategy, solution design, production and delivery.",
+    focus2: "The work brings filmmakers, designers and engineers into the same room. We turn brand requirements into repeatable workflows, using model APIs, Python scripts, ComfyUI and generative media alongside human creative judgement.",
+    focus3: "The challenge is not simply to make more things. It's to make the right things, consistently.",
+    work: [
+      { t: "Discover", line: "Understand the enterprise problem, commercial objective, brand context and constraints." },
+      { t: "Design", line: "Shape the narrative, solution architecture and workflow with the people who will use it." },
+      { t: "Build", line: "Work with AI models, scripts, APIs, agentic workflows and production teams to make the idea repeatable." },
+      { t: "Deliver", line: "Coordinate stakeholders, production approvals, quality assurance and rollout. Learn from real-world feedback." }
+    ],
     pill: "Senior Creative Lead",
     // figures under the copy. Each shows only once `approved` is true: Akshaan confirms scope, as-of date and permission.
     metrics: [
@@ -366,36 +373,36 @@ window.CONTENT = {
     items: [
       { n: "01", poster: "The Second Renaissance", place: "ShopOS", role: "Senior Creative Lead", years: "Jul 2026–Present", where: "Bangalore",
         logo: "assets/shopos-mark.svg", ink: true,
-        quote: "A campaign brief became a production system.", mark: "production system",
+        quote: "A creative practice became a systems problem.", mark: "systems problem",
         caption: "Build Python scripts, ComfyUI pipelines and model API integrations for banner versioning, video localisation and catalogue imagery.",
         about: "Lead creative teams from pitch to delivery, with review steps for brand consistency and product fidelity.",
         skills: ["Deployment strategy", "Strategic storytelling", "Production automation", "Workflow design", "Creative quality control"] },
       { n: "02", poster: "The Founder", place: "Creatiwe Global", role: "Founder & Creative Director", years: "Jul 2022–Oct 2025", where: "Delhi",
         logo: "assets/brands/creatiwe-mark.webp",
-        quote: "We built a team that could shoot a film or build a world.", mark: "build a world",
+        quote: "Ideas needed a studio. The studio needed an operating model.", mark: "operating model",
         caption: "Founded a creative technology studio and built an in-house team backed by a network of 250+ specialists across India.",
         about: "Led client engagements from discovery and pitch through creative strategy and delivery, translating complex briefs into brand films, CGI and immersive AR and VR experiences.",
         skills: ["Agency building", "Brand strategy", "Client advisory", "Film production", "Immersive technology"] },
       { n: "03", poster: "World 2.0", place: "Metabloqs", role: "Creative Head", years: "Jan 2021–Jun 2022", where: "Switzerland",
         logo: "assets/brands/swiss-flag.svg",
-        quote: "I pitched a Paris you could walk through.", mark: "walk through",
+        quote: "Making emerging technology understandable, immersive and commercially relevant.", mark: "commercially relevant",
         caption: "Led product design for virtual Paris, the flagship city of Switzerland’s first metaverse. We planned and built the 3D city for real-time exploration in Unreal Engine.", fig: "3D",
         about: "Created investor films and pitch decks during a CHF 1.25M raise, and translated partner briefs into immersive prototypes.",
         skills: ["Product storytelling", "Investor communications", "Immersive design", "3D prototyping"] },
       { n: "04", poster: "Reality, Extended", place: "Immersio Labs", role: "Experiential Marketing Lead", years: "Mar 2020–Nov 2020", where: "Delhi",
         logo: "assets/brands/immersio-labs.webp",
-        quote: "Safety training became something you could step into.", mark: "step into",
+        quote: "Turning technical knowledge into experience.", mark: "into experience",
         caption: "Designed a VR safety simulation for an oil and gas client and developed immersive films for a consumer electronics brand.",
         about: "Prototyped interactions in Figma and led design and production sprints across AR and VR projects.",
         skills: ["VR simulation", "Interactive UX", "Technical storytelling", "Agile production"] },
       { n: "05", place: "Fork Media Group", role: "Head of Fiction Content", years: "Oct 2018–Jan 2020", where: "Mumbai",
-        quote: "Plot twists were easier than production schedules.", mark: "production schedules",
+        quote: "A writers' room taught me how narratives become production systems.", mark: "production systems",
         caption: "Built the scripted video pipeline from writers’ room to post, leading teams that delivered 100+ fiction and branded films.",
         about: "Developed original formats and turned sponsor briefs into stories that fit each publication’s audience.",
         skills: ["Scripted storytelling", "Original IP", "Branded content", "Production leadership"] },
       { n: "06", poster: "On Air", place: "Radio Mirchi", role: "Content Creator / Digital Intern", years: "Jul 2018–Sep 2018", where: "Chandigarh",
         logo: "assets/brands/radio-mirchi.png",
-        quote: "The first brief came with a microphone.", mark: "a microphone",
+        quote: "Before I made images, I learned to write for the ear.", mark: "for the ear",
         caption: "I started in digital content at Radio Mirchi. It taught me to find the hook early and write for the ear.",
         skills: ["Digital content", "Audience-first writing", "Audio storytelling"] }
     ]
@@ -403,7 +410,7 @@ window.CONTENT = {
 
   education: {
     title: "How I learned to make things.",
-    closing: "Music shaped my ear. Engineering shaped how I build. Management taught me how to grow the work.",
+    closing: "Music taught me to listen. Engineering taught me to think in systems. Entrepreneurship taught me that solving the right problem matters as much as making the right thing.",
     // the latest first (owner, 15 December 2026); the pen lines run back from the earliest
     items: [
       // place: the short name on the book; full / credential / notes: the full wording under it (designer brief v2.6;
@@ -514,7 +521,7 @@ window.CONTENT = {
   // 09 Contact
   closing: {
     title: "Curious about what comes next.",
-    sub: "I'm interested in ambitious problems, meaningful stories and organisations that believe creativity and technology can change how businesses work.",
+    sub: "I'm curious about places where creative ambition, difficult business problems and emerging technology are taken equally seriously. If you're building something interesting, let's talk.",
     line: "Let's make something interesting.",
     cta: "Connect the dots",      // opens his email (designer brief v2.6)
     cv: "Download CV ↓",
@@ -529,7 +536,7 @@ window.CONTENT = {
     title: "All films.",
     // the film the page opens on, large
     featured: { vid: "ai-jutti", title: "Fizzy Goblet", tag: "With Kareena Kapoor", link: "case-studies/fizzy-goblet.html" },
-    sub: "Live-action campaigns, AI films, CGI, event films and virtual worlds. I shape the story and the look. Teams of artists, editors and technologists make the frames, and the credit is theirs.",
+    sub: "Films, CGI, generative media and immersive experiences. I shape stories and creative direction, and work with talented artists, editors and technologists to bring the ideas to life.",
     sections: [
       { id: "ai", n: "01", label: "AI Studio", own: true,
         title: "More from the AI studio.",

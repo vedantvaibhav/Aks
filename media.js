@@ -124,10 +124,9 @@
     // Each photo appears once on the page: the journey, the career years and About each have their own.
     shots: {
       0: [[me('p-6953'), 'wide', '55% 45%'], [me('p-3054'), 'tall', '50% 40%']],              // on set; a theatre: the films
-      1: [[me('p-e973f42d'), 'tall', '50% 42%']],                                             // IIM Ahmedabad: at the lectern (the certificate is in the IIM book)
-      2: [[me('iima-arrival'), 'tall', '50% 60%']],                                           // arriving at IIM Ahmedabad, beside the words (never in the middle: vedant, 19 December 2026)
-      3: [[me('techsparks-conversation'), 'tall', '50% 43%'], [me('p-1595'), 'wide', '50% 40%']],   // summit stages: the business
-      4: [[me('p-6572'), 'wide', '62% 50%'], [me('p-8336'), 'tall', '50% 32%'], [me('p-6044'), 'wide', '50% 45%']]   // the teams: culture
+      1: [[me('techsparks-conversation'), 'tall', '50% 43%'], [me('p-1595'), 'wide', '50% 40%']],   // summit stages: where storytelling meets the business
+      2: [[me('p-e973f42d'), 'tall', '50% 42%'], [me('iima-arrival'), 'tall', '50% 60%']],     // IIM Ahmedabad: at the lectern, arriving (beside the words)
+      3: [[me('p-6572'), 'wide', '62% 50%'], [me('p-8336'), 'tall', '50% 32%'], [me('p-6044'), 'wide', '50% 45%']]   // the teams: things you can watch, try or hold
     },
     // The small computer on the first screen: his own photographs (720 x 476), shown on its screen as they are
     // No picture here is shown anywhere else on the page (vedant, 19 December 2026): the IIM, Venice, aurora, beach and lectern frames live in the story, the books and the scrapbook

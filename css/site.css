@@ -312,6 +312,12 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .launched-backing { margin: 18px 0 0; font: 600 clamp(16px, 1.45vw, 19px)/1.35 var(--font-sans); letter-spacing: -.015em; color: var(--ink); text-wrap: balance; }      /* who backs it, in one line and one style */
 .launched-note .launched-anchor { margin: 0 0 8px; font-weight: 600; color: var(--ink); }
 .launched-note p + p:not(.launched-anchor) { margin-top: 14px; }
+.launched-note .launched-punch { color: var(--ink); }
+.launched-work { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; counter-reset: lw; }   /* the four workstreams (copy brief) */
+.launched-work li { counter-increment: lw; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.launched-work b { display: block; margin-bottom: 3px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.launched-work b::before { content: "0" counter(lw) "  "; white-space: pre; color: var(--faint); font-weight: 400; }
+@media (max-width: 640px) { .launched-work { grid-template-columns: 1fr; gap: 12px; } }
 .launched-stats { list-style: none; margin: 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 28px; }
 .launched-stats b { display: block; font-weight: 400; font-size: 32px; line-height: 1.1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .launched-stats span { display: block; margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--muted); }
