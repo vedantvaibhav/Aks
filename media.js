@@ -205,14 +205,13 @@
     reel: ['cgi-jiomart-1', 'cgi-dabur-gulabari', 'cgi-jiomart-2', 'cgi-dabur-marching', 'cgi-dabur-ram-mandir',
       'cgi-laneige', 'best-fizzix', 'gail-cinematics', 'sp-cerise', 'cgi-metabloqs-retail', 'sp-levis-lifestyle',
       'sp-aristocrat-femme', 'sp-agilitas-25hrs', 'meta-ecloset', 'best-esdee', 'ai-fodl-abluka'],
-    // 02b The machinery: what each project's thread weaves, one picture per warp thread, in the order it appears.
-    // Van Heusen and Peter England are frames from their own films (media/photos/machinery, cut from media/films, not
-    // the posters, so nothing repeats on the page); SHEIN is the studio original and its five editorial images from
-    // the published case study. Amazon Basics has no product imagery on the site, so its cloth is the module plan, drawn.
+    // 02b The machinery: one picture per example. Van Heusen and Peter England are frames from their own films
+    // (media/photos/machinery, not the posters, so nothing repeats on the page); SHEIN is one of the five editorial images
+    // from the published case study. Amazon Basics has no product imagery on the site, so its card draws the asset plan.
     machinery: {
-      'van-heusen': [2, 26, 42, 66, 90, 97].map(function (t) { return V + 'photos/machinery/vh-' + t + '.webp'; }),
-      'peter-england': [1, 2, 3, 4, 5, 6].map(function (n) { return V + 'photos/machinery/pe-' + n + '.webp'; }),
-      'shein': [V + 'photos/shein/beige-input.webp'].concat([1, 2, 3, 4, 5].map(function (n) { return V + 'photos/shein/beige-after-' + n + '.webp'; }))
+      'van-heusen': V + 'photos/machinery/vh-97.webp',
+      'peter-england': V + 'photos/machinery/pe-6.webp',
+      'shein': V + 'photos/shein/beige-after-1.webp'
     },
     // Case cards: a real still where one exists
     // (stills not already used by the dial above, so nothing repeats on the page)

@@ -199,91 +199,41 @@ window.CONTENT = {
     ]
   },
 
-  // 02b The machinery behind the magic (website copywriting brief, 20 December 2026). One loom: six stages are the
-  // warp threads, each project is a thread woven through them, and what it makes is woven underneath. Turn the loom
-  // over (the back of a tapestry) to see the machinery: the same stages as a node graph with the tools and the credits.
-  // Every line here is from the project's own case study page. Nothing is made up and nothing is a new figure: the
-  // tools named are the ones the case study names, team work is credited to the team, and a stage with no visual of
-  // its own shows words, not an invented screen.
+  // 02b The machinery behind the magic (copy brief, 20 December 2026; made simpler on 21 December 2026): four steps,
+  // the kind of work each one is, and four ShopOS projects where they show. Each project line is from its own case
+  // study page; team work is credited to the team, and nothing here is a new figure.
   machinery: {
     kicker: "The technology beneath the work",
     title: "The machinery behind the magic.",
-    sub: "I build stories. I also enjoy figuring out what happens after the story has been approved: the scripts, the models, the data, the decisions and the systems that make creative work scale.",
-    front: "The story", back: "The machinery",
-    // the warp: the same six stages for every project. `human` is the gold thread: people decide here.
-    stages: [
-      { name: "Brief" }, { name: "Brand context" }, { name: "Human decisions", human: true },
-      { name: "AI & production" }, { name: "Quality checks" }, { name: "Delivery" }
+    sub: "Every film or campaign starts as a story. Making it work, again and again, takes a process. Here is mine, in four steps.",
+    // what each group of steps is called, over the steps (copy brief: enterprise, creative AI and orchestration, creative operations)
+    areas: [
+      { name: "Enterprise solutions", span: 2 },
+      { name: "Creative AI & orchestration", span: 1 },
+      { name: "Creative operations", span: 1 }
     ],
+    steps: [
+      { name: "Discover", area: 0, line: "Find the real problem: what the business needs, what the brand stands for and what can't change.",
+        use: "Customer discovery · Technical scoping · Stakeholder alignment" },
+      { name: "Design", area: 0, line: "Shape the story and the workflow with the people who will use it.",
+        use: "Creative direction · Scriptwriting · Solution design" },
+      { name: "Build", area: 1, line: "Use AI models, scripts and a production team to make the idea repeatable.",
+        use: "Python · AI APIs · ComfyUI · Agentic workflows" },
+      { name: "Deliver", area: 2, line: "People check the work and approve it. Then it rolls out, and the feedback shapes the next round.",
+        use: "Quality checks · Human review · Rollout" }
+    ],
+    proofTitle: "Where you can see it",
+    // four ShopOS projects, each with its case study. Credits stay with the team (copy brief: no personal code authorship).
     projects: [
-      { id: "van-heusen", brand: "Van Heusen", thread: "#b4472c", link: "case-studies/van-heusen.html",
-        idea: "A festive film for every shop.",
-        made: "A Diwali film that ends with each retailer's own shop name, on screen and in the voiceover.",
-        loop: { from: 4, to: 3, label: "Retry failed rows" },
-        steps: [
-          { say: "A retailer list, three festivals and one idea from Van Heusen's team.", how: ["Retailer spreadsheet", "Onam · Durga Puja · Diwali"], note: "The Van Heusen team originated the idea." },
-          { say: "One festive film carries the brand. Only its ending changes.", how: ["Shared opening, encoded once", "Local-language voiceover"] },
-          { say: "People chose the story, the languages and the end card every shop would get.", how: ["Creative approval", "End-card layout"] },
-          { say: "Each shop's name is cleaned, set on screen and spoken in the film's voice.", how: ["Python", "OpenCV", "FFmpeg", "ElevenLabs"], note: "Mask the old lettering, rebuild the background, set the new name. Long names shrink before they wrap." },
-          { say: "Loudness is matched, file sizes stay small and failed rows are retried.", how: ["Loudness match", "VMAF at the size budget", "Pause, resume, retry"] },
-          { say: "Films went out on WhatsApp, and an AI voice agent called retailers afterwards.", how: ["Cloudinary", "CSV map per retailer", "AI voice agent"] }
-        ],
-        credit: "Built with the ShopOS team. Akshaan's role: creative technologist and account manager." },
-      { id: "peter-england", brand: "Peter England", thread: "#2f5bd3", link: "case-studies/peter-england.html",
-        idea: "A launch that leaves a system behind.",
-        made: "Explainer and lifestyle videos for a brand launch, from one coordinated creative process.",
-        loop: { from: 3, to: 2, label: "Revise and return" },
-        steps: [
-          { say: "A launch brief and the films it needed.", how: ["Launch brief", "Deliverable requirements"] },
-          { say: "A shared brand memory: what stays true about the brand, written down once.", how: ["Brand memory", "Reusable creative context"] },
-          { say: "Brand and production teams approved the direction, or sent it back.", how: ["Creative approval", "Revise or approve"] },
-          { say: "Claude drafted concepts, then launch-specific scripts. Generation started after approval.", how: ["Claude", "Concepts → scripts", "Automated generation"] },
-          { say: "Two editors assembled and finished every film.", how: ["Editors", "Final review"] },
-          { say: "Explainer and lifestyle videos, ready for the launch.", how: ["Explainer videos", "Lifestyle videos"] }
-        ],
-        credit: "A ShopOS team build. The back of the loom is a logical reconstruction of the described process, not the deployed software." },
-      { id: "amazon-basics", brand: "Amazon Basics", thread: "#e8930c", link: "case-studies/amazon-basics.html",
-        idea: "One product brief, fifteen marketplace assets.",
-        made: "A full product set: eight square listing images and seven A+ banners.",
-        loop: { from: 4, to: 3, label: "Repair the specific failure" },
-        modules: true,
-        steps: [
-          { say: "A product brief and reference images become a profile of verified facts.", how: ["Product brief", "Reference images", "Verified counts and claims"] },
-          { say: "Copy starts from the live listing. Unsupported claims are rewritten before they reach the artwork.", how: ["Live listing copy", "Module rules"] },
-          { say: "A person confirms part counts, and the team picks how closely to follow the live listing.", how: ["Creative", "Mirror", "Copy Lock"] },
-          { say: "Each module gets its own plan and render, so no headline repeats.", how: ["TypeScript", "Trigger.dev", "GPT Image", "Sloosh canvas export"] },
-          { say: "Every image is checked for text, specifications, brand and quality. Failures are repaired, the rest flagged.", how: ["Copy and number checks", "Gemini review", "Targeted repair"] },
-          { say: "Listing images and A+ banners for the marketplace.", how: ["8 listing images · 1:1", "7 A+ banners · 21:9"] }
-        ],
-        credit: "In progress at ShopOS. Workflow details from engineering notes prepared by Madhur." },
-      { id: "shein", brand: "SHEIN", thread: "#161615", link: "case-studies/shein.html",
-        idea: "Five editorial looks per product. The garment stays exact.",
-        made: "One studio original becomes five editorial images, each with a new setting, pose and styling.",
-        loop: { from: 4, to: 3, label: "Back to generation" },
-        steps: [
-          { say: "Fast fashion needs new visuals faster than a shoot calendar allows.", how: ["SKU-level requirements"] },
-          { say: "SHEIN's own studio photography is the starting point, checked before anything is made.", how: ["Input validation", "Reference imagery"] },
-          { say: "Each product gets five distinct scenes, poses and styling choices.", how: ["Scene direction", "Styling"] },
-          { say: "Five editorial images are generated from the one studio photograph.", how: ["Image generation"] },
-          { say: "Model identity, garment and pattern are checked before anything is approved.", how: ["Fidelity checks", "Quality gates"] },
-          { say: "Approved catalogue images, ready to go live.", how: ["Catalogue delivery"] }
-        ],
-        credit: "Akshaan: Senior Creative Lead and workflow contributor. Process and images from ShopOS's published case study; exact tools are not named there." }
-    ],
-    // the four spools that feed the loom; `stages` lights the warp threads each one runs through
-    keySolid: "the order things happen",
-    keyDash: "where work goes back a step",
-    keyGold: "where people decide",
-    capsTitle: "Four threads, one cloth.",
-    caps: [
-      { n: "01", title: "Creative AI & orchestration", tags: "Python scripts · AI APIs · ComfyUI · Agentic workflows · LLM-powered creative development · Multimodal AI",
-        line: "Turn a creative brief into a connected production workflow, with reusable context, generation and human review.", stages: [1, 3, 4] },
-      { n: "02", title: "Enterprise solutions & deployment", tags: "Customer discovery · Solution design · Technical scoping · API integration · Stakeholder alignment · Workflow rollout",
-        line: "Start with the business problem. Shape a solution that fits the customer's actual process, then work with the team to get it delivered.", stages: [0, 1, 5] },
-      { n: "03", title: "Film, design & immersive technology", tags: "Filmmaking · Scriptwriting · Creative direction · CGI · VFX · Blender · Unreal Engine · AR/VR · Interactive prototypes",
-        line: "Translate complex ideas into things people can see, feel, understand or experience.", stages: [2, 5] },
-      { n: "04", title: "Creative operations & business building", tags: "Creative automation · Brand consistency · Quality gates · Human-in-the-loop production · Commercial ownership · Account management · Team leadership",
-        line: "Build the team, the process and the commercial logic behind the work, not just the next deliverable.", stages: [2, 4, 5] }
+      { id: "van-heusen", brand: "Van Heusen", link: "case-studies/van-heusen.html",
+        made: "A Diwali film that ends with each retailer's own shop name.", credit: "With the ShopOS team" },
+      { id: "peter-england", brand: "Peter England", link: "case-studies/peter-england.html",
+        made: "Launch explainers and lifestyle films from one creative process.", credit: "A ShopOS team build" },
+      { id: "amazon-basics", brand: "Amazon Basics", link: "case-studies/amazon-basics.html",
+        made: "One product brief becomes eight listing images and seven A+ banners.", credit: "In progress at ShopOS",
+        plan: "8 listing images · 7 A+ banners" },
+      { id: "shein", brand: "SHEIN", link: "case-studies/shein.html",
+        made: "One studio photo becomes five editorial looks. The garment stays exact.", credit: "From ShopOS's published case study" }
     ],
     open: "Read the case study"
   },
