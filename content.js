@@ -202,7 +202,8 @@ window.CONTENT = {
   // AI solutions and R&D (21 December 2026). Three tabs, one per kind of work, with that work's brands named small at the
   // top right. The output is one endless arc of stills, the tab's brands mixed, one from each in turn (media.js,
   // machinery). The machinery is how the brand in front was made: its workflow as a node graph (Discover, Design, Build,
-  // Deliver). Every step is from that brand's own case study page; team work is credited to the team, and nothing is a new figure.
+  // Deliver). Every step is from that brand's own case study page, and nothing is a new figure. The machinery side carries no
+  // credit or case study line (vedant, 21 December 2026): it is only the run, printed like a terminal.
   machinery: {
     kicker: "The technology beneath the work",
     title: "AI solutions and R&D.",
@@ -214,13 +215,13 @@ window.CONTENT = {
     ],
     stages: ["Discover", "Design", "Build", "Deliver"],
     views: { output: "The output", machinery: "The machinery" },
-    key: { input: "Brief and inputs", tool: "Tools", human: "Where people decide", output: "What came out", loop: "Goes back a step" },
+    key: { loop: "goes back a step" },
+    run: "run workflow",
     swipe: "Swipe to follow the workflow",
     open: "Read the case study",
     brands: {
       "van-heusen": {
         label: "Van Heusen", logo: "assets/brands/van-heusen.png", link: "case-studies/van-heusen.html",
-        credit: "The idea came from the Van Heusen team; delivered with ShopOS. Akshaan was Creative Technologist and Account Manager at ShopOS.",
         nodes: [
           { id: "vh-idea", stage: "discover", type: "human", title: "Van Heusen idea", detail: "The Van Heusen team originated the idea of a film for every shop." },
           { id: "retailer-sheet", stage: "discover", type: "input", title: "Retailer spreadsheet", detail: "Each store name is read from the retailer spreadsheet." },
@@ -239,7 +240,6 @@ window.CONTENT = {
       },
       "gail-fire-simulation": {
         label: "GAIL / ONGC", logo: null, link: "case-studies/gail-fire-simulation.html",
-        credit: "Team work. Akshaan contributed to the engineering-led creative technology and the immersive learning approach.",
         nodes: [
           { id: "sops", stage: "discover", type: "input", title: "Safety SOPs", detail: "Engineering context, safety hazards and approved SOPs." },
           { id: "lms", stage: "discover", type: "input", title: "Learner profiles", detail: "An LMS provided company-specific learner profiles." },
@@ -255,7 +255,6 @@ window.CONTENT = {
       },
       "metabloqs": {
         label: "Metabloqs", logo: "assets/brands/metabloqs.png", link: "case-studies/metabloqs.html",
-        credit: "Akshaan was Creative Head: branding, marketing and creative direction, with product and UX, 3D use cases and NFT drops.",
         nodes: [
           { id: "enterprise-needs", stage: "discover", type: "input", title: "Enterprise use cases", detail: "Discover enterprise needs and use cases for going virtual." },
           { id: "creative-direction", stage: "design", type: "human", title: "Brand and creative lead", detail: "Branding, marketing and creative direction, led by Akshaan as Creative Head." },
@@ -273,7 +272,6 @@ window.CONTENT = {
       },
       "peter-england": {
         label: "Peter England", logo: null, link: "case-studies/peter-england.html",
-        credit: "The Peter England brand team, the ShopOS creative and production team and two editors. Akshaan worked on the brand-aware, AI-enabled approach.",
         nodes: [
           { id: "launch-brief", stage: "discover", type: "input", title: "Launch brief", detail: "Deliverable requirements for the launch." },
           { id: "brand-memory", stage: "discover", type: "input", title: "Brand memory", detail: "Persistent brand knowledge: what stays true about the brand." },
@@ -290,7 +288,6 @@ window.CONTENT = {
       },
       "shein": {
         label: "SHEIN", logo: "assets/brands/shein.svg", link: "case-studies/shein.html",
-        credit: "A ShopOS team engagement. Akshaan, as Senior Creative Lead, worked on the technology and the workflow. The results are the team's.",
         nodes: [
           { id: "studio-originals", stage: "discover", type: "input", title: "Studio originals", detail: "SHEIN's existing studio photography for each SKU." },
           { id: "sku-reqs", stage: "discover", type: "input", title: "SKU requirements", detail: "Reference imagery and SKU-level requirements." },
@@ -305,7 +302,6 @@ window.CONTENT = {
       },
       "amazon-basics": {
         label: "Amazon Basics", logo: "assets/brands/amazon-basics.png", link: "case-studies/amazon-basics.html",
-        credit: "The ShopOS team's work.",
         nodes: [
           { id: "brief", stage: "discover", type: "input", title: "Brief and references", detail: "The job supplies a product brief and reference images." },
           { id: "extract", stage: "discover", type: "step", title: "Extract product facts", detail: "Brief and images read into a verified product profile." },
@@ -324,7 +320,6 @@ window.CONTENT = {
       },
       "fizzy-goblet": {
         label: "Fizzy Goblet", logo: null, link: "case-studies/fizzy-goblet.html",
-        credit: "A ShopOS production. Akshaan worked on the hybrid filmmaking approach and the celebrity-likeness challenge.",
         nodes: [
           { id: "script", stage: "discover", type: "input", title: "Castle-scale script", detail: "A Cinderella-inspired jutti story needing a castle-scale world." },
           { id: "refs", stage: "discover", type: "input", title: "Authorised references", detail: "Talent references and live-action assets, subject to rights." },
@@ -341,7 +336,6 @@ window.CONTENT = {
       },
       "bmw-official-renders": {
         label: "BMW India", logo: "assets/brands/bmw.svg", mark: true, link: "case-studies/bmw-official-renders.html",
-        credit: "Creatiwe Global. Akshaan, as founder, led the creative direction.",
         nodes: [
           { id: "models", stage: "discover", type: "input", title: "Supplied 3D models", detail: "Supplied vehicle models, used where available." },
           { id: "photos", stage: "discover", type: "input", title: "Real photographs", detail: "Photographic environments the cars are placed into." },
@@ -356,7 +350,6 @@ window.CONTENT = {
       },
       "diljit-dosanjh": {
         label: "Diljit Dosanjh", logo: null, link: "case-studies/diljit-dosanjh.html",
-        credit: "Akshaan shot with Diljit Dosanjh, documentary-style, and worked on live content as part of a wider event team.",
         nodes: [
           { id: "event", stage: "discover", type: "input", title: "BMW JOYTOWN", detail: "A two-day event with a short window of relevance." },
           { id: "two-views", stage: "design", type: "human", title: "Two perspectives", detail: "Beyond the stage (documentary) and inside the experience (live reels)." },
@@ -371,7 +364,6 @@ window.CONTENT = {
       },
       "glucon-d": {
         label: "Glucon-D", logo: null, link: "case-studies/glucon-d.html",
-        credit: "Filmed by the team.",
         nodes: [
           { id: "scenarios", stage: "discover", type: "input", title: "Four scenarios", detail: "Dance, cycling, the daily commute and a family outing." },
           { id: "storyboards", stage: "design", type: "step", title: "Storyboards", detail: "A pre-production storyboard for each of the four TVCs." },
@@ -384,7 +376,6 @@ window.CONTENT = {
       },
       "kookaburra": {
         label: "Kookaburra", logo: "assets/brands/kookaburra.png", mark: true, link: "case-studies/kookaburra.html",
-        credit: "His team designed the storefront and made the films. Akshaan led brand strategy and creative direction.",
         nodes: [
           { id: "leadership", stage: "discover", type: "human", title: "Leadership discussions", detail: "Talks with Kookaburra's global and India leadership shape the mandate." },
           { id: "taxonomy", stage: "discover", type: "step", title: "Product taxonomy", detail: "Product taxonomy and navigation." },
@@ -402,7 +393,6 @@ window.CONTENT = {
       },
       "teachmint": {
         label: "Teachmint", logo: "assets/brands/teachmint.png", link: "case-studies/teachmint.html",
-        credit: "Creatiwe Global, as Teachmint's creative agency. Akshaan, as founder, owned the content strategy and the production.",
         nodes: [
           { id: "founders", stage: "discover", type: "input", title: "Founder discovery", detail: "Founders' insights on product philosophy and priorities." },
           { id: "feature-map", stage: "discover", type: "step", title: "Feature mapping", detail: "Key capabilities translated into benefits." },
