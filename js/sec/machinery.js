@@ -6,9 +6,10 @@
                     Arc Carousel" from Cue Foundations on 21st.dev: same physics, but it lives in its box, never takes
                     over the page's scroll wheel, and loops). The stills are the tab's brands mixed, one from each in
                     turn; the brand of the card in front shows quietly at the foot, with a link to its case study.
-     The machinery  how the brand in front was made: the workflow as a node graph in four stages (Discover, Design,
-                    Build, Deliver), with the inputs, tools, people's decisions and outputs the case study names, and
-                    the step it goes back to when something fails. A brand's name at the top right picks that brand.
+     The machinery  how the brand in front was made, printed like a terminal run on a white pane: a command line, then
+                    the workflow as a node graph in four stages (Discover, Design, Build, Deliver), each step tagged
+                    [in], [tool], [human], [step] or [out], and the step it goes back to when something fails. A
+                    brand's name at the top right picks that brand. Both sides are the same height.
 
    Everything here comes from content.js (machinery) and media.js (machinery). Nothing is invented. */
 (function () {
@@ -32,11 +33,10 @@
           '<div class="arc-pivot"></div>' +
           '<p class="arc-brand"><span class="arc-name"></span><a class="arc-open"></a></p>' +
           '<button type="button" class="arc-btn prev" aria-label="Previous">&larr;</button><button type="button" class="arc-btn next" aria-label="Next">&rarr;</button></div>' +
-        '<div class="mx-mach" hidden><p class="mg-top"><b class="mg-name"></b><span class="mg-credit"></span><a class="mg-open"></a></p><div class="mg-scroll"><div class="mg"><div class="mg-cols">' + ST.map(function (s, i) {
-          return '<div class="mg-col"><p class="mg-stage"><span>' + (i < 9 ? '0' : '') + (i + 1) + '</span>' + esc(s) + '</p><div class="mg-nodes" data-s="' + i + '"></div></div>';
+        '<div class="mx-mach" hidden><p class="mg-cmd" aria-live="polite"><span class="mg-ps">$</span><span class="mg-run"></span><i class="mg-caret"></i></p><div class="mg-scroll"><div class="mg"><div class="mg-cols">' + ST.map(function (s, i) {
+          return '<div class="mg-col"><p class="mg-stage"><span>' + (i < 9 ? '0' : '') + (i + 1) + ' &#9472;&#9472;</span>' + esc(s) + '</p><div class="mg-nodes" data-s="' + i + '"></div></div>';
         }).join('') + '</div><svg class="mg-wires" aria-hidden="true"></svg></div></div>' +
-        '<p class="mg-key">' + ['input', 'tool', 'human', 'output'].map(function (t) { return '<span class="k-' + t + '"><i></i>' + esc((C.key || {})[t] || t) + '</span>'; }).join('') +
-          '<span class="k-loop"><i></i>' + esc((C.key || {}).loop || 'goes back a step') + '</span></p>' +
+        '<p class="mg-key"><span class="k-loop">- - &#8634; ' + esc((C.key || {}).loop || 'goes back a step') + '</span></p>' +
         '<p class="mg-swipe">' + esc(C.swipe || '') + '</p></div>' +
       '</div></div>';
 
@@ -159,13 +159,7 @@
 
     /* ---------- the machinery: the node graph ---------- */
     var mg = $('.mg'), svg = $('.mg-wires'), cols = $$('.mg-nodes');
-    var ICON = {
-      input: '<path d="M4 4h9l3 3v9H4z"/><path d="M7 9h6M7 12h4"/>',
-      tool: '<circle cx="10" cy="10" r="2.6"/><path d="M10 3v2.2M10 14.8V17M3 10h2.2M14.8 10H17M5 5l1.6 1.6M13.4 13.4 15 15M5 15l1.6-1.6M13.4 6.6 15 5"/>',
-      human: '<circle cx="10" cy="7" r="3"/><path d="M4.5 16.5c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/>',
-      step: '<path d="M4 10h10M10 6l4 4-4 4"/>',
-      output: '<rect x="3.5" y="4.5" width="13" height="11" rx="1.5"/><path d="m3.5 13 4-3.5 3 2.5 2.5-2 3.5 3"/>'
-    };
+    var TAG = { input: 'in', tool: 'tool', human: 'human', step: 'step', output: 'out' };   // what each step is, as a terminal would print it
     function graph(slug) {
       var b = B[slug] || {}, nodes = b.nodes || [];
       cols.forEach(function (c) { c.innerHTML = ''; });
@@ -173,7 +167,9 @@
         var col = cols[STAGE[n.stage] != null ? STAGE[n.stage] : 0];
         var el = document.createElement('div');
         el.className = 'mn t-' + (n.type || 'step'); el.dataset.id = n.id;
-        el.innerHTML = '<p class="mn-h"><svg viewBox="0 0 20 20" aria-hidden="true">' + (ICON[n.type] || ICON.step) + '</svg>' + esc(n.title) + '</p>' +
+        el.style.setProperty('--i', col.children.length + (STAGE[n.stage] || 0) * 2);   // they print in turn, stage by stage
+        if (n.detail) el.title = n.detail;
+        el.innerHTML = '<p class="mn-h"><span class="mn-t">[' + (TAG[n.type] || TAG.step) + ']</span>' + esc(n.title) + '</p>' +
           (n.detail ? '<p class="mn-d">' + esc(n.detail) + '</p>' : '') + '<i class="port in"></i><i class="port out"></i>';
         col.appendChild(el);
       });
@@ -196,7 +192,7 @@
           p = 'M' + lx + ' ' + ly1 + ' C' + (lx - 16) + ' ' + ly1 + ' ' + (lx - 16) + ' ' + ly2 + ' ' + lx + ' ' + ly2;
           loops += '<path class="mw loop" d="' + p + '"/>';
         } else if (loop) {                                              // back a step: out of the bottom, round underneath, into the bottom
-          var x1 = a.x + a.w * .5, y1 = a.y + a.h, x2 = z.x + z.w * .5, y2 = z.y + z.h, low = Math.max(y1, y2) + 34;
+          var x1 = a.x + a.w * .5, y1 = a.y + a.h, x2 = z.x + z.w * .5, y2 = z.y + z.h, low = Math.max(y1, y2) + 24;
           p = 'M' + x1 + ' ' + y1 + ' C' + x1 + ' ' + low + ' ' + x2 + ' ' + low + ' ' + x2 + ' ' + y2;
           loops += '<path class="mw loop" d="' + p + '"/>';
         } else if (a.col === z.col) {                                   // the same stage: straight down inside the column, so it never reads as a wire into the next stage
@@ -204,33 +200,38 @@
             var bx = a.x + a.w, by1 = a.y + 19, by2 = z.y + 19;
             p = 'M' + bx + ' ' + by1 + ' C' + (bx + 12) + ' ' + by1 + ' ' + (bx + 12) + ' ' + by2 + ' ' + bx + ' ' + by2;
           } else { var vx = a.x + 30; p = 'M' + vx + ' ' + (a.y + a.h) + ' L' + vx + ' ' + z.y; }
-          d += '<path class="mw" d="' + p + '"/>';
+          d += '<path class="mw" pathLength="1" style="--i:' + (a.col * 2 + 3) + '" d="' + p + '"/>';
         } else {
           var ax = a.x + a.w, ay = a.y + 19, zx = z.x, zy = z.y + 19, k = Math.max(30, (zx - ax) * .5);      // port to port, at the node's title
           p = 'M' + ax + ' ' + ay + ' C' + (ax + k) + ' ' + ay + ' ' + (zx - k) + ' ' + zy + ' ' + zx + ' ' + zy;
-          d += '<path class="mw" d="' + p + '"/>';
+          d += '<path class="mw" pathLength="1" style="--i:' + (a.col * 2 + 3) + '" d="' + p + '"/>';
         }
       });
       svg.innerHTML = d + loops;
+      $('.mg-key').hidden = !loops;                                     // the note about going back only where a run does
     }
 
 
     /* ---------- tabs, brands and the two sides ---------- */
-    function logo(slug) {
+    function logo(slug, i) {
       var b = B[slug]; if (!b) return '';
       var img = b.logo ? '<img src="' + ROOT + b.logo + '" alt="" class="' + (b.mark ? 'mk' : 'wm') + '">' : '';
       var text = !b.logo || b.mark ? '<span>' + esc(b.label) + '</span>' : '<span class="vh">' + esc(b.label) + '</span>';
-      return '<button type="button" class="mx-logo" data-b="' + slug + '" aria-pressed="false">' + img + text + '</button>';
+      return '<button type="button" class="mx-logo" data-b="' + slug + '" style="--i:' + i + '" aria-pressed="false">' + img + text + '</button>';
     }
     function mark(slug) {                                               // the brand in front, or picked: its name stands out at the top right
       brand = slug;
       $$('.mx-logo').forEach(function (l) { l.setAttribute('aria-pressed', l.dataset.b === slug ? 'true' : 'false'); });
     }
+    var typeT = 0;
     function workflow(slug) {
       var b = B[slug] || {};
       mark(slug);
-      $('.mg-name').textContent = b.label || ''; $('.mg-credit').textContent = b.credit || '';
-      var o = $('.mg-open'); o.href = ROOT + (b.link || ''); o.innerHTML = esc(C.open || 'Read the case study') + ' &rarr;';
+      var line = ' ' + (C.run || 'run workflow') + ' --brand "' + (b.label || slug) + '"', run = $('.mg-run'), n = 0;
+      clearInterval(typeT);
+      if (reduce) run.textContent = line;
+      else { run.textContent = ''; typeT = setInterval(function () { run.textContent = line.slice(0, ++n); if (n >= line.length) clearInterval(typeT); }, 22); }   // the command types itself, then the steps print
+      mach.classList.remove('run'); void mach.offsetWidth; mach.classList.add('run');
       graph(slug);
     }
     function setView(v) {
