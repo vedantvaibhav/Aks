@@ -1,54 +1,18 @@
-/* The machinery behind the magic (js/sec/machinery.js). Three tabs for the kinds of work; one big card with the brands
-   as pills; for the chosen brand, two sides: The output (an arc of cards on springs) and The machinery (the workflow as
-   a node graph in four stages). Nothing moves on its own except the arc. */
+/* AI solutions and R&D (js/sec/machinery.js). One arc of cards on springs that never ends: every brand's work mixed
+   together, with the brand of the card in front named quietly at the foot. Nothing else moves. */
 .mach-sec { padding: 9vh 0 11vh; }
 .mach-kicker { display: inline-block; margin: 0 0 18px; padding: 7px 16px 6px; rotate: -2deg; background: #f1e6c8; color: #1d1c1a;
   font: 700 12px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; }
 .mach-sec .sec-sub { max-width: 640px; }
 .mx { margin-top: clamp(26px, 3.6vw, 44px); }
-.mx .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.arc:focus-visible, .arc-btn:focus-visible, .arc-card:focus-visible, .arc-open:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-/* the three kinds of work */
-.mx-modes { display: flex; flex-wrap: wrap; gap: 8px; }
-.mx-mode { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 999px; background: #fff;
-  box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; color: var(--muted); white-space: nowrap;
-  transition: background .25s var(--ease), color .25s var(--ease), box-shadow .25s var(--ease); }
-.mx-mode:hover { color: var(--ink); }
-.mx-mode[aria-selected="true"] { background: var(--ink); color: #fff; box-shadow: none; }
-.mx-mode:focus-visible, .mx-pill:focus-visible, .mx-view:focus-visible, .arc-btn:focus-visible, .arc-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-
-/* the card */
-.mx-card { margin-top: 18px; padding: clamp(20px, 3vw, 36px); border-radius: 24px; background: #fbfaf7; box-shadow: 0 0 0 1px var(--line); }
-.mx-kline { margin: 0; max-width: 62ch; font-size: clamp(16px, 1.3vw, 18px); line-height: 1.55; color: var(--muted); text-wrap: pretty; }
-.mx-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.mx-pill { display: inline-flex; align-items: center; gap: 9px; height: 46px; padding: 0 18px; border-radius: 999px; background: #fff;
-  box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; color: var(--ink); transition: box-shadow .2s var(--ease); }
-.mx-pill img.wm { height: 18px; width: auto; max-width: 112px; object-fit: contain; }
-.mx-pill[data-b="amazon-basics"] img.wm { height: 30px; }   /* stacked marks: the same visual weight as the one-line wordmarks */
-.mx-pill img.mk { height: 22px; width: auto; }
-.mx-pill[data-b="kookaburra"] img.mk { height: 28px; }
-.mx-pill:hover { box-shadow: inset 0 0 0 1px var(--ink); }
-.mx-pill[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
-
-.mx-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 28px; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
-.mx-who b { display: block; font-size: clamp(20px, 1.8vw, 24px); font-weight: 600; letter-spacing: -.025em; }
-.mx-what { display: block; max-width: 64ch; margin-top: 4px; font-size: 14.5px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
-.mx-views { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--well-2, #efede7); flex: none; }
-.mx-view { height: 38px; padding: 0 18px; border-radius: 999px; font-size: 14px; color: var(--muted); transition: background .2s var(--ease), color .2s var(--ease); }
-.mx-view[aria-pressed="true"] { background: var(--ink); color: #fff; }
-.mx-view:disabled { opacity: .35; cursor: default; }
-.mx-stage { margin-top: 18px; }
-.mx-stage > [hidden] { display: none !important; }
-.mx-credit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin: 18px 0 0; font-size: 13px; color: var(--faint); }
-.mx-open { font-size: 14px; color: var(--ink); border-bottom: 1px solid currentColor; }
-.mx-open:hover { color: var(--muted); }
-
-/* The output: an arc of cards on a turning wheel, after the "Chained Spring Arc Carousel" (Cue Foundations, 21st.dev) */
+/* The arc: cards on a turning wheel, after the "Chained Spring Arc Carousel" (Cue Foundations, 21st.dev) */
 .arc { --R: 780px; --cw: 210px; --ch: 300px; --cy: 205px; position: relative; height: clamp(460px, 40vw, 540px); overflow: hidden;
-  border-radius: 18px; background: #f1efe9; touch-action: pan-y; user-select: none; }
+  border-radius: 24px; background: #f1efe9; touch-action: pan-y; user-select: none; }
 .arc-arch { position: absolute; left: 50%; bottom: calc(var(--cy) - var(--R)); width: calc(var(--R) * 2); height: var(--R); translate: -50% 0;
   border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: #e3e0d7; }
-.arc-pivot { position: absolute; left: 50%; bottom: calc(var(--cy) - var(--R)); width: 0; height: 0; transform: translateY(560px); opacity: 0; }
+.arc-pivot { position: absolute; z-index: 1; left: 50%; bottom: calc(var(--cy) - var(--R)); width: 0; height: 0; transform: translateY(560px); opacity: 0; }
 .arc.up .arc-pivot { transform: none; opacity: 1; transition: transform 1.1s cubic-bezier(.16, 1, .3, 1), opacity .6s var(--ease); }
 .arc-card { position: absolute; left: calc(var(--cw) / -2); top: calc(var(--ch) / -2); width: var(--cw); height: var(--ch); padding: 0; border: 0;
   background: none; transform-origin: 50% 50%; will-change: transform; cursor: pointer; }
@@ -66,58 +30,21 @@
 .arc-btn:hover { background: var(--ink); color: #fff; }
 .arc-btn.prev { left: 18px; }
 .arc-btn.next { right: 18px; }
-
-/* The machinery: four stages, each with its nodes; wires from port to port, a dashed gold one where work goes back */
-.mg-scroll { overflow-x: auto; scrollbar-width: thin; }
-.mg { position: relative; min-width: 900px; padding: 2px 2px 46px; }
-.mg-cols { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 46px; }
-.mg-stage { margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.mg-stage span { margin-right: 8px; color: var(--faint); letter-spacing: 0; }
-.mg-nodes { display: flex; flex-direction: column; gap: 16px; }
-.mn { position: relative; padding: 10px 12px 11px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 10px 22px -18px rgba(20, 20, 18, .35); }
-.mn-h { display: flex; align-items: flex-start; gap: 7px; margin: 0; font-size: 13.5px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
-.mn-h svg { flex: none; width: 16px; height: 16px; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; color: var(--muted); }
-.mn-d { margin: 5px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
-.mn.t-tool { background: #1f1e1c; box-shadow: 0 10px 22px -18px rgba(20, 20, 18, .5); color: #fff; }
-.mn.t-tool .mn-h svg { color: #fff; }
-.mn.t-tool .mn-d { color: rgba(255, 255, 255, .66); }
-.mn.t-human { box-shadow: 0 0 0 1.5px #c99a1b, 0 10px 22px -18px rgba(20, 20, 18, .35); }
-.mn.t-human .mn-h svg { color: #b0840f; }
-.mn.t-output { background: #f4efe3; }
-.mn.t-input { background: #fbfaf7; box-shadow: 0 0 0 1px var(--line); }
-.mn .port { position: absolute; top: 19px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px #b9b5ac; translate: -50% -50%; }
-.mn .port.in { left: 0; }
-.mn .port.out { left: 100%; }
-.mg-wires { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.mw { fill: none; stroke: #c4c0b6; stroke-width: 1.5; }
-.mw.loop { stroke: #c99a1b; stroke-dasharray: 5 5; }
-.mg-key { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
-.mg-key span { display: inline-flex; align-items: center; gap: 7px; }
-.mg-key i { width: 14px; height: 10px; border-radius: 3px; }
-.k-input i { background: #fbfaf7; box-shadow: inset 0 0 0 1px #c9c5bc; }
-.k-tool i { background: #1f1e1c; }
-.k-human i { background: #fff; box-shadow: inset 0 0 0 1.5px #c99a1b; }
-.k-output i { background: #f4efe3; box-shadow: inset 0 0 0 1px #e3dccb; }
-.k-loop i { width: 18px; height: 0; border-radius: 0; border-top: 1.5px dashed #c99a1b; }
-.mg-swipe { display: none; }
+/* the brand of the card in front, kept quiet */
+.arc-brand { position: absolute; left: 70px; right: 70px; bottom: 22px; z-index: 4; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 14px;
+  margin: 0; font-size: 13px; color: var(--muted); opacity: 0; transition: opacity .6s var(--ease); }
+.arc.fanned .arc-brand { opacity: 1; }
+.arc-name { font-weight: 600; color: var(--ink); }
+.arc-open { color: var(--muted); border-bottom: 1px solid currentColor; }
+.arc-open:hover { color: var(--ink); }
 
 @media (max-width: 640px) {
-  .mx-modes { gap: 6px; }
-  .mx-mode { height: 38px; padding: 0 14px; font-size: 13.5px; }
-  .mx-card { padding: 18px 16px 20px; border-radius: 20px; }
-  .mx-pills { flex-wrap: nowrap; overflow-x: auto; margin: 14px -16px 0; padding: 2px 16px; scrollbar-width: none; }
-  .mx-pills::-webkit-scrollbar { display: none; }
-  .mx-pill { flex: none; height: 42px; padding: 0 15px; font-size: 14px; }
-  .mx-bar { margin-top: 20px; padding-top: 18px; }
-  .mx-views { width: 100%; }
-  .mx-view { flex: 1; }
-  .arc { --R: 520px; --cw: 150px; --ch: 214px; --cy: 140px; height: 380px; }
+  .arc { --R: 520px; --cw: 150px; --ch: 214px; --cy: 160px; border-radius: 20px; }
   .arc-btn { bottom: 12px; width: 38px; height: 38px; }
   .arc-btn.prev { left: 12px; }
   .arc-btn.next { right: 12px; }
-  .mg-scroll { margin: 0 -16px; padding: 0 16px; }
-  .mg { min-width: 860px; }
-  .mg-swipe { display: block; margin: 10px 0 0; font-size: 12.5px; color: var(--faint); }
+  .arc { height: 400px; }
+  .arc-brand { left: 56px; right: 56px; bottom: 12px; flex-direction: column; align-items: center; gap: 3px; font-size: 12.5px; line-height: 1.25; }
 }
 @media (prefers-reduced-motion: reduce) {
   .arc-pivot { transform: none; opacity: 1; }

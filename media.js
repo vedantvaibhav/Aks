@@ -205,9 +205,9 @@
     reel: ['cgi-jiomart-1', 'cgi-dabur-gulabari', 'cgi-jiomart-2', 'cgi-dabur-marching', 'cgi-dabur-ram-mandir',
       'cgi-laneige', 'best-fizzix', 'gail-cinematics', 'sp-cerise', 'cgi-metabloqs-retail', 'sp-levis-lifestyle',
       'sp-aristocrat-femme', 'sp-agilitas-25hrs', 'meta-ecloset', 'best-esdee', 'ai-fodl-abluka'],
-    // 02b The machinery: for each brand, what came out (the arc of cards on The output). Stills from the brand's own
-    // films and case study pages, never a poster or photo the home page already shows, so nothing repeats: the frames in
-    // media/photos/machinery are taken from each film away from its poster frame. Amazon Basics has none yet, so it opens on The machinery.
+    // 02b AI solutions and R&D: the stills on the arc, by brand (the section deals one from each in turn). Stills from
+    // the brand's own films and case study pages, never a poster or photo the home page already shows, so nothing repeats:
+    // the frames in media/photos/machinery are taken from each film away from its poster frame.
     machinery: {
       'van-heusen': [
         { src: V + 'photos/machinery/vh-90.webp', cap: "Diwali film, family" },
