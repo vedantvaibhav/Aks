@@ -1,5 +1,6 @@
-/* The machinery behind the magic (js/sec/machinery.js): brand tabs, a stack of cards that deals out into a node
-   workflow (Discover, Design, Build, Deliver), then three kinds of work with brand pills. --t is the brand's thread. */
+/* The machinery behind the magic (js/sec/machinery.js). Three tabs for the kinds of work and a fourth, The machinery.
+   One big card on a deck: a tab deals the next card to the front. The machinery turns the card into a node workflow
+   (Discover, Design, Build, Deliver) that a brand's stack of pictures deals out into. --t is the brand's thread. */
 .mach-sec { padding: 9vh 0 11vh; }
 .mach-kicker { display: inline-block; margin: 0 0 18px; padding: 7px 16px 6px; rotate: -2deg; background: #f1e6c8; color: #1d1c1a;
   font: 700 12px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; }
@@ -7,19 +8,64 @@
 
 .mx { --t: #161615; margin-top: clamp(26px, 3.6vw, 44px); }
 
-/* brand tabs */
-.mx-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-.mx-tab { position: relative; display: inline-flex; align-items: center; gap: 9px; height: 42px; padding: 0 18px 0 14px; border-radius: 999px; overflow: hidden;
+/* the tabs: three kinds of work, then The machinery */
+.mx-modes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mx-mode { display: inline-flex; align-items: center; gap: 9px; height: 44px; padding: 0 20px; border-radius: 999px; background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; color: var(--muted); white-space: nowrap;
+  transition: background .3s var(--ease), color .3s var(--ease), box-shadow .3s var(--ease); }
+.mx-mode:hover { color: var(--ink); }
+.mx-mode.on { background: var(--ink); color: #fff; box-shadow: none; }
+.mx-mode svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.mx-mode:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.mx-sep { width: 1px; height: 24px; margin: 0 6px; background: var(--line); }
+
+/* the deck: the big card, and two cards peeking out under it */
+.mx-deck { position: relative; margin-top: 20px; padding-bottom: 22px; perspective: 1800px; }
+.ghost { position: absolute; top: 24px; border-radius: 24px; transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.ghost.g1 { left: 2.5%; right: 2.5%; bottom: 11px; background: #efede6; z-index: 1; }
+.ghost.g2 { left: 5%; right: 5%; bottom: 0; background: #e6e3da; z-index: 0; }
+.mx-card { position: relative; z-index: 2; min-height: 300px; padding: clamp(24px, 3.4vw, 48px); border-radius: 24px; background: #fbfaf7;
+  box-shadow: 0 0 0 1px var(--line), 0 30px 60px -44px rgba(20, 20, 18, .4); transform-origin: 50% 100%;
+  transition: transform .6s var(--ease), opacity .45s var(--ease); }
+.mx-card.out { transform: translateY(-16px) rotateX(-9deg) scale(.985); opacity: 0; transition-duration: .3s; }
+.mx-card.in { transform: translateY(30px) scale(.95); opacity: 0; transition: none; }
+.mx.waiting .mx-card { transform: translateY(48px) rotateX(16deg) scale(.94); opacity: 0; }
+.mx.waiting .ghost { opacity: 0; transform: translateY(20px); }
+
+.mx-panel[hidden] { display: none !important; }
+
+/* a kind of work: what it is on the left, its brands on the right */
+.mx-kind { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: start; }
+.mx-kind-n { font-size: 14px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.mx-kind h3 { margin: 10px 0 0; font-size: clamp(32px, 3.8vw, 54px); font-weight: 600; letter-spacing: -.045em; line-height: 1.02; }
+.mx-kind-t p { max-width: 42ch; margin: 16px 0 0; font-size: clamp(16px, 1.3vw, 18px); line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+.mx-label { margin: 6px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.mx-label span { margin-left: 4px; font-weight: 400; color: var(--faint); }
+.mx-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.mx-pill { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px; border-radius: 999px; background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line); font-size: 16px; color: var(--ink);
+  transition: background .25s var(--ease), color .25s var(--ease), box-shadow .25s var(--ease), opacity .5s var(--ease) calc(var(--j) * 45ms + 180ms), transform .5s var(--ease) calc(var(--j) * 45ms + 180ms); }
+.mx-pill span { color: var(--faint); transition: color .25s var(--ease); }
+.mx-pill:hover { background: var(--ink); color: #fff; box-shadow: none; }
+.mx-pill:hover span { color: #fff; }
+.mx-pill:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.mx-card.in .mx-pill, .mx.waiting .mx-pill { opacity: 0; transform: translateY(8px); transition: none; }
+
+/* The machinery: the brands, then the workflow */
+.mx-mach-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 24px; }
+.mx-mach-line { margin: 0; font-size: 15px; color: var(--muted); }
+.mx-brands { display: flex; flex-wrap: wrap; gap: 8px; }
+.mx-brand { position: relative; display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 18px 0 14px; border-radius: 999px; overflow: hidden;
   background: #fff; box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; color: var(--muted); transition: color .3s var(--ease), box-shadow .3s var(--ease); }
-.mx-tab .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--t); }
-.mx-tab .fill { position: absolute; left: 16px; right: 16px; bottom: 6px; height: 2px; border-radius: 2px; background: var(--t);
+.mx-brand .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--t); }
+.mx-brand .fill { position: absolute; left: 16px; right: 16px; bottom: 6px; height: 2px; border-radius: 2px; background: var(--t);
   transform: scaleX(var(--f, 0)); transform-origin: left; transition: transform .7s var(--ease); }
-.mx-tab:hover { color: var(--ink); }
-.mx-tab.on { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
-.mx-tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.mx-brand:hover { color: var(--ink); }
+.mx-brand.on { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.mx-brand:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* the workflow: four node cards joined by wires */
-.mx-flow { position: relative; margin-top: 26px; perspective: 1600px; perspective-origin: 50% 0; }
+.mx-flow { position: relative; perspective: 1600px; perspective-origin: 50% 0; }
 .mx-nodes { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(30px, 3.4vw, 52px); }
 .mx-node { position: relative; z-index: 1; display: flex; flex-direction: column; padding-bottom: 18px; border-radius: 16px; background: #fff;
   box-shadow: 0 0 0 1px var(--line), 0 18px 40px -28px rgba(20, 20, 18, .35);
@@ -77,20 +123,10 @@
 .mx-draw .wd { display: grid; gap: 4px; margin-top: 4px; }
 .mx-draw .wd i { height: 6px; opacity: .4; }
 
-/* three kinds of work */
-.mx-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: clamp(48px, 6vw, 72px); }
-.mx-kind { padding: 26px 26px 24px; border-radius: 18px; background: var(--well); }
-.mx-kind h3 { margin: 0; font-size: clamp(20px, 1.7vw, 24px); font-weight: 600; letter-spacing: -.025em; line-height: 1.15; }
-.mx-kind p { margin: 10px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
-.mx-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
-.mx-pill { display: inline-flex; align-items: center; height: 30px; padding: 0 13px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px var(--line);
-  font-size: 13px; color: var(--ink); transition: box-shadow .25s var(--ease); }
-.mx-pill:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
-.mx-pill:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.mx.still .mx-card, .mx.still .ghost, .mx.still .mx-pill, .mx.still .mx-node, .mx.still .mx-node .say, .mx.still .mx-node .how, .mx.still .w { transition: none; }
 
-.mx.still .mx-node, .mx.still .mx-node .say, .mx.still .mx-node .how, .mx.still .w { transition: none; }
-
-@media (max-width: 900px) {                      /* one card under another, the wire running down between them */
+@media (max-width: 900px) {                      /* one workflow card under another, the wire running down between them */
+  .mx-kind { grid-template-columns: 1fr; gap: 26px; }
   .mx-nodes { grid-template-columns: 1fr; gap: 34px; max-width: 620px; }
   .port.in { left: 50%; top: 0; }
   .mx-node header .port.out { display: none; }
@@ -99,11 +135,17 @@
   .mx-node figure { grid-row: 2 / 4; margin: 12px 0 0 12px; aspect-ratio: 1; }
   .mx-node .say { margin: 12px 14px 0; font-size: 14px; }
   .mx-node .how { margin: 6px 14px 0; font-size: 12px; }
-  .mx-kinds { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .mx-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px; padding: 2px 20px; scrollbar-width: none; }
-  .mx-tabs::-webkit-scrollbar { display: none; }
-  .mx-tab { flex: none; height: 38px; font-size: 13.5px; }
-  .mx-kind { padding: 22px 20px; }
+  .mx-brands { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .mx-brands::-webkit-scrollbar { display: none; }
+  .mx-modes { gap: 6px; }                                  /* the four tabs wrap to two rows, so The machinery is always in sight */
+  .mx-sep { display: none; }
+  .mx-mode { height: 38px; padding: 0 14px; font-size: 13.5px; }
+  .mx-brand { flex: none; height: 38px; font-size: 13.5px; }
+  .mx-card { padding: 22px 18px 24px; min-height: 0; border-radius: 20px; }
+  .ghost { border-radius: 20px; }
+  .mx-mach-top { margin-bottom: 18px; }
+  .mx-brands { margin: 0 -18px; padding: 2px 18px; width: calc(100% + 36px); }
+  .mx-pill { height: 38px; padding: 0 15px; font-size: 14px; }
 }

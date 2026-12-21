@@ -199,14 +199,17 @@ window.CONTENT = {
     ]
   },
 
-  // 02b The machinery behind the magic (copy brief, 20 December 2026; reworked 21 December 2026). One tab per brand. Its
-  // pictures start as a stack and deal out into four connected steps, Discover, Design, Build and Deliver, with a signal
-  // running through them. Under it, three kinds of work, each with the brands it covers. Every project line is from its
-  // own case study page; team work is credited to the team, and nothing here is a new figure.
+  // 02b The machinery behind the magic (copy brief, 20 December 2026; reworked 21 December 2026). Three tabs, one per kind
+  // of work, each a big card with the brands it covers; a fourth, The machinery, turns the card into a workflow: a brand's
+  // pictures start as a stack and deal out into Discover, Design, Build and Deliver, with a signal running through them.
+  // Every project line is from its own case study page; team work is credited to the team, and nothing is a new figure.
   machinery: {
     kicker: "The technology beneath the work",
     title: "The machinery behind the magic.",
-    sub: "Every film or campaign starts as a story. Making it work, again and again, takes a process. Pick a brand to see it.",
+    sub: "Every film or campaign starts as a story. Making it work, again and again, takes a process.",
+    machTab: "The machinery",
+    machLine: "How the work moves from a brief to delivery. Pick a brand.",
+    brandsLabel: "Brands",
     steps: ["Discover", "Design", "Build", "Deliver"],
     projects: [
       { id: "van-heusen", brand: "Van Heusen", thread: "#b4472c", link: "case-studies/van-heusen.html",
