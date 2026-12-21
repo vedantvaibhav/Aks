@@ -1401,7 +1401,7 @@
     /* Phones: four tabs along the top. Overview is the whole page, every section in order; Work, Career and About show
        only their own sections. The footer closes every tab. The row is always built; css/site.css shows it, and takes
        the other sections out, only on a phone. A link to a section that is not in the tab on show goes to Overview. */
-    var TABS = [['Overview', ['top', 'about-intro', 'shopos', 'brands', 'films', 'career', 'cases', 'machinery', 'education', 'about']], ['Work', ['brands', 'films', 'cases', 'machinery']], ['Career', ['career', 'education']], ['About', ['about']]];
+    var TABS = [['Overview', ['top', 'about-intro', 'shopos', 'brands', 'films', 'machinery', 'career', 'cases', 'education', 'about']], ['Work', ['brands', 'films', 'machinery', 'cases']], ['Career', ['career', 'education']], ['About', ['about']]];
     var tabBar = d.createElement('div'), tabNow = -1, phone = window.matchMedia ? matchMedia('(max-width: 640px)') : { matches: false };
     tabBar.className = 'ptabs'; tabBar.setAttribute('role', 'tablist'); tabBar.setAttribute('aria-label', 'Sections');
     tabBar.innerHTML = TABS.map(function (t) { return '<button type="button" role="tab">' + t[0] + '</button>'; }).join('');

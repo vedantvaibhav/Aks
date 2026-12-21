@@ -199,26 +199,224 @@ window.CONTENT = {
     ]
   },
 
-  // 02b AI solutions and R&D (21 December 2026). One endless arc of stills, every brand mixed together (media.js,
-  // machinery); the brand a still belongs to shows quietly at the foot of the arc, with a link to its case study.
-  // `brands` is the order they are dealt in, one still from each in turn.
+  // AI solutions and R&D (21 December 2026). Three tabs, one per kind of work, with that work's brands named small at the
+  // top right. The output is one endless arc of stills, the tab's brands mixed, one from each in turn (media.js,
+  // machinery). The machinery is how the brand in front was made: its workflow as a node graph (Discover, Design, Build,
+  // Deliver). Every step is from that brand's own case study page; team work is credited to the team, and nothing is a new figure.
   machinery: {
     kicker: "The technology beneath the work",
     title: "AI solutions and R&D.",
-    sub: "A mix of the AI solutions and experiments built along the way, across brands.",
+    sub: "AI solutions and experiments across three kinds of work: what came out, and the machinery behind it.",
+    kinds: [
+      { title: "Enterprise solutions", brands: ["van-heusen", "gail-fire-simulation", "metabloqs"] },
+      { title: "Creative AI", brands: ["peter-england", "shein", "amazon-basics", "fizzy-goblet"] },
+      { title: "Creative operations", brands: ["bmw-official-renders", "diljit-dosanjh", "glucon-d", "kookaburra", "teachmint"] }
+    ],
+    stages: ["Discover", "Design", "Build", "Deliver"],
+    views: { output: "The output", machinery: "The machinery" },
+    key: { input: "Brief and inputs", tool: "Tools", human: "Where people decide", output: "What came out", loop: "Goes back a step" },
+    swipe: "Swipe to follow the workflow",
     open: "Read the case study",
     brands: {
-      "van-heusen": { label: "Van Heusen", link: "case-studies/van-heusen.html" },
-      "peter-england": { label: "Peter England", link: "case-studies/peter-england.html" },
-      "bmw-official-renders": { label: "BMW India", link: "case-studies/bmw-official-renders.html" },
-      "gail-fire-simulation": { label: "GAIL / ONGC", link: "case-studies/gail-fire-simulation.html" },
-      "shein": { label: "SHEIN", link: "case-studies/shein.html" },
-      "diljit-dosanjh": { label: "Diljit Dosanjh", link: "case-studies/diljit-dosanjh.html" },
-      "metabloqs": { label: "Metabloqs", link: "case-studies/metabloqs.html" },
-      "fizzy-goblet": { label: "Fizzy Goblet", link: "case-studies/fizzy-goblet.html" },
-      "glucon-d": { label: "Glucon-D", link: "case-studies/glucon-d.html" },
-      "kookaburra": { label: "Kookaburra", link: "case-studies/kookaburra.html" },
-      "teachmint": { label: "Teachmint", link: "case-studies/teachmint.html" }
+      "van-heusen": {
+        label: "Van Heusen", logo: "assets/brands/van-heusen.png", link: "case-studies/van-heusen.html",
+        credit: "The idea came from the Van Heusen team; delivered with ShopOS. Akshaan was Creative Technologist and Account Manager at ShopOS.",
+        nodes: [
+          { id: "vh-idea", stage: "discover", type: "human", title: "Van Heusen idea", detail: "The Van Heusen team originated the idea of a film for every shop." },
+          { id: "retailer-sheet", stage: "discover", type: "input", title: "Retailer spreadsheet", detail: "Each store name is read from the retailer spreadsheet." },
+          { id: "festival-films", stage: "design", type: "step", title: "Three festival films", detail: "Onam in Malayalam, Durga Puja in Bengali, Diwali in Hindi." },
+          { id: "clean-names", stage: "design", type: "step", title: "Clean store names", detail: "City tags and legal suffixes removed; 1,253 entries changed in the Diwali run." },
+          { id: "onscreen-name", stage: "build", type: "step", title: "Replace on-screen name", detail: "Old lettering masked, background rebuilt, new name laid out; long names shrink." },
+          { id: "elevenlabs", stage: "build", type: "tool", title: "ElevenLabs voice line", detail: "Last line spoken with the store name, loudness matched to the original." },
+          { id: "render-ending", stage: "build", type: "tool", title: "Python, OpenCV, FFmpeg", detail: "Only the 151-frame ending is rendered per store; the opening is encoded once." },
+          { id: "cloudinary", stage: "build", type: "tool", title: "Cloudinary upload", detail: "Cloudinary hosts the films; a CSV maps each retailer to its film." },
+          { id: "whatsapp", stage: "deliver", type: "step", title: "WhatsApp delivery", detail: "Films delivered to retailers over WhatsApp." },
+          { id: "films", stage: "deliver", type: "output", title: "12,476 films", detail: "836 Onam, 344 Durga Puja and 11,296 Diwali films." },
+          { id: "voice-agent", stage: "deliver", type: "tool", title: "AI voice agent", detail: "Followed up with retailers: 17,241 calls including retries." },
+          { id: "feedback", stage: "deliver", type: "output", title: "Retailer feedback", detail: "41.3 hours of conversations; 96 to 99% positive or neutral tone." }
+        ],
+        edges: [["vh-idea", "festival-films"], ["retailer-sheet", "clean-names"], ["festival-films", "onscreen-name"], ["clean-names", "onscreen-name"], ["clean-names", "elevenlabs"], ["onscreen-name", "render-ending"], ["elevenlabs", "render-ending"], ["render-ending", "cloudinary"], ["cloudinary", "render-ending", "loop"], ["cloudinary", "whatsapp"], ["whatsapp", "films"], ["films", "voice-agent"], ["voice-agent", "feedback"]]
+      },
+      "gail-fire-simulation": {
+        label: "GAIL / ONGC", logo: null, link: "case-studies/gail-fire-simulation.html",
+        credit: "Team work. Akshaan contributed to the engineering-led creative technology and the immersive learning approach.",
+        nodes: [
+          { id: "sops", stage: "discover", type: "input", title: "Safety SOPs", detail: "Engineering context, safety hazards and approved SOPs." },
+          { id: "lms", stage: "discover", type: "input", title: "Learner profiles", detail: "An LMS provided company-specific learner profiles." },
+          { id: "domain-model", stage: "design", type: "step", title: "Domain modelling", detail: "Safety SOPs and hazard context translated into a learning experience." },
+          { id: "gaming-ux", stage: "design", type: "step", title: "Gaming UX", detail: "Immersive scenarios and interaction designed with gaming UX." },
+          { id: "vr-runtime", stage: "build", type: "step", title: "VR fire scenario", detail: "Virtual fire scenario with headset-based interaction." },
+          { id: "llm-ux", stage: "build", type: "tool", title: "Early LLM experiments", detail: "Language-model use to improve UX, reported in 2022." },
+          { id: "practice", stage: "deliver", type: "step", title: "Hazard and SOP practice", detail: "Learners practise hazard recognition and approved procedures in VR." },
+          { id: "reflect", stage: "deliver", type: "step", title: "Review and repeat", detail: "Review learning and repeat practice (a proposed UX view)." },
+          { id: "coe", stage: "deliver", type: "output", title: "Centre of Excellence", detail: "Installed at a Centre of Excellence." }
+        ],
+        edges: [["sops", "domain-model"], ["domain-model", "vr-runtime"], ["gaming-ux", "vr-runtime"], ["lms", "vr-runtime"], ["vr-runtime", "practice"], ["llm-ux", "practice"], ["practice", "reflect"], ["reflect", "practice", "loop"], ["practice", "coe"]]
+      },
+      "metabloqs": {
+        label: "Metabloqs", logo: "assets/brands/metabloqs.png", link: "case-studies/metabloqs.html",
+        credit: "Akshaan was Creative Head: branding, marketing and creative direction, with product and UX, 3D use cases and NFT drops.",
+        nodes: [
+          { id: "enterprise-needs", stage: "discover", type: "input", title: "Enterprise use cases", detail: "Discover enterprise needs and use cases for going virtual." },
+          { id: "creative-direction", stage: "design", type: "human", title: "Brand and creative lead", detail: "Branding, marketing and creative direction, led by Akshaan as Creative Head." },
+          { id: "spatial-ux", stage: "design", type: "step", title: "Spatial UX journeys", detail: "Experience journeys and product management for virtual interactions." },
+          { id: "llm-ux", stage: "design", type: "tool", title: "Early LLM experiments", detail: "Early language-model experiments explored ways to improve Web3 UX." },
+          { id: "unreal", stage: "build", type: "tool", title: "Unreal Engine", detail: "3D environments and prototypes for use cases in Unreal Engine." },
+          { id: "unity", stage: "build", type: "tool", title: "Unity", detail: "3D use-case development in Unity." },
+          { id: "xinfin", stage: "build", type: "tool", title: "XinFin blockchain", detail: "Web3 layer: XinFin blockchain, digital assets and NFTs." },
+          { id: "immersive", stage: "build", type: "step", title: "Virtual cities and events", detail: "Virtual cities, enterprise experiences and virtual events." },
+          { id: "films", stage: "deliver", type: "output", title: "Use-case films", detail: "Use-case films, 3D visualisations and demonstrations." },
+          { id: "investor", stage: "deliver", type: "output", title: "Investor narratives", detail: "Investor narratives and enterprise presentations that supported fundraising." },
+          { id: "community", stage: "deliver", type: "step", title: "Discord and NFT drops", detail: "Discord community management and NFT drops." }
+        ],
+        edges: [["enterprise-needs", "spatial-ux"], ["creative-direction", "spatial-ux"], ["llm-ux", "spatial-ux"], ["spatial-ux", "unreal"], ["spatial-ux", "unity"], ["unreal", "immersive"], ["unity", "immersive"], ["xinfin", "immersive"], ["immersive", "films"], ["creative-direction", "films"], ["films", "investor"], ["immersive", "community"]]
+      },
+      "peter-england": {
+        label: "Peter England", logo: null, link: "case-studies/peter-england.html",
+        credit: "The Peter England brand team, the ShopOS creative and production team and two editors. Akshaan worked on the brand-aware, AI-enabled approach.",
+        nodes: [
+          { id: "launch-brief", stage: "discover", type: "input", title: "Launch brief", detail: "Deliverable requirements for the launch." },
+          { id: "brand-memory", stage: "discover", type: "input", title: "Brand memory", detail: "Persistent brand knowledge: what stays true about the brand." },
+          { id: "claude", stage: "design", type: "tool", title: "Claude concepts", detail: "A Claude-powered workflow generates concept options from context and brief." },
+          { id: "scripts", stage: "design", type: "step", title: "Launch scripts", detail: "Each concept adapted into a launch-specific script." },
+          { id: "approval", stage: "design", type: "human", title: "Human creative approval", detail: "Peter England and ShopOS production teams review: revise or approve." },
+          { id: "generation", stage: "build", type: "step", title: "Automated generation", detail: "The automated workflow starts only after approval." },
+          { id: "assets", stage: "build", type: "step", title: "Generated assets", detail: "Generated production material." },
+          { id: "editors", stage: "build", type: "human", title: "Two editors", detail: "Two editors assemble and finish the videos." },
+          { id: "final-review", stage: "deliver", type: "human", title: "Final review", detail: "Final review before delivery." },
+          { id: "videos", stage: "deliver", type: "output", title: "10 videos in 24h", detail: "Ten explainer and lifestyle videos within a reported 24 hours." }
+        ],
+        edges: [["launch-brief", "claude"], ["brand-memory", "claude"], ["claude", "scripts"], ["scripts", "approval"], ["approval", "claude", "loop"], ["approval", "generation"], ["generation", "assets"], ["assets", "editors"], ["editors", "final-review"], ["final-review", "videos"]]
+      },
+      "shein": {
+        label: "SHEIN", logo: "assets/brands/shein.svg", link: "case-studies/shein.html",
+        credit: "A ShopOS team engagement. Akshaan, as Senior Creative Lead, worked on the technology and the workflow. The results are the team's.",
+        nodes: [
+          { id: "studio-originals", stage: "discover", type: "input", title: "Studio originals", detail: "SHEIN's existing studio photography for each SKU." },
+          { id: "sku-reqs", stage: "discover", type: "input", title: "SKU requirements", detail: "Reference imagery and SKU-level requirements." },
+          { id: "validate", stage: "design", type: "step", title: "Validate inputs", detail: "Check SKU reference inputs." },
+          { id: "optimise", stage: "design", type: "step", title: "Workflow optimisation", detail: "Reduce attempts per approved image: 17 generations down to 2." },
+          { id: "generate", stage: "build", type: "step", title: "Generate five visuals", detail: "Distinct scenes, poses and styling per SKU." },
+          { id: "fidelity", stage: "build", type: "step", title: "Fidelity checks", detail: "Model identity, facial consistency, garment and pattern accuracy." },
+          { id: "qc", stage: "deliver", type: "human", title: "QC review", detail: "Review and approval before delivery; one partial-bandwidth reviewer." },
+          { id: "catalogue", stage: "deliver", type: "output", title: "Catalogue assets", detail: "Five distinct images per product; about 50% shorter time to go live." }
+        ],
+        edges: [["studio-originals", "validate"], ["sku-reqs", "validate"], ["validate", "generate"], ["optimise", "generate"], ["generate", "fidelity"], ["fidelity", "generate", "loop"], ["fidelity", "qc"], ["qc", "catalogue"]]
+      },
+      "amazon-basics": {
+        label: "Amazon Basics", logo: "assets/brands/amazon-basics.png", link: "case-studies/amazon-basics.html",
+        credit: "The ShopOS team's work.",
+        nodes: [
+          { id: "brief", stage: "discover", type: "input", title: "Brief and references", detail: "The job supplies a product brief and reference images." },
+          { id: "extract", stage: "discover", type: "step", title: "Extract product facts", detail: "Brief and images read into a verified product profile." },
+          { id: "confirm-parts", stage: "discover", type: "human", title: "Confirm part counts", detail: "A person confirms part counts when photos do not show the whole product." },
+          { id: "mode", stage: "design", type: "step", title: "Choose a mode", detail: "Creative, Mirror, Copy Lock or Eval Only." },
+          { id: "plan-copy", stage: "design", type: "step", title: "Plan and verify copy", detail: "Concept and layout per module; unsupported claims rewritten." },
+          { id: "sloosh", stage: "design", type: "tool", title: "Sloosh canvas", detail: "The workflow is designed as a Sloosh canvas and exported." },
+          { id: "trigger", stage: "build", type: "tool", title: "Trigger.dev runner", detail: "The exported canvas runs as a TypeScript workflow on Trigger.dev." },
+          { id: "gpt-image", stage: "build", type: "tool", title: "GPT Image render", detail: "Each module rendered from art brief, copy, specs and references." },
+          { id: "checks", stage: "build", type: "step", title: "Text, spec, brand checks", detail: "Copy, numbers and brand colours are checked first." },
+          { id: "gemini", stage: "build", type: "tool", title: "Gemini review", detail: "Gemini reviews each image against that module's requirements." },
+          { id: "repair", stage: "build", type: "step", title: "Targeted repair", detail: "Image edit, corrected prompt or new render; strongest attempt kept." },
+          { id: "product-set", stage: "deliver", type: "output", title: "15-image product set", detail: "8 square listing images and 7 widescreen A+ banners; issues flagged." }
+        ],
+        edges: [["brief", "extract"], ["confirm-parts", "extract"], ["extract", "plan-copy"], ["mode", "plan-copy"], ["sloosh", "trigger"], ["plan-copy", "gpt-image"], ["trigger", "gpt-image"], ["gpt-image", "checks"], ["checks", "gemini"], ["gemini", "repair"], ["repair", "checks", "loop"], ["gemini", "product-set"]]
+      },
+      "fizzy-goblet": {
+        label: "Fizzy Goblet", logo: null, link: "case-studies/fizzy-goblet.html",
+        credit: "A ShopOS production. Akshaan worked on the hybrid filmmaking approach and the celebrity-likeness challenge.",
+        nodes: [
+          { id: "script", stage: "discover", type: "input", title: "Castle-scale script", detail: "A Cinderella-inspired jutti story needing a castle-scale world." },
+          { id: "refs", stage: "discover", type: "input", title: "Authorised references", detail: "Talent references and live-action assets, subject to rights." },
+          { id: "breakdown", stage: "design", type: "step", title: "Physical vs digital split", detail: "Shot breakdown deciding what is shot live and what is built digitally." },
+          { id: "shoot", stage: "build", type: "step", title: "Green-screen shoot", detail: "4 hours with Kareena; 150+ people on set at Mehboob Studios, Mumbai." },
+          { id: "palace", stage: "build", type: "step", title: "AI palace build", detail: "3 to 4 weeks of AI palace development and lighting alignment." },
+          { id: "seedance", stage: "build", type: "tool", title: "Seedance", detail: "Likeness generation was flagged by the platform, per the project account." },
+          { id: "assembly", stage: "build", type: "step", title: "Hybrid assembly", detail: "Live performance integrated with generated environments." },
+          { id: "continuity", stage: "deliver", type: "step", title: "Continuity review", detail: "Facial geometry, expression, motion, lighting and edit continuity." },
+          { id: "approval", stage: "deliver", type: "human", title: "Talent and brand sign-off", detail: "Platform compliance and talent and brand approval before release." },
+          { id: "deliverables", stage: "deliver", type: "output", title: "Hero film + suite", detail: "Hero film, six performance videos and 25 edited images; 3.8M main film views." }
+        ],
+        edges: [["script", "breakdown"], ["breakdown", "shoot"], ["breakdown", "palace"], ["refs", "seedance"], ["seedance", "palace"], ["shoot", "assembly"], ["palace", "assembly"], ["assembly", "continuity"], ["continuity", "approval"], ["approval", "deliverables"]]
+      },
+      "bmw-official-renders": {
+        label: "BMW India", logo: "assets/brands/bmw.svg", mark: true, link: "case-studies/bmw-official-renders.html",
+        credit: "Creatiwe Global. Akshaan, as founder, led the creative direction.",
+        nodes: [
+          { id: "models", stage: "discover", type: "input", title: "Supplied 3D models", detail: "Supplied vehicle models, used where available." },
+          { id: "photos", stage: "discover", type: "input", title: "Real photographs", detail: "Photographic environments the cars are placed into." },
+          { id: "modelling", stage: "design", type: "step", title: "Bespoke modelling", detail: "Models built from scratch where required." },
+          { id: "blender", stage: "design", type: "tool", title: "Blender scene", detail: "Blender materials, lighting and camera alignment." },
+          { id: "render", stage: "build", type: "step", title: "Vehicle render", detail: "Vehicle render matched to the photographic context." },
+          { id: "composite", stage: "build", type: "step", title: "Compositing", detail: "Rendered vehicle integrated into the real photograph." },
+          { id: "art-direction", stage: "deliver", type: "human", title: "Art direction", detail: "Poster layouts and marketing collateral." },
+          { id: "collateral", stage: "deliver", type: "output", title: "Campaign visuals", detail: "Official BMW India marketing collateral." }
+        ],
+        edges: [["models", "blender"], ["models", "modelling"], ["modelling", "blender"], ["photos", "blender"], ["blender", "render"], ["render", "composite"], ["photos", "composite"], ["composite", "art-direction"], ["art-direction", "collateral"]]
+      },
+      "diljit-dosanjh": {
+        label: "Diljit Dosanjh", logo: null, link: "case-studies/diljit-dosanjh.html",
+        credit: "Akshaan shot with Diljit Dosanjh, documentary-style, and worked on live content as part of a wider event team.",
+        nodes: [
+          { id: "event", stage: "discover", type: "input", title: "BMW JOYTOWN", detail: "A two-day event with a short window of relevance." },
+          { id: "two-views", stage: "design", type: "human", title: "Two perspectives", detail: "Beyond the stage (documentary) and inside the experience (live reels)." },
+          { id: "artist-bts", stage: "build", type: "step", title: "Artist BTS", detail: "Documentary-style capture of Diljit behind the performance." },
+          { id: "live-perf", stage: "build", type: "step", title: "Live performance", detail: "Event footage of the performances." },
+          { id: "social-capture", stage: "build", type: "step", title: "Social capture", detail: "Reel-ready moments for social." },
+          { id: "handoff", stage: "build", type: "step", title: "Handoff and selection", detail: "Footage handoff and editorial selection." },
+          { id: "onsite-edit", stage: "deliver", type: "step", title: "On-site editing", detail: "Shot and edited on location while the event continued." },
+          { id: "outputs", stage: "deliver", type: "output", title: "Artist stories + reels", detail: "Live edits for Diljit, BMW social content, a Chainsmokers video, an aftermovie." }
+        ],
+        edges: [["event", "two-views"], ["two-views", "artist-bts"], ["two-views", "live-perf"], ["two-views", "social-capture"], ["artist-bts", "handoff"], ["live-perf", "handoff"], ["social-capture", "handoff"], ["handoff", "onsite-edit"], ["onsite-edit", "outputs"]]
+      },
+      "glucon-d": {
+        label: "Glucon-D", logo: null, link: "case-studies/glucon-d.html",
+        credit: "Filmed by the team.",
+        nodes: [
+          { id: "scenarios", stage: "discover", type: "input", title: "Four scenarios", detail: "Dance, cycling, the daily commute and a family outing." },
+          { id: "storyboards", stage: "design", type: "step", title: "Storyboards", detail: "A pre-production storyboard for each of the four TVCs." },
+          { id: "lighting", stage: "design", type: "step", title: "Lighting study", detail: "Sunny, soft lighting study for The Park." },
+          { id: "scout", stage: "design", type: "step", title: "Location scout", detail: "Amphitheatre scout for The Dancers." },
+          { id: "filming", stage: "build", type: "step", title: "Filming", detail: "The four scenarios were filmed." },
+          { id: "tvcs", stage: "deliver", type: "output", title: "Four 15s TVCs", detail: "The Dancers, Cyclists, Office Commute and The Park, in eight languages." }
+        ],
+        edges: [["scenarios", "storyboards"], ["storyboards", "lighting"], ["storyboards", "scout"], ["lighting", "filming"], ["scout", "filming"], ["filming", "tvcs"]]
+      },
+      "kookaburra": {
+        label: "Kookaburra", logo: "assets/brands/kookaburra.png", mark: true, link: "case-studies/kookaburra.html",
+        credit: "His team designed the storefront and made the films. Akshaan led brand strategy and creative direction.",
+        nodes: [
+          { id: "leadership", stage: "discover", type: "human", title: "Leadership discussions", detail: "Talks with Kookaburra's global and India leadership shape the mandate." },
+          { id: "taxonomy", stage: "discover", type: "step", title: "Product taxonomy", detail: "Product taxonomy and navigation." },
+          { id: "brand-arch", stage: "design", type: "step", title: "Product personalities", detail: "Distinct product characters within one coherent master brand." },
+          { id: "product-ui", stage: "design", type: "step", title: "Product UI", detail: "Product differentiation and the UI and UX journeys." },
+          { id: "folklore", stage: "design", type: "step", title: "Folklore pitch", detail: "Exploratory pitch on the spring-in-the-bat legend, as fictional humour." },
+          { id: "shopify", stage: "build", type: "tool", title: "Shopify storefront", detail: "Designed and developed the Shopify storefront." },
+          { id: "auth", stage: "build", type: "step", title: "Authentication programme", detail: "Product authentication and an inventory-linked programme." },
+          { id: "athlete-films", stage: "build", type: "step", title: "Athlete films", detail: "Films with Jos Buttler and Jake Fraser-McGurk at cricket academies." },
+          { id: "cro", stage: "deliver", type: "step", title: "Conversion and CRO", detail: "E-commerce development and conversion-oriented design." },
+          { id: "store", stage: "deliver", type: "output", title: "Live store", detail: "Kookaburra India store, from browsing equipment to the product page." },
+          { id: "films", stage: "deliver", type: "output", title: "Brand and athlete films", detail: "The Sound of Cricket brand film and three athlete reels." }
+        ],
+        edges: [["leadership", "brand-arch"], ["leadership", "taxonomy"], ["leadership", "folklore"], ["taxonomy", "product-ui"], ["brand-arch", "product-ui"], ["product-ui", "shopify"], ["shopify", "auth"], ["auth", "cro"], ["cro", "store"], ["brand-arch", "athlete-films"], ["athlete-films", "films"]]
+      },
+      "teachmint": {
+        label: "Teachmint", logo: "assets/brands/teachmint.png", link: "case-studies/teachmint.html",
+        credit: "Creatiwe Global, as Teachmint's creative agency. Akshaan, as founder, owned the content strategy and the production.",
+        nodes: [
+          { id: "founders", stage: "discover", type: "input", title: "Founder discovery", detail: "Founders' insights on product philosophy and priorities." },
+          { id: "feature-map", stage: "discover", type: "step", title: "Feature mapping", detail: "Key capabilities translated into benefits." },
+          { id: "script", stage: "design", type: "step", title: "Script architecture", detail: "A shared narrative built around priority feature modules." },
+          { id: "plan", stage: "design", type: "step", title: "Modular production plan", detail: "Shared scenes and reusable footage planned before the shoot." },
+          { id: "shoot", stage: "build", type: "step", title: "Two-day shoot", detail: "Shared scenes and product demonstrations captured in two days." },
+          { id: "vfx", stage: "build", type: "step", title: "VFX", detail: "Rotoscoping, chroma keying and screen compositing to show the panel." },
+          { id: "edit", stage: "build", type: "step", title: "Modular edits", detail: "Distinct narratives assembled from shared footage." },
+          { id: "brand-film", stage: "deliver", type: "output", title: "Brand film", detail: "Product philosophy and the overall proposition." },
+          { id: "feature-films", stage: "deliver", type: "output", title: "Feature films", detail: "Focused product demonstrations." },
+          { id: "perf-ads", stage: "deliver", type: "output", title: "Performance ads", detail: "Benefit-led edits for marketing; content reused for two years." }
+        ],
+        edges: [["founders", "feature-map"], ["feature-map", "script"], ["script", "plan"], ["plan", "shoot"], ["shoot", "vfx"], ["vfx", "edit"], ["edit", "brand-film"], ["edit", "feature-films"], ["edit", "perf-ads"]]
+      }
     }
   },
 
