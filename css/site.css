@@ -221,17 +221,14 @@ section { position: relative; }
 .hh-now { margin: 2px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
 .hh-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 26px; }
 .hh-acts .link-arrow { font-size: 15px; color: var(--ink); border-bottom: 1px solid currentColor; }
-/* Watch the films: a play button that keeps sending out a soft ring, like a signal, so it reads as "this plays" */
+/* Watch the films: a plain play button, outlined; on hover it fills black */
 .hh-films { display: inline-flex; align-items: center; gap: 11px; font-size: 15px; color: var(--ink); }
 .hh-films-t { border-bottom: 1px solid currentColor; }
-.hh-play { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; flex: none; }
-.hh-play svg { width: 15px; height: 15px; fill: currentColor; position: relative; z-index: 1; }
-.hh-play::before, .hh-play::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--ink); opacity: 0; animation: hh-ring 2.6s cubic-bezier(.2, .6, .3, 1) infinite; }
-.hh-play::after { animation-delay: 1.3s; }
-@keyframes hh-ring { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(1.9); opacity: 0; } }
-.hh-films:hover .hh-films-t { color: var(--muted); }
+.hh-play { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; flex: none; background: transparent; color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink); transition: background .25s var(--ease), color .25s var(--ease); }
+.hh-play svg { width: 15px; height: 15px; fill: currentColor; }
+.hh-films:hover .hh-play, .hh-films:focus-visible .hh-play { background: var(--ink); color: #fff; }
 .hh-films:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 999px; }
-@media (prefers-reduced-motion: reduce) { .hh-play::before, .hh-play::after { animation: none; } }
 @media (max-width: 640px) { .hero-head { min-height: 0; padding: 88px 0 56px; gap: 56px; } }
 /* a small computer at the foot of the first screen, on the right, once the opening is over: a picture of a putty
    all-in-one with the screen drawn over it. It writes hello, then shows his photographs (js: macShow). */
