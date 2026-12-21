@@ -182,19 +182,12 @@ window.CONTENT = {
     ],
     // what ShopOS is, under its name; then who backs it (no fund name, no revenue figures)
     tagline: "An AI-native operating system for e-commerce brands.",
-    backing: "Backed by Binny Bansal, Flipkart co-founder · $20 million raised",      // one line, one style
+    backing: "Raised $20 million, backed by Binny Bansal",      // one line, one style
     // "What I do today": a lead in bold, then two paragraphs, each with its own space (handoff, 19 December 2026)
-    // the copy brief (20 December 2026): a heading, three paragraphs and the four workstreams
+    // the copy brief (20 December 2026): a heading and two paragraphs (the closing line and the four workstreams were cut, 21 December 2026)
     title: "Building a creative business inside an AI company.",
     focus: "At ShopOS, I help build the creative practice inside an AI-native commerce platform. I work with enterprise clients from discovery and commercial conversations through creative strategy, solution design, production and delivery.",
     focus2: "The work brings filmmakers, designers and engineers into the same room. We turn brand requirements into repeatable workflows, using model APIs, Python scripts, ComfyUI and generative media alongside human creative judgement.",
-    focus3: "The challenge is not simply to make more things. It's to make the right things, consistently.",
-    work: [
-      { t: "Discover", line: "Understand the enterprise problem, commercial objective, brand context and constraints." },
-      { t: "Design", line: "Shape the narrative, solution architecture and workflow with the people who will use it." },
-      { t: "Build", line: "Work with AI models, scripts, APIs, agentic workflows and production teams to make the idea repeatable." },
-      { t: "Deliver", line: "Coordinate stakeholders, production approvals, quality assurance and rollout. Learn from real-world feedback." }
-    ],
     pill: "Senior Creative Lead",
     // figures under the copy. Each shows only once `approved` is true: Akshaan confirms scope, as-of date and permission.
     metrics: [

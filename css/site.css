@@ -308,16 +308,10 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .launched-note h3 { display: inline-block; margin: 0 0 14px; padding: 7px 16px 6px; rotate: -2deg; background: #f1e6c8; color: #1d1c1a; font: 700 13px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase;
   clip-path: polygon(0 8%, 6% 0, 18% 6%, 31% 1%, 47% 5%, 62% 0, 78% 6%, 92% 1%, 100% 9%, 98% 52%, 100% 93%, 88% 100%, 72% 95%, 55% 100%, 39% 94%, 22% 100%, 8% 95%, 0 100%, 2% 50%);
   filter: drop-shadow(0 1px 1px rgba(40,30,10,.18)); }      /* a strip of paper, cut out and stuck on */
-.launched-note p { margin: 0; font-size: clamp(16px, 1.55vw, 19px); line-height: 1.7; color: #6b6a66; text-wrap: pretty; }
-.launched-backing { margin: 18px 0 0; font: 600 clamp(16px, 1.45vw, 19px)/1.35 var(--font-sans); letter-spacing: -.015em; color: var(--ink); text-wrap: balance; }      /* who backs it, in one line and one style */
+.launched-note p { margin: 0; font-size: clamp(15px, 1.35vw, 17px); line-height: 1.65; color: #6b6a66; text-wrap: pretty; }
+.launched-backing { margin: 6px 0 0; font: 600 clamp(16px, 1.45vw, 19px)/1.35 var(--font-sans); letter-spacing: -.015em; color: var(--ink); text-wrap: balance; }      /* who backs it, in one line and one style */
 .launched-note .launched-anchor { margin: 0 0 8px; font-weight: 600; color: var(--ink); }
 .launched-note p + p:not(.launched-anchor) { margin-top: 14px; }
-.launched-note .launched-punch { color: var(--ink); }
-.launched-work { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; counter-reset: lw; }   /* the four workstreams (copy brief) */
-.launched-work li { counter-increment: lw; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; color: var(--muted); }
-.launched-work b { display: block; margin-bottom: 3px; font-size: 14px; font-weight: 600; color: var(--ink); }
-.launched-work b::before { content: "0" counter(lw) "  "; white-space: pre; color: var(--faint); font-weight: 400; }
-@media (max-width: 640px) { .launched-work { grid-template-columns: 1fr; gap: 12px; } }
 .launched-stats { list-style: none; margin: 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 28px; }
 .launched-stats b { display: block; font-weight: 400; font-size: 32px; line-height: 1.1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .launched-stats span { display: block; margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--muted); }
