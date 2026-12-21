@@ -199,21 +199,18 @@ window.CONTENT = {
     ]
   },
 
-  // 02b The machinery behind the magic (copy brief, 20 December 2026; reworked 21 December 2026). Three tabs, one per kind
-  // of work, each with the brands it covers as pills. Pick a brand: The output is what came out (an arc of stills from its
-  // own work, media.js), The machinery is how it was made (the workflow as a node graph: Discover, Design, Build, Deliver).
-  // Every step is from that brand's own case study page; team work is credited to the team, and nothing is a new figure.
+  // AI solutions and R&D (21 December 2026). Three tabs, one per kind of work, with that work's brands named small at the
+  // top right. The output is one endless arc of stills, the tab's brands mixed, one from each in turn (media.js,
+  // machinery). The machinery is how the brand in front was made: its workflow as a node graph (Discover, Design, Build,
+  // Deliver). Every step is from that brand's own case study page; team work is credited to the team, and nothing is a new figure.
   machinery: {
     kicker: "The technology beneath the work",
-    title: "The machinery behind the magic.",
-    sub: "Every film or campaign starts as a story. Making it work, again and again, takes a process.",
+    title: "AI solutions and R&D.",
+    sub: "AI solutions and experiments across three kinds of work: what came out, and the machinery behind it.",
     kinds: [
-      { title: "Enterprise solutions", line: "Start with the business problem, shape a solution that fits how the client actually works, and see it through to rollout.",
-        brands: ["van-heusen", "gail-fire-simulation", "metabloqs"] },
-      { title: "Creative AI", line: "Turn a creative brief into a connected workflow, with reusable context, AI generation and human review.",
-        brands: ["peter-england", "shein", "amazon-basics", "fizzy-goblet"] },
-      { title: "Creative operations", line: "Run the production behind the work: teams, shoots, quality and delivery, at the pace a brand needs.",
-        brands: ["bmw-official-renders", "diljit-dosanjh", "glucon-d", "kookaburra", "teachmint"] }
+      { title: "Enterprise solutions", brands: ["van-heusen", "gail-fire-simulation", "metabloqs"] },
+      { title: "Creative AI", brands: ["peter-england", "shein", "amazon-basics", "fizzy-goblet"] },
+      { title: "Creative operations", brands: ["bmw-official-renders", "diljit-dosanjh", "glucon-d", "kookaburra", "teachmint"] }
     ],
     stages: ["Discover", "Design", "Build", "Deliver"],
     views: { output: "The output", machinery: "The machinery" },
@@ -223,7 +220,6 @@ window.CONTENT = {
     brands: {
       "van-heusen": {
         label: "Van Heusen", logo: "assets/brands/van-heusen.png", link: "case-studies/van-heusen.html",
-        kind: "Shop-specific festive films for Van Heusen Innerwear retailers across Onam, Durga Puja and Diwali 2026, with AI voice follow-up.",
         credit: "The idea came from the Van Heusen team; delivered with ShopOS. Akshaan was Creative Technologist and Account Manager at ShopOS.",
         nodes: [
           { id: "vh-idea", stage: "discover", type: "human", title: "Van Heusen idea", detail: "The Van Heusen team originated the idea of a film for every shop." },
@@ -243,7 +239,6 @@ window.CONTENT = {
       },
       "gail-fire-simulation": {
         label: "GAIL / ONGC", logo: null, link: "case-studies/gail-fire-simulation.html",
-        kind: "Immersive VR fire-safety simulator that teaches industrial safety SOPs, with company-specific LMS profiles.",
         credit: "Team work. Akshaan contributed to the engineering-led creative technology and the immersive learning approach.",
         nodes: [
           { id: "sops", stage: "discover", type: "input", title: "Safety SOPs", detail: "Engineering context, safety hazards and approved SOPs." },
@@ -260,7 +255,6 @@ window.CONTENT = {
       },
       "metabloqs": {
         label: "Metabloqs", logo: "assets/brands/metabloqs.png", link: "case-studies/metabloqs.html",
-        kind: "Brand, product and creative technology for a Swiss Web3 metaverse built around a virtual Paris.",
         credit: "Akshaan was Creative Head: branding, marketing and creative direction, with product and UX, 3D use cases and NFT drops.",
         nodes: [
           { id: "enterprise-needs", stage: "discover", type: "input", title: "Enterprise use cases", detail: "Discover enterprise needs and use cases for going virtual." },
@@ -279,7 +273,6 @@ window.CONTENT = {
       },
       "peter-england": {
         label: "Peter England", logo: null, link: "case-studies/peter-england.html",
-        kind: "AI-enabled content engine for a Peter England (ARQ) launch: explainer and lifestyle videos.",
         credit: "The Peter England brand team, the ShopOS creative and production team and two editors. Akshaan worked on the brand-aware, AI-enabled approach.",
         nodes: [
           { id: "launch-brief", stage: "discover", type: "input", title: "Launch brief", detail: "Deliverable requirements for the launch." },
@@ -297,7 +290,6 @@ window.CONTENT = {
       },
       "shein": {
         label: "SHEIN", logo: "assets/brands/shein.svg", link: "case-studies/shein.html",
-        kind: "AI catalogue: SHEIN's existing studio photography turned into five distinct editorial images per product.",
         credit: "A ShopOS team engagement. Akshaan, as Senior Creative Lead, worked on the technology and the workflow. The results are the team's.",
         nodes: [
           { id: "studio-originals", stage: "discover", type: "input", title: "Studio originals", detail: "SHEIN's existing studio photography for each SKU." },
@@ -313,7 +305,6 @@ window.CONTENT = {
       },
       "amazon-basics": {
         label: "Amazon Basics", logo: "assets/brands/amazon-basics.png", link: "case-studies/amazon-basics.html",
-        kind: "BrandOS Co-Pilot 2: one product brief and reference image into a 15-image marketplace set (8 listing images, 7 A+ banners).",
         credit: "The ShopOS team's work.",
         nodes: [
           { id: "brief", stage: "discover", type: "input", title: "Brief and references", detail: "The job supplies a product brief and reference images." },
@@ -333,7 +324,6 @@ window.CONTENT = {
       },
       "fizzy-goblet": {
         label: "Fizzy Goblet", logo: null, link: "case-studies/fizzy-goblet.html",
-        kind: "Hybrid celebrity film with Kareena Kapoor Khan: a live green-screen performance inside an AI-built palace, for a festive jutti story.",
         credit: "A ShopOS production. Akshaan worked on the hybrid filmmaking approach and the celebrity-likeness challenge.",
         nodes: [
           { id: "script", stage: "discover", type: "input", title: "Castle-scale script", detail: "A Cinderella-inspired jutti story needing a castle-scale world." },
@@ -351,7 +341,6 @@ window.CONTENT = {
       },
       "bmw-official-renders": {
         label: "BMW India", logo: "assets/brands/bmw.svg", mark: true, link: "case-studies/bmw-official-renders.html",
-        kind: "Official BMW India marketing visuals: Blender car renders composited into real photographs, without generative AI.",
         credit: "Creatiwe Global. Akshaan, as founder, led the creative direction.",
         nodes: [
           { id: "models", stage: "discover", type: "input", title: "Supplied 3D models", detail: "Supplied vehicle models, used where available." },
@@ -367,7 +356,6 @@ window.CONTENT = {
       },
       "diljit-dosanjh": {
         label: "Diljit Dosanjh", logo: null, link: "case-studies/diljit-dosanjh.html",
-        kind: "Two days of BMW JOYTOWN: documentary-style coverage of Diljit Dosanjh and social content shot and edited on site.",
         credit: "Akshaan shot with Diljit Dosanjh, documentary-style, and worked on live content as part of a wider event team.",
         nodes: [
           { id: "event", stage: "discover", type: "input", title: "BMW JOYTOWN", detail: "A two-day event with a short window of relevance." },
@@ -383,7 +371,6 @@ window.CONTENT = {
       },
       "glucon-d": {
         label: "Glucon-D", logo: null, link: "case-studies/glucon-d.html",
-        kind: "Four 15-second TV commercials for Glucon-D in eight languages: dance, cycling, the commute and a family outing.",
         credit: "Filmed by the team.",
         nodes: [
           { id: "scenarios", stage: "discover", type: "input", title: "Four scenarios", detail: "Dance, cycling, the daily commute and a family outing." },
@@ -397,7 +384,6 @@ window.CONTENT = {
       },
       "kookaburra": {
         label: "Kookaburra", logo: "assets/brands/kookaburra.png", mark: true, link: "case-studies/kookaburra.html",
-        kind: "Ongoing 2026 engagement: Kookaburra India's Shopify storefront and athlete-led films with Jos Buttler and Jake Fraser-McGurk.",
         credit: "His team designed the storefront and made the films. Akshaan led brand strategy and creative direction.",
         nodes: [
           { id: "leadership", stage: "discover", type: "human", title: "Leadership discussions", detail: "Talks with Kookaburra's global and India leadership shape the mandate." },
@@ -416,7 +402,6 @@ window.CONTENT = {
       },
       "teachmint": {
         label: "Teachmint", logo: "assets/brands/teachmint.png", link: "case-studies/teachmint.html",
-        kind: "Brand film and product demos for Teachmint's interactive flat panel: eight films from two shooting days.",
         credit: "Creatiwe Global, as Teachmint's creative agency. Akshaan, as founder, owned the content strategy and the production.",
         nodes: [
           { id: "founders", stage: "discover", type: "input", title: "Founder discovery", detail: "Founders' insights on product philosophy and priorities." },

@@ -1,14 +1,14 @@
-/* The machinery behind the magic. Registers itself on window.AKS.sections; js/app.js calls it with its slot and helpers.
+/* AI solutions and R&D. Registers itself on window.AKS.sections; js/app.js calls it with its slot and helpers.
 
-   Three tabs, one per kind of work: Enterprise solutions, Creative AI, Creative operations. Each holds one big card with
-   the brands that kind of work was done for, as pills (with their logos where the site has them). Pick a brand and the
-   card has two sides:
-     The output     what was made, on an arc of cards that swings round on springs (a vanilla port of the "Chained
-                    Spring Arc Carousel" from Cue Foundations on 21st.dev: same physics, but it lives in its box, never
-                    takes over the page's scroll wheel, and shows the brand's own work).
-     The machinery  how it was made: the workflow as a node graph in four stages (Discover, Design, Build, Deliver),
-                    with the inputs, tools, people's decisions and outputs the case study names, and the step it goes
-                    back to when something fails.
+   Three tabs, one per kind of work: Enterprise solutions, Creative AI, Creative operations. The brands that work was
+   done for are named small at the top right. Each tab has two sides:
+     The output     an arc of cards that swings round on springs and never ends (a vanilla port of the "Chained Spring
+                    Arc Carousel" from Cue Foundations on 21st.dev: same physics, but it lives in its box, never takes
+                    over the page's scroll wheel, and loops). The stills are the tab's brands mixed, one from each in
+                    turn; the brand of the card in front shows quietly at the foot, with a link to its case study.
+     The machinery  how the brand in front was made: the workflow as a node graph in four stages (Discover, Design,
+                    Build, Deliver), with the inputs, tools, people's decisions and outputs the case study names, and
+                    the step it goes back to when something fails. A brand's name at the top right picks that brand.
 
    Everything here comes from content.js (machinery) and media.js (machinery). Nothing is invented. */
 (function () {
@@ -20,81 +20,97 @@
     var K = C.kinds, B = C.brands, ST = C.stages || ['Discover', 'Design', 'Build', 'Deliver'], reduce = !!api.reduce;
     var STAGE = { discover: 0, design: 1, build: 2, deliver: 3 };
 
-    function pill(slug) {
-      var b = B[slug]; if (!b) return '';
-      var logo = b.logo ? '<img src="' + ROOT + b.logo + '" alt="" class="' + (b.mark ? 'mk' : 'wm') + '">' : '';
-      var name = !b.logo || b.mark ? '<span>' + esc(b.label) + '</span>' : '<span class="vh">' + esc(b.label) + '</span>';
-      return '<button type="button" class="mx-pill' + (b.logo && !b.mark ? ' logo' : '') + '" data-b="' + slug + '" aria-pressed="false">' + logo + name + '</button>';
-    }
-
-    var h = '<div class="mx">';
-    h += '<div class="mx-modes" role="tablist">' + K.map(function (k, i) {
-      return '<button type="button" class="mx-mode" role="tab" aria-selected="false" data-m="' + i + '">' + esc(k.title) + '</button>';
-    }).join('') + '</div>';
-    h += '<div class="mx-card">' +
-      '<div class="mx-top"><p class="mx-kline"></p><div class="mx-pills" role="group"></div></div>' +
-      '<div class="mx-bar"><div class="mx-who"><b class="mx-name"></b><span class="mx-what"></span></div>' +
+    root.innerHTML = '<div class="mx">' +
+      '<div class="mx-head"><div class="mx-modes" role="tablist">' + K.map(function (k, i) {
+        return '<button type="button" class="mx-mode" role="tab" aria-selected="false" data-m="' + i + '">' + esc(k.title) + '</button>';
+      }).join('') + '</div><div class="mx-logos" role="group"></div></div>' +
+      '<div class="mx-pane">' +
         '<div class="mx-views" role="group"><button type="button" class="mx-view" data-v="output" aria-pressed="true">' + esc((C.views || {}).output || 'The output') + '</button>' +
-        '<button type="button" class="mx-view" data-v="machinery" aria-pressed="false">' + esc((C.views || {}).machinery || 'The machinery') + '</button></div></div>' +
-      '<div class="mx-stage">' +
-        '<div class="mx-out"><div class="arc"><div class="arc-arch"></div><div class="arc-label" aria-live="polite"><span class="arc-num"></span><span class="arc-cap"></span></div>' +
+          '<button type="button" class="mx-view" data-v="machinery" aria-pressed="false">' + esc((C.views || {}).machinery || 'The machinery') + '</button></div>' +
+        '<div class="arc" tabindex="0"><div class="arc-arch"></div>' +
+          '<div class="arc-label" aria-live="polite"><span class="arc-num"></span><span class="arc-cap"></span></div>' +
           '<div class="arc-pivot"></div>' +
-          '<button type="button" class="arc-btn prev" aria-label="Previous">&larr;</button><button type="button" class="arc-btn next" aria-label="Next">&rarr;</button></div></div>' +
-        '<div class="mx-mach" hidden><div class="mg-scroll"><div class="mg"><div class="mg-cols">' + ST.map(function (s, i) {
+          '<p class="arc-brand"><span class="arc-name"></span><a class="arc-open"></a></p>' +
+          '<button type="button" class="arc-btn prev" aria-label="Previous">&larr;</button><button type="button" class="arc-btn next" aria-label="Next">&rarr;</button></div>' +
+        '<div class="mx-mach" hidden><p class="mg-top"><b class="mg-name"></b><span class="mg-credit"></span><a class="mg-open"></a></p><div class="mg-scroll"><div class="mg"><div class="mg-cols">' + ST.map(function (s, i) {
           return '<div class="mg-col"><p class="mg-stage"><span>' + (i < 9 ? '0' : '') + (i + 1) + '</span>' + esc(s) + '</p><div class="mg-nodes" data-s="' + i + '"></div></div>';
         }).join('') + '</div><svg class="mg-wires" aria-hidden="true"></svg></div></div>' +
         '<p class="mg-key">' + ['input', 'tool', 'human', 'output'].map(function (t) { return '<span class="k-' + t + '"><i></i>' + esc((C.key || {})[t] || t) + '</span>'; }).join('') +
           '<span class="k-loop"><i></i>' + esc((C.key || {}).loop || 'goes back a step') + '</span></p>' +
         '<p class="mg-swipe">' + esc(C.swipe || '') + '</p></div>' +
-      '</div>' +
-      '<p class="mx-credit"><span></span> <a class="mx-open"></a></p>' +
-    '</div></div>';
-    root.innerHTML = h;
+      '</div></div>';
 
     var mx = root.firstChild, $ = function (s) { return mx.querySelector(s); }, $$ = function (s) { return [].slice.call(mx.querySelectorAll(s)); };
-    var modes = $$('.mx-mode'), pillsEl = $('.mx-pills'), views = $$('.mx-view'), out = $('.mx-out'), mach = $('.mx-mach');
-    var mode = -1, brand = null, view = 'output', want = 'output', seen = false;   // want: the side the visitor picked (a brand with no stills only borrows The machinery)
-
-    /* ---------- the output: the arc ---------- */
-    var arc = $('.arc'), pivot = $('.arc-pivot'), num = $('.arc-num'), cap = $('.arc-cap');
-    var A = { cards: [], els: [], pics: [], active: 0, intro: true, fanning: false, raf: 0, gap: 16, R: 760, auto: 0, user: false, dir: 1, vis: false };
-    function geom() {
-      var w = arc.offsetWidth, narrow = w < 560;
-      A.gap = narrow ? 13 : 15; A.R = narrow ? 520 : 780;
-      arc.style.setProperty('--R', A.R + 'px');
+    var arc = $('.arc'), pivot = $('.arc-pivot'), num = $('.arc-num'), cap = $('.arc-cap'), name = $('.arc-name'), open = $('.arc-open'),
+      modes = $$('.mx-mode'), logos = $('.mx-logos'), views = $$('.mx-view'), mach = $('.mx-mach');
+    var mode = -1, view = 'output', brand = null;                       // brand: the one in front on the arc, or the one picked at the top right
+    var P = [], N = 0;                                                  // the tab's mix: one still from each of its brands in turn, until every brand has run out
+    function mix(list) {
+      var slugs = list.filter(function (s) { return (M[s] || []).length; }), out = [];
+      for (var r = 0, more = true; more; r++) {
+        more = false;
+        slugs.forEach(function (s) { var p = M[s][r]; if (p) { out.push({ src: p.src, cap: p.cap, b: s }); more = true; } });
+      }
+      return out;
     }
-    function arcLoad(slug) {
-      var list = M[slug] || [];
-      A.pics = list; A.active = Math.floor((list.length - 1) / 2);
-      pivot.innerHTML = list.map(function (p, i) {
-        return '<button type="button" class="arc-card" data-i="' + i + '" aria-label="' + esc(p.cap || '') + '"><span class="arc-in"><img src="' + p.src + '" alt="" decoding="async"' + (i > 3 && Math.abs(i - A.active) > 2 ? ' loading="lazy"' : '') + '></span></button>';
-      }).join('');
-      A.els = [].slice.call(pivot.children);
-      A.cards = list.map(function () { return { a: 0, v: 0 }; });
-      geom(); label();
-      A.els.forEach(function (el, i) { el.style.zIndex = String(list.length - Math.abs(i - A.active)); el.classList.toggle('on', i === A.active); });
-      if (reduce) { A.cards.forEach(function (c, i) { c.a = (i - A.active) * A.gap; }); A.intro = false; paint(); arc.classList.add('fanned'); return; }
+    var W = 4;                                                          // cards kept either side of the one in front; the rest are off the arc
+    // live: the cards on the arc now, by their place in the endless row (any whole number; the still is place mod N)
+    var A = { live: {}, active: 0, intro: true, fanning: false, raf: 0, gap: 15, auto: 0, user: false, vis: false, seen: false, fanT: 0 };
+    function pic(j) { return P[((j % N) + N) % N]; }
+    function geom() {
+      var narrow = arc.offsetWidth < 560;
+      A.gap = narrow ? 13 : 15;
+      arc.style.setProperty('--R', (narrow ? 520 : 780) + 'px');
+    }
+    function add(j, a) {
+      var p = pic(j), el = document.createElement('button');
+      el.type = 'button'; el.className = 'arc-card'; el.dataset.j = j; el.setAttribute('aria-label', p.cap || '');
+      el.innerHTML = '<span class="arc-in"><img src="' + p.src + '" alt="" decoding="async"></span>';
+      pivot.appendChild(el);
+      A.live[j] = { a: a, v: 0, el: el };
+    }
+    function order() {                                                  // the live places, lowest first
+      return Object.keys(A.live).map(Number).sort(function (x, y) { return x - y; });
+    }
+    function sync() {                                                   // deal in the cards that have come into range, lift out the ones that have left
+      var js = order(), lo = js[0], hi = js[js.length - 1], j;
+      for (j = hi + 1; j <= A.active + W; j++) add(j, A.live[j - 1].a + A.gap);
+      for (j = lo - 1; j >= A.active - W; j--) add(j, A.live[j + 1].a - A.gap);
+      order().forEach(function (k) {
+        var c = A.live[k];
+        if (Math.abs(k - A.active) > W + 1) { pivot.removeChild(c.el); delete A.live[k]; return; }
+        c.el.style.zIndex = String(50 - Math.abs(k - A.active)); c.el.classList.toggle('on', k === A.active);
+      });
+      new Image().src = pic(A.active + W + 1).src;                      // the next one in is ready before it is dealt
+    }
+    function label() {
+      var p = pic(A.active), b = B[p.b] || {}, i = ((A.active % N) + N) % N;
+      num.textContent = (i < 9 ? '0' : '') + (i + 1);
+      cap.textContent = p.cap || '';
+      name.textContent = b.label || '';
+      open.href = ROOT + (b.link || ''); open.innerHTML = esc(C.open || 'Read the case study') + ' &rarr;';
+      if (view === 'output') mark(p.b);
+    }
+    function paint() {
+      for (var k in A.live) { var c = A.live[k]; c.el.style.transform = 'rotate(' + c.a.toFixed(3) + 'deg) translateY(calc(var(--R) * -1))'; }
+    }
+    function deal() {                                                   // a new hand: the cards rise in a stack, then fan out
+      pivot.innerHTML = ''; A.live = {}; A.active = 0;
+      for (var j = A.active - W; j <= A.active + W; j++) add(j, reduce ? (j - A.active) * A.gap : 0);
+      geom(); sync(); label();
+      if (reduce) { A.intro = false; paint(); arc.classList.add('up', 'fanned'); return; }
       A.intro = true; A.fanning = false; arc.classList.remove('fanned', 'up'); paint();
-      void arc.offsetWidth; arc.classList.add('up');                     // the cards rise into place, then fan out
+      void arc.offsetWidth; arc.classList.add('up');
       clearTimeout(A.fanT); A.fanT = setTimeout(function () { A.fanning = true; arc.classList.add('fanned'); kick(); }, 650);   // the number and caption come in as the cards open
       kick();
     }
-    function label() {
-      var p = A.pics[A.active] || {};
-      num.textContent = A.pics.length ? (A.active < 9 ? '0' : '') + (A.active + 1) : '';
-      cap.textContent = p.cap || '';
-    }
-    function paint() {
-      A.cards.forEach(function (c, i) { var el = A.els[i]; if (el) el.style.transform = 'rotate(' + c.a.toFixed(3) + 'deg) translateY(calc(var(--R) * -1))'; });
-    }
     function stepArc() {
-      var cs = A.cards, n = cs.length, moving = false;
-      if (!n) return false;
+      var js = order(), n = js.length, moving = false, i, c, t;
       if (A.intro) {
         if (A.fanning) {
           var settled = true;
-          cs.forEach(function (c, i) {
-            var t = (i - A.active) * A.gap; c.v += (t - c.a) * .01; c.v *= .88; c.a += c.v;
+          js.forEach(function (k) {
+            var c = A.live[k], t = (k - A.active) * A.gap; c.v += (t - c.a) * .01; c.v *= .88; c.a += c.v;
             if (Math.abs(t - c.a) > .3 || Math.abs(c.v) > .3) settled = false;
           });
           if (settled) A.intro = false;
@@ -102,10 +118,10 @@
         moving = true;
       } else {
         // chained springs: the last card leads, each one before it follows the one after, a gap behind
-        var L = cs[n - 1], lt = (n - 1 - A.active) * A.gap;
-        L.v += (lt - L.a) * .2; L.v *= .4; L.a += L.v;
-        for (var i = n - 2; i >= 0; i--) { var c = cs[i], t = cs[i + 1].a - A.gap; c.v += (t - c.a) * .2; c.v *= .4; c.a += c.v; }
-        cs.forEach(function (c, i) { if (Math.abs((i - A.active) * A.gap - c.a) > .05 || Math.abs(c.v) > .05) moving = true; });
+        c = A.live[js[n - 1]]; t = (js[n - 1] - A.active) * A.gap;
+        c.v += (t - c.a) * .2; c.v *= .4; c.a += c.v;
+        for (i = n - 2; i >= 0; i--) { c = A.live[js[i]]; t = A.live[js[i + 1]].a - A.gap; c.v += (t - c.a) * .2; c.v *= .4; c.a += c.v; }
+        js.forEach(function (k) { var c = A.live[k]; if (Math.abs((k - A.active) * A.gap - c.a) > .05 || Math.abs(c.v) > .05) moving = true; });
       }
       paint();
       return moving;
@@ -114,20 +130,16 @@
       if (A.raf || !A.vis) return;
       (function loop() { A.raf = stepArc() ? requestAnimationFrame(loop) : 0; })();
     }
-    function go(i) {
-      if (!A.cards.length) return;
-      i = Math.max(0, Math.min(A.cards.length - 1, i));
-      if (i === A.active) return;
-      A.active = i;
-      A.els.forEach(function (el, k) { el.style.zIndex = String(A.cards.length - Math.abs(k - i)); el.classList.toggle('on', k === i); });
-      label();
-      if (reduce) { A.cards.forEach(function (c, k) { c.a = (k - i) * A.gap; }); paint(); return; }
+    function go(j) {
+      if (j === A.active) return;
+      A.active = j; sync(); label();
+      if (reduce) { for (var k in A.live) A.live[k].a = (k - j) * A.gap; paint(); return; }
       A.intro = false; arc.classList.add('fanned'); kick();
     }
-    function user() { A.user = true; clearInterval(A.auto); }
-    $('.arc-btn.prev').addEventListener('click', function () { user(); go(A.active - 1); });
-    $('.arc-btn.next').addEventListener('click', function () { user(); go(A.active + 1); });
-    pivot.addEventListener('click', function (e) { var c = e.target.closest('.arc-card'); if (c) { user(); go(+c.dataset.i); } });
+    function user() { A.user = true; clearTimeout(A.auto); A.auto = setTimeout(function () { A.user = false; }, 9000); }   // it waits a while after a visitor's own turn, then carries on
+    arc.querySelector('.arc-btn.prev').addEventListener('click', function () { user(); go(A.active - 1); });
+    arc.querySelector('.arc-btn.next').addEventListener('click', function () { user(); go(A.active + 1); });
+    pivot.addEventListener('click', function (e) { var c = e.target.closest('.arc-card'); if (c) { user(); go(+c.dataset.j); } });
     arc.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft') { user(); go(A.active - 1); e.preventDefault(); }
       if (e.key === 'ArrowRight') { user(); go(A.active + 1); e.preventDefault(); }
@@ -141,16 +153,9 @@
       e.preventDefault(); var now = performance.now(); if (now - wheelAt < 380) return; wheelAt = now;
       user(); go(A.active + (e.deltaX > 0 ? 1 : -1));
     }, { passive: false });
-    function autoplay() {                                              // on its own it swings one card at a time, back and forth
-      clearInterval(A.auto);
-      if (reduce || A.user) return;
-      A.auto = setInterval(function () {
-        if (!A.vis || view !== 'output') return;
-        var n = A.cards.length; if (n < 2) return;
-        if (A.active + A.dir > n - 1 || A.active + A.dir < 0) A.dir *= -1;
-        go(A.active + A.dir);
-      }, 3200);
-    }
+    if (!reduce) setInterval(function () {                              // on its own it turns one card at a time, always onward, and never reaches an end
+      if (A.vis && !A.user && !A.intro && !document.hidden && view === 'output' && N > 1) go(A.active + 1);
+    }, 3200);
 
     /* ---------- the machinery: the node graph ---------- */
     var mg = $('.mg'), svg = $('.mg-wires'), cols = $$('.mg-nodes');
@@ -209,35 +214,53 @@
       svg.innerHTML = d + loops;
     }
 
+
     /* ---------- tabs, brands and the two sides ---------- */
+    function logo(slug) {
+      var b = B[slug]; if (!b) return '';
+      var img = b.logo ? '<img src="' + ROOT + b.logo + '" alt="" class="' + (b.mark ? 'mk' : 'wm') + '">' : '';
+      var text = !b.logo || b.mark ? '<span>' + esc(b.label) + '</span>' : '<span class="vh">' + esc(b.label) + '</span>';
+      return '<button type="button" class="mx-logo" data-b="' + slug + '" aria-pressed="false">' + img + text + '</button>';
+    }
+    function mark(slug) {                                               // the brand in front, or picked: its name stands out at the top right
+      brand = slug;
+      $$('.mx-logo').forEach(function (l) { l.setAttribute('aria-pressed', l.dataset.b === slug ? 'true' : 'false'); });
+    }
+    function workflow(slug) {
+      var b = B[slug] || {};
+      mark(slug);
+      $('.mg-name').textContent = b.label || ''; $('.mg-credit').textContent = b.credit || '';
+      var o = $('.mg-open'); o.href = ROOT + (b.link || ''); o.innerHTML = esc(C.open || 'Read the case study') + ' &rarr;';
+      graph(slug);
+    }
     function setView(v) {
       view = v;
       views.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === v ? 'true' : 'false'); });
       mx.classList.toggle('show-mach', v === 'machinery');
-      out.hidden = v !== 'output'; mach.hidden = v !== 'machinery';
-      if (v === 'machinery') wires(); else { geom(); kick(); }
+      arc.hidden = v !== 'output'; mach.hidden = v !== 'machinery';
+      if (v === 'machinery') workflow(brand);
+      else {                                                            // back on the arc: turn to the brand that was being read, if it has stills
+        var j = A.active, k;
+        if (N && pic(j).b !== brand) for (k = 1; k <= N; k++) if (pic(j + k).b === brand) { j += k; break; }
+        geom(); if (j !== A.active) go(j); else if (N) mark(pic(j).b); kick();
+      }
     }
-    function setBrand(slug) {
+    function pick(slug) {                                               // a name at the top right: the arc turns to that brand's next still, or its workflow opens
       if (!B[slug]) return;
-      brand = slug;
-      $$('.mx-pill').forEach(function (p) { p.setAttribute('aria-pressed', p.dataset.b === slug ? 'true' : 'false'); });
-      var b = B[slug];
-      $('.mx-name').textContent = b.label; $('.mx-what').textContent = b.kind || '';
-      $('.mx-credit span').textContent = b.credit || '';
-      var open = $('.mx-open'); open.href = ROOT + b.link; open.innerHTML = esc(C.open || 'Read the case study') + ' &rarr;';
-      var hasOut = (M[slug] || []).length > 0;
-      views[0].disabled = !hasOut;
-      arcLoad(slug); graph(slug);
-      setView(hasOut ? want : 'machinery');
-      A.user = false; autoplay();
+      user();
+      if (view === 'machinery' || !(M[slug] || []).length) { brand = slug; if (view === 'machinery') workflow(slug); else setView('machinery'); return; }
+      for (var k = 1; k <= N; k++) if (pic(A.active + k).b === slug) { go(A.active + k); break; }
     }
     function setMode(m) {
       if (m === mode) return;
       mode = m;
       modes.forEach(function (b, k) { b.setAttribute('aria-selected', k === m ? 'true' : 'false'); });
-      $('.mx-kline').textContent = K[m].line || '';
-      pillsEl.innerHTML = K[m].brands.map(pill).join('');
-      setBrand(K[m].brands[0]);
+      logos.innerHTML = K[m].brands.map(logo).join('');
+      P = mix(K[m].brands); N = P.length;
+      views[0].disabled = !N;
+      brand = N ? P[0].b : K[m].brands[0];
+      if (N && A.seen) deal(); else if (!N) pivot.innerHTML = '';
+      if (view === 'machinery' || !N) setView('machinery'); else mark(brand);
     }
     modes.forEach(function (b, k) {
       b.addEventListener('click', function () { setMode(k); });
@@ -246,22 +269,21 @@
         e.preventDefault(); var n = (k + d + modes.length) % modes.length; modes[n].focus(); modes[n].click();
       });
     });
-    pillsEl.addEventListener('click', function (e) { var p = e.target.closest('.mx-pill'); if (p) setBrand(p.dataset.b); });
-    views.forEach(function (b) { b.addEventListener('click', function () { if (!b.disabled) { want = b.dataset.v; setView(want); } }); });
+    logos.addEventListener('click', function (e) { var l = e.target.closest('.mx-logo'); if (l) pick(l.dataset.b); });
+    views.forEach(function (b) { b.addEventListener('click', function () { if (!b.disabled) setView(b.dataset.v); }); });
 
     var rz = 0;
     window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { geom(); kick(); wires(); }, 150); });
 
-    A.vis = !('IntersectionObserver' in window);
     setMode(0);
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) {
         es.forEach(function (e) {
           A.vis = e.isIntersecting;
-          if (A.vis && !seen) { seen = true; arcLoad(brand); }            // the first arc rises when the section arrives
+          if (A.vis && !A.seen) { A.seen = true; if (N) deal(); }        // the arc rises when the section arrives
           if (A.vis) kick();
         });
-      }, { threshold: .2 }).observe(arc);
-    }
+      }, { threshold: .2 }).observe(mx.querySelector('.mx-pane'));
+    } else { A.vis = A.seen = true; if (N) deal(); }
   };
 })();
