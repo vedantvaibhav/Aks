@@ -199,41 +199,57 @@ window.CONTENT = {
     ]
   },
 
-  // 02b The machinery behind the magic (copy brief, 20 December 2026; made simpler on 21 December 2026): four steps,
-  // the kind of work each one is, and four ShopOS projects where they show. Each project line is from its own case
-  // study page; team work is credited to the team, and nothing here is a new figure.
+  // 02b The machinery behind the magic (copy brief, 20 December 2026; reworked 21 December 2026). One tab per brand. Its
+  // pictures start as a stack and deal out into four connected steps, Discover, Design, Build and Deliver, with a signal
+  // running through them. Under it, three kinds of work, each with the brands it covers. Every project line is from its
+  // own case study page; team work is credited to the team, and nothing here is a new figure.
   machinery: {
     kicker: "The technology beneath the work",
     title: "The machinery behind the magic.",
-    sub: "Every film or campaign starts as a story. Making it work, again and again, takes a process. Here is mine, in four steps.",
-    // what each group of steps is called, over the steps (copy brief: enterprise, creative AI and orchestration, creative operations)
-    areas: [
-      { name: "Enterprise solutions", span: 2 },
-      { name: "Creative AI & orchestration", span: 1 },
-      { name: "Creative operations", span: 1 }
-    ],
-    steps: [
-      { name: "Discover", area: 0, line: "Find the real problem: what the business needs, what the brand stands for and what can't change.",
-        use: "Customer discovery · Technical scoping · Stakeholder alignment" },
-      { name: "Design", area: 0, line: "Shape the story and the workflow with the people who will use it.",
-        use: "Creative direction · Scriptwriting · Solution design" },
-      { name: "Build", area: 1, line: "Use AI models, scripts and a production team to make the idea repeatable.",
-        use: "Python · AI APIs · ComfyUI · Agentic workflows" },
-      { name: "Deliver", area: 2, line: "People check the work and approve it. Then it rolls out, and the feedback shapes the next round.",
-        use: "Quality checks · Human review · Rollout" }
-    ],
-    proofTitle: "Where you can see it",
-    // four ShopOS projects, each with its case study. Credits stay with the team (copy brief: no personal code authorship).
+    sub: "Every film or campaign starts as a story. Making it work, again and again, takes a process. Pick a brand to see it.",
+    steps: ["Discover", "Design", "Build", "Deliver"],
     projects: [
-      { id: "van-heusen", brand: "Van Heusen", link: "case-studies/van-heusen.html",
-        made: "A Diwali film that ends with each retailer's own shop name.", credit: "With the ShopOS team" },
-      { id: "peter-england", brand: "Peter England", link: "case-studies/peter-england.html",
-        made: "Launch explainers and lifestyle films from one creative process.", credit: "A ShopOS team build" },
-      { id: "amazon-basics", brand: "Amazon Basics", link: "case-studies/amazon-basics.html",
-        made: "One product brief becomes eight listing images and seven A+ banners.", credit: "In progress at ShopOS",
-        plan: "8 listing images · 7 A+ banners" },
-      { id: "shein", brand: "SHEIN", link: "case-studies/shein.html",
-        made: "One studio photo becomes five editorial looks. The garment stays exact.", credit: "From ShopOS's published case study" }
+      { id: "van-heusen", brand: "Van Heusen", thread: "#b4472c", link: "case-studies/van-heusen.html",
+        steps: [
+          { say: "A retailer list, three festivals and one idea from Van Heusen's team.", how: "Retailer spreadsheet · Onam, Durga Puja, Diwali" },
+          { say: "One festive film carries the brand. Only its ending changes: each shop's own name.", how: "Creative approval · End card · Local-language voiceover" },
+          { say: "Each shop's name is set on screen and spoken in the film's voice.", how: "Python · OpenCV · FFmpeg · ElevenLabs" },
+          { say: "Sound is matched, failed rows are retried, and the films go out on WhatsApp.", how: "Quality checks · Cloudinary · WhatsApp" }
+        ],
+        credit: "Built with the ShopOS team. Akshaan: creative technologist and account manager." },
+      { id: "peter-england", brand: "Peter England", thread: "#2f5bd3", link: "case-studies/peter-england.html",
+        steps: [
+          { say: "A launch brief, the films it needed and what stays true about the brand, written down once.", how: "Launch brief · Brand memory" },
+          { say: "Claude drafted concepts, then scripts. The brand and production teams approved them or sent them back.", how: "Claude · Concepts to scripts · Approval" },
+          { say: "Once a script was approved, generation ran automatically.", how: "Automated generation" },
+          { say: "Two editors assembled and finished every film for the launch.", how: "Editors · Explainer and lifestyle videos" }
+        ],
+        credit: "A ShopOS team build." },
+      { id: "amazon-basics", brand: "Amazon Basics", thread: "#e8930c", link: "case-studies/amazon-basics.html",
+        steps: [
+          { say: "A product brief and reference images become a profile of verified facts.", how: "Product brief · Reference images" },
+          { say: "A person confirms the part counts and picks how closely to follow the live listing.", how: "Creative · Mirror · Copy Lock" },
+          { say: "Each module gets its own plan and render, so no headline repeats.", how: "TypeScript · Trigger.dev · GPT Image" },
+          { say: "Every image is checked for text, specifications and brand. Failures are repaired.", how: "Gemini review · 8 listing images · 7 A+ banners" }
+        ],
+        credit: "In progress at ShopOS. From engineering notes prepared by Madhur." },
+      { id: "shein", brand: "SHEIN", thread: "#161615", link: "case-studies/shein.html",
+        steps: [
+          { say: "Fast fashion needs new visuals faster than a shoot calendar allows. SHEIN's own studio photo is the start.", how: "SKU-level requirements · Input checks" },
+          { say: "Each product gets five scenes, poses and styling choices.", how: "Scene direction · Styling" },
+          { say: "Five editorial images are generated from the one studio photograph.", how: "Image generation" },
+          { say: "Model, garment and pattern are checked before anything goes live.", how: "Fidelity checks · Catalogue delivery" }
+        ],
+        credit: "From ShopOS's published case study. Akshaan: Senior Creative Lead and workflow contributor." }
+    ],
+    // three kinds of work, each with the brands it covers (every pill opens that brand's case study)
+    kinds: [
+      { title: "Enterprise solutions", line: "Start with the business problem, shape a solution that fits how the client actually works, and see it through to rollout.",
+        brands: [["Van Heusen", "van-heusen"], ["GAIL / ONGC", "gail-fire-simulation"], ["Metabloqs", "metabloqs"]] },
+      { title: "Creative AI", line: "Turn a creative brief into a connected workflow, with reusable context, AI generation and human review.",
+        brands: [["Peter England", "peter-england"], ["SHEIN", "shein"], ["Amazon Basics", "amazon-basics"], ["Fizzy Goblet", "fizzy-goblet"]] },
+      { title: "Creative operations", line: "Run the production behind the work: teams, shoots, quality and delivery, at the pace a brand needs.",
+        brands: [["BMW India", "bmw-official-renders"], ["Diljit Dosanjh", "diljit-dosanjh"], ["Glucon-D", "glucon-d"], ["Kookaburra", "kookaburra"], ["Teachmint", "teachmint"]] }
     ],
     open: "Read the case study"
   },

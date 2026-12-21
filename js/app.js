@@ -506,7 +506,7 @@
   /* ---------- Hover ticks on things you can press (mouse only) ---------- */
   d.addEventListener('pointerover', function (e) {
     if (e.pointerType !== 'mouse') return;
-    var el = e.target.closest && e.target.closest('.nav-btn, .nav-cv, .btn-chrome, .card, .film, .helix-open, .menu li a, .article-card, .link-arrow, .pill-link, a.cs-card, .scard, .show-dots button, .cx-arrows button, .cx-ticks button, .rl-view, .lb-open');
+    var el = e.target.closest && e.target.closest('.nav-btn, .nav-cv, .btn-chrome, .card, .film, .helix-open, .menu li a, .article-card, .link-arrow, .pill-link, a.cs-card, .scard, .show-dots button, .cx-arrows button, .cx-ticks button, .rl-view, .lb-open, .hh-films, .mx-tab, .mx-pill');
     if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
     Sound.tick();
   });

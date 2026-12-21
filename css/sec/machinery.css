@@ -1,74 +1,109 @@
-/* The machinery behind the magic (js/sec/machinery.js): four steps on one thread, then four projects where they show. */
+/* The machinery behind the magic (js/sec/machinery.js): brand tabs, a stack of cards that deals out into a node
+   workflow (Discover, Design, Build, Deliver), then three kinds of work with brand pills. --t is the brand's thread. */
 .mach-sec { padding: 9vh 0 11vh; }
 .mach-kicker { display: inline-block; margin: 0 0 18px; padding: 7px 16px 6px; rotate: -2deg; background: #f1e6c8; color: #1d1c1a;
   font: 700 12px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; }
 .mach-sec .sec-sub { max-width: 640px; }
 
-.mx { --gap: clamp(20px, 2.4vw, 36px); margin-top: clamp(28px, 4vw, 48px); }
+.mx { --t: #161615; margin-top: clamp(26px, 3.6vw, 44px); }
 
-/* what kind of work each step is: a label over its steps, with a bracket line under it */
-.mx-areas { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); margin-bottom: 26px; }
-.mx-areas span { padding-bottom: 9px; border-bottom: 1.5px solid var(--ink); font-size: 13px; font-weight: 600; letter-spacing: .01em; color: var(--ink); }
+/* brand tabs */
+.mx-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.mx-tab { position: relative; display: inline-flex; align-items: center; gap: 9px; height: 42px; padding: 0 18px 0 14px; border-radius: 999px; overflow: hidden;
+  background: #fff; box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; color: var(--muted); transition: color .3s var(--ease), box-shadow .3s var(--ease); }
+.mx-tab .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--t); }
+.mx-tab .fill { position: absolute; left: 16px; right: 16px; bottom: 6px; height: 2px; border-radius: 2px; background: var(--t);
+  transform: scaleX(var(--f, 0)); transform-origin: left; transition: transform .7s var(--ease); }
+.mx-tab:hover { color: var(--ink); }
+.mx-tab.on { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.mx-tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-/* the steps, on one thread */
-.mx-steps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); margin: 0; padding: 0; list-style: none; }
-.mx-steps::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 1.5px; background: var(--line); }
-.mx-steps::after { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 1.5px; background: #c99a1b;
-  transform: scaleX(0); transform-origin: left; transition: transform 1.6s var(--ease); }
-.mx.in .mx-steps::after { transform: scaleX(1); }
-.mx-steps li { position: relative; padding-top: 30px; opacity: 0; transition: opacity .7s var(--ease) calc(var(--i) * 260ms + 200ms); }
-.mx.in .mx-steps li { opacity: 1; }
-.mx-dot { position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px var(--faint);
-  transition: background .4s var(--ease) calc(var(--i) * 260ms + 300ms), box-shadow .4s var(--ease) calc(var(--i) * 260ms + 300ms); }
-.mx.in .mx-dot { background: #c99a1b; box-shadow: inset 0 0 0 1.5px #c99a1b; }
-.mx-area { display: none; margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
-.mx-steps h3 { margin: 0; font-size: clamp(22px, 2vw, 28px); font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
-.mx-steps h3 span { margin-right: 10px; font-weight: 400; color: var(--faint); }
-.mx-line { margin: 12px 0 0; font-size: 15.5px; line-height: 1.55; color: var(--ink); text-wrap: pretty; }
-.mx-use { margin: 10px 0 0; font-size: 13px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+/* the workflow: four node cards joined by wires */
+.mx-flow { position: relative; margin-top: 26px; perspective: 1600px; perspective-origin: 50% 0; }
+.mx-nodes { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(30px, 3.4vw, 52px); }
+.mx-node { position: relative; z-index: 1; display: flex; flex-direction: column; padding-bottom: 18px; border-radius: 16px; background: #fff;
+  box-shadow: 0 0 0 1px var(--line), 0 18px 40px -28px rgba(20, 20, 18, .35);
+  transform-origin: 50% 100%;
+  transition: transform .95s var(--ease) calc(var(--i) * 110ms), box-shadow .4s var(--ease); }
+.mx-node header { position: relative; display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.mx-node header .n { color: var(--faint); font-variant-numeric: tabular-nums; }
+.mx-node header b { font-weight: 600; letter-spacing: -.01em; }
+.port { position: absolute; top: 50%; z-index: 3; width: 11px; height: 11px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px #c9c6bf;
+  translate: -50% -50%; transition: background .3s var(--ease), box-shadow .3s var(--ease); }
+.port.in { left: 0; }
+.port.out { left: 100%; }
+.mx-node:first-child .port.in, .mx-node:last-child .port.out { display: none; }
+.mx-node figure { position: relative; margin: 12px 12px 0; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: var(--well); }
+.mx-node figure img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mx-node .say { margin: 14px 16px 0; font-size: 14.5px; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+.mx-node .how { margin: 8px 16px 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+.mx-node.lit { box-shadow: 0 0 0 1.5px var(--t), 0 20px 44px -26px rgba(20, 20, 18, .45); }
+.mx-node.lit .port, .mx-node.done .port { background: var(--t); box-shadow: inset 0 0 0 2px var(--t); }
 
-/* where you can see it */
-.mx-proof-t { margin: clamp(48px, 6vw, 72px) 0 18px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.mx-proof { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
-.mx-card { display: flex; flex-direction: column; color: inherit; text-decoration: none; }
-.mx-card figure { position: relative; margin: 0 0 14px; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; background: var(--well); }
-.mx-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.mx-card b { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
-.mx-card p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
-.mx-card small { display: block; margin-top: 8px; font-size: 12.5px; color: var(--faint); }
-.mx-open { margin-top: 12px; align-self: flex-start; font-size: 14px; border-bottom: 1px solid currentColor; }
-.mx-card:hover .mx-open { color: var(--muted); }
-.mx-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 14px; }
+/* the stack: every card over the first one's place, tilted back, each a little higher (reference: a deck dealt out) */
+.mx-flow.stacked .mx-node { transform: translate(var(--sx, 0), var(--sy, 0)) rotateX(58deg) scale(.84); z-index: calc(10 - var(--i));
+  transition: transform .45s var(--ease) calc((3 - var(--i)) * 35ms), box-shadow .4s var(--ease); }
+.mx-flow.stacked .mx-node .say, .mx-flow.stacked .mx-node .how { opacity: 0; }
+.mx-node .say, .mx-node .how { transition: opacity .5s var(--ease) calc(var(--i) * 110ms + 600ms); }
 
-/* Amazon Basics has no product pictures here: its card draws the plan, eight squares and seven wide banners */
-.mx-plan { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 18% 14%; background: #f6efe2; }
-.mx-plan .sq { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.mx-plan .sq i { aspect-ratio: 1; border-radius: 4px; background: #e8930c; opacity: .8; }
-.mx-plan .wd { display: grid; gap: 5px; margin-top: 4px; }
-.mx-plan .wd i { height: 9px; border-radius: 3px; background: #e8930c; opacity: .35; }
-.mx-plan-cap { margin-top: 10px; font-size: 12px; font-weight: 600; line-height: 1.35; color: #8a5a10; }
+.mx-wires { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.mx-wires .w { fill: none; stroke: #d6d3cc; stroke-width: 1.5; opacity: 0; transition: opacity .4s var(--ease); }
+.mx-wires .wf { fill: none; stroke: var(--t); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.mx-flow.wired .w { opacity: 1; }
+.mx-flow.stacked .mx-wires { opacity: 0; }
+.mx-sig { opacity: 0; transition: opacity .25s var(--ease); fill: var(--t); }
+.mx-sig .halo { opacity: .18; }
+.mx-flow.live .mx-sig { opacity: 1; }
 
-.mx.still .mx-steps::after, .mx.still .mx-steps li, .mx.still .mx-dot { transition: none; }
+.mx-credit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin: 22px 0 0; font-size: 13px; color: var(--faint); }
+.mx-open { font-size: 14px; color: var(--ink); border-bottom: 1px solid currentColor; }
+.mx-open:hover { color: var(--muted); }
 
-@media (max-width: 900px) {
-  .mx-proof { grid-template-columns: repeat(2, 1fr); row-gap: 34px; }
+/* Amazon Basics: drawn, not photographed */
+.mx-draw { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 7px; padding: 12% 14%; background: #f6efe2; }
+.mx-draw i { display: block; border-radius: 3px; background: #e8930c; }
+.mx-draw.d0 { flex-direction: row; align-items: center; gap: 12%; }
+.mx-draw .doc { flex: 1; display: grid; gap: 7px; padding: 12px; border-radius: 6px; background: #fff; }
+.mx-draw .doc i { height: 5px; opacity: .35; }
+.mx-draw .doc i.ttl { height: 8px; width: 60%; opacity: .8; }
+.mx-draw .ref { width: 30%; aspect-ratio: 1; border-radius: 6px; background: #e8930c; opacity: .55; }
+.mx-draw .chk { display: grid; gap: 9px; }
+.mx-draw .chk i { position: relative; height: 12px; margin-left: 22px; border-radius: 4px; opacity: .35; }
+.mx-draw .chk i::before { content: ""; position: absolute; left: -22px; top: -1px; width: 14px; height: 14px; border-radius: 4px; background: #e8930c; opacity: 1; }
+.mx-draw .sq { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.mx-draw .sq i { aspect-ratio: 1; opacity: .25; }
+.mx-draw .sq i.on { opacity: .85; }
+.mx-draw.d3 .sq { gap: 5px; }
+.mx-draw .wd { display: grid; gap: 4px; margin-top: 4px; }
+.mx-draw .wd i { height: 6px; opacity: .4; }
+
+/* three kinds of work */
+.mx-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: clamp(48px, 6vw, 72px); }
+.mx-kind { padding: 26px 26px 24px; border-radius: 18px; background: var(--well); }
+.mx-kind h3 { margin: 0; font-size: clamp(20px, 1.7vw, 24px); font-weight: 600; letter-spacing: -.025em; line-height: 1.15; }
+.mx-kind p { margin: 10px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+.mx-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.mx-pill { display: inline-flex; align-items: center; height: 30px; padding: 0 13px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 13px; color: var(--ink); transition: box-shadow .25s var(--ease); }
+.mx-pill:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.mx-pill:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.mx.still .mx-node, .mx.still .mx-node .say, .mx.still .mx-node .how, .mx.still .w { transition: none; }
+
+@media (max-width: 900px) {                      /* one card under another, the wire running down between them */
+  .mx-nodes { grid-template-columns: 1fr; gap: 34px; max-width: 620px; }
+  .port.in { left: 50%; top: 0; }
+  .mx-node header .port.out { display: none; }
+  .mx-node { display: grid; grid-template-columns: 38% 1fr; grid-template-rows: auto auto 1fr; padding-bottom: 14px; }
+  .mx-node header { grid-column: 1 / -1; }
+  .mx-node figure { grid-row: 2 / 4; margin: 12px 0 0 12px; aspect-ratio: 1; }
+  .mx-node .say { margin: 12px 14px 0; font-size: 14px; }
+  .mx-node .how { margin: 6px 14px 0; font-size: 12px; }
+  .mx-kinds { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .mx-areas { display: none; }
-  .mx-area { display: block; }
-  .mx-steps { grid-template-columns: 1fr; gap: 26px; padding-left: 26px; }
-  .mx-steps::before, .mx-steps::after { left: 5px; right: auto; top: 6px; bottom: 6px; width: 1.5px; height: auto; }
-  .mx-steps::after { transform: scaleY(0); transform-origin: top; }
-  .mx.in .mx-steps::after { transform: scaleY(1); }
-  .mx-steps li { padding-top: 0; }
-  .mx-dot { left: -26px; top: 2px; }
-  .mx-line { font-size: 15px; }
-  .mx-proof { gap: 16px; row-gap: 28px; }
-  .mx-card p { font-size: 14px; }
-  .mx-card figure { aspect-ratio: 1; margin-bottom: 12px; }
-  .mx-plan { padding: 12% 12%; gap: 6px; }
-  .mx-plan .sq { gap: 4px; }
-  .mx-plan .wd { gap: 3px; }
-  .mx-plan .wd i { height: 6px; }
-  .mx-plan-cap { display: none; }
+  .mx-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px; padding: 2px 20px; scrollbar-width: none; }
+  .mx-tabs::-webkit-scrollbar { display: none; }
+  .mx-tab { flex: none; height: 38px; font-size: 13.5px; }
+  .mx-kind { padding: 22px 20px; }
 }

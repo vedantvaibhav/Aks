@@ -205,13 +205,14 @@
     reel: ['cgi-jiomart-1', 'cgi-dabur-gulabari', 'cgi-jiomart-2', 'cgi-dabur-marching', 'cgi-dabur-ram-mandir',
       'cgi-laneige', 'best-fizzix', 'gail-cinematics', 'sp-cerise', 'cgi-metabloqs-retail', 'sp-levis-lifestyle',
       'sp-aristocrat-femme', 'sp-agilitas-25hrs', 'meta-ecloset', 'best-esdee', 'ai-fodl-abluka'],
-    // 02b The machinery: one picture per example. Van Heusen and Peter England are frames from their own films
-    // (media/photos/machinery, not the posters, so nothing repeats on the page); SHEIN is one of the five editorial images
-    // from the published case study. Amazon Basics has no product imagery on the site, so its card draws the asset plan.
+    // 02b The machinery: four pictures per brand, one per step. Van Heusen and Peter England are frames from their own
+    // films (media/photos/machinery, not the posters, so nothing repeats on the page); SHEIN is the studio original and
+    // three of its editorial images from the published case study. Amazon Basics has no product imagery on the site,
+    // so its cards draw the brief, the plan, the renders and the finished set.
     machinery: {
-      'van-heusen': V + 'photos/machinery/vh-97.webp',
-      'peter-england': V + 'photos/machinery/pe-6.webp',
-      'shein': V + 'photos/shein/beige-after-1.webp'
+      'van-heusen': ['vh-42', 'vh-90', 'vh-97', 'vh-66'].map(function (n) { return V + 'photos/machinery/' + n + '.webp'; }),
+      'peter-england': ['pe-1', 'pe-2', 'pe-4', 'pe-6'].map(function (n) { return V + 'photos/machinery/' + n + '.webp'; }),
+      'shein': ['beige-input', 'beige-after-1', 'beige-after-2', 'beige-after-3'].map(function (n) { return V + 'photos/shein/' + n + '.webp'; })
     },
     // Case cards: a real still where one exists
     // (stills not already used by the dial above, so nothing repeats on the page)
