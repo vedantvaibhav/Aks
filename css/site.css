@@ -1369,7 +1369,6 @@ html.intro-on .who.role-in p { opacity: 1; translate: 0 0; transition: opacity 1
   .hh-years { margin-top: 8px; font-size: 14px; }
   .hh-now { margin-top: 8px; font-size: 15px; font-weight: 600; color: var(--ink); }
   .hh-acts { margin-top: 20px; }
-  .hh-acts [data-cv] { display: none; }                  /* the CV is in the bar at the top on a phone: two links fit on one line */
   /* the Seedance sticker has a place of its own, up on the left across from the way to all the films */
   .seed-sticker { bottom: auto; top: -176px; left: -4px; width: 74px; rotate: -6deg; }
   .hero-top { gap: 0; }

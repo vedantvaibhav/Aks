@@ -139,7 +139,6 @@ window.CONTENT = {
     now: "Senior Creative Lead at ShopOS · Bengaluru, India",
     work: "Selected work",                       // to the case studies
     films: "Watch the films",                     // to the film library
-    cv: "Download CV ↓",
     mac: "AKSHAAN"                                   // pressed into the front of the small computer
   },
 
