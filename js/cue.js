@@ -1356,13 +1356,57 @@
     var cut = nl >= 0 || (say.dataset.split != null && m && m[1].length < text.length) ? lead - 1 : -1;
     text = text.trim();
     say.innerHTML = text.split(/\s+/).map(function (w, i) { return '<span class="w' + (i < lead ? ' lead' : '') + '">' + w + '</span>' + (i === cut ? '<br>' : ''); }).join(' ');
+    twoLines(say);
+  }
+  // The rule beside a section heading: what Steve says is never more than two lines. First the type gives a little
+  // (down to 13.5px); if it still needs a third line (a long line on a phone), it is shown like subtitles: a sentence
+  // or two at a time, each part at most two lines, turning over as he says it.
+  function linesOf(say) {
+    var tops = [], ws = say.querySelectorAll('.w');
+    for (var i = 0; i < ws.length; i++) { if (ws[i].offsetParent === null) continue; var t = ws[i].offsetTop; if (tops.indexOf(t) < 0) tops.push(t); }
+    return tops.length;
+  }
+  function setPage(say, k) {
+    say.dataset.pg = k;
+    say.querySelectorAll('.w').forEach(function (w) { w.style.display = +w.dataset.pg === k ? '' : 'none'; });
+  }
+  function twoLines(say) {
+    if (!say.closest('.sec-head')) return;
+    say.classList.remove('paged'); say.style.fontSize = '';
+    if (!say.offsetWidth || linesOf(say) <= 2) return;
+    var fs = parseFloat(getComputedStyle(say).fontSize);
+    while (linesOf(say) > 2 && fs > 13.5) { fs -= .5; say.style.fontSize = fs + 'px'; }
+    if (linesOf(say) <= 2 || reduce) return;
+    say.querySelectorAll('br').forEach(function (b) { b.remove(); });
+    if (linesOf(say) <= 2) return;
+    var ws = [].slice.call(say.querySelectorAll('.w')), pages = [], cur = [], sent = [];
+    function fits(list) { ws.forEach(function (w) { w.style.display = list.indexOf(w) > -1 ? '' : 'none'; }); return linesOf(say) <= 2; }
+    function add(group) {
+      if (fits(cur.concat(group))) { cur = cur.concat(group); return; }
+      if (cur.length) pages.push(cur);
+      cur = [];
+      if (fits(group)) { cur = group; return; }
+      group.forEach(function (w) { if (fits(cur.concat([w]))) cur.push(w); else { pages.push(cur); cur = [w]; } });
+    }
+    ws.forEach(function (w, i) { sent.push(w); if (/[.!?]["')]?$/.test(w.textContent) || i === ws.length - 1) { add(sent); sent = []; } });
+    if (cur.length) pages.push(cur);
+    pages.forEach(function (pg, k) { pg.forEach(function (w) { w.dataset.pg = k; }); });
+    say.classList.add('paged'); setPage(say, 0);
   }
   function showAll(say) { say.querySelectorAll('.w').forEach(function (w) { w.classList.add('on'); }); }
   // say the line out loud, showing each word as it comes; a newer line cuts this one short (its words all show at once)
   function sayLine(say) {
     if (reduce) { showAll(say); return Promise.resolve(); }
-    var ws = say.querySelectorAll('.w');
-    return Voice.say(say.textContent, function (i) { if (ws[i]) ws[i].classList.add('on'); }).then(function (ok) { showAll(say); return ok; });   // ok is false when it was cut short
+    var ws = say.querySelectorAll('.w'), paged = say.classList.contains('paged');
+    return Voice.say(say.textContent, function (i) {
+      if (!ws[i]) return;
+      if (paged && +ws[i].dataset.pg !== +say.dataset.pg) setPage(say, +ws[i].dataset.pg);      // subtitles turn over with the voice
+      ws[i].classList.add('on');
+    }).then(function (ok) {
+      showAll(say);
+      if (paged) setTimeout(function () { if (say.classList.contains('paged')) setPage(say, 0); }, 2600);      // then back to the start
+      return ok;
+    });   // ok is false when it was cut short
   }
   function tell(say, text) {
     Voice.stop();
@@ -1815,6 +1859,15 @@
       look('normal');
       seats = [].slice.call(document.querySelectorAll('.seat'));
       seats.forEach(prepSeat);
+      var refit = 0;                                    // a new width: lines beside headings are fitted to two lines again
+      addEventListener('resize', function () {
+        clearTimeout(refit); refit = setTimeout(function () {
+          seats.forEach(function (seat) {
+            var say = seat.querySelector('.seat-say'); if (!say || !say.dataset.line || !say.closest('.sec-head') || ownBusy === seat) return;
+            setLine(say, say.dataset.line); if (seat.classList.contains('said')) showAll(say);
+          });
+        }, 200);
+      });
       addEventListener('pointermove', function (e) { mouse[0] = e.clientX; mouse[1] = e.clientY; }, { passive: true });
       requestAnimationFrame(frame);
       return true;

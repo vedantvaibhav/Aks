@@ -205,14 +205,96 @@
     reel: ['cgi-jiomart-1', 'cgi-dabur-gulabari', 'cgi-jiomart-2', 'cgi-dabur-marching', 'cgi-dabur-ram-mandir',
       'cgi-laneige', 'best-fizzix', 'gail-cinematics', 'sp-cerise', 'cgi-metabloqs-retail', 'sp-levis-lifestyle',
       'sp-aristocrat-femme', 'sp-agilitas-25hrs', 'meta-ecloset', 'best-esdee', 'ai-fodl-abluka'],
-    // 02b The machinery: four pictures per brand, one per step. Van Heusen and Peter England are frames from their own
-    // films (media/photos/machinery, not the posters, so nothing repeats on the page); SHEIN is the studio original and
-    // three of its editorial images from the published case study. Amazon Basics has no product imagery on the site,
-    // so its cards draw the brief, the plan, the renders and the finished set.
+    // 02b The machinery: for each brand, what came out (the arc of cards on The output). Stills from the brand's own
+    // films and case study pages, never a poster or photo the home page already shows, so nothing repeats: the frames in
+    // media/photos/machinery are taken from each film away from its poster frame. Amazon Basics has none yet, so it opens on The machinery.
     machinery: {
-      'van-heusen': ['vh-42', 'vh-90', 'vh-97', 'vh-66'].map(function (n) { return V + 'photos/machinery/' + n + '.webp'; }),
-      'peter-england': ['pe-1', 'pe-2', 'pe-4', 'pe-6'].map(function (n) { return V + 'photos/machinery/' + n + '.webp'; }),
-      'shein': ['beige-input', 'beige-after-1', 'beige-after-2', 'beige-after-3'].map(function (n) { return V + 'photos/shein/' + n + '.webp'; })
+      'van-heusen': [
+        { src: V + 'photos/machinery/vh-90.webp', cap: "Diwali film, family" },
+        { src: V + 'photos/machinery/vh-pujo-40.webp', cap: "Durga Puja film" },
+        { src: V + 'photos/machinery/vh-42.webp', cap: "Diwali film, diyas" },
+        { src: V + 'photos/machinery/vh-pujo-66.webp', cap: "Durga Puja, family" },
+        { src: V + 'photos/machinery/vh-66.webp', cap: "Diwali film, store visit" },
+        { src: V + 'photos/machinery/vh-97.webp', cap: "Retailer end card" }
+      ],
+      'gail-fire-simulation': [
+        { src: V + 'photos/machinery/gail-1.webp', cap: "Fire training module" },
+        { src: V + 'photos/machinery/gail-2.webp', cap: "Oil rig crane" },
+        { src: V + 'photos/machinery/gail-3.webp', cap: "Turn off the gas" },
+        { src: V + 'photos/machinery/gail-4.webp', cap: "Interactive walkthrough" },
+        { src: V + 'photos/machinery/gail-5.webp', cap: "Flash vapour tanks" },
+        { src: V + 'photos/machinery/gail-6.webp', cap: "Control valve" },
+        { src: V + 'photos/machinery/gail-7.webp', cap: "Rig cinematics" }
+      ],
+      'metabloqs': [
+        { src: V + 'photos/machinery/meta-2.webp', cap: "Virtual store" },
+        { src: V + 'photos/machinery/meta-1.webp', cap: "Virtual mall" },
+        { src: V + 'photos/machinery/meta-3.webp', cap: "Avatar in virtual Paris" },
+        { src: V + 'photos/machinery/meta-5.webp', cap: "Streets of virtual Paris" },
+        { src: V + 'photos/machinery/meta-4.webp', cap: "Virtual event" },
+        { src: V + 'photos/machinery/meta-6.webp', cap: "Virtual stadium" }
+      ],
+      'peter-england': [
+        { src: V + 'photos/machinery/pe-6.webp', cap: "Stool reel" },
+        { src: V + 'photos/machinery/pe-4.webp', cap: "Vapour Tee" },
+        { src: V + 'photos/pe-wa-img-3.webp', cap: "Vapour Tee store render" },
+        { src: V + 'photos/machinery/pe-1.webp', cap: "Launch film frame" },
+        { src: V + 'photos/pe-wa-img-4.webp', cap: "ARQ storefront render" },
+        { src: V + 'photos/machinery/pe-2.webp', cap: "Lifestyle frame" }
+      ],
+      'shein': [
+        { src: V + 'photos/shein/burgundy-after-4.webp', cap: "Quarter-zip pullover" },
+        { src: V + 'photos/shein/red-after-1.webp', cap: "Off-shoulder sweatshirt" },
+        { src: V + 'photos/shein/charcoal-after-5.webp', cap: "Oversized hoodie" },
+        { src: V + 'photos/shein/blackmix-after-1.webp', cap: "Colour-block crop hoodie" },
+        { src: V + 'photos/shein/green-after-1.webp', cap: "Off-shoulder draped top" },
+        { src: V + 'photos/shein/yellow-after-3.webp', cap: "Graphic crop tee" },
+        { src: V + 'photos/shein/beige-after-5.webp', cap: "Wide-leg trousers" },
+        { src: V + 'photos/shein/olive-after-2.webp', cap: "Draped top, olive" }
+      ],
+      'fizzy-goblet': [
+        { src: V + 'photos/machinery/fizzy-1.webp', cap: "AI palace hall" },
+        { src: V + 'photos/machinery/fizzy-2.webp', cap: "Kareena Kapoor Khan" },
+        { src: V + 'photos/machinery/fizzy-3.webp', cap: "The jutti" },
+        { src: V + 'posters/fizzy-comparison.webp', cap: "Plate vs AI VFX" },
+        { src: V + 'photos/machinery/fizzy-4.webp', cap: "The bride" },
+        { src: V + 'photos/machinery/fizzy-5.webp', cap: "The tug of war" }
+      ],
+      'bmw-official-renders': [
+        { src: V + 'photos/bmw-x3x5x7.webp', cap: "X3, X5, X7 by the sea" },
+        { src: V + 'photos/bmw-x5x7.webp', cap: "X5 and X7 at dusk" },
+        { src: V + 'photos/bmw-x7.webp', cap: "X7 in a showroom" },
+        { src: V + 'photos/bmw-white-blue.webp', cap: "Saloons, white and blue" },
+        { src: V + 'photos/bmw-i3.webp', cap: "Saloon under a bridge" }
+      ],
+      'diljit-dosanjh': [
+        { src: V + 'photos/machinery/joytown-1.webp', cap: "Drift show" },
+        { src: V + 'photos/joytown-aftermovie.webp', cap: "The aftermovie" },
+        { src: V + 'photos/machinery/joytown-2.webp', cap: "JOYTOWN crowd" }
+      ],
+      'glucon-d': [
+        { src: V + 'photos/machinery/glucon-1.webp', cap: "The Dancers" },
+        { src: V + 'photos/machinery/glucon-2.webp', cap: "Cyclists" },
+        { src: V + 'photos/machinery/glucon-3.webp', cap: "Office Commute" },
+        { src: V + 'photos/machinery/glucon-4.webp', cap: "The Park" },
+        { src: V + 'photos/machinery/glucon-5.webp', cap: "Office Commute, at home" },
+        { src: V + 'photos/machinery/glucon-6.webp', cap: "The Dancers, together" }
+      ],
+      'kookaburra': [
+        { src: V + 'posters/kookaburra-jos-buttler-ucc.webp', cap: "Jos at UCC Academy" },
+        { src: V + 'posters/kookaburra-jake-fraser-mcgurk-tokas.webp', cap: "Jake at Tokas Academy" },
+        { src: V + 'posters/kookaburra-jos-buttler-intro.webp', cap: "Get to know Jos" },
+        { src: V + 'photos/kookaburra-storefront-homepage.webp', cap: "Storefront homepage" },
+        { src: V + 'photos/kookaburra-storefront-collection.webp', cap: "Cricket bats collection" },
+        { src: V + 'photos/kookaburra-storefront-product.webp', cap: "Shadow Pro product page" }
+      ],
+      'teachmint': [
+        { src: V + 'photos/machinery/tm-1.webp', cap: "Classroom film" },
+        { src: V + 'photos/machinery/tm-3.webp', cap: "Space station lesson" },
+        { src: V + 'photos/machinery/tm-2.webp', cap: "In the classroom" },
+        { src: V + 'photos/machinery/tm-5.webp', cap: "4K camera" },
+        { src: V + 'photos/machinery/tm-4.webp', cap: "Teachmint X2" }
+      ]
     },
     // Case cards: a real still where one exists
     // (stills not already used by the dial above, so nothing repeats on the page)

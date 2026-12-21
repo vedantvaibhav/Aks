@@ -1084,7 +1084,8 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
    and its line on the right), then shows one thing. Work (brands beside a reel of films), a series of cases, the
    career, education on a shelf, the lab, the pinboard, and contact as the footer.
    ===================================================================================================================== */
-.sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 40px; align-items: end; margin-bottom: 56px; }
+.sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 640px); gap: 40px; align-items: end; margin-bottom: 56px; }
+.sec-head .seat .seat-say { max-width: 640px; }      /* the rule: what Steve says beside a heading is never more than two lines (js/cue.js fits it on a phone) */
 .sec-title { margin: 0; font-size: clamp(26px, 3vw, 38px); line-height: 1.14; font-weight: 400; letter-spacing: -.035em; max-width: 17em; text-wrap: balance; }
 .sec-sub { margin: 12px 0 0; font-size: 17px; line-height: 1.5; letter-spacing: -.01em; color: var(--muted); max-width: 32em; }
 .sec-head .seat { width: auto; }

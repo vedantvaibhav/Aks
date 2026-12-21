@@ -4,7 +4,7 @@
    carousel that is swiped sideways and rests on each job. */
 .cx-root { position: relative; --cx-left: 28px; --cx-ink-a: var(--mark); --cx-ink-b: var(--mark-2); }
 .cx-wrap { width: min(1200px, 100% - 56px); margin: 0 auto; }
-.cx-head.sec-head { margin-bottom: 0; }
+.cx-head.sec-head { margin-bottom: clamp(14px, 3.2vh, 34px); }      /* a little room between "My career at a glance." and the first job */
 .cx-track { list-style: none; margin: 0; padding: 0; display: flex; }
 .cx-panel { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 44%); column-gap: clamp(28px, 4.4vw, 72px); align-items: start; }
 
