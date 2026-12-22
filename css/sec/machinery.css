@@ -1,162 +1,59 @@
-/* AI solutions and R&D (js/sec/machinery.js). Three tabs for the kinds of work, with each one's brands named small at the
-   top right; two sides of one height: The output (an endless arc of cards on springs) and The machinery (the workflow of the brand
-   in front, printed on white like a run: a command line, a count of what it holds, then a node graph in four stages with a few
-   notes). It is set in the site's own type, and nothing in it is cut short. */
+/* AI solutions and R&D (js/sec/machinery.js). One block: a large picture cut by a line you drag, the source on the left and
+   what it became on the right; one line of text and four small pictures underneath. One height for every project. */
 .mach-sec { padding: 9vh 0 11vh; }
 .mach-kicker { display: inline-block; margin: 0 0 18px; padding: 7px 16px 6px; rotate: -2deg; background: #f1e6c8; color: #1d1c1a;
   font: 700 12px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; }
 .mach-sec .sec-sub { max-width: 640px; }
-.mx { margin-top: clamp(26px, 3.6vw, 44px); }
-.mx .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.mx [hidden] { display: none !important; }
+.sf { margin-top: clamp(26px, 3.6vw, 44px); }
 
-/* the three kinds of work on the left, their brands small on the right */
-.mx-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; margin-bottom: 18px; }
-.mx-modes { display: flex; flex-wrap: wrap; gap: 8px; }
-.mx-mode { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 999px; background: #fff;
-  box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; color: var(--muted); white-space: nowrap;
-  transition: background .25s var(--ease), color .25s var(--ease), box-shadow .25s var(--ease); }
-.mx-mode:hover { color: var(--ink); }
-.mx-mode[aria-selected="true"] { background: var(--ink); color: #fff; box-shadow: none; }
-.mx-logos { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 22px; }
-.mx-logo { display: inline-flex; align-items: center; gap: 6px; height: 28px; font-size: 12.5px; font-weight: 600; letter-spacing: -.005em; color: var(--ink);
-  white-space: nowrap; }
-.mx-logo > * { opacity: .5; transition: opacity .3s var(--ease); }   /* in their own colours; the one in front at full strength */
-.mx-logo img.wm { height: 16px; width: auto; max-width: 100px; object-fit: contain; }
-.mx-logo[data-b="amazon-basics"] img.wm { height: 22px; }   /* stacked marks: the same visual weight as the one-line wordmarks */
-.mx-logo[data-b="teachmint"] img.wm { height: 13px; }       /* a heavy wordmark: brought down to the others' weight */
-.mx-logo img.mk { height: 17px; width: auto; }
-.mx-logo[data-b="kookaburra"] img.mk { height: 21px; }
-.mx-logo:hover > * { opacity: .8; }
-.mx-logo[aria-pressed="true"] > * { opacity: 1; }
+.sf-pane { position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-radius: 24px; background: #e9e6df; cursor: ew-resize;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.sf-shot { --cut: 100%; position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .45s var(--ease), visibility 0s .45s; }
+.sf-shot.on { opacity: 1; visibility: visible; transition: opacity .45s var(--ease), visibility 0s; }
+.sf-shot picture { position: absolute; inset: 0; }
+.sf-shot img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.sf-source { clip-path: inset(0 calc(100% - var(--cut)) 0 0); }
 
-/* the pane: the arc, or the workflow, with the switch between them in its corner */
-.mx-pane { --ph: 540px; position: relative; }   /* one height, always: either side, any tab, any brand */
-.mx-views { position: absolute; top: 16px; right: 16px; z-index: 6; display: inline-flex; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, .7); }
-.mx-view { height: 34px; padding: 0 15px; border-radius: 999px; font-size: 13.5px; color: var(--muted); transition: background .2s var(--ease), color .2s var(--ease); }
-.mx-view[aria-pressed="true"] { background: var(--ink); color: #fff; }
-.mx-view:disabled { opacity: .35; cursor: default; }
-.mx.show-mach .mx-views { background: var(--well-2, #efede7); }
-.mx-mode:focus-visible, .mx-logo:focus-visible, .mx-view:focus-visible, .arc:focus-visible, .arc-btn:focus-visible, .arc-card:focus-visible, .arc-open:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.sf-tag { position: absolute; bottom: 20px; padding: 9px 15px; border-radius: 999px; background: #fff; color: var(--ink); font-size: 14px; line-height: 1.2;
+  white-space: nowrap; pointer-events: none; transition: opacity .25s var(--ease); }
+.sf-tag.is-source { left: 20px; }
+.sf-tag.is-made { right: 20px; }
+.no-source .is-source, .no-made .is-made { opacity: 0; }
 
-/* The arc: cards on a turning wheel, after the "Chained Spring Arc Carousel" (Cue Foundations, 21st.dev) */
-.arc { --R: 780px; --cw: 210px; --ch: 300px; --cy: 205px; position: relative; height: var(--ph); overflow: hidden;
-  border-radius: 24px; background: #f1efe9; touch-action: pan-y; user-select: none; }
-.arc-arch { position: absolute; left: 50%; bottom: calc(var(--cy) - var(--R)); width: calc(var(--R) * 2); height: var(--R); translate: -50% 0;
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: #e3e0d7; }
-.arc-pivot { position: absolute; z-index: 1; left: 50%; bottom: calc(var(--cy) - var(--R)); width: 0; height: 0; transform: translateY(560px); opacity: 0; }
-.arc.up .arc-pivot { transform: none; opacity: 1; transition: transform 1.1s cubic-bezier(.16, 1, .3, 1), opacity .6s var(--ease); }
-.arc-card { position: absolute; left: calc(var(--cw) / -2); top: calc(var(--ch) / -2); width: var(--cw); height: var(--ch); padding: 0; border: 0;
-  background: none; transform-origin: 50% 50%; will-change: transform; cursor: pointer; }
-.arc-in { position: absolute; inset: 0; overflow: hidden; border-radius: 10px; background: #fff; box-shadow: 0 10px 28px rgba(20, 20, 18, .12);
-  transition: box-shadow .4s var(--ease); }
-.arc-in img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-.arc-card.on .arc-in { box-shadow: 0 18px 46px rgba(20, 20, 18, .26); }
-.arc-label { position: absolute; left: 0; right: 0; top: clamp(22px, 3vw, 36px); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 8px;
-  text-align: center; pointer-events: none; opacity: 0; transition: opacity .6s var(--ease); }
-.arc.fanned .arc-label { opacity: 1; }
-.arc-num { font-size: clamp(38px, 4vw, 54px); font-weight: 300; line-height: 1; letter-spacing: -.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
-.arc-cap { font-size: 12px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--muted); }
-.arc-btn { position: absolute; bottom: 18px; z-index: 4; width: 42px; height: 42px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px var(--line);
-  font-size: 16px; color: var(--ink); transition: background .2s var(--ease), color .2s var(--ease); }
-.arc-btn:hover { background: var(--ink); color: #fff; }
-.arc-btn.prev { left: 18px; }
-.arc-btn.next { right: 18px; }
-/* the brand of the card in front, kept quiet */
-.arc-brand { position: absolute; left: 70px; right: 70px; bottom: 22px; z-index: 4; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 14px;
-  margin: 0; font-size: 13px; color: var(--muted); opacity: 0; transition: opacity .6s var(--ease); }
-.arc.fanned .arc-brand { opacity: 1; }
-.arc-name { font-weight: 600; color: var(--ink); }
-.arc-open { color: var(--muted); border-bottom: 1px solid currentColor; }
-.arc-open:hover { color: var(--ink); }
+.sf-line { position: absolute; z-index: 2; top: 0; bottom: 0; left: 100%; width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
+.sf-grip { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 52px; height: 52px; margin: -26px 0 0 -26px; padding: 0; border-radius: 50%;
+  background: #fff; color: var(--ink); cursor: ew-resize; pointer-events: auto; touch-action: pan-y; }
 
-/* The machinery: a command, a count, then four stages, each with its nodes and notes; wires from port to port, a dashed gold
-   one where work goes back. It is exactly as tall as the arc; a long stage runs on into another column beside it (fit, in the js). */
-.mx-mach { display: flex; flex-direction: column; height: var(--ph); padding: 24px clamp(18px, 2.4vw, 30px) 12px; border-radius: 24px; background: #fff;
-  box-shadow: inset 0 0 0 1px var(--line); }
-.mg-cmd, .mg-log { flex: none; margin: 0; padding-right: 250px; }   /* clear of the switch in the corner */
-.mg-cmd { display: flex; align-items: center; min-height: 22px; font-size: 14px; font-weight: 500; color: var(--ink); white-space: pre-wrap; }
-.mg-ps { color: #2f7d4f; font-weight: 700; }
-.mg-caret { flex: none; width: 8px; height: 15px; margin-left: 3px; background: var(--ink); animation: mg-blink 1s steps(1) infinite; }
-@keyframes mg-blink { 50% { opacity: 0; } }
-.mg-log { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 8px; font-size: 12.5px; line-height: 18px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.mg-log .k-loop { color: #b0840f; }
-.mg-log .k-loop::before { content: "- - \21BA  "; white-space: pre; }
-.mg-scroll { flex: 1; min-height: 0; margin-top: 22px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
-.mg { position: relative; width: max-content; min-width: 100%; height: 100%; padding: 0 5px; }   /* room at the sides for the ports */
-.mg-cols { position: relative; z-index: 1; display: flex; gap: var(--g, 46px); }
-.mg-col { flex: none; }
-.mg-stage { margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1px dashed #cfccc4; font-size: 11.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.mg-name { position: sticky; left: 5px; font-weight: inherit; }   /* stays in sight while its steps are swiped through */
-.mg-stage span { margin-right: 8px; color: var(--faint); letter-spacing: 0; }
-.mg-nodes { display: flex; align-items: flex-start; gap: var(--g, 46px); min-width: var(--w, 240px); padding-top: 1px; }
-.mg-sub { display: flex; flex-direction: column; gap: 10px; width: var(--w, 240px); }
-.mn { position: relative; padding: 10px 12px 10px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
-.mn-h { display: flex; align-items: baseline; gap: 7px; margin: 0; font-size: 13px; font-weight: 600; line-height: 18px; letter-spacing: -.01em; }
-.mn-t { flex: none; font-size: 11.5px; font-weight: 700; letter-spacing: 0; color: var(--faint); }
-.mn-d { margin: 3px 0 0; font-size: 12px; line-height: 16px; color: var(--muted); }
-.mn.t-tool .mn-t { color: #2b5fd9; }
-.mn.t-human .mn-t { color: #b0840f; }
-.mn.t-output .mn-t { color: #2f7d4f; }
-.mn.t-human { box-shadow: 0 0 0 1px #d9b657; }
-.mn .port { position: absolute; top: 19px; width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px #b9b5ac; translate: -50% -50%; }
-.mn .port.in { left: 0; }
-.mn .port.out { left: 100%; }
-.mnote { margin: 4px 0 0; padding: 9px 12px 10px; border-radius: 3px; background: #f7efd6; font-size: 12px; line-height: 16px; color: #3b372c; rotate: -.8deg; }   /* a note left on the run, the colour of the label above */
-.mnote + .mnote { rotate: .8deg; }
-.mnote b { display: block; margin-bottom: 2px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8a6f1e; }
-.mg-wires { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.mw { fill: none; stroke: #c9c6bd; stroke-width: 1.25; stroke-dasharray: 1; }
-.mw.loop { stroke: #c99a1b; stroke-dasharray: 5 5; }
-.mg-swipe { display: none; }
+.sf-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px 40px; margin-top: 20px; }
+.sf-caps { display: grid; flex: 1; min-width: 0; }   /* every caption in one cell, so the longest sets the height and it never changes */
+.sf-cap { grid-area: 1 / 1; margin: 0; font-size: 17px; line-height: 1.5; letter-spacing: -.01em; color: var(--muted); opacity: 0; visibility: hidden;
+  transition: opacity .3s var(--ease), visibility 0s .3s; }
+.sf-cap.on { opacity: 1; visibility: visible; transition: opacity .35s .1s var(--ease), visibility 0s; }
+.sf-cap b { display: block; font-weight: 600; color: var(--ink); }
+.sf-cap span { display: block; max-width: 40em; text-wrap: pretty; }
+.sf-open { display: inline-block; margin-top: 8px; padding: 2px 0; font-size: 15px; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.sf-picks { display: flex; flex: none; gap: 10px; }
+.sf-pick { width: 116px; aspect-ratio: 7 / 5; padding: 0; overflow: hidden; border-radius: 12px; opacity: .55; transition: opacity .25s var(--ease), box-shadow .25s var(--ease); }
+.sf-pick img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sf-pick:hover { opacity: .85; }
+.sf-pick[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+.sf-grip:focus-visible, .sf-pick:focus-visible, .sf-open:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
-/* everything arrives: the brand names one after another, the steps printing stage by stage, then the wires drawn between them */
-@keyframes mx-in { from { opacity: 0; transform: translateY(6px); } }
-@keyframes mw-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes mw-fade { from { opacity: 0; } }
-.mx-logo { animation: mx-in .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
-.mx-mach.run .mn, .mx-mach.run .mnote { animation: mx-in .45s var(--ease) both; animation-delay: calc(260ms + var(--i, 0) * 80ms); }
-.mx-mach.run .mw { animation: mw-draw .6s var(--ease) both; animation-delay: calc(420ms + var(--i, 0) * 80ms); }
-.mx-mach.run .mw.loop { animation: mw-fade .6s var(--ease) 1.3s both; }
-.mx-mach.run .mg-stage, .mx-mach.run .mg-log { animation: mx-in .4s var(--ease) .15s both; }
-
-@media (max-width: 1160px) {
-  .mx-logos { flex: 0 0 100%; justify-content: flex-start; }   /* the brands take their own line for every tab, so changing tab never moves the page */
+@media (max-width: 900px) {
+  .sf-foot { flex-direction: column-reverse; align-items: stretch; }
+  .sf-caps { flex: none; }
 }
 @media (max-width: 640px) {
-  .mx-head { display: block; margin-bottom: 12px; }
-  .mx-modes { flex-wrap: nowrap; gap: 5px; }                 /* the three tabs on one line */
-  .mx-mode { flex: 1 1 auto; justify-content: center; height: 36px; padding: 0 6px; font-size: clamp(11.5px, 3.3vw, 13.5px); letter-spacing: -.01em; }
-  .mx-logos { flex-wrap: nowrap; justify-content: flex-start; gap: 14px; height: 30px; margin-top: 8px; }   /* and the brands on one, so every tab is the same height */
-  .mx-logo { flex: none; font-size: 11.5px; }
-  .mx-logo img.wm { height: 13px; max-width: 84px; }
-  .mx-logo img.mk + span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }   /* a mark stands for its name here; the name is still read out */
-  .mx-views { position: static; display: flex; width: max-content; margin: 0 auto 10px; padding: 3px; background: var(--well-2, #efede7); }
-  .mx-view { height: 30px; padding: 0 14px; font-size: 12.5px; }
-  .mx-pane { --ph: 380px; }
-  .arc { --R: 480px; --cw: 132px; --ch: 188px; --cy: 152px; border-radius: 20px; }
-  .arc-label { top: 20px; gap: 6px; }
-  .arc-num { font-size: 32px; }
-  .arc-cap { font-size: 10.5px; }
-  .arc-btn { bottom: 12px; width: 38px; height: 38px; }
-  .arc-btn.prev { left: 12px; }
-  .arc-btn.next { right: 12px; }
-  .arc-brand { left: 56px; right: 56px; bottom: 12px; flex-direction: column; align-items: center; gap: 3px; font-size: 12.5px; line-height: 1.25; }
-  .mx-mach { padding: 14px 16px 10px; border-radius: 20px; }
-  .mg-cmd, .mg-log { padding-right: 0; }
-  .mg-cmd { min-height: 20px; font-size: 13px; }
-  .mg-log { flex-wrap: nowrap; gap: 11px; margin-top: 4px; font-size: 11px; line-height: 16px; white-space: nowrap; }
-  .mg-log .k-loop { display: none; }                         /* the dashed wire says it; the line stays one line */
-  .mg-scroll { margin: 12px -16px 0; padding: 0 11px; scroll-snap-type: x mandatory; scroll-padding-left: 16px; scrollbar-width: none; }
-  .mg-scroll::-webkit-scrollbar { display: none; }
-  .mg-stage { margin-bottom: 9px; padding-bottom: 5px; font-size: 11px; }
-  .mg-sub { gap: 8px; scroll-snap-align: start; }
-  .mn { padding: 8px 10px; }
-  .mn .port { top: 17px; }
-  .mg-swipe { display: block; flex: none; margin: 0; font-size: 11px; line-height: 14px; color: var(--faint); }
+  .sf-pane { aspect-ratio: 1; border-radius: 18px; }
+  .sf-tag { bottom: 12px; padding: 7px 12px; font-size: 13px; }
+  .sf-tag.is-source { left: 12px; }
+  .sf-tag.is-made { right: 12px; }
+  .sf-grip { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+  .sf-foot { gap: 16px; margin-top: 14px; }
+  .sf-picks { gap: 8px; }
+  .sf-pick { flex: 1; width: auto; min-width: 0; border-radius: 10px; }
+  .sf-cap { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .arc-pivot { transform: none; opacity: 1; }
-  .arc.up .arc-pivot { transition: none; }
-  .mx-logo, .mx-mach.run .mn, .mx-mach.run .mnote, .mx-mach.run .mw, .mx-mach.run .mw.loop, .mx-mach.run .mg-stage, .mx-mach.run .mg-log, .mg-caret { animation: none; }
+  .sf-shot, .sf-shot.on, .sf-cap, .sf-cap.on, .sf-tag, .sf-pick { transition: none; }
 }
