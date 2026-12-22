@@ -13,6 +13,7 @@
 .sf-shot picture { position: absolute; inset: 0; }
 .sf-shot img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .sf-source { clip-path: inset(0 calc(100% - var(--cut)) 0 0); }
+.sf-made { clip-path: inset(0 0 0 calc(var(--cut) - 1px)); }   /* cut too, so its edge never shows around the source */
 
 .sf-tag { position: absolute; bottom: 20px; padding: 9px 15px; border-radius: 999px; background: #fff; color: var(--ink); font-size: 14px; line-height: 1.2;
   white-space: nowrap; pointer-events: none; transition: opacity .25s var(--ease); }
