@@ -56,6 +56,8 @@ window.CONTENT = {
       reel: "He spent eight years learning how to tell stories visually. Then wrote an entire website about it."      // on the films page
     },
     callback: "He'll probably redesign this next week.",
+    // shown in every footer (the narrator brief: keep the fictional tribute label)
+    tribute: "The narrator is a fictional tribute character. His lines are original, not quotations or an endorsement.",
     // click Cue and it says one of these (as well as changing its outfit)
     quips: [
       "Yes, I'm clickable. He's very proud of that.",
@@ -76,28 +78,38 @@ window.CONTENT = {
       jobs: {
         // He does not introduce himself as Cue. These are the owner's approved lines (16 December 2026).
         intro: ["I'm Steve Jobs. But enough about me. This is about Akshaan. He's a creative scientist."],
+        // The owner's narrator brief (20 December 2026): he is Akshaan's unofficial biographer, so each line tells
+        // you something about how Akshaan thinks, builds, leads or makes. Original fictional lines, not quotations.
+        // A seat's line of "" says nothing there. <seat>More is said once, a few seconds later, to whoever stays.
         lines: {
-          hero: "He built me with Claude Code, Codex and a little bit of love. Mostly the first two.",
-          heroMore: "You can scroll. We used a lot of AI credits to make this.",          // said once, a few seconds later, if the visitor is still on the first screen
-          brands: "Swipe through the films, and see how he engineered them in the other tab.",
-          films: "Keep scrolling. This is the fun part.",
-          filmsMore: "Akshaan wanted the work to speak for itself. Then he hired me to introduce everybody.",   // once the whole wall has been seen
-          reel: "I've seen the showreel so many times I now anticipate the cut before the music does.",
-          cases: "Well, that's some reading. He needs an espresso before reading it himself.",
-          contact: "Well, as I have famously said, the dots join backwards. But do join the dots. Connect with him here.",
-          outro: "I will follow you to whichever page you pick. You can rely on me."
+          hero: "Meet Akshaan. An engineer who became a filmmaker without ever giving up engineering.",
+          heroMore: "Six job titles. One recurring habit: turning a good idea into something real.",
+          shopos: "He joined an AI company to help build the creative practice. The job was never just to generate a better picture.",
+          machinery: "Behind the filmmaker: Python scripts, model APIs and ComfyUI workflows. Behind the technology: someone who still cares how the film feels.",
+          machineryMore: "The most difficult API is still between marketing and engineering. He's spent a fair amount of his career working on that integration.",
+          brands: "An automated workflow can pass its checks and still produce a film he doesn't like. That's where taste enters the architecture.",
+          films: "This site contains a lot of films. The director in him has a rather different idea of restraint.",
+          filmsMore: "",
+          cases: "His favourite deliverable isn't necessarily the last video. Sometimes it's the process that makes the next video easier.",
+          career: "As a founder, he pitched the ideas, built the team and got the work delivered. There was nobody else to blame for the very optimistic timeline.",
+          education: "A degree in music. An engineering degree from Thapar. Management at IIM Ahmedabad. Apparently curiosity is an interdisciplinary programme.",
+          educationMore: "To him, a creative brief is an engineering problem with feelings.",
+          about: "He thinks art, commerce and engineering have more in common than their respective departments would admit.",
+          contact: "If you're building something that needs both imagination and a good understanding of how things work, I think the two of you should talk.",
+          outro: "He has spent years making complicated things understandable and imagined things real. Curious to see what he builds next.",
+          reel: "He can change his mind about the format without changing his mind about the story. A very useful skill."      // on the films page
         },
         // A click turns him into the next of these versions (see uVar in js/cue.js: 5 mortarboard, 3 dark lenses and
         // earphones, 1 cap, 4 an apple on his head, 2 dark lenses, 0 as he comes) and he says that version's line.
         cycle: [5, 3, 1, 4, 2, 0],
         clicks: {
-          // a version with several lines says the next one each time the clicks come round to it
-          5: ["Yes, I am Steve. Steve Jobs. Wanted to introduce you to Akshaan!", "I told a class of graduates to stay hungry. Akshaan took it literally and skipped lunch to move one pixel."],
-          3: ["Yes! I made Pixar and Apple. Move on! Focus on Akshaan.", "I put a thousand songs in your pocket. He has a thousand films on one drive, and every one is called final."],
-          1: ["Filmmaker, creative technologist and engineer.", "One more thing. With Akshaan there is always one more thing. Usually a revision."],
-          4: ["Newton got gravity from an apple. I got a company. Akshaan got a fruit salad and a deadline."],
-          2: ["These are not sunglasses. This is dark mode. Akshaan insisted."],
-          0: ["I don't have more time for this. My ghost has to look after the design team of iPhone 20. They really need some new features.", "I asked people to think different. He thought so differently he hired a dead man to host his website."]
+          // a version with several lines says the next one each time the clicks come round to it; none repeats until all are said
+          5: ["My job is to explain why his résumé looks like six people with remarkably similar names.", "He trained in classical music. Which explains his obsession with timing, rhythm and knowing when not to add another thing.", "Ask him a question. He'll probably come back with a prototype instead of an answer."],
+          3: ["He built this with Claude and Codex. I asked him to remove a button. He built an entire character.", "His three favourite words? Possibly 'what if we…' Unfortunately, the sentence rarely stops there.", "He wants the machine to do the repetition and the artist to keep the judgement. Not the other way around."],
+          1: ["He makes films, builds workflows and talks to clients. Usually about the same problem.", "There's a mechanical engineer hiding in most of his film treatments. You can tell by the number of moving parts.", "His favourite kind of problem is one that belongs to three departments and nobody quite owns."],
+          4: ["He has an inconvenient tendency to ask how something could work better just as everyone is about to go home.", "A pitch deck, a film, a prototype. To Akshaan they're different ways of making an idea understandable.", "He called this a portfolio. I suspect it's a small creative technology project that happens to have a CV attached."],
+          2: ["He likes technology when it gives people more room to be human. Less so when it gives them another form to fill.", "He believes a good business should solve a meaningful problem. The money is the reason it gets to keep solving it.", "A creatively ambitious person with an interest in operations. It makes for slightly unusual conversations about spreadsheets."],
+          0: ["Pay attention to the pattern, not the job titles. Every chapter is about making complicated things work.", "Building a studio taught him there was a business behind every beautiful frame. Building inside an AI company taught him there was a system behind the business.", "You've read the work. Now ask him about the decisions behind it. That's where he becomes particularly animated."]
         }
       }
     },
@@ -122,11 +134,11 @@ window.CONTENT = {
 
   heroHead: {
     title: "Weaving humanity into technology.",
-    roles: "Artist. Engineer. Entrepreneur. Creative Technologist.",
+    roles: "I tell stories, build creative systems and turn emerging technology into solutions people can actually use.",      // the supporting line (copy brief)
     years: [["8+ years", " of professional experience."], ["30 years", " of creative living."]],
     now: "Senior Creative Lead at ShopOS · Bengaluru, India",
-    work: "Selected work",
-    cv: "Download CV ↓",
+    work: "Selected work",                       // to the case studies
+    films: "Watch the films",                     // to the film library
     mac: "AKSHAAN"                                   // pressed into the front of the small computer
   },
 
@@ -135,7 +147,7 @@ window.CONTENT = {
     rolePrefix: "I'm",
     // the roles roll through one after another (vedant, 19 December 2026: bring the changing word back, with the deployment strategist in it);
     // a single entry would stay put, in bold
-    roles: ["a creative technologist.", "a deployment strategist.", "a creative scientist.", "a storyteller.", "a filmmaker.", "an engineer.", "an AI-native builder.", "a creative business leader."],
+    roles: ["a storyteller.", "a filmmaker.", "a creative technologist.", "an AI deployment strategist.", "a systems thinker.", "an entrepreneur."],      // the copy brief (20 December 2026)
     // The introduction, read a paragraph at a time as the page scrolls.
     //   text    *stars* mark a phrase for a hand-drawn loop (or an underline if it is long); ~tildes~ always underline;
     //           a blank line (\n\n) starts a new line of its own within the same paragraph
@@ -145,18 +157,16 @@ window.CONTENT = {
     //   wear    what Cue puts on for it: phones, beret, headset, hardhat, goggles, gradcap or none
     //   look    Cue's face while it is read: neutral, welcome, amused, skeptical, contemplative, delighted, deadpan,
     //           surprised, proud, affectionate, confused or playful
+    // The four paragraphs of the website copy brief (20 December 2026), in its order; the figures are the ones already approved
     story: [
-      { text: "Over the past ^8 years^, I’ve directed films, created *AR/VR* experiences, and built *AI* workflows for production teams.\n\nI’m happiest when an idea becomes something you can watch, try, or hold.",
+      { text: "I’ve spent the past ^eight years^ moving between film sets, enterprise meetings and emerging technology.\n\nI’ve directed *films*, built *immersive experiences*, founded a creative business and helped build a creative practice inside an AI company.",
         look: "welcome", wear: "none", record: [{ label: "Years telling stories", value: "8+" }, { label: "Fiction and branded films", value: "100+" }] },
-      { text: "I earned a ^B.A.^ in Hindustani Classical Music and a ^B.Tech.^ in Mechanical Engineering from ^Thapar University^.\n\nRunning a creative business made me ask how to grow it.",
+      { text: "Today, I work where ~storytelling meets system design~: customer discovery, creative strategy, AI workflows and the journey from an idea to a deliverable that actually works.",
+        pen: "yellow", look: "proud", wear: "hardhat", record: [{ label: "Views on Creatiwe campaigns", value: "150M+" }, { label: "Programmes delivered at Creatiwe", value: "120+" }, { label: "Creative assets a day, at peak", value: "2,000" }, { label: "Individualised ads at ShopOS", value: "15k" }, { label: "People on the ShopOS creative team", value: "29" }] },
+      { text: "{iima-arrival} My education spans ^Hindustani classical music^, ^mechanical engineering^ at Thapar and ^management in creative businesses^ at *IIM Ahmedabad*.\n\nThree disciplines, one instinct: *connect the dots.*",
         look: "contemplative", wear: "gradcap", record: [{ label: "Disciplines studied", value: "3" }] },
-      // IIM Ahmedabad has a beat of its own: its line, the campus arrival photo straight under it, then what he studied
-      { text: "{iima-arrival} I went to *IIM Ahmedabad*.\n\nI studied management in creative businesses.",
-        pen: "yellow", look: "contemplative", wear: "gradcap" },
-      { text: "I built *Creatiwe Global* from scratch. At ShopOS, I bring in enterprise projects and lead them from the first conversation to launch. I still write scripts, direct films, and get particular about the edit.",
-        pen: "yellow", look: "proud", wear: "hardhat", record: [{ label: "Views on Creatiwe campaigns", value: "150M+" }, { label: "Programmes delivered at Creatiwe", value: "120+" }, { label: "Creative assets a day, at peak", value: "2,000" }, { label: "Individualised ads at ShopOS", value: "15k" }] },
-      { text: "Creative businesses are emotional businesses. In the age of AI, I try to create rooms where people enter flow and do the best work of their lives.\n\n*Culture is the moat.*",
-        pen: "yellow", look: "affectionate", wear: "none", record: [{ label: "People on the ShopOS creative team", value: "29" }] }
+      { text: "I’m happiest when an idea becomes something you can *watch, try or hold.*",
+        pen: "yellow", look: "affectionate", wear: "none" }
     ]
   },
 
@@ -172,11 +182,12 @@ window.CONTENT = {
     ],
     // what ShopOS is, under its name; then who backs it (no fund name, no revenue figures)
     tagline: "An AI-native operating system for e-commerce brands.",
-    backing: "Backed by Binny Bansal, Flipkart co-founder · $20 million raised",      // one line, one style
+    backing: "Raised $20 million, backed by Binny Bansal",      // one line, one style
     // "What I do today": a lead in bold, then two paragraphs, each with its own space (handoff, 19 December 2026)
-    title: "I lead the team building ShopOS’s creative practice.",
-    focus: "I work with enterprise clients from first brief to launch: brand films, local campaign versions and AI workflows for catalogue imagery.",
-    focus2: "I hire and mentor creatives, and bring artists and engineers together early so we agree on what good looks like before we scale.",
+    // the copy brief (20 December 2026): a heading and two paragraphs (the closing line and the four workstreams were cut, 21 December 2026)
+    title: "Building a creative business inside an AI company.",
+    focus: "At ShopOS, I help build the creative practice inside an AI-native commerce platform. I work with enterprise clients from discovery and commercial conversations through creative strategy, solution design, production and delivery.",
+    focus2: "The work brings filmmakers, designers and engineers into the same room. We turn brand requirements into repeatable workflows, using model APIs, Python scripts, ComfyUI and generative media alongside human creative judgement.",
     pill: "Senior Creative Lead",
     // figures under the copy. Each shows only once `approved` is true: Akshaan confirms scope, as-of date and permission.
     metrics: [
@@ -186,6 +197,233 @@ window.CONTENT = {
       { value: "~67%", label: "Selected production budget reduction", approved: false },
       { value: "75%", label: "Shorter microdrama turnaround", approved: false }
     ]
+  },
+
+  // AI solutions and R&D (21 December 2026). Three tabs, one per kind of work, with that work's brands named small at the
+  // top right. The output is one endless arc of stills, the tab's brands mixed, one from each in turn (media.js,
+  // machinery). The machinery is how the brand in front was made: its workflow as a node graph (Discover, Design, Build,
+  // Deliver). Every step is from that brand's own case study page, and nothing is a new figure. The machinery side carries no
+  // credit or case study line (vedant, 21 December 2026): it is only the run, printed like a terminal.
+  // Each brand's `notes` sit at the foot of the stage they belong to. Every note is a sentence from that brand's own case
+  // study page, shortened at most; none adds a fact or a figure (22 December 2026).
+  machinery: {
+    kicker: "The technology beneath the work",
+    title: "AI solutions and R&D.",
+    sub: "AI solutions and experiments across three kinds of work: what came out, and the machinery behind it.",
+    kinds: [
+      { title: "Enterprise solutions", brands: ["van-heusen", "gail-fire-simulation", "metabloqs"] },
+      { title: "Creative AI", brands: ["peter-england", "shein", "amazon-basics", "fizzy-goblet"] },
+      { title: "Creative operations", brands: ["bmw-official-renders", "diljit-dosanjh", "glucon-d", "kookaburra", "teachmint"] }
+    ],
+    stages: ["Discover", "Design", "Build", "Deliver"],
+    views: { output: "The output", machinery: "The machinery" },
+    // the line under the command counts what the run holds: each is [one, many]
+    count: { steps: ["step", "steps"], wires: ["connection", "connections"], tools: ["tool", "tools"], people: ["decided by people", "decided by people"], loops: ["goes back a step", "go back a step"] },
+    note: "Note",
+    run: "run workflow",
+    swipe: "Swipe to follow the workflow",
+    open: "Read the case study",
+    brands: {
+      "van-heusen": {
+        label: "Van Heusen", logo: "assets/brands/van-heusen.png", link: "case-studies/van-heusen.html",
+        nodes: [
+          { id: "vh-idea", stage: "discover", type: "human", title: "Van Heusen idea", detail: "The Van Heusen team originated the idea of a film for every shop." },
+          { id: "retailer-sheet", stage: "discover", type: "input", title: "Retailer spreadsheet", detail: "Each store name is read from the retailer spreadsheet." },
+          { id: "festival-films", stage: "design", type: "step", title: "Three festival films", detail: "Onam in Malayalam, Durga Puja in Bengali, Diwali in Hindi." },
+          { id: "clean-names", stage: "design", type: "step", title: "Clean store names", detail: "City tags and legal suffixes removed; 1,253 entries changed in the Diwali run." },
+          { id: "onscreen-name", stage: "build", type: "step", title: "Replace on-screen name", detail: "Old lettering masked, background rebuilt, new name laid out; long names shrink." },
+          { id: "elevenlabs", stage: "build", type: "tool", title: "ElevenLabs voice line", detail: "Last line spoken with the store name, loudness matched to the original." },
+          { id: "render-ending", stage: "build", type: "tool", title: "Python, OpenCV, FFmpeg", detail: "Only the 151-frame ending is rendered per store; the opening is encoded once." },
+          { id: "cloudinary", stage: "build", type: "tool", title: "Cloudinary upload", detail: "Cloudinary hosts the films; a CSV maps each retailer to its film." },
+          { id: "whatsapp", stage: "deliver", type: "step", title: "WhatsApp delivery", detail: "Films delivered to retailers over WhatsApp." },
+          { id: "films", stage: "deliver", type: "output", title: "12,476 films", detail: "836 Onam, 344 Durga Puja and 11,296 Diwali films." },
+          { id: "voice-agent", stage: "deliver", type: "tool", title: "AI voice agent", detail: "Followed up with retailers: 17,241 calls including retries." },
+          { id: "feedback", stage: "deliver", type: "output", title: "Retailer feedback", detail: "41.3 hours of conversations; 96 to 99% positive or neutral tone." }
+        ],
+        edges: [["vh-idea", "festival-films"], ["retailer-sheet", "clean-names"], ["festival-films", "onscreen-name"], ["clean-names", "onscreen-name"], ["clean-names", "elevenlabs"], ["onscreen-name", "render-ending"], ["elevenlabs", "render-ending"], ["render-ending", "cloudinary"], ["cloudinary", "render-ending", "loop"], ["cloudinary", "whatsapp"], ["whatsapp", "films"], ["films", "voice-agent"], ["voice-agent", "feedback"]],
+        notes: [{ stage: "discover", text: "Every retailer got the same opening film and a custom ending with their shop name." }, { stage: "design", text: "The job can pause, resume and retry failed rows. In the Diwali run, no film failed after retry." }]
+      },
+      "gail-fire-simulation": {
+        label: "GAIL / ONGC", logo: null, link: "case-studies/gail-fire-simulation.html",
+        nodes: [
+          { id: "sops", stage: "discover", type: "input", title: "Safety SOPs", detail: "Engineering context, safety hazards and approved SOPs." },
+          { id: "lms", stage: "discover", type: "input", title: "Learner profiles", detail: "An LMS provided company-specific learner profiles." },
+          { id: "domain-model", stage: "design", type: "step", title: "Domain modelling", detail: "Safety SOPs and hazard context translated into a learning experience." },
+          { id: "gaming-ux", stage: "design", type: "step", title: "Gaming UX", detail: "Immersive scenarios and interaction designed with gaming UX." },
+          { id: "vr-runtime", stage: "build", type: "step", title: "VR fire scenario", detail: "Virtual fire scenario with headset-based interaction." },
+          { id: "llm-ux", stage: "build", type: "tool", title: "Early LLM experiments", detail: "Language-model use to improve UX, reported in 2022." },
+          { id: "practice", stage: "deliver", type: "step", title: "Hazard and SOP practice", detail: "Learners practise hazard recognition and approved procedures in VR." },
+          { id: "reflect", stage: "deliver", type: "step", title: "Review and repeat", detail: "Review learning and repeat practice (a proposed UX view)." },
+          { id: "coe", stage: "deliver", type: "output", title: "Centre of Excellence", detail: "Installed at a Centre of Excellence." }
+        ],
+        edges: [["sops", "domain-model"], ["domain-model", "vr-runtime"], ["gaming-ux", "vr-runtime"], ["lms", "vr-runtime"], ["vr-runtime", "practice"], ["llm-ux", "practice"], ["practice", "reflect"], ["reflect", "practice", "loop"], ["practice", "coe"]],
+        notes: [{ stage: "discover", text: "Physical fire scenarios are difficult to reproduce safely and consistently." }, { stage: "design", text: "Procedures are learnt through experience, not passive instruction alone." }, { stage: "build", text: "Industry 4.0, the human layer: industrial domain knowledge connected to immersive training." }]
+      },
+      "metabloqs": {
+        label: "Metabloqs", logo: "assets/brands/metabloqs.png", link: "case-studies/metabloqs.html",
+        nodes: [
+          { id: "enterprise-needs", stage: "discover", type: "input", title: "Enterprise use cases", detail: "Discover enterprise needs and use cases for going virtual." },
+          { id: "creative-direction", stage: "design", type: "human", title: "Brand and creative lead", detail: "Branding, marketing and creative direction, led by Akshaan as Creative Head." },
+          { id: "spatial-ux", stage: "design", type: "step", title: "Spatial UX journeys", detail: "Experience journeys and product management for virtual interactions." },
+          { id: "llm-ux", stage: "design", type: "tool", title: "Early LLM experiments", detail: "Early language-model experiments explored ways to improve Web3 UX." },
+          { id: "unreal", stage: "build", type: "tool", title: "Unreal Engine", detail: "3D environments and prototypes for use cases in Unreal Engine." },
+          { id: "unity", stage: "build", type: "tool", title: "Unity", detail: "3D use-case development in Unity." },
+          { id: "xinfin", stage: "build", type: "tool", title: "XinFin blockchain", detail: "Web3 layer: XinFin blockchain, digital assets and NFTs." },
+          { id: "immersive", stage: "build", type: "step", title: "Virtual cities and events", detail: "Virtual cities, enterprise experiences and virtual events." },
+          { id: "films", stage: "deliver", type: "output", title: "Use-case films", detail: "Use-case films, 3D visualisations and demonstrations." },
+          { id: "investor", stage: "deliver", type: "output", title: "Investor narratives", detail: "Investor narratives and enterprise presentations that supported fundraising." },
+          { id: "community", stage: "deliver", type: "step", title: "Discord and NFT drops", detail: "Discord community management and NFT drops." }
+        ],
+        edges: [["enterprise-needs", "spatial-ux"], ["creative-direction", "spatial-ux"], ["llm-ux", "spatial-ux"], ["spatial-ux", "unreal"], ["spatial-ux", "unity"], ["unreal", "immersive"], ["unity", "immersive"], ["xinfin", "immersive"], ["immersive", "films"], ["creative-direction", "films"], ["films", "investor"], ["immersive", "community"]],
+        notes: [{ stage: "discover", text: "Began during COVID, when organisations needed new ways to meet, learn and engage customers." }, { stage: "discover", text: "Real-world-inspired virtual cities, with a virtual Paris for brands." }, { stage: "deliver", text: "The goal: virtual spaces that are useful for events, brand experiences and social interaction." }]
+      },
+      "peter-england": {
+        label: "Peter England", logo: null, link: "case-studies/peter-england.html",
+        nodes: [
+          { id: "launch-brief", stage: "discover", type: "input", title: "Launch brief", detail: "Deliverable requirements for the launch." },
+          { id: "brand-memory", stage: "discover", type: "input", title: "Brand memory", detail: "Persistent brand knowledge: what stays true about the brand." },
+          { id: "claude", stage: "design", type: "tool", title: "Claude concepts", detail: "A Claude-powered workflow generates concept options from context and brief." },
+          { id: "scripts", stage: "design", type: "step", title: "Launch scripts", detail: "Each concept adapted into a launch-specific script." },
+          { id: "approval", stage: "design", type: "human", title: "Human creative approval", detail: "Peter England and ShopOS production teams review: revise or approve." },
+          { id: "generation", stage: "build", type: "step", title: "Automated generation", detail: "The automated workflow starts only after approval." },
+          { id: "assets", stage: "build", type: "step", title: "Generated assets", detail: "Generated production material." },
+          { id: "editors", stage: "build", type: "human", title: "Two editors", detail: "Two editors assemble and finish the videos." },
+          { id: "final-review", stage: "deliver", type: "human", title: "Final review", detail: "Final review before delivery." },
+          { id: "videos", stage: "deliver", type: "output", title: "10 videos in 24h", detail: "Ten explainer and lifestyle videos within a reported 24 hours." }
+        ],
+        edges: [["launch-brief", "claude"], ["brand-memory", "claude"], ["claude", "scripts"], ["scripts", "approval"], ["approval", "claude", "loop"], ["approval", "generation"], ["generation", "assets"], ["assets", "editors"], ["editors", "final-review"], ["final-review", "videos"]],
+        notes: [{ stage: "discover", text: "The brand is context, not a prompt written from scratch." }, { stage: "build", text: "The editors were not replaced by the engine. They were part of the delivery system." }, { stage: "deliver", text: "Automation between decisions. Human judgement at the decisions." }]
+      },
+      "shein": {
+        label: "SHEIN", logo: "assets/brands/shein.svg", link: "case-studies/shein.html",
+        nodes: [
+          { id: "studio-originals", stage: "discover", type: "input", title: "Studio originals", detail: "SHEIN's existing studio photography for each SKU." },
+          { id: "sku-reqs", stage: "discover", type: "input", title: "SKU requirements", detail: "Reference imagery and SKU-level requirements." },
+          { id: "validate", stage: "design", type: "step", title: "Validate inputs", detail: "Check SKU reference inputs." },
+          { id: "optimise", stage: "design", type: "step", title: "Workflow optimisation", detail: "Reduce attempts per approved image: 17 generations down to 2." },
+          { id: "generate", stage: "build", type: "step", title: "Generate five visuals", detail: "Distinct scenes, poses and styling per SKU." },
+          { id: "fidelity", stage: "build", type: "step", title: "Fidelity checks", detail: "Model identity, facial consistency, garment and pattern accuracy." },
+          { id: "qc", stage: "deliver", type: "human", title: "QC review", detail: "Review and approval before delivery; one partial-bandwidth reviewer." },
+          { id: "catalogue", stage: "deliver", type: "output", title: "Catalogue assets", detail: "Five distinct images per product; about 50% shorter time to go live." }
+        ],
+        edges: [["studio-originals", "validate"], ["sku-reqs", "validate"], ["validate", "generate"], ["optimise", "generate"], ["generate", "fidelity"], ["fidelity", "generate", "loop"], ["fidelity", "qc"], ["qc", "catalogue"]],
+        notes: [{ stage: "discover", text: "Fashion moves faster than a shoot calendar." }, { stage: "build", text: "A new setting, pose and styling each time, with the garment and the model kept exact." }, { stage: "deliver", text: "Results as reported by ShopOS in its published SHEIN case study." }]
+      },
+      "amazon-basics": {
+        label: "Amazon Basics", logo: "assets/brands/amazon-basics.png", link: "case-studies/amazon-basics.html",
+        nodes: [
+          { id: "brief", stage: "discover", type: "input", title: "Brief and references", detail: "The job supplies a product brief and reference images." },
+          { id: "extract", stage: "discover", type: "step", title: "Extract product facts", detail: "Brief and images read into a verified product profile." },
+          { id: "confirm-parts", stage: "discover", type: "human", title: "Confirm part counts", detail: "A person confirms part counts when photos do not show the whole product." },
+          { id: "mode", stage: "design", type: "step", title: "Choose a mode", detail: "Creative, Mirror, Copy Lock or Eval Only." },
+          { id: "plan-copy", stage: "design", type: "step", title: "Plan and verify copy", detail: "Concept and layout per module; unsupported claims rewritten." },
+          { id: "sloosh", stage: "design", type: "tool", title: "Sloosh canvas", detail: "The workflow is designed as a Sloosh canvas and exported." },
+          { id: "trigger", stage: "build", type: "tool", title: "Trigger.dev runner", detail: "The exported canvas runs as a TypeScript workflow on Trigger.dev." },
+          { id: "gpt-image", stage: "build", type: "tool", title: "GPT Image render", detail: "Each module rendered from art brief, copy, specs and references." },
+          { id: "checks", stage: "build", type: "step", title: "Text, spec, brand checks", detail: "Copy, numbers and brand colours are checked first." },
+          { id: "gemini", stage: "build", type: "tool", title: "Gemini review", detail: "Gemini reviews each image against that module's requirements." },
+          { id: "repair", stage: "build", type: "step", title: "Targeted repair", detail: "Image edit, corrected prompt or new render; strongest attempt kept." },
+          { id: "product-set", stage: "deliver", type: "output", title: "15-image product set", detail: "8 square listing images and 7 widescreen A+ banners; issues flagged." }
+        ],
+        edges: [["brief", "extract"], ["confirm-parts", "extract"], ["extract", "plan-copy"], ["mode", "plan-copy"], ["sloosh", "trigger"], ["plan-copy", "gpt-image"], ["trigger", "gpt-image"], ["gpt-image", "checks"], ["checks", "gemini"], ["gemini", "repair"], ["repair", "checks", "loop"], ["gemini", "product-set"]],
+        notes: [{ stage: "design", text: "A per-module plan stops the same headline or icon row from repeating." }, { stage: "deliver", text: "A design change ships as a new export, so the team keeps using the same runner." }, { stage: "deliver", text: "First validation run, 13 images: 7 passed first time, 4 were repaired, 2 stayed flagged." }]
+      },
+      "fizzy-goblet": {
+        label: "Fizzy Goblet", logo: null, link: "case-studies/fizzy-goblet.html",
+        nodes: [
+          { id: "script", stage: "discover", type: "input", title: "Castle-scale script", detail: "A Cinderella-inspired jutti story needing a castle-scale world." },
+          { id: "refs", stage: "discover", type: "input", title: "Authorised references", detail: "Talent references and live-action assets, subject to rights." },
+          { id: "breakdown", stage: "design", type: "step", title: "Physical vs digital split", detail: "Shot breakdown deciding what is shot live and what is built digitally." },
+          { id: "shoot", stage: "build", type: "step", title: "Green-screen shoot", detail: "4 hours with Kareena; 150+ people on set at Mehboob Studios, Mumbai." },
+          { id: "palace", stage: "build", type: "step", title: "AI palace build", detail: "3 to 4 weeks of AI palace development and lighting alignment." },
+          { id: "seedance", stage: "build", type: "tool", title: "Seedance", detail: "Likeness generation was flagged by the platform, per the project account." },
+          { id: "assembly", stage: "build", type: "step", title: "Hybrid assembly", detail: "Live performance integrated with generated environments." },
+          { id: "continuity", stage: "deliver", type: "step", title: "Continuity review", detail: "Facial geometry, expression, motion, lighting and edit continuity." },
+          { id: "approval", stage: "deliver", type: "human", title: "Talent and brand sign-off", detail: "Platform compliance and talent and brand approval before release." },
+          { id: "deliverables", stage: "deliver", type: "output", title: "Hero film + suite", detail: "Hero film, six performance videos and 25 edited images; 3.8M main film views." }
+        ],
+        edges: [["script", "breakdown"], ["breakdown", "shoot"], ["breakdown", "palace"], ["refs", "seedance"], ["seedance", "palace"], ["shoot", "assembly"], ["palace", "assembly"], ["assembly", "continuity"], ["continuity", "approval"], ["approval", "deliverables"]],
+        notes: [{ stage: "discover", text: "The rule: authorised material, official permission and platform-compliant workflows." }, { stage: "design", text: "Build the world digitally. Keep the human performance central." }, { stage: "design", text: "Kareena appears in three scenes." }]
+      },
+      "bmw-official-renders": {
+        label: "BMW India", logo: "assets/brands/bmw.svg", mark: true, link: "case-studies/bmw-official-renders.html",
+        nodes: [
+          { id: "models", stage: "discover", type: "input", title: "Supplied 3D models", detail: "Supplied vehicle models, used where available." },
+          { id: "photos", stage: "discover", type: "input", title: "Real photographs", detail: "Photographic environments the cars are placed into." },
+          { id: "modelling", stage: "design", type: "step", title: "Bespoke modelling", detail: "Models built from scratch where required." },
+          { id: "blender", stage: "design", type: "tool", title: "Blender scene", detail: "Blender materials, lighting and camera alignment." },
+          { id: "render", stage: "build", type: "step", title: "Vehicle render", detail: "Vehicle render matched to the photographic context." },
+          { id: "composite", stage: "build", type: "step", title: "Compositing", detail: "Rendered vehicle integrated into the real photograph." },
+          { id: "art-direction", stage: "deliver", type: "human", title: "Art direction", detail: "Poster layouts and marketing collateral." },
+          { id: "collateral", stage: "deliver", type: "output", title: "Campaign visuals", detail: "Official BMW India marketing collateral." }
+        ],
+        edges: [["models", "blender"], ["models", "modelling"], ["modelling", "blender"], ["photos", "blender"], ["blender", "render"], ["render", "composite"], ["photos", "composite"], ["composite", "art-direction"], ["art-direction", "collateral"]],
+        notes: [{ stage: "discover", text: "No generative AI. Traditional 3D modelling, rendering and photographic compositing." }, { stage: "design", text: "The objective: preserve vehicle geometry and brand fidelity." }, { stage: "build", text: "Make the virtual vehicle belong in the real world." }]
+      },
+      "diljit-dosanjh": {
+        label: "Diljit Dosanjh", logo: null, link: "case-studies/diljit-dosanjh.html",
+        nodes: [
+          { id: "event", stage: "discover", type: "input", title: "BMW JOYTOWN", detail: "A two-day event with a short window of relevance." },
+          { id: "two-views", stage: "design", type: "human", title: "Two perspectives", detail: "Beyond the stage (documentary) and inside the experience (live reels)." },
+          { id: "artist-bts", stage: "build", type: "step", title: "Artist BTS", detail: "Documentary-style capture of Diljit behind the performance." },
+          { id: "live-perf", stage: "build", type: "step", title: "Live performance", detail: "Event footage of the performances." },
+          { id: "social-capture", stage: "build", type: "step", title: "Social capture", detail: "Reel-ready moments for social." },
+          { id: "handoff", stage: "build", type: "step", title: "Handoff and selection", detail: "Footage handoff and editorial selection." },
+          { id: "onsite-edit", stage: "deliver", type: "step", title: "On-site editing", detail: "Shot and edited on location while the event continued." },
+          { id: "outputs", stage: "deliver", type: "output", title: "Artist stories + reels", detail: "Live edits for Diljit, BMW social content, a Chainsmokers video, an aftermovie." }
+        ],
+        edges: [["event", "two-views"], ["two-views", "artist-bts"], ["two-views", "live-perf"], ["two-views", "social-capture"], ["artist-bts", "handoff"], ["live-perf", "handoff"], ["social-capture", "handoff"], ["handoff", "onsite-edit"], ["onsite-edit", "outputs"]],
+        notes: [{ stage: "discover", text: "The focus: Diljit Dosanjh, and the human moments behind the spectacle." }, { stage: "design", text: "Production and post-production ran in parallel." }, { stage: "deliver", text: "As artists finished performing, footage moved straight into rapid-turnaround edits." }]
+      },
+      "glucon-d": {
+        label: "Glucon-D", logo: null, link: "case-studies/glucon-d.html",
+        nodes: [
+          { id: "scenarios", stage: "discover", type: "input", title: "Four scenarios", detail: "Dance, cycling, the daily commute and a family outing." },
+          { id: "storyboards", stage: "design", type: "step", title: "Storyboards", detail: "A pre-production storyboard for each of the four TVCs." },
+          { id: "lighting", stage: "design", type: "step", title: "Lighting study", detail: "Sunny, soft lighting study for The Park." },
+          { id: "scout", stage: "design", type: "step", title: "Location scout", detail: "Amphitheatre scout for The Dancers." },
+          { id: "filming", stage: "build", type: "step", title: "Filming", detail: "The four scenarios were filmed." },
+          { id: "tvcs", stage: "deliver", type: "output", title: "Four 15s TVCs", detail: "The Dancers, Cyclists, Office Commute and The Park, in eight languages." }
+        ],
+        edges: [["scenarios", "storyboards"], ["storyboards", "lighting"], ["storyboards", "scout"], ["lighting", "filming"], ["scout", "filming"], ["filming", "tvcs"]],
+        notes: [{ stage: "discover", text: "Four everyday ways to feel the summer heat." }, { stage: "build", text: "Each 15-second TVC began with its own storyboard." }]
+      },
+      "kookaburra": {
+        label: "Kookaburra", logo: "assets/brands/kookaburra.png", mark: true, link: "case-studies/kookaburra.html",
+        nodes: [
+          { id: "leadership", stage: "discover", type: "human", title: "Leadership discussions", detail: "Talks with Kookaburra's global and India leadership shape the mandate." },
+          { id: "taxonomy", stage: "discover", type: "step", title: "Product taxonomy", detail: "Product taxonomy and navigation." },
+          { id: "brand-arch", stage: "design", type: "step", title: "Product personalities", detail: "Distinct product characters within one coherent master brand." },
+          { id: "product-ui", stage: "design", type: "step", title: "Product UI", detail: "Product differentiation and the UI and UX journeys." },
+          { id: "folklore", stage: "design", type: "step", title: "Folklore pitch", detail: "Exploratory pitch on the spring-in-the-bat legend, as fictional humour." },
+          { id: "shopify", stage: "build", type: "tool", title: "Shopify storefront", detail: "Designed and developed the Shopify storefront." },
+          { id: "auth", stage: "build", type: "step", title: "Authentication programme", detail: "Product authentication and an inventory-linked programme." },
+          { id: "athlete-films", stage: "build", type: "step", title: "Athlete films", detail: "Films with Jos Buttler and Jake Fraser-McGurk at cricket academies." },
+          { id: "cro", stage: "deliver", type: "step", title: "Conversion and CRO", detail: "E-commerce development and conversion-oriented design." },
+          { id: "store", stage: "deliver", type: "output", title: "Live store", detail: "Kookaburra India store, from browsing equipment to the product page." },
+          { id: "films", stage: "deliver", type: "output", title: "Brand and athlete films", detail: "The Sound of Cricket brand film and three athlete reels." }
+        ],
+        edges: [["leadership", "brand-arch"], ["leadership", "taxonomy"], ["leadership", "folklore"], ["taxonomy", "product-ui"], ["brand-arch", "product-ui"], ["product-ui", "shopify"], ["shopify", "auth"], ["auth", "cro"], ["cro", "store"], ["brand-arch", "athlete-films"], ["athlete-films", "films"]],
+        notes: [{ stage: "discover", text: "The brief: translate global heritage into Indian relevance." }, { stage: "build", text: "Filmed at cricket academies in Delhi and Ahmedabad." }, { stage: "deliver", text: "An ongoing engagement in 2026." }]
+      },
+      "teachmint": {
+        label: "Teachmint", logo: "assets/brands/teachmint.png", link: "case-studies/teachmint.html",
+        nodes: [
+          { id: "founders", stage: "discover", type: "input", title: "Founder discovery", detail: "Founders' insights on product philosophy and priorities." },
+          { id: "feature-map", stage: "discover", type: "step", title: "Feature mapping", detail: "Key capabilities translated into benefits." },
+          { id: "script", stage: "design", type: "step", title: "Script architecture", detail: "A shared narrative built around priority feature modules." },
+          { id: "plan", stage: "design", type: "step", title: "Modular production plan", detail: "Shared scenes and reusable footage planned before the shoot." },
+          { id: "shoot", stage: "build", type: "step", title: "Two-day shoot", detail: "Shared scenes and product demonstrations captured in two days." },
+          { id: "vfx", stage: "build", type: "step", title: "VFX", detail: "Rotoscoping, chroma keying and screen compositing to show the panel." },
+          { id: "edit", stage: "build", type: "step", title: "Modular edits", detail: "Distinct narratives assembled from shared footage." },
+          { id: "brand-film", stage: "deliver", type: "output", title: "Brand film", detail: "Product philosophy and the overall proposition." },
+          { id: "feature-films", stage: "deliver", type: "output", title: "Feature films", detail: "Focused product demonstrations." },
+          { id: "perf-ads", stage: "deliver", type: "output", title: "Performance ads", detail: "Benefit-led edits for marketing; content reused for two years." }
+        ],
+        edges: [["founders", "feature-map"], ["feature-map", "script"], ["script", "plan"], ["plan", "shoot"], ["shoot", "vfx"], ["vfx", "edit"], ["edit", "brand-film"], ["edit", "feature-films"], ["edit", "perf-ads"]],
+        notes: [{ stage: "discover", text: "Approached as a content strategy challenge, not a single-film brief." }, { stage: "design", text: "Won against established agencies with an efficiency-led production approach." }, { stage: "build", text: "Rotoscoping isolated foreground elements. Green screen supported screen replacement." }]
+      }
+    }
   },
 
   // 03 Brands: the dial, then the train of names
@@ -265,36 +503,36 @@ window.CONTENT = {
     items: [
       { n: "01", poster: "The Second Renaissance", place: "ShopOS", role: "Senior Creative Lead", years: "Jul 2026–Present", where: "Bangalore",
         logo: "assets/shopos-mark.svg", ink: true,
-        quote: "A campaign brief became a production system.", mark: "production system",
+        quote: "A creative practice became a systems problem.", mark: "systems problem",
         caption: "Build Python scripts, ComfyUI pipelines and model API integrations for banner versioning, video localisation and catalogue imagery.",
         about: "Lead creative teams from pitch to delivery, with review steps for brand consistency and product fidelity.",
         skills: ["Deployment strategy", "Strategic storytelling", "Production automation", "Workflow design", "Creative quality control"] },
       { n: "02", poster: "The Founder", place: "Creatiwe Global", role: "Founder & Creative Director", years: "Jul 2022–Oct 2025", where: "Delhi",
         logo: "assets/brands/creatiwe-mark.webp",
-        quote: "We built a team that could shoot a film or build a world.", mark: "build a world",
+        quote: "Ideas needed a studio. The studio needed an operating model.", mark: "operating model",
         caption: "Founded a creative technology studio and built an in-house team backed by a network of 250+ specialists across India.",
         about: "Led client engagements from discovery and pitch through creative strategy and delivery, translating complex briefs into brand films, CGI and immersive AR and VR experiences.",
         skills: ["Agency building", "Brand strategy", "Client advisory", "Film production", "Immersive technology"] },
       { n: "03", poster: "World 2.0", place: "Metabloqs", role: "Creative Head", years: "Jan 2021–Jun 2022", where: "Switzerland",
         logo: "assets/brands/swiss-flag.svg",
-        quote: "I pitched a Paris you could walk through.", mark: "walk through",
+        quote: "Making emerging technology understandable, immersive and commercially relevant.", mark: "commercially relevant",
         caption: "Led product design for virtual Paris, the flagship city of Switzerland’s first metaverse. We planned and built the 3D city for real-time exploration in Unreal Engine.", fig: "3D",
         about: "Created investor films and pitch decks during a CHF 1.25M raise, and translated partner briefs into immersive prototypes.",
         skills: ["Product storytelling", "Investor communications", "Immersive design", "3D prototyping"] },
       { n: "04", poster: "Reality, Extended", place: "Immersio Labs", role: "Experiential Marketing Lead", years: "Mar 2020–Nov 2020", where: "Delhi",
         logo: "assets/brands/immersio-labs.webp",
-        quote: "Safety training became something you could step into.", mark: "step into",
+        quote: "Turning technical knowledge into experience.", mark: "into experience",
         caption: "Designed a VR safety simulation for an oil and gas client and developed immersive films for a consumer electronics brand.",
         about: "Prototyped interactions in Figma and led design and production sprints across AR and VR projects.",
         skills: ["VR simulation", "Interactive UX", "Technical storytelling", "Agile production"] },
       { n: "05", place: "Fork Media Group", role: "Head of Fiction Content", years: "Oct 2018–Jan 2020", where: "Mumbai",
-        quote: "Plot twists were easier than production schedules.", mark: "production schedules",
+        quote: "A writers' room taught me how narratives become production systems.", mark: "production systems",
         caption: "Built the scripted video pipeline from writers’ room to post, leading teams that delivered 100+ fiction and branded films.",
         about: "Developed original formats and turned sponsor briefs into stories that fit each publication’s audience.",
         skills: ["Scripted storytelling", "Original IP", "Branded content", "Production leadership"] },
       { n: "06", poster: "On Air", place: "Radio Mirchi", role: "Content Creator / Digital Intern", years: "Jul 2018–Sep 2018", where: "Chandigarh",
         logo: "assets/brands/radio-mirchi.png",
-        quote: "The first brief came with a microphone.", mark: "a microphone",
+        quote: "Before I made images, I learned to write for the ear.", mark: "for the ear",
         caption: "I started in digital content at Radio Mirchi. It taught me to find the hook early and write for the ear.",
         skills: ["Digital content", "Audience-first writing", "Audio storytelling"] }
     ]
@@ -302,7 +540,7 @@ window.CONTENT = {
 
   education: {
     title: "How I learned to make things.",
-    closing: "Music shaped my ear. Engineering shaped how I build. Management taught me how to grow the work.",
+    closing: "Music taught me to listen. Engineering taught me to think in systems. Entrepreneurship taught me that solving the right problem matters as much as making the right thing.",
     // the latest first (owner, 15 December 2026); the pen lines run back from the earliest
     items: [
       // place: the short name on the book; full / credential / notes: the full wording under it (designer brief v2.6;
@@ -413,7 +651,7 @@ window.CONTENT = {
   // 09 Contact
   closing: {
     title: "Curious about what comes next.",
-    sub: "I'm interested in ambitious problems, meaningful stories and organisations that believe creativity and technology can change how businesses work.",
+    sub: "I'm curious about places where creative ambition, difficult business problems and emerging technology are taken equally seriously. If you're building something interesting, let's talk.",
     line: "Let's make something interesting.",
     cta: "Connect the dots",      // opens his email (designer brief v2.6)
     cv: "Download CV ↓",
@@ -428,7 +666,7 @@ window.CONTENT = {
     title: "All films.",
     // the film the page opens on, large
     featured: { vid: "ai-jutti", title: "Fizzy Goblet", tag: "With Kareena Kapoor", link: "case-studies/fizzy-goblet.html" },
-    sub: "Live-action campaigns, AI films, CGI, event films and virtual worlds. I shape the story and the look. Teams of artists, editors and technologists make the frames, and the credit is theirs.",
+    sub: "Films, CGI, generative media and immersive experiences. I shape stories and creative direction, and work with talented artists, editors and technologists to bring the ideas to life.",
     sections: [
       { id: "ai", n: "01", label: "AI Studio", own: true,
         title: "More from the AI studio.",

@@ -215,12 +215,20 @@ section { position: relative; }
 /* 01 the first screen: his picture and name with Cue across from him at the top, the line and where he is now at the foot */
 .hero-head { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; min-height: 100svh; padding: 100px 0 64px; }
 .hh-title { margin: 0; font-size: clamp(28px, 3vw, 42px); line-height: 1.1; font-weight: 400; letter-spacing: -.035em; max-width: 14em; text-wrap: balance; }
-.hh-roles { margin: 16px 0 0; font-size: 17px; line-height: 1.45; letter-spacing: -.01em; color: var(--ink); }
+.hh-roles { max-width: 40ch; margin: 16px 0 0; font-size: 17px; line-height: 1.45; letter-spacing: -.01em; color: var(--ink); text-wrap: pretty; }
 .hh-years { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
 .hh-years span { color: var(--ink); }
 .hh-now { margin: 2px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
 .hh-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 26px; }
 .hh-acts .link-arrow { font-size: 15px; color: var(--ink); border-bottom: 1px solid currentColor; }
+/* Watch the films: a plain play button, outlined; on hover it fills black */
+.hh-films { display: inline-flex; align-items: center; gap: 11px; font-size: 15px; color: var(--ink); }
+.hh-films-t { border-bottom: 1px solid currentColor; }
+.hh-play { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; flex: none; background: transparent; color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink); transition: background .25s var(--ease), color .25s var(--ease); }
+.hh-play svg { width: 15px; height: 15px; fill: currentColor; }
+.hh-films:hover .hh-play, .hh-films:focus-visible .hh-play { background: var(--ink); color: #fff; }
+.hh-films:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 999px; }
 @media (max-width: 640px) { .hero-head { min-height: 0; padding: 88px 0 56px; gap: 56px; } }
 /* a small computer at the foot of the first screen, on the right, once the opening is over: a picture of a putty
    all-in-one with the screen drawn over it. It writes hello, then shows his photographs (js: macShow). */
@@ -299,6 +307,8 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
   .launched .show-stage { grid-column: 2; grid-row: 1; align-self: end; margin-top: 146px; }       /* room for Cue and its line above the picture */
   .launched .show-cap { grid-column: 2; grid-row: 2; }
   .launched .show-bar { grid-column: 2; grid-row: 3; align-self: start; }
+  .launched-grid { grid-template-rows: auto auto auto 1fr; }                                   /* the figures span rows 2 to 4, so the count and dots sit right under the caption */
+  .launched-grid > .launched-stats { grid-row: 2 / 5; }
 }
 .launched-role { margin: 0 0 12px; font: 12px/1.4 var(--font-mono); color: var(--muted); }
 .launched-title { display: flex; align-items: center; gap: .14em; margin: 0; font-size: clamp(60px, 8vw, 112px); line-height: .98; font-weight: 600; letter-spacing: -.085em; }
@@ -308,8 +318,8 @@ html.intro-on .who.in .who-arrow path + path { transition-duration: .22s; transi
 .launched-note h3 { display: inline-block; margin: 0 0 14px; padding: 7px 16px 6px; rotate: -2deg; background: #f1e6c8; color: #1d1c1a; font: 700 13px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase;
   clip-path: polygon(0 8%, 6% 0, 18% 6%, 31% 1%, 47% 5%, 62% 0, 78% 6%, 92% 1%, 100% 9%, 98% 52%, 100% 93%, 88% 100%, 72% 95%, 55% 100%, 39% 94%, 22% 100%, 8% 95%, 0 100%, 2% 50%);
   filter: drop-shadow(0 1px 1px rgba(40,30,10,.18)); }      /* a strip of paper, cut out and stuck on */
-.launched-note p { margin: 0; font-size: clamp(16px, 1.55vw, 19px); line-height: 1.7; color: #6b6a66; text-wrap: pretty; }
-.launched-backing { margin: 18px 0 0; font: 600 clamp(16px, 1.45vw, 19px)/1.35 var(--font-sans); letter-spacing: -.015em; color: var(--ink); text-wrap: balance; }      /* who backs it, in one line and one style */
+.launched-note p { margin: 0; font-size: clamp(15px, 1.35vw, 17px); line-height: 1.65; color: #6b6a66; text-wrap: pretty; }
+.launched-backing { margin: 6px 0 0; font: 600 clamp(16px, 1.45vw, 19px)/1.35 var(--font-sans); letter-spacing: -.015em; color: var(--ink); text-wrap: balance; }      /* who backs it, in one line and one style */
 .launched-note .launched-anchor { margin: 0 0 8px; font-weight: 600; color: var(--ink); }
 .launched-note p + p:not(.launched-anchor) { margin-top: 14px; }
 .launched-stats { list-style: none; margin: 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 28px; }
@@ -605,6 +615,7 @@ video.inl.on { opacity: 1; }
 .foot a:hover { color: var(--ink); }
 .foot .npx { font-family: var(--font-mono); background: var(--well); border-radius: 8px; padding: 6px 10px; color: var(--ink-2); }
 .foot .npx b { color: #1f7a43; font-weight: 400; }
+.foot-tribute, .sf-tribute { display: block; margin-top: 6px; color: var(--faint); }      /* the narrator is a fictional tribute (every footer) */
 
 /* ---------- Films page ---------- */
 /* the films page: a title with Cue beside it, one film large, then the kinds of film as pills */
@@ -1073,7 +1084,8 @@ html.intro-on .voice-pill { top: calc(45% + 150px); bottom: auto; }
    and its line on the right), then shows one thing. Work (brands beside a reel of films), a series of cases, the
    career, education on a shelf, the lab, the pinboard, and contact as the footer.
    ===================================================================================================================== */
-.sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 40px; align-items: end; margin-bottom: 56px; }
+.sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 640px); gap: 40px; align-items: end; margin-bottom: 56px; }
+.sec-head .seat .seat-say { max-width: 640px; }      /* the rule: what Steve says beside a heading is never more than two lines (js/cue.js fits it on a phone) */
 .sec-title { margin: 0; font-size: clamp(26px, 3vw, 38px); line-height: 1.14; font-weight: 400; letter-spacing: -.035em; max-width: 17em; text-wrap: balance; }
 .sec-sub { margin: 12px 0 0; font-size: 17px; line-height: 1.5; letter-spacing: -.01em; color: var(--muted); max-width: 32em; }
 .sec-head .seat { width: auto; }

@@ -74,6 +74,8 @@
       '<div class="cx-pin">' +
         '<div class="cx-wrap"><div class="sec-head cx-head">' +
           '<div><h2 class="sec-title">' + esc(C.chapters.title) + '</h2></div>' +
+          // Steve's seat for the career (his line is buddy.looks.jobs.lines.career; Cue.rescan in js/app.js finds it)
+          '<div class="seat" data-look="proud" data-wear="hardhat"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.career"></p></div>' +
         '</div></div>' +
         '<div class="cx-view"><ol class="cx-track">' + jobs.map(function (c, i) {
           return '<li class="cx-panel" data-cx-i="' + i + '" style="--cx-r:' + (i % 2 ? -1.3 : 1.5) + 'deg">' +

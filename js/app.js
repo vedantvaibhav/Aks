@@ -506,7 +506,7 @@
   /* ---------- Hover ticks on things you can press (mouse only) ---------- */
   d.addEventListener('pointerover', function (e) {
     if (e.pointerType !== 'mouse') return;
-    var el = e.target.closest && e.target.closest('.nav-btn, .nav-cv, .btn-chrome, .card, .film, .helix-open, .menu li a, .article-card, .link-arrow, .pill-link, a.cs-card, .scard, .show-dots button, .cx-arrows button, .cx-ticks button, .rl-view, .lb-open');
+    var el = e.target.closest && e.target.closest('.nav-btn, .nav-cv, .btn-chrome, .card, .film, .helix-open, .menu li a, .article-card, .link-arrow, .pill-link, a.cs-card, .scard, .show-dots button, .cx-arrows button, .cx-ticks button, .rl-view, .lb-open, .hh-films, .mx-mode, .mx-view, .arc-btn, .mx-pill');
     if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
     Sound.tick();
   });
@@ -1401,7 +1401,7 @@
     /* Phones: four tabs along the top. Overview is the whole page, every section in order; Work, Career and About show
        only their own sections. The footer closes every tab. The row is always built; css/site.css shows it, and takes
        the other sections out, only on a phone. A link to a section that is not in the tab on show goes to Overview. */
-    var TABS = [['Overview', ['top', 'about-intro', 'shopos', 'brands', 'films', 'cases', 'career', 'education', 'about']], ['Work', ['brands', 'films', 'cases']], ['Career', ['career', 'education']], ['About', ['about']]];
+    var TABS = [['Overview', ['top', 'about-intro', 'shopos', 'brands', 'films', 'machinery', 'career', 'cases', 'education', 'about']], ['Work', ['brands', 'films', 'machinery', 'cases']], ['Career', ['career', 'education']], ['About', ['about']]];
     var tabBar = d.createElement('div'), tabNow = -1, phone = window.matchMedia ? matchMedia('(max-width: 640px)') : { matches: false };
     tabBar.className = 'ptabs'; tabBar.setAttribute('role', 'tablist'); tabBar.setAttribute('aria-label', 'Sections');
     tabBar.innerHTML = TABS.map(function (t) { return '<button type="button" role="tab">' + t[0] + '</button>'; }).join('');

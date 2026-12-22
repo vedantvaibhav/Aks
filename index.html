@@ -43,11 +43,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Covered+By+Your+Grace&family=Inter:wght@400..700&display=swap">
-<link rel="stylesheet" href="css/site.css?v=1220b">
-<link rel="stylesheet" href="css/sec/reel.css?v=1229">
-<link rel="stylesheet" href="css/sec/career.css?v=1229">
-<link rel="stylesheet" href="css/sec/education.css?v=1229">
-<link rel="stylesheet" href="css/sec/about.css?v=1229">
+<link rel="stylesheet" href="css/site.css?v=1240">
+<link rel="stylesheet" href="css/sec/reel.css?v=1240">
+<link rel="stylesheet" href="css/sec/machinery.css?v=1240">
+<link rel="stylesheet" href="css/sec/career.css?v=1240">
+<link rel="stylesheet" href="css/sec/education.css?v=1240">
+<link rel="stylesheet" href="css/sec/about.css?v=1240">
 </head>
 <body data-page="home">
 
@@ -80,7 +81,7 @@
       <p class="hh-roles" data-c="heroHead.roles"></p>
       <p class="hh-years" data-hh-years></p>
       <p class="hh-now" data-c="heroHead.now"></p>
-      <div class="hh-acts"><a class="btn-chrome" href="#films" data-c="heroHead.work"></a><a class="link-arrow" data-cv download data-c="heroHead.cv"></a></div>
+      <div class="hh-acts"><a class="btn-chrome" href="case-studies.html" data-c="heroHead.work"></a><a class="hh-films" href="films.html"><span class="hh-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6.8v10.4l8.2-5.2z"/></svg></span><span class="hh-films-t" data-c="heroHead.films"></span></a></div>
     </div>
     <!-- a small computer at the foot of the first screen, once the opening is over: it writes hello, then shows his
          photographs -->
@@ -167,7 +168,21 @@
     </div>
   </section>
 
-  <!-- 05 Cases: the ones the ShopOS spiral above does not already hold, as a numbered series -->
+  <!-- AI solutions and R&D: three kinds of work as tabs, their brands small at the top right; an endless arc of stills
+       (the output) and the workflow behind the brand in front (the machinery) (js/sec/machinery.js) -->
+  <section class="mach-sec wrap" id="machinery" aria-labelledby="mach-title">
+    <div class="sec-head">
+      <div><p class="mach-kicker" data-c="machinery.kicker"></p><h2 class="sec-title" id="mach-title" data-c="machinery.title"></h2><p class="sec-sub" data-c="machinery.sub"></p></div>
+      <div class="seat" data-look="contemplative" data-wear="goggles"><div class="seat-slot"></div><p class="seat-say" data-split data-c="buddy.lines.machinery"></p></div>
+    </div>
+    <div data-sec="machinery"></div>
+  </section>
+
+  <!-- 05 Career: the whole section is drawn by js/sec/career.js -->
+  <section class="career" id="career" data-sec="career"></section>
+
+
+  <!-- 06 Cases: the ones the ShopOS spiral above does not already hold, as a numbered series -->
   <section class="series-sec wrap" id="cases">
     <div class="sec-head">
       <div><h2 class="sec-title" data-c="cases.title"></h2><p class="sec-sub" data-c="cases.sub"></p></div>
@@ -177,8 +192,6 @@
     <p class="more"><a class="link-arrow" href="case-studies.html" data-tip="cases" data-c="cases.allCta"></a></p>
   </section>
 
-  <!-- 06 Career: the whole section is drawn by js/sec/career.js -->
-  <section class="career" id="career" data-sec="career"></section>
 
   <!-- Education: books (js/sec/education.js) -->
   <section class="edu-sec wrap" id="education">
@@ -220,7 +233,7 @@
       <p><span data-c="closing.outro"></span> <a data-mail data-tip="contact">Get in touch &#8599;</a></p>
     </div>
     <div class="sf-base">
-      <span>&copy; 2026 <span data-c="person.name"></span> &middot; <span data-c="footer.line"></span></span>
+      <span>&copy; 2026 <span data-c="person.name"></span> &middot; <span data-c="footer.line"></span><span class="sf-tribute" data-c="buddy.tribute"></span></span>
       <span class="sf-callback" data-c="buddy.callback"></span>
     </div>
   </div>
@@ -229,14 +242,15 @@
 
 <div class="player" data-player role="dialog" aria-label="Film player"><button>Close &times;</button><video controls playsinline></video></div>
 
-<script src="content.js?v=1229"></script>
-<script src="media.js?v=1229"></script>
-<script src="voice/manifest.js?v=1229"></script>
-<script src="js/cue.js?v=1229"></script>
-<script src="js/sec/reel.js?v=1229"></script>
-<script src="js/sec/career.js?v=1229"></script>
-<script src="js/sec/education.js?v=1229"></script>
-<script src="js/sec/about.js?v=1229"></script>
-<script src="js/app.js?v=1229"></script>
+<script src="content.js?v=1240"></script>
+<script src="media.js?v=1240"></script>
+<script src="voice/manifest.js?v=1240"></script>
+<script src="js/cue.js?v=1240"></script>
+<script src="js/sec/reel.js?v=1240"></script>
+<script src="js/sec/machinery.js?v=1240"></script>
+<script src="js/sec/career.js?v=1240"></script>
+<script src="js/sec/education.js?v=1240"></script>
+<script src="js/sec/about.js?v=1240"></script>
+<script src="js/app.js?v=1240"></script>
 </body>
 </html>
