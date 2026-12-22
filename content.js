@@ -204,6 +204,8 @@ window.CONTENT = {
   // machinery). The machinery is how the brand in front was made: its workflow as a node graph (Discover, Design, Build,
   // Deliver). Every step is from that brand's own case study page, and nothing is a new figure. The machinery side carries no
   // credit or case study line (vedant, 21 December 2026): it is only the run, printed like a terminal.
+  // Each brand's `notes` sit at the foot of the stage they belong to. Every note is a sentence from that brand's own case
+  // study page, shortened at most; none adds a fact or a figure (22 December 2026).
   machinery: {
     kicker: "The technology beneath the work",
     title: "AI solutions and R&D.",
@@ -215,7 +217,9 @@ window.CONTENT = {
     ],
     stages: ["Discover", "Design", "Build", "Deliver"],
     views: { output: "The output", machinery: "The machinery" },
-    key: { loop: "goes back a step" },
+    // the line under the command counts what the run holds: each is [one, many]
+    count: { steps: ["step", "steps"], wires: ["connection", "connections"], tools: ["tool", "tools"], people: ["decided by people", "decided by people"], loops: ["goes back a step", "go back a step"] },
+    note: "Note",
     run: "run workflow",
     swipe: "Swipe to follow the workflow",
     open: "Read the case study",
@@ -236,7 +240,8 @@ window.CONTENT = {
           { id: "voice-agent", stage: "deliver", type: "tool", title: "AI voice agent", detail: "Followed up with retailers: 17,241 calls including retries." },
           { id: "feedback", stage: "deliver", type: "output", title: "Retailer feedback", detail: "41.3 hours of conversations; 96 to 99% positive or neutral tone." }
         ],
-        edges: [["vh-idea", "festival-films"], ["retailer-sheet", "clean-names"], ["festival-films", "onscreen-name"], ["clean-names", "onscreen-name"], ["clean-names", "elevenlabs"], ["onscreen-name", "render-ending"], ["elevenlabs", "render-ending"], ["render-ending", "cloudinary"], ["cloudinary", "render-ending", "loop"], ["cloudinary", "whatsapp"], ["whatsapp", "films"], ["films", "voice-agent"], ["voice-agent", "feedback"]]
+        edges: [["vh-idea", "festival-films"], ["retailer-sheet", "clean-names"], ["festival-films", "onscreen-name"], ["clean-names", "onscreen-name"], ["clean-names", "elevenlabs"], ["onscreen-name", "render-ending"], ["elevenlabs", "render-ending"], ["render-ending", "cloudinary"], ["cloudinary", "render-ending", "loop"], ["cloudinary", "whatsapp"], ["whatsapp", "films"], ["films", "voice-agent"], ["voice-agent", "feedback"]],
+        notes: [{ stage: "discover", text: "Every retailer got the same opening film and a custom ending with their shop name." }, { stage: "design", text: "The job can pause, resume and retry failed rows. In the Diwali run, no film failed after retry." }]
       },
       "gail-fire-simulation": {
         label: "GAIL / ONGC", logo: null, link: "case-studies/gail-fire-simulation.html",
@@ -251,7 +256,8 @@ window.CONTENT = {
           { id: "reflect", stage: "deliver", type: "step", title: "Review and repeat", detail: "Review learning and repeat practice (a proposed UX view)." },
           { id: "coe", stage: "deliver", type: "output", title: "Centre of Excellence", detail: "Installed at a Centre of Excellence." }
         ],
-        edges: [["sops", "domain-model"], ["domain-model", "vr-runtime"], ["gaming-ux", "vr-runtime"], ["lms", "vr-runtime"], ["vr-runtime", "practice"], ["llm-ux", "practice"], ["practice", "reflect"], ["reflect", "practice", "loop"], ["practice", "coe"]]
+        edges: [["sops", "domain-model"], ["domain-model", "vr-runtime"], ["gaming-ux", "vr-runtime"], ["lms", "vr-runtime"], ["vr-runtime", "practice"], ["llm-ux", "practice"], ["practice", "reflect"], ["reflect", "practice", "loop"], ["practice", "coe"]],
+        notes: [{ stage: "discover", text: "Physical fire scenarios are difficult to reproduce safely and consistently." }, { stage: "design", text: "Procedures are learnt through experience, not passive instruction alone." }, { stage: "build", text: "Industry 4.0, the human layer: industrial domain knowledge connected to immersive training." }]
       },
       "metabloqs": {
         label: "Metabloqs", logo: "assets/brands/metabloqs.png", link: "case-studies/metabloqs.html",
@@ -268,7 +274,8 @@ window.CONTENT = {
           { id: "investor", stage: "deliver", type: "output", title: "Investor narratives", detail: "Investor narratives and enterprise presentations that supported fundraising." },
           { id: "community", stage: "deliver", type: "step", title: "Discord and NFT drops", detail: "Discord community management and NFT drops." }
         ],
-        edges: [["enterprise-needs", "spatial-ux"], ["creative-direction", "spatial-ux"], ["llm-ux", "spatial-ux"], ["spatial-ux", "unreal"], ["spatial-ux", "unity"], ["unreal", "immersive"], ["unity", "immersive"], ["xinfin", "immersive"], ["immersive", "films"], ["creative-direction", "films"], ["films", "investor"], ["immersive", "community"]]
+        edges: [["enterprise-needs", "spatial-ux"], ["creative-direction", "spatial-ux"], ["llm-ux", "spatial-ux"], ["spatial-ux", "unreal"], ["spatial-ux", "unity"], ["unreal", "immersive"], ["unity", "immersive"], ["xinfin", "immersive"], ["immersive", "films"], ["creative-direction", "films"], ["films", "investor"], ["immersive", "community"]],
+        notes: [{ stage: "discover", text: "Began during COVID, when organisations needed new ways to meet, learn and engage customers." }, { stage: "discover", text: "Real-world-inspired virtual cities, with a virtual Paris for brands." }, { stage: "deliver", text: "The goal: virtual spaces that are useful for events, brand experiences and social interaction." }]
       },
       "peter-england": {
         label: "Peter England", logo: null, link: "case-studies/peter-england.html",
@@ -284,7 +291,8 @@ window.CONTENT = {
           { id: "final-review", stage: "deliver", type: "human", title: "Final review", detail: "Final review before delivery." },
           { id: "videos", stage: "deliver", type: "output", title: "10 videos in 24h", detail: "Ten explainer and lifestyle videos within a reported 24 hours." }
         ],
-        edges: [["launch-brief", "claude"], ["brand-memory", "claude"], ["claude", "scripts"], ["scripts", "approval"], ["approval", "claude", "loop"], ["approval", "generation"], ["generation", "assets"], ["assets", "editors"], ["editors", "final-review"], ["final-review", "videos"]]
+        edges: [["launch-brief", "claude"], ["brand-memory", "claude"], ["claude", "scripts"], ["scripts", "approval"], ["approval", "claude", "loop"], ["approval", "generation"], ["generation", "assets"], ["assets", "editors"], ["editors", "final-review"], ["final-review", "videos"]],
+        notes: [{ stage: "discover", text: "The brand is context, not a prompt written from scratch." }, { stage: "build", text: "The editors were not replaced by the engine. They were part of the delivery system." }, { stage: "deliver", text: "Automation between decisions. Human judgement at the decisions." }]
       },
       "shein": {
         label: "SHEIN", logo: "assets/brands/shein.svg", link: "case-studies/shein.html",
@@ -298,7 +306,8 @@ window.CONTENT = {
           { id: "qc", stage: "deliver", type: "human", title: "QC review", detail: "Review and approval before delivery; one partial-bandwidth reviewer." },
           { id: "catalogue", stage: "deliver", type: "output", title: "Catalogue assets", detail: "Five distinct images per product; about 50% shorter time to go live." }
         ],
-        edges: [["studio-originals", "validate"], ["sku-reqs", "validate"], ["validate", "generate"], ["optimise", "generate"], ["generate", "fidelity"], ["fidelity", "generate", "loop"], ["fidelity", "qc"], ["qc", "catalogue"]]
+        edges: [["studio-originals", "validate"], ["sku-reqs", "validate"], ["validate", "generate"], ["optimise", "generate"], ["generate", "fidelity"], ["fidelity", "generate", "loop"], ["fidelity", "qc"], ["qc", "catalogue"]],
+        notes: [{ stage: "discover", text: "Fashion moves faster than a shoot calendar." }, { stage: "build", text: "A new setting, pose and styling each time, with the garment and the model kept exact." }, { stage: "deliver", text: "Results as reported by ShopOS in its published SHEIN case study." }]
       },
       "amazon-basics": {
         label: "Amazon Basics", logo: "assets/brands/amazon-basics.png", link: "case-studies/amazon-basics.html",
@@ -316,7 +325,8 @@ window.CONTENT = {
           { id: "repair", stage: "build", type: "step", title: "Targeted repair", detail: "Image edit, corrected prompt or new render; strongest attempt kept." },
           { id: "product-set", stage: "deliver", type: "output", title: "15-image product set", detail: "8 square listing images and 7 widescreen A+ banners; issues flagged." }
         ],
-        edges: [["brief", "extract"], ["confirm-parts", "extract"], ["extract", "plan-copy"], ["mode", "plan-copy"], ["sloosh", "trigger"], ["plan-copy", "gpt-image"], ["trigger", "gpt-image"], ["gpt-image", "checks"], ["checks", "gemini"], ["gemini", "repair"], ["repair", "checks", "loop"], ["gemini", "product-set"]]
+        edges: [["brief", "extract"], ["confirm-parts", "extract"], ["extract", "plan-copy"], ["mode", "plan-copy"], ["sloosh", "trigger"], ["plan-copy", "gpt-image"], ["trigger", "gpt-image"], ["gpt-image", "checks"], ["checks", "gemini"], ["gemini", "repair"], ["repair", "checks", "loop"], ["gemini", "product-set"]],
+        notes: [{ stage: "design", text: "A per-module plan stops the same headline or icon row from repeating." }, { stage: "deliver", text: "A design change ships as a new export, so the team keeps using the same runner." }, { stage: "deliver", text: "First validation run, 13 images: 7 passed first time, 4 were repaired, 2 stayed flagged." }]
       },
       "fizzy-goblet": {
         label: "Fizzy Goblet", logo: null, link: "case-studies/fizzy-goblet.html",
@@ -332,7 +342,8 @@ window.CONTENT = {
           { id: "approval", stage: "deliver", type: "human", title: "Talent and brand sign-off", detail: "Platform compliance and talent and brand approval before release." },
           { id: "deliverables", stage: "deliver", type: "output", title: "Hero film + suite", detail: "Hero film, six performance videos and 25 edited images; 3.8M main film views." }
         ],
-        edges: [["script", "breakdown"], ["breakdown", "shoot"], ["breakdown", "palace"], ["refs", "seedance"], ["seedance", "palace"], ["shoot", "assembly"], ["palace", "assembly"], ["assembly", "continuity"], ["continuity", "approval"], ["approval", "deliverables"]]
+        edges: [["script", "breakdown"], ["breakdown", "shoot"], ["breakdown", "palace"], ["refs", "seedance"], ["seedance", "palace"], ["shoot", "assembly"], ["palace", "assembly"], ["assembly", "continuity"], ["continuity", "approval"], ["approval", "deliverables"]],
+        notes: [{ stage: "discover", text: "The rule: authorised material, official permission and platform-compliant workflows." }, { stage: "design", text: "Build the world digitally. Keep the human performance central." }, { stage: "design", text: "Kareena appears in three scenes." }]
       },
       "bmw-official-renders": {
         label: "BMW India", logo: "assets/brands/bmw.svg", mark: true, link: "case-studies/bmw-official-renders.html",
@@ -346,7 +357,8 @@ window.CONTENT = {
           { id: "art-direction", stage: "deliver", type: "human", title: "Art direction", detail: "Poster layouts and marketing collateral." },
           { id: "collateral", stage: "deliver", type: "output", title: "Campaign visuals", detail: "Official BMW India marketing collateral." }
         ],
-        edges: [["models", "blender"], ["models", "modelling"], ["modelling", "blender"], ["photos", "blender"], ["blender", "render"], ["render", "composite"], ["photos", "composite"], ["composite", "art-direction"], ["art-direction", "collateral"]]
+        edges: [["models", "blender"], ["models", "modelling"], ["modelling", "blender"], ["photos", "blender"], ["blender", "render"], ["render", "composite"], ["photos", "composite"], ["composite", "art-direction"], ["art-direction", "collateral"]],
+        notes: [{ stage: "discover", text: "No generative AI. Traditional 3D modelling, rendering and photographic compositing." }, { stage: "design", text: "The objective: preserve vehicle geometry and brand fidelity." }, { stage: "build", text: "Make the virtual vehicle belong in the real world." }]
       },
       "diljit-dosanjh": {
         label: "Diljit Dosanjh", logo: null, link: "case-studies/diljit-dosanjh.html",
@@ -360,7 +372,8 @@ window.CONTENT = {
           { id: "onsite-edit", stage: "deliver", type: "step", title: "On-site editing", detail: "Shot and edited on location while the event continued." },
           { id: "outputs", stage: "deliver", type: "output", title: "Artist stories + reels", detail: "Live edits for Diljit, BMW social content, a Chainsmokers video, an aftermovie." }
         ],
-        edges: [["event", "two-views"], ["two-views", "artist-bts"], ["two-views", "live-perf"], ["two-views", "social-capture"], ["artist-bts", "handoff"], ["live-perf", "handoff"], ["social-capture", "handoff"], ["handoff", "onsite-edit"], ["onsite-edit", "outputs"]]
+        edges: [["event", "two-views"], ["two-views", "artist-bts"], ["two-views", "live-perf"], ["two-views", "social-capture"], ["artist-bts", "handoff"], ["live-perf", "handoff"], ["social-capture", "handoff"], ["handoff", "onsite-edit"], ["onsite-edit", "outputs"]],
+        notes: [{ stage: "discover", text: "The focus: Diljit Dosanjh, and the human moments behind the spectacle." }, { stage: "design", text: "Production and post-production ran in parallel." }, { stage: "deliver", text: "As artists finished performing, footage moved straight into rapid-turnaround edits." }]
       },
       "glucon-d": {
         label: "Glucon-D", logo: null, link: "case-studies/glucon-d.html",
@@ -372,7 +385,8 @@ window.CONTENT = {
           { id: "filming", stage: "build", type: "step", title: "Filming", detail: "The four scenarios were filmed." },
           { id: "tvcs", stage: "deliver", type: "output", title: "Four 15s TVCs", detail: "The Dancers, Cyclists, Office Commute and The Park, in eight languages." }
         ],
-        edges: [["scenarios", "storyboards"], ["storyboards", "lighting"], ["storyboards", "scout"], ["lighting", "filming"], ["scout", "filming"], ["filming", "tvcs"]]
+        edges: [["scenarios", "storyboards"], ["storyboards", "lighting"], ["storyboards", "scout"], ["lighting", "filming"], ["scout", "filming"], ["filming", "tvcs"]],
+        notes: [{ stage: "discover", text: "Four everyday ways to feel the summer heat." }, { stage: "build", text: "Each 15-second TVC began with its own storyboard." }]
       },
       "kookaburra": {
         label: "Kookaburra", logo: "assets/brands/kookaburra.png", mark: true, link: "case-studies/kookaburra.html",
@@ -389,7 +403,8 @@ window.CONTENT = {
           { id: "store", stage: "deliver", type: "output", title: "Live store", detail: "Kookaburra India store, from browsing equipment to the product page." },
           { id: "films", stage: "deliver", type: "output", title: "Brand and athlete films", detail: "The Sound of Cricket brand film and three athlete reels." }
         ],
-        edges: [["leadership", "brand-arch"], ["leadership", "taxonomy"], ["leadership", "folklore"], ["taxonomy", "product-ui"], ["brand-arch", "product-ui"], ["product-ui", "shopify"], ["shopify", "auth"], ["auth", "cro"], ["cro", "store"], ["brand-arch", "athlete-films"], ["athlete-films", "films"]]
+        edges: [["leadership", "brand-arch"], ["leadership", "taxonomy"], ["leadership", "folklore"], ["taxonomy", "product-ui"], ["brand-arch", "product-ui"], ["product-ui", "shopify"], ["shopify", "auth"], ["auth", "cro"], ["cro", "store"], ["brand-arch", "athlete-films"], ["athlete-films", "films"]],
+        notes: [{ stage: "discover", text: "The brief: translate global heritage into Indian relevance." }, { stage: "build", text: "Filmed at cricket academies in Delhi and Ahmedabad." }, { stage: "deliver", text: "An ongoing engagement in 2026." }]
       },
       "teachmint": {
         label: "Teachmint", logo: "assets/brands/teachmint.png", link: "case-studies/teachmint.html",
@@ -405,7 +420,8 @@ window.CONTENT = {
           { id: "feature-films", stage: "deliver", type: "output", title: "Feature films", detail: "Focused product demonstrations." },
           { id: "perf-ads", stage: "deliver", type: "output", title: "Performance ads", detail: "Benefit-led edits for marketing; content reused for two years." }
         ],
-        edges: [["founders", "feature-map"], ["feature-map", "script"], ["script", "plan"], ["plan", "shoot"], ["shoot", "vfx"], ["vfx", "edit"], ["edit", "brand-film"], ["edit", "feature-films"], ["edit", "perf-ads"]]
+        edges: [["founders", "feature-map"], ["feature-map", "script"], ["script", "plan"], ["plan", "shoot"], ["shoot", "vfx"], ["vfx", "edit"], ["edit", "brand-film"], ["edit", "feature-films"], ["edit", "perf-ads"]],
+        notes: [{ stage: "discover", text: "Approached as a content strategy challenge, not a single-film brief." }, { stage: "design", text: "Won against established agencies with an efficiency-led production approach." }, { stage: "build", text: "Rotoscoping isolated foreground elements. Green screen supported screen replacement." }]
       }
     }
   },

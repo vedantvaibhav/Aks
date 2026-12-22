@@ -6,10 +6,12 @@
                     Arc Carousel" from Cue Foundations on 21st.dev: same physics, but it lives in its box, never takes
                     over the page's scroll wheel, and loops). The stills are the tab's brands mixed, one from each in
                     turn; the brand of the card in front shows quietly at the foot, with a link to its case study.
-     The machinery  how the brand in front was made, printed like a terminal run on a white pane: a command line, then
-                    the workflow as a node graph in four stages (Discover, Design, Build, Deliver), each step tagged
-                    [in], [tool], [human], [step] or [out], and the step it goes back to when something fails. A
-                    brand's name at the top right picks that brand. Both sides are the same height.
+     The machinery  how the brand in front was made, printed like a run on a white pane: a command line, a line that
+                    counts what the run holds, then the workflow as a node graph in four stages (Discover, Design,
+                    Build, Deliver), each step tagged [in], [tool], [human], [step] or [out], with the step it goes
+                    back to when something fails and a few notes at the foot of the stages. Nothing is cut short: titles
+                    wrap and every line shows in full. A brand's name at the top right picks that brand. Both sides
+                    are the same height, unless a workflow needs more room, and then the pane grows to show it all.
 
    Everything here comes from content.js (machinery) and media.js (machinery). Nothing is invented. */
 (function () {
@@ -33,10 +35,9 @@
           '<div class="arc-pivot"></div>' +
           '<p class="arc-brand"><span class="arc-name"></span><a class="arc-open"></a></p>' +
           '<button type="button" class="arc-btn prev" aria-label="Previous">&larr;</button><button type="button" class="arc-btn next" aria-label="Next">&rarr;</button></div>' +
-        '<div class="mx-mach" hidden><p class="mg-cmd" aria-live="polite"><span class="mg-ps">$</span><span class="mg-run"></span><i class="mg-caret"></i></p><div class="mg-scroll"><div class="mg"><div class="mg-cols">' + ST.map(function (s, i) {
+        '<div class="mx-mach" hidden><p class="mg-cmd" aria-live="polite"><span class="mg-ps">$</span><span class="mg-run"></span><i class="mg-caret"></i></p><p class="mg-log"></p><div class="mg-scroll"><div class="mg"><div class="mg-cols">' + ST.map(function (s, i) {
           return '<div class="mg-col"><p class="mg-stage"><span>' + (i < 9 ? '0' : '') + (i + 1) + ' &#9472;&#9472;</span>' + esc(s) + '</p><div class="mg-nodes" data-s="' + i + '"></div></div>';
         }).join('') + '</div><svg class="mg-wires" aria-hidden="true"></svg></div></div>' +
-        '<p class="mg-key"><span class="k-loop">- - &#8634; ' + esc((C.key || {}).loop || 'goes back a step') + '</span></p>' +
         '<p class="mg-swipe">' + esc(C.swipe || '') + '</p></div>' +
       '</div></div>';
 
@@ -168,11 +169,21 @@
         var el = document.createElement('div');
         el.className = 'mn t-' + (n.type || 'step'); el.dataset.id = n.id;
         el.style.setProperty('--i', col.children.length + (STAGE[n.stage] || 0) * 2);   // they print in turn, stage by stage
-        if (n.detail) el.title = n.detail;
         el.innerHTML = '<p class="mn-h"><span class="mn-t">[' + (TAG[n.type] || TAG.step) + ']</span>' + esc(n.title) + '</p>' +
           (n.detail ? '<p class="mn-d">' + esc(n.detail) + '</p>' : '') + '<i class="port in"></i><i class="port out"></i>';
         col.appendChild(el);
       });
+      (b.notes || []).forEach(function (n, i) {                         // a few notes, at the foot of the stage they are about
+        var col = cols[STAGE[n.stage] || 0], el = document.createElement('p');
+        el.className = 'mnote'; el.style.setProperty('--i', 9 + i);
+        el.innerHTML = '<b>' + esc(C.note || 'Note') + '</b>' + esc(n.text);
+        col.appendChild(el);
+      });
+      var E = b.edges || [], L = C.count || {}, loops = E.filter(function (e) { return e[2] === 'loop'; }).length;
+      function of(t) { return nodes.filter(function (n) { return n.type === t; }).length; }
+      $('.mg-log').innerHTML = [[nodes.length, L.steps], [E.length, L.wires], [of('tool'), L.tools], [of('human'), L.people], [loops, L.loops, 'k-loop']].map(function (c) {
+        return c[0] && c[1] ? '<span' + (c[2] ? ' class="' + c[2] + '"' : '') + '>' + c[0] + ' ' + esc(c[1][c[0] === 1 ? 0 : 1]) + '</span>' : '';   // what the run holds; nothing that is not there
+      }).join(' ');
       wires();
     }
     function wires() {
@@ -208,9 +219,7 @@
         }
       });
       svg.innerHTML = d + loops;
-      $('.mg-key').hidden = !loops;                                     // the note about going back only where a run does
     }
-
 
     /* ---------- tabs, brands and the two sides ---------- */
     function logo(slug, i) {
