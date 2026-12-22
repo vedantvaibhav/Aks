@@ -10,8 +10,9 @@
                     counts what the run holds, then the workflow as a node graph in four stages (Discover, Design,
                     Build, Deliver), each step tagged [in], [tool], [human], [step] or [out], with the step it goes
                     back to when something fails and a few notes at the foot of the stages. Nothing is cut short: titles
-                    wrap and every line shows in full. A brand's name at the top right picks that brand. Both sides
-                    are the same height, unless a workflow needs more room, and then the pane grows to show it all.
+                    wrap and every line shows in full. A brand's name at the top right picks that brand.
+   The pane is one height, always: for both sides, every tab and every brand. A stage with more steps than fit carries
+   them on into another column beside it, so a long workflow gets wider and never taller.
 
    Everything here comes from content.js (machinery) and media.js (machinery). Nothing is invented. */
 (function () {
@@ -36,7 +37,7 @@
           '<p class="arc-brand"><span class="arc-name"></span><a class="arc-open"></a></p>' +
           '<button type="button" class="arc-btn prev" aria-label="Previous">&larr;</button><button type="button" class="arc-btn next" aria-label="Next">&rarr;</button></div>' +
         '<div class="mx-mach" hidden><p class="mg-cmd" aria-live="polite"><span class="mg-ps">$</span><span class="mg-run"></span><i class="mg-caret"></i></p><p class="mg-log"></p><div class="mg-scroll"><div class="mg"><div class="mg-cols">' + ST.map(function (s, i) {
-          return '<div class="mg-col"><p class="mg-stage"><span>' + (i < 9 ? '0' : '') + (i + 1) + ' &#9472;&#9472;</span>' + esc(s) + '</p><div class="mg-nodes" data-s="' + i + '"></div></div>';
+          return '<div class="mg-col"><p class="mg-stage"><b class="mg-name"><span>' + (i < 9 ? '0' : '') + (i + 1) + ' &#9472;&#9472;</span>' + esc(s) + '</b></p><div class="mg-nodes" data-s="' + i + '"></div></div>';
         }).join('') + '</div><svg class="mg-wires" aria-hidden="true"></svg></div></div>' +
         '<p class="mg-swipe">' + esc(C.swipe || '') + '</p></div>' +
       '</div></div>';
@@ -159,7 +160,7 @@
     }, 3200);
 
     /* ---------- the machinery: the node graph ---------- */
-    var mg = $('.mg'), svg = $('.mg-wires'), cols = $$('.mg-nodes');
+    var mg = $('.mg'), scr = $('.mg-scroll'), svg = $('.mg-wires'), cols = $$('.mg-nodes');
     var TAG = { input: 'in', tool: 'tool', human: 'human', step: 'step', output: 'out' };   // what each step is, as a terminal would print it
     function graph(slug) {
       var b = B[slug] || {}, nodes = b.nodes || [];
@@ -184,6 +185,32 @@
       $('.mg-log').innerHTML = [[nodes.length, L.steps], [E.length, L.wires], [of('tool'), L.tools], [of('human'), L.people], [loops, L.loops, 'k-loop']].map(function (c) {
         return c[0] && c[1] ? '<span' + (c[2] ? ' class="' + c[2] + '"' : '') + '>' + c[0] + ' ' + esc(c[1][c[0] === 1 ? 0 : 1]) + '</span>' : '';   // what the run holds; nothing that is not there
       }).join(' ');
+      scr.scrollLeft = 0;
+      fit();
+    }
+    // the pane never changes height: each stage is packed into as many columns as its steps need at that height
+    function fit() {
+      if (mach.hidden || !brand) return;
+      var narrow = mx.offsetWidth < 560, items = cols.map(function (c) { return [].slice.call(c.querySelectorAll('.mn, .mnote')); });
+      var room = scr.clientHeight - cols[0].offsetTop - 26, wide = scr.clientWidth - 10, n = ST.length, was = 0, pass, gap, w;   // 26: room below for a wire that goes back
+      for (pass = 0; pass < 5 && n !== was; pass++) {                   // more columns make each one narrower, and its text taller, so go again until it settles
+        was = n; gap = narrow ? 30 : n > ST.length ? 32 : 46;
+        w = narrow ? Math.min(270, Math.round(wide * .8)) : Math.max(190, Math.floor((wide - gap * (n - 1)) / n));
+        mg.style.setProperty('--w', w + 'px'); mg.style.setProperty('--g', gap + 'px');
+        n = 0;
+        cols.forEach(function (c, s) {
+          var sub = null, used = 0;
+          c.innerHTML = '';
+          items[s].forEach(function (el) {
+            if (!sub) { sub = document.createElement('div'); sub.className = 'mg-sub'; sub.dataset.k = n++; c.appendChild(sub); }
+            sub.appendChild(el); used = el.offsetTop + el.offsetHeight - sub.offsetTop;
+            if (used > room && sub.children.length > 1) {
+              sub = document.createElement('div'); sub.className = 'mg-sub'; sub.dataset.k = n++; c.appendChild(sub); sub.appendChild(el);
+            }
+          });
+          if (!sub) n++;
+        });
+      }
       wires();
     }
     function wires() {
@@ -193,27 +220,31 @@
       function box(id) {
         var el = mg.querySelector('.mn[data-id="' + id + '"]'); if (!el) return null;
         var x = 0, y = 0, n = el; while (n && n !== mg) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
-        return { x: x, y: y, w: el.offsetWidth, h: el.offsetHeight, col: +el.parentNode.dataset.s };
+        return { x: x, y: y, w: el.offsetWidth, h: el.offsetHeight, p: y + el.querySelector('.port').offsetTop, col: +el.parentNode.dataset.k };   // the column it stands in, counted across the whole run
       }
       E.forEach(function (e) {
         var a = box(e[0]), z = box(e[1]); if (!a || !z) return;
         var loop = e[2] === 'loop', p;
-        if (loop && a.col === z.col) {                                  // back a step inside one stage: up the left side, dashed
-          var lx = a.x, ly1 = a.y + 19, ly2 = z.y + 19;
+        if (loop && a.col === z.col) {                                  // back a step inside one column: up the left side, dashed
+          var lx = a.x, ly1 = a.p, ly2 = z.p;
           p = 'M' + lx + ' ' + ly1 + ' C' + (lx - 16) + ' ' + ly1 + ' ' + (lx - 16) + ' ' + ly2 + ' ' + lx + ' ' + ly2;
           loops += '<path class="mw loop" d="' + p + '"/>';
         } else if (loop) {                                              // back a step: out of the bottom, round underneath, into the bottom
           var x1 = a.x + a.w * .5, y1 = a.y + a.h, x2 = z.x + z.w * .5, y2 = z.y + z.h, low = Math.max(y1, y2) + 24;
           p = 'M' + x1 + ' ' + y1 + ' C' + x1 + ' ' + low + ' ' + x2 + ' ' + low + ' ' + x2 + ' ' + y2;
           loops += '<path class="mw loop" d="' + p + '"/>';
-        } else if (a.col === z.col) {                                   // the same stage: straight down inside the column, so it never reads as a wire into the next stage
+        } else if (a.col === z.col) {                                   // the same column: straight down inside it, so it never reads as a wire into the next stage
           if (z.y - a.y - a.h > 40) {                                   // a step skipped: a tight bracket hugging the column's right edge
-            var bx = a.x + a.w, by1 = a.y + 19, by2 = z.y + 19;
+            var bx = a.x + a.w, by1 = a.p, by2 = z.p;
             p = 'M' + bx + ' ' + by1 + ' C' + (bx + 12) + ' ' + by1 + ' ' + (bx + 12) + ' ' + by2 + ' ' + bx + ' ' + by2;
           } else { var vx = a.x + 30; p = 'M' + vx + ' ' + (a.y + a.h) + ' L' + vx + ' ' + z.y; }
           d += '<path class="mw" pathLength="1" style="--i:' + (a.col * 2 + 3) + '" d="' + p + '"/>';
+        } else if (z.col < a.col) {                                     // the step it feeds stands in the column before: out of its left side, into that one's right
+          var bk = Math.max(14, (a.x - z.x - z.w) * .5);
+          p = 'M' + a.x + ' ' + a.p + ' C' + (a.x - bk) + ' ' + a.p + ' ' + (z.x + z.w + bk) + ' ' + z.p + ' ' + (z.x + z.w) + ' ' + z.p;
+          d += '<path class="mw" pathLength="1" style="--i:' + (a.col * 2 + 3) + '" d="' + p + '"/>';
         } else {
-          var ax = a.x + a.w, ay = a.y + 19, zx = z.x, zy = z.y + 19, k = Math.max(30, (zx - ax) * .5);      // port to port, at the node's title
+          var ax = a.x + a.w, ay = a.p, zx = z.x, zy = z.p, k = Math.max(30, (zx - ax) * .5);      // port to port, at the node's title
           p = 'M' + ax + ' ' + ay + ' C' + (ax + k) + ' ' + ay + ' ' + (zx - k) + ' ' + zy + ' ' + zx + ' ' + zy;
           d += '<path class="mw" pathLength="1" style="--i:' + (a.col * 2 + 3) + '" d="' + p + '"/>';
         }
@@ -283,7 +314,7 @@
     views.forEach(function (b) { b.addEventListener('click', function () { if (!b.disabled) setView(b.dataset.v); }); });
 
     var rz = 0;
-    window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { geom(); kick(); wires(); }, 150); });
+    window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { geom(); kick(); fit(); }, 150); });
 
     setMode(0);
     if ('IntersectionObserver' in window) {

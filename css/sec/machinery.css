@@ -31,7 +31,7 @@
 .mx-logo[aria-pressed="true"] > * { opacity: 1; }
 
 /* the pane: the arc, or the workflow, with the switch between them in its corner */
-.mx-pane { --ph: 600px; position: relative; }   /* one height, whichever side is showing */
+.mx-pane { --ph: 540px; position: relative; }   /* one height, always: either side, any tab, any brand */
 .mx-views { position: absolute; top: 16px; right: 16px; z-index: 6; display: inline-flex; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, .7); }
 .mx-view { height: 34px; padding: 0 15px; border-radius: 999px; font-size: 13.5px; color: var(--muted); transition: background .2s var(--ease), color .2s var(--ease); }
 .mx-view[aria-pressed="true"] { background: var(--ink); color: #fff; }
@@ -71,8 +71,8 @@
 .arc-open:hover { color: var(--ink); }
 
 /* The machinery: a command, a count, then four stages, each with its nodes and notes; wires from port to port, a dashed gold
-   one where work goes back. It is as tall as the arc, and grows only if a workflow needs more room than that. */
-.mx-mach { display: flex; flex-direction: column; min-height: var(--ph); padding: 26px clamp(18px, 2.4vw, 30px) 18px; border-radius: 24px; background: #fff;
+   one where work goes back. It is exactly as tall as the arc; a long stage runs on into another column beside it (fit, in the js). */
+.mx-mach { display: flex; flex-direction: column; height: var(--ph); padding: 24px clamp(18px, 2.4vw, 30px) 12px; border-radius: 24px; background: #fff;
   box-shadow: inset 0 0 0 1px var(--line); }
 .mg-cmd, .mg-log { flex: none; margin: 0; padding-right: 250px; }   /* clear of the switch in the corner */
 .mg-cmd { display: flex; align-items: center; min-height: 22px; font-size: 14px; font-weight: 500; color: var(--ink); white-space: pre-wrap; }
@@ -82,12 +82,15 @@
 .mg-log { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 8px; font-size: 12.5px; line-height: 18px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .mg-log .k-loop { color: #b0840f; }
 .mg-log .k-loop::before { content: "- - \21BA  "; white-space: pre; }
-.mg-scroll { flex: none; margin-top: 24px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
-.mg { position: relative; min-width: 900px; padding: 2px 5px 30px; }   /* room at the sides for the ports, below for a wire that goes back */
-.mg-cols { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 46px; }
+.mg-scroll { flex: 1; min-height: 0; margin-top: 22px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.mg { position: relative; width: max-content; min-width: 100%; height: 100%; padding: 0 5px; }   /* room at the sides for the ports */
+.mg-cols { position: relative; z-index: 1; display: flex; gap: var(--g, 46px); }
+.mg-col { flex: none; }
 .mg-stage { margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1px dashed #cfccc4; font-size: 11.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.mg-name { position: sticky; left: 5px; font-weight: inherit; }   /* stays in sight while its steps are swiped through */
 .mg-stage span { margin-right: 8px; color: var(--faint); letter-spacing: 0; }
-.mg-nodes { display: flex; flex-direction: column; gap: 10px; }
+.mg-nodes { display: flex; align-items: flex-start; gap: var(--g, 46px); min-width: var(--w, 240px); padding-top: 1px; }
+.mg-sub { display: flex; flex-direction: column; gap: 10px; width: var(--w, 240px); }
 .mn { position: relative; padding: 10px 12px 10px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
 .mn-h { display: flex; align-items: baseline; gap: 7px; margin: 0; font-size: 13px; font-weight: 600; line-height: 18px; letter-spacing: -.01em; }
 .mn-t { flex: none; font-size: 11.5px; font-weight: 700; letter-spacing: 0; color: var(--faint); }
@@ -117,28 +120,40 @@
 .mx-mach.run .mw.loop { animation: mw-fade .6s var(--ease) 1.3s both; }
 .mx-mach.run .mg-stage, .mx-mach.run .mg-log { animation: mx-in .4s var(--ease) .15s both; }
 
+@media (max-width: 1160px) {
+  .mx-logos { flex: 0 0 100%; justify-content: flex-start; }   /* the brands take their own line for every tab, so changing tab never moves the page */
+}
 @media (max-width: 640px) {
   .mx-head { display: block; margin-bottom: 12px; }
-  .mx-modes { gap: 6px; }                                    /* the tabs and the brands wrap, so none is off the screen */
-  .mx-mode { height: 38px; padding: 0 14px; font-size: 13.5px; }
-  .mx-logos { justify-content: flex-start; gap: 4px 18px; margin-top: 10px; }
-  .mx-views { position: static; display: flex; margin-bottom: 10px; background: var(--well-2, #efede7); }
-  .mx-view { flex: 1; height: 36px; }
-  .mx-pane { --ph: 400px; }
-  .arc { --R: 520px; --cw: 150px; --ch: 214px; --cy: 160px; border-radius: 20px; }
+  .mx-modes { flex-wrap: nowrap; gap: 5px; }                 /* the three tabs on one line */
+  .mx-mode { flex: 1 1 auto; justify-content: center; height: 36px; padding: 0 6px; font-size: clamp(11.5px, 3.3vw, 13.5px); letter-spacing: -.01em; }
+  .mx-logos { flex-wrap: nowrap; justify-content: flex-start; gap: 14px; height: 30px; margin-top: 8px; }   /* and the brands on one, so every tab is the same height */
+  .mx-logo { flex: none; font-size: 11.5px; }
+  .mx-logo img.wm { height: 13px; max-width: 84px; }
+  .mx-logo img.mk + span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }   /* a mark stands for its name here; the name is still read out */
+  .mx-views { position: static; display: flex; width: max-content; margin: 0 auto 10px; padding: 3px; background: var(--well-2, #efede7); }
+  .mx-view { height: 30px; padding: 0 14px; font-size: 12.5px; }
+  .mx-pane { --ph: 380px; }
+  .arc { --R: 480px; --cw: 132px; --ch: 188px; --cy: 152px; border-radius: 20px; }
+  .arc-label { top: 20px; gap: 6px; }
+  .arc-num { font-size: 32px; }
+  .arc-cap { font-size: 10.5px; }
   .arc-btn { bottom: 12px; width: 38px; height: 38px; }
   .arc-btn.prev { left: 12px; }
   .arc-btn.next { right: 12px; }
   .arc-brand { left: 56px; right: 56px; bottom: 12px; flex-direction: column; align-items: center; gap: 3px; font-size: 12.5px; line-height: 1.25; }
-  .mx-mach { padding: 18px 16px 14px; border-radius: 20px; }
+  .mx-mach { padding: 14px 16px 10px; border-radius: 20px; }
   .mg-cmd, .mg-log { padding-right: 0; }
-  .mg-cmd { font-size: 13.5px; }
-  .mg-scroll { margin: 18px -16px 0; padding: 0 16px; scroll-snap-type: x proximity; scroll-padding-left: 16px; scrollbar-width: none; }
+  .mg-cmd { min-height: 20px; font-size: 13px; }
+  .mg-log { flex-wrap: nowrap; gap: 11px; margin-top: 4px; font-size: 11px; line-height: 16px; white-space: nowrap; }
+  .mg-log .k-loop { display: none; }                         /* the dashed wire says it; the line stays one line */
+  .mg-scroll { margin: 12px -16px 0; padding: 0 11px; scroll-snap-type: x mandatory; scroll-padding-left: 16px; scrollbar-width: none; }
   .mg-scroll::-webkit-scrollbar { display: none; }
-  .mg { min-width: 0; width: max-content; }                  /* one stage to a screen, the next one showing at the edge */
-  .mg-cols { grid-template-columns: repeat(4, min(74vw, 290px)); gap: 34px; }
-  .mg-col { scroll-snap-align: start; }
-  .mg-swipe { display: block; flex: none; margin: 4px 0 0; font-size: 12px; color: var(--faint); }
+  .mg-stage { margin-bottom: 9px; padding-bottom: 5px; font-size: 11px; }
+  .mg-sub { gap: 8px; scroll-snap-align: start; }
+  .mn { padding: 8px 10px; }
+  .mn .port { top: 17px; }
+  .mg-swipe { display: block; flex: none; margin: 0; font-size: 11px; line-height: 14px; color: var(--faint); }
 }
 @media (prefers-reduced-motion: reduce) {
   .arc-pivot { transform: none; opacity: 1; }
