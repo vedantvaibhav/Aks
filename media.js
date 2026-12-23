@@ -205,14 +205,6 @@
     reel: ['cgi-jiomart-1', 'cgi-dabur-gulabari', 'cgi-jiomart-2', 'cgi-dabur-marching', 'cgi-dabur-ram-mandir',
       'cgi-laneige', 'best-fizzix', 'gail-cinematics', 'sp-cerise', 'cgi-metabloqs-retail', 'sp-levis-lifestyle',
       'sp-aristocrat-femme', 'sp-agilitas-25hrs', 'meta-ecloset', 'best-esdee', 'ai-fodl-abluka'],
-    // AI solutions and R&D: each job's source and finished picture, cut to the same frame so the line passes through one
-    // picture (wide 2:1, and `m`, a square for phones). Made from the brand's own photos, storyboards and films in media/.
-    machinery: {
-      'shein': { source: { src: V + 'photos/source/shein-source.webp', m: V + 'photos/source/shein-source-m.webp' }, made: { src: V + 'photos/source/shein-made.webp', m: V + 'photos/source/shein-made-m.webp' }, thumb: V + 'photos/source/shein-t.webp' },
-      'fizzy-goblet': { source: { src: V + 'photos/source/fizzy-4k-source.webp', m: V + 'photos/source/fizzy-4k-source-m.webp' }, made: { src: V + 'photos/source/fizzy-4k-made.webp', m: V + 'photos/source/fizzy-4k-made-m.webp' }, thumb: V + 'photos/source/fizzy-4k-t.webp' },
-      'glucon-d': { source: { src: V + 'photos/source/glucon-source.webp', m: V + 'photos/source/glucon-source-m.webp' }, made: { src: V + 'photos/source/glucon-made.webp', m: V + 'photos/source/glucon-made-m.webp' }, thumb: V + 'photos/source/glucon-t.webp' },
-      'bmw': { source: { src: V + 'photos/source/bmw-source.webp', m: V + 'photos/source/bmw-source-m.webp' }, made: { src: V + 'photos/source/bmw-made.webp', m: V + 'photos/source/bmw-made-m.webp' }, thumb: V + 'photos/source/bmw-t.webp' }
-    },
     // Case cards: a real still where one exists
     // (stills not already used by the dial above, so nothing repeats on the page)
     cases: { 'fizzy-goblet': own('ai-jutti').poster, 'glucon-d': pic('glucon-campaign').sm, 'kookaburra': pic('kookaburra-activation').sm, 'van-heusen': own('ai-vh').poster,

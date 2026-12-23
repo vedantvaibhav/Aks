@@ -85,8 +85,6 @@ window.CONTENT = {
           hero: "Meet Akshaan. An engineer who became a filmmaker without ever giving up engineering.",
           heroMore: "Six job titles. One recurring habit: turning a good idea into something real.",
           shopos: "He joined an AI company to help build the creative practice. The job was never just to generate a better picture.",
-          machinery: "Behind the filmmaker: Python scripts, model APIs and ComfyUI workflows. Behind the technology: someone who still cares how the film feels.",
-          machineryMore: "The most difficult API is still between marketing and engineering. He's spent a fair amount of his career working on that integration.",
           brands: "An automated workflow can pass its checks and still produce a film he doesn't like. That's where taste enters the architecture.",
           films: "This site contains a lot of films. The director in him has a rather different idea of restraint.",
           filmsMore: "",
@@ -196,23 +194,6 @@ window.CONTENT = {
       { value: "15,000", label: "Personalised distributor ads", approved: true },
       { value: "~67%", label: "Selected production budget reduction", approved: false },
       { value: "75%", label: "Shorter microdrama turnaround", approved: false }
-    ]
-  },
-
-  // AI solutions and R&D (22 December 2026): one block, no tabs. Each job shows what it started with and what it became, cut
-  // by a line you drag (pictures in media.js, machinery). Every line is from that brand's own case study page. The Glucon-D
-  // and BMW lines must not suggest AI: one is a filmed TVC, the other traditional CGI.
-  machinery: {
-    kicker: "The technology beneath the work",
-    title: "AI solutions and R&D.",
-    sub: "What we started with, and what it became.",
-    drag: "Drag to compare the source with the finished picture",
-    open: "Read the case study",
-    jobs: [
-      { id: "shein", brand: "SHEIN", source: "Studio photos", made: "Finished pictures", line: "Existing studio photos, turned into editorial images with AI. The garment stays exact.", link: "case-studies/shein.html" },
-      { id: "fizzy-goblet", brand: "Fizzy Goblet", source: "Green screen", made: "Finished film", line: "Kareena Kapoor Khan performed live on green screen. The palace around her was built with AI.", link: "case-studies/fizzy-goblet.html" },
-      { id: "glucon-d", brand: "Glucon-D", source: "Storyboard", made: "Finished film", line: "A frame from the pre-production storyboard, and the shot it became in the finished TVC.", link: "case-studies/glucon-d.html" },
-      { id: "bmw", brand: "BMW India", source: "Blender", made: "Finished picture", line: "3D cars, lit in Blender and placed into a real photograph. No generative AI.", link: "case-studies/bmw-official-renders.html" }
     ]
   },
 

@@ -495,22 +495,6 @@
       }
     },
     {
-      "id": "jobs_behind_the_filmmaker_python",
-      "caption": "Behind the filmmaker: Python scripts, model APIs and ComfyUI workflows. Behind the technology: someone who still cares how the film feels.",
-      "spoken": "Behind the filmmaker: Python scripts, model APIs and ComfyUI workflows. Behind the technology: someone who still cares how the film feels.",
-      "takes": {
-        "keynote": "voice/keynote/52094a685725.mp3"
-      }
-    },
-    {
-      "id": "jobs_the_most_difficult_api_is_st",
-      "caption": "The most difficult API is still between marketing and engineering. He's spent a fair amount of his career working on that integration.",
-      "spoken": "The most difficult API is still between marketing and engineering. He's spent a fair amount of his career working on that integration.",
-      "takes": {
-        "keynote": "voice/keynote/66faa6de4334.mp3"
-      }
-    },
-    {
       "id": "jobs_an_automated_workflow_can_pa",
       "caption": "An automated workflow can pass its checks and still produce a film he doesn't like. That's where taste enters the architecture.",
       "spoken": "An automated workflow can pass its checks and still produce a film he doesn't like. That's where taste enters the architecture.",
