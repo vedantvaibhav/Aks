@@ -562,11 +562,11 @@
         (function next(i) {
           if (over || tok !== token) return;
           if (i >= lines.length) { wait(html.classList.contains('voice-held') ? 4500 : Sound.on ? 1100 : 1900).then(function () { if (tok === token) end(); }); return; }
-          at = i;
-          // Steve says it once (no second caption beside him). As he gets to "Akshaan" a handwritten arrow draws to his
+          at = i; Cue.heard(lines[i], true);          // his seat has the same line: there it only stands, already said
+          // Steve says it once (no second caption beside him). As he gets to "He" (or "Akshaan") a handwritten arrow draws to his
           // photo and Steve looks his way; when the line is done he goes back to his seat
           if (i === lines.length - 1 && who) {
-            var nameAt = lines[i].split(/\s+/).findIndex(function (w) { return /akshaan/i.test(w); }) + 1;
+            var nameAt = lines[i].split(/\s+/).findIndex(function (w) { return /^(akshaan|he)\b/i.test(w); }) + 1;
             var arrowAt = setInterval(function () {
               if (over || tok !== token) { clearInterval(arrowAt); return; }
               if (say.querySelectorAll('.w.on').length >= nameAt) { clearInterval(arrowAt); who.classList.add('in'); Cue.gaze(-.9, -.55, 420, 2600); }
@@ -1352,6 +1352,14 @@
       }
     }
     new IntersectionObserver(function (es) { gridSeen = es[0].isIntersecting; }, { threshold: .15 }).observe(gridEl);
+    // the last logo has been on screen for a moment: a look may have a word about the wall (content.js, looks.<look>.wall)
+    var wallLine = cueOk && ((C.buddy.looks || {})[Cue.currentStyle()] || {}).wall, wallOn = false;
+    if (wallLine) {
+      new IntersectionObserver(function (es) {
+        wallOn = es[0].isIntersecting;
+        if (wallOn) setTimeout(function () { Cue.remark(wallLine, function () { return wallOn; }); }, 1200);
+      }, { threshold: .9 }).observe(lcells.filter(function (c) { return getComputedStyle(c).display !== 'none'; }).pop());      // a phone shows fewer
+    }
     if (!reduce) setInterval(swapLogo, 900);
 
     /* 05 Cases: a numbered series, edge to edge. Until a case has a picture (media.js, cases) its frame shows the brand's

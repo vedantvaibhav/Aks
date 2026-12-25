@@ -76,38 +76,36 @@ window.CONTENT = {
     // a mortarboard). The jokes are Cue's, in its own voice: nods to things he said, not quotations.
     looks: {
       jobs: {
-        // He does not introduce himself as Cue. These are the owner's approved lines (16 December 2026).
-        intro: ["I'm Steve Jobs. But enough about me. This is about Akshaan. He's a creative scientist."],
-        // The owner's narrator brief (20 December 2026): he is Akshaan's unofficial biographer, so each line tells
-        // you something about how Akshaan thinks, builds, leads or makes. Original fictional lines, not quotations.
-        // A seat's line of "" says nothing there. <seat>More is said once, a few seconds later, to whoever stays.
+        // Akshaan's final lines (24 December 2026, joke.md in his pull request 37). He opens with one line, said in the
+        // middle of the page; the first screen's caption is the same line, standing there complete.
+        intro: ["Hi, I am Steve Jobs. He built me with Claude Code and Codex and a little bit of love. Mostly the first two."],
+        // Original fictional lines, not quotations. <seat>More is said once, a few seconds later, to whoever stays.
         lines: {
-          hero: "Meet Akshaan. An engineer who became a filmmaker without ever giving up engineering.",
-          heroMore: "Six job titles. One recurring habit: turning a good idea into something real.",
-          shopos: "He joined an AI company to help build the creative practice. The job was never just to generate a better picture.",
-          brands: "An automated workflow can pass its checks and still produce a film he doesn't like. That's where taste enters the architecture.",
-          films: "This site contains a lot of films. The director in him has a rather different idea of restraint.",
-          filmsMore: "",
-          cases: "His favourite deliverable isn't necessarily the last video. Sometimes it's the process that makes the next video easier.",
+          hero: "Hi, I am Steve Jobs. He built me with Claude Code and Codex and a little bit of love. Mostly the first two.",
+          heroMore: "You can scroll. We used a lot of AI credits to make this.",
+          shopos: "Every renaissance begins with a new way of seeing the world. At ShopOS, he's helping build the next one for e-commerce.",
+          brands: "Swipe through the films, and see how he engineered them.",
+          films: "Keep scrolling. This is the fun part.",
+          cases: "Well, that's some reading. He needs an espresso before reading it himself.",
           career: "As a founder, he pitched the ideas, built the team and got the work delivered. There was nobody else to blame for the very optimistic timeline.",
-          education: "A degree in music. An engineering degree from Thapar. Management at IIM Ahmedabad. Apparently curiosity is an interdisciplinary programme.",
-          educationMore: "To him, a creative brief is an engineering problem with feelings.",
+          education: "Somewhere between a raga and a gearbox, he got very particular about timing.",
           about: "He thinks art, commerce and engineering have more in common than their respective departments would admit.",
-          contact: "If you're building something that needs both imagination and a good understanding of how things work, I think the two of you should talk.",
-          outro: "He has spent years making complicated things understandable and imagined things real. Curious to see what he builds next.",
-          reel: "He can change his mind about the format without changing his mind about the story. A very useful skill."      // on the films page
+          contact: "Well, as I have famously said, the dots join backwards. But do join the dots. Connect with him here.",
+          outro: "I will follow you to whichever page you pick. You can rely on me.",
+          reel: "I asked Akshaan to make the reel shorter. He shortened the filename."      // on the films page
         },
+        // said once, when the whole wall of logos has been on screen for a moment
+        wall: "Akshaan wanted the work to speak for itself. Then he asked me to make the logos bigger.",
+        // said when the visitor comes back from another browser tab: the first time, then the second. After that, nothing.
+        tabs: ["Oh, you're back. I thought you lost me in the tabs.", "Oh, I miss you too."],
         // A click turns him into the next of these versions (see uVar in js/cue.js: 5 mortarboard, 3 dark lenses and
-        // earphones, 1 cap, 4 an apple on his head, 2 dark lenses, 0 as he comes) and he says that version's line.
-        cycle: [5, 3, 1, 4, 2, 0],
+        // earphones, 1 cap, 0 as he comes) and he says that version's line. A version may have a list of lines, said in turn.
+        cycle: [5, 3, 1, 0],
         clicks: {
-          // a version with several lines says the next one each time the clicks come round to it; none repeats until all are said
-          5: ["My job is to explain why his résumé looks like six people with remarkably similar names.", "He trained in classical music. Which explains his obsession with timing, rhythm and knowing when not to add another thing.", "Ask him a question. He'll probably come back with a prototype instead of an answer."],
-          3: ["He built this with Claude and Codex. I asked him to remove a button. He built an entire character.", "His three favourite words? Possibly 'what if we…' Unfortunately, the sentence rarely stops there.", "He wants the machine to do the repetition and the artist to keep the judgement. Not the other way around."],
-          1: ["He makes films, builds workflows and talks to clients. Usually about the same problem.", "There's a mechanical engineer hiding in most of his film treatments. You can tell by the number of moving parts.", "His favourite kind of problem is one that belongs to three departments and nobody quite owns."],
-          4: ["He has an inconvenient tendency to ask how something could work better just as everyone is about to go home.", "A pitch deck, a film, a prototype. To Akshaan they're different ways of making an idea understandable.", "He called this a portfolio. I suspect it's a small creative technology project that happens to have a CV attached."],
-          2: ["He likes technology when it gives people more room to be human. Less so when it gives them another form to fill.", "He believes a good business should solve a meaningful problem. The money is the reason it gets to keep solving it.", "A creatively ambitious person with an interest in operations. It makes for slightly unusual conversations about spreadsheets."],
-          0: ["Pay attention to the pattern, not the job titles. Every chapter is about making complicated things work.", "Building a studio taught him there was a business behind every beautiful frame. Building inside an AI company taught him there was a system behind the business.", "You've read the work. Now ask him about the decisions behind it. That's where he becomes particularly animated."]
+          5: "Yes, I am Steve. Steve Jobs. Wanted to introduce you to Akshaan!",
+          3: "Yes! I made Pixar and Apple. Move on! Focus on Akshaan.",
+          1: "Filmmaker, creative technologist and engineer.",
+          0: "I don't have more time for this. My ghost has to look after the design team of iPhone 20. They really need some new features."
         }
       }
     },

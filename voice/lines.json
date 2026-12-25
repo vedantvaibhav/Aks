@@ -69,12 +69,6 @@
       }
     },
     {
-      "id": "hero",
-      "caption": "Hi. I'm Cue. Akshaan made a portfolio. I seem to have become part of the cast.",
-      "spoken": "Hi. I'm Cue. Akshaan made a portfolio. I seem to have become part of the cast.",
-      "takes": {}
-    },
-    {
       "id": "heroBack",
       "caption": "Oh, you're back! Either you liked it or forgot something. Both are acceptable.",
       "spoken": "Oh, you're back! Um, either you liked it, or forgot something. Both are acceptable.",
@@ -159,8 +153,7 @@
       "takes": {
         "alice": "voice/alice/d1e52b90c90e.mp3",
         "ananya": "voice/ananya/d1e52b90c90e.mp3",
-        "gemini": "voice/gemini/d1e52b90c90e.mp3",
-        "keynote": "voice/keynote/d1e52b90c90e.mp3"
+        "gemini": "voice/gemini/d1e52b90c90e.mp3"
       },
       "spokenBy": {
         "ananya": "Radio, films, virtual worlds, entrepreneurship, and A.I. Apparently, career progression is not a linear concept.",
@@ -174,8 +167,7 @@
       "takes": {
         "alice": "voice/alice/e20f3ac1b694.mp3",
         "ananya": "voice/ananya/e20f3ac1b694.mp3",
-        "gemini": "voice/gemini/e20f3ac1b694.mp3",
-        "keynote": "voice/keynote/e20f3ac1b694.mp3"
+        "gemini": "voice/gemini/e20f3ac1b694.mp3"
       },
       "spokenBy": {
         "ananya": "Da Vinci never had to choose between art and engineering.",
@@ -351,171 +343,11 @@
       }
     },
     {
-      "id": "jobs_intro",
-      "caption": "I'm Steve Jobs. But enough about me. This is about Akshaan. He's a creative scientist.",
-      "spoken": "I'm Steve Jobs. But enough about me. This is about Akshaan. He's a creative scientist.",
-      "takes": {
-        "keynote": "voice/keynote/75b9f92c7a1d.mp3"
-      }
-    },
-    {
-      "id": "jobs_hero",
-      "caption": "Why Steve Jobs? Why is he a part of this? I seem to have become part of the cast.",
-      "spoken": "Why Steve Jobs? Why is he a part of this? I seem to have become part of the cast.",
-      "takes": {
-        "keynote": "voice/keynote/953f1ca84e82.mp3"
-      }
-    },
-    {
-      "id": "jobs_quip_01",
-      "caption": "One more thing. Actually, that was it.",
-      "spoken": "One more thing. Actually, that was it.",
-      "takes": {
-        "keynote": "voice/keynote/1206043284ab.mp3"
-      }
-    },
-    {
-      "id": "jobs_quip_02",
-      "caption": "Stay hungry. Stay foolish. Stay on this page a little longer.",
-      "spoken": "Stay hungry. Stay foolish. Stay on this page a little longer.",
-      "takes": {
-        "keynote": "voice/keynote/f142315d8fe1.mp3"
-      }
-    },
-    {
-      "id": "jobs_quip_03",
-      "caption": "This portfolio has no headphone jack. Courage.",
-      "spoken": "This portfolio has no headphone jack. Courage.",
-      "takes": {
-        "keynote": "voice/keynote/8ecd437f042e.mp3"
-      }
-    },
-    {
-      "id": "jobs_quip_04",
-      "caption": "You're scrolling it wrong.",
-      "spoken": "You're scrolling it wrong.",
-      "takes": {
-        "keynote": "voice/keynote/5b842d54ae7d.mp3"
-      }
-    },
-    {
-      "id": "jobs_quip_05",
-      "caption": "It just works. Mostly. He's still adjusting a pixel.",
-      "spoken": "It just works. Mostly. He's still adjusting a pixel.",
-      "takes": {
-        "keynote": "voice/keynote/2d9839f317fc.mp3"
-      }
-    },
-    {
-      "id": "jobs_quip_06",
-      "caption": "Think different. He did. Look at his degrees.",
-      "spoken": "Think different. He did. Look at his degrees.",
-      "takes": {
-        "keynote": "voice/keynote/3c5728b1e87a.mp3"
-      }
-    },
-    {
-      "id": "jobs_quip_07",
-      "caption": "Insanely great? He'd settle for hired.",
-      "spoken": "Insanely great? He'd settle for hired.",
-      "takes": {
-        "keynote": "voice/keynote/b4e769db9a97.mp3"
-      }
-    },
-    {
-      "id": "jobs_quip_08",
-      "caption": "A thousand songs in your pocket. A thousand films in his Drive.",
-      "spoken": "A thousand songs in your pocket. A thousand films in his Drive.",
-      "takes": {
-        "keynote": "voice/keynote/2a309349d071.mp3"
-      }
-    },
-    {
-      "id": "jobs_quip_09",
-      "caption": "Real artists ship. This one also makes the slides.",
-      "spoken": "Real artists ship. This one also makes the slides.",
-      "takes": {
-        "keynote": "voice/keynote/29f77ecbaf0d.mp3"
-      }
-    },
-    {
-      "id": "jobs_quip_10",
-      "caption": "I only own one outfit. It's the turtleneck.",
-      "spoken": "I only own one outfit. It's the turtleneck.",
-      "takes": {
-        "keynote": "voice/keynote/32cf3f26c30e.mp3"
-      }
-    },
-    {
-      "id": "jobs_quip_11",
-      "caption": "Here's to the crazy ones. He has three degrees to prove it.",
-      "spoken": "Here's to the crazy ones. He has three degrees to prove it.",
-      "takes": {
-        "keynote": "voice/keynote/7ff16310c6a5.mp3"
-      }
-    },
-    {
-      "id": "jobs_quip_12",
-      "caption": "Design is how it works. I'm how it talks.",
-      "spoken": "Design is how it works. I'm how it talks.",
-      "takes": {
-        "keynote": "voice/keynote/366ef227c1a4.mp3"
-      }
-    },
-    {
       "id": "education_raga",
       "caption": "Somewhere between a raga and a gearbox, he got very particular about timing.",
       "spoken": "Somewhere between a raga and a gearbox, he got very particular about timing.",
       "takes": {
         "keynote": "voice/keynote/6ee1e635cba7.mp3"
-      }
-    },
-    {
-      "id": "jobs_meet_akshaan_an_engineer_who",
-      "caption": "Meet Akshaan. An engineer who became a filmmaker without ever giving up engineering.",
-      "spoken": "Meet Akshaan. An engineer who became a filmmaker without ever giving up engineering.",
-      "takes": {
-        "keynote": "voice/keynote/e127c1b2c8fd.mp3"
-      }
-    },
-    {
-      "id": "jobs_six_job_titles_one_recurring",
-      "caption": "Six job titles. One recurring habit: turning a good idea into something real.",
-      "spoken": "Six job titles. One recurring habit: turning a good idea into something real.",
-      "takes": {
-        "keynote": "voice/keynote/4cbe95e2f389.mp3"
-      }
-    },
-    {
-      "id": "jobs_he_joined_an_ai_company_to_h",
-      "caption": "He joined an AI company to help build the creative practice. The job was never just to generate a better picture.",
-      "spoken": "He joined an AI company to help build the creative practice. The job was never just to generate a better picture.",
-      "takes": {
-        "keynote": "voice/keynote/b6b267d9733a.mp3"
-      }
-    },
-    {
-      "id": "jobs_an_automated_workflow_can_pa",
-      "caption": "An automated workflow can pass its checks and still produce a film he doesn't like. That's where taste enters the architecture.",
-      "spoken": "An automated workflow can pass its checks and still produce a film he doesn't like. That's where taste enters the architecture.",
-      "takes": {
-        "keynote": "voice/keynote/24c9d4716bf6.mp3"
-      }
-    },
-    {
-      "id": "jobs_this_site_contains_a_lot_of",
-      "caption": "This site contains a lot of films. The director in him has a rather different idea of restraint.",
-      "spoken": "This site contains a lot of films. The director in him has a rather different idea of restraint.",
-      "takes": {
-        "keynote": "voice/keynote/b455cdf3d81a.mp3"
-      }
-    },
-    {
-      "id": "jobs_his_favourite_deliverable_is",
-      "caption": "His favourite deliverable isn't necessarily the last video. Sometimes it's the process that makes the next video easier.",
-      "spoken": "His favourite deliverable isn't necessarily the last video. Sometimes it's the process that makes the next video easier.",
-      "takes": {
-        "keynote": "voice/keynote/b2a4645f1c32.mp3"
       }
     },
     {
@@ -527,22 +359,6 @@
       }
     },
     {
-      "id": "jobs_a_degree_in_music_an_enginee",
-      "caption": "A degree in music. An engineering degree from Thapar. Management at IIM Ahmedabad. Apparently curiosity is an interdisciplinary programme.",
-      "spoken": "A degree in music. An engineering degree from Thapar. Management at IIM Ahmedabad. Apparently curiosity is an interdisciplinary programme.",
-      "takes": {
-        "keynote": "voice/keynote/9f0dd97bacc0.mp3"
-      }
-    },
-    {
-      "id": "jobs_to_him_a_creative_brief_is_a",
-      "caption": "To him, a creative brief is an engineering problem with feelings.",
-      "spoken": "To him, a creative brief is an engineering problem with feelings.",
-      "takes": {
-        "keynote": "voice/keynote/98233b77bb50.mp3"
-      }
-    },
-    {
       "id": "jobs_he_thinks_art_commerce_and_e",
       "caption": "He thinks art, commerce and engineering have more in common than their respective departments would admit.",
       "spoken": "He thinks art, commerce and engineering have more in common than their respective departments would admit.",
@@ -551,171 +367,123 @@
       }
     },
     {
-      "id": "jobs_if_you_re_building_something",
-      "caption": "If you're building something that needs both imagination and a good understanding of how things work, I think the two of you should talk.",
-      "spoken": "If you're building something that needs both imagination and a good understanding of how things work, I think the two of you should talk.",
+      "id": "jobs_hi_i_am_steve_jobs_he_built",
+      "caption": "Hi, I am Steve Jobs. He built me with Claude Code and Codex and a little bit of love. Mostly the first two.",
+      "spoken": "Hi, I am Steve Jobs. He built me with Claude Code and Codex and a little bit of love. Mostly the first two.",
       "takes": {
-        "keynote": "voice/keynote/0a0b0630f4bc.mp3"
+        "keynote": "voice/keynote/67df081dffd1.mp3"
       }
     },
     {
-      "id": "jobs_he_has_spent_years_making_co",
-      "caption": "He has spent years making complicated things understandable and imagined things real. Curious to see what he builds next.",
-      "spoken": "He has spent years making complicated things understandable and imagined things real. Curious to see what he builds next.",
+      "id": "jobs_oh_you_re_back_i_thought_you",
+      "caption": "Oh, you're back. I thought you lost me in the tabs.",
+      "spoken": "Oh, you're back. I thought you lost me in the tabs.",
       "takes": {
-        "keynote": "voice/keynote/1c425a85b9ed.mp3"
+        "keynote": "voice/keynote/b0b429ecd971.mp3"
       }
     },
     {
-      "id": "jobs_he_can_change_his_mind_about",
-      "caption": "He can change his mind about the format without changing his mind about the story. A very useful skill.",
-      "spoken": "He can change his mind about the format without changing his mind about the story. A very useful skill.",
+      "id": "jobs_oh_i_miss_you_too",
+      "caption": "Oh, I miss you too.",
+      "spoken": "Oh, I miss you too.",
       "takes": {
-        "keynote": "voice/keynote/82e483b0b774.mp3"
+        "keynote": "voice/keynote/0722d247f81a.mp3"
       }
     },
     {
-      "id": "jobs_pay_attention_to_the_pattern",
-      "caption": "Pay attention to the pattern, not the job titles. Every chapter is about making complicated things work.",
-      "spoken": "Pay attention to the pattern, not the job titles. Every chapter is about making complicated things work.",
+      "id": "jobs_you_can_scroll_we_used_a_lot",
+      "caption": "You can scroll. We used a lot of AI credits to make this.",
+      "spoken": "You can scroll. We used a lot of AI credits to make this.",
       "takes": {
-        "keynote": "voice/keynote/e6874de95819.mp3"
+        "keynote": "voice/keynote/8f7763ea613f.mp3"
       }
     },
     {
-      "id": "jobs_building_a_studio_taught_him",
-      "caption": "Building a studio taught him there was a business behind every beautiful frame. Building inside an AI company taught him there was a system behind the business.",
-      "spoken": "Building a studio taught him there was a business behind every beautiful frame. Building inside an AI company taught him there was a system behind the business.",
+      "id": "jobs_swipe_through_the_films_and",
+      "caption": "Swipe through the films, and see how he engineered them.",
+      "spoken": "Swipe through the films, and see how he engineered them.",
       "takes": {
-        "keynote": "voice/keynote/4bdc80fb22b7.mp3"
+        "keynote": "voice/keynote/d158c21b921b.mp3"
       }
     },
     {
-      "id": "jobs_you_ve_read_the_work_now_ask",
-      "caption": "You've read the work. Now ask him about the decisions behind it. That's where he becomes particularly animated.",
-      "spoken": "You've read the work. Now ask him about the decisions behind it. That's where he becomes particularly animated.",
+      "id": "jobs_keep_scrolling_this_is_the_f",
+      "caption": "Keep scrolling. This is the fun part.",
+      "spoken": "Keep scrolling. This is the fun part.",
       "takes": {
-        "keynote": "voice/keynote/436b8fe00f3c.mp3"
+        "keynote": "voice/keynote/765b23c419f7.mp3"
       }
     },
     {
-      "id": "jobs_he_makes_films_builds_workfl",
-      "caption": "He makes films, builds workflows and talks to clients. Usually about the same problem.",
-      "spoken": "He makes films, builds workflows and talks to clients. Usually about the same problem.",
+      "id": "jobs_akshaan_wanted_the_work_to_s",
+      "caption": "Akshaan wanted the work to speak for itself. Then he asked me to make the logos bigger.",
+      "spoken": "Akshaan wanted the work to speak for itself. Then he asked me to make the logos bigger.",
       "takes": {
-        "keynote": "voice/keynote/a0163dc57f00.mp3"
+        "keynote": "voice/keynote/966c4db2bfe6.mp3"
       }
     },
     {
-      "id": "jobs_there_s_a_mechanical_enginee",
-      "caption": "There's a mechanical engineer hiding in most of his film treatments. You can tell by the number of moving parts.",
-      "spoken": "There's a mechanical engineer hiding in most of his film treatments. You can tell by the number of moving parts.",
+      "id": "jobs_i_asked_akshaan_to_make_the",
+      "caption": "I asked Akshaan to make the reel shorter. He shortened the filename.",
+      "spoken": "I asked Akshaan to make the reel shorter. He shortened the filename.",
       "takes": {
-        "keynote": "voice/keynote/321d8700f346.mp3"
+        "keynote": "voice/keynote/01c225ddd7cb.mp3"
       }
     },
     {
-      "id": "jobs_his_favourite_kind_of_proble",
-      "caption": "His favourite kind of problem is one that belongs to three departments and nobody quite owns.",
-      "spoken": "His favourite kind of problem is one that belongs to three departments and nobody quite owns.",
+      "id": "jobs_well_that_s_some_reading_he",
+      "caption": "Well, that's some reading. He needs an espresso before reading it himself.",
+      "spoken": "Well, that's some reading. He needs an espresso before reading it himself.",
       "takes": {
-        "keynote": "voice/keynote/7c41633cb0a8.mp3"
+        "keynote": "voice/keynote/659c5226d0b5.mp3"
       }
     },
     {
-      "id": "jobs_he_likes_technology_when_it",
-      "caption": "He likes technology when it gives people more room to be human. Less so when it gives them another form to fill.",
-      "spoken": "He likes technology when it gives people more room to be human. Less so when it gives them another form to fill.",
+      "id": "jobs_well_as_i_have_famously_said",
+      "caption": "Well, as I have famously said, the dots join backwards. But do join the dots. Connect with him here.",
+      "spoken": "Well, as I have famously said, the dots join backwards. But do join the dots. Connect with him here.",
       "takes": {
-        "keynote": "voice/keynote/df08d7548702.mp3"
+        "keynote": "voice/keynote/cfd71b143be6.mp3"
       }
     },
     {
-      "id": "jobs_he_believes_a_good_business",
-      "caption": "He believes a good business should solve a meaningful problem. The money is the reason it gets to keep solving it.",
-      "spoken": "He believes a good business should solve a meaningful problem. The money is the reason it gets to keep solving it.",
+      "id": "jobs_i_will_follow_you_to_whichev",
+      "caption": "I will follow you to whichever page you pick. You can rely on me.",
+      "spoken": "I will follow you to whichever page you pick. You can rely on me.",
       "takes": {
-        "keynote": "voice/keynote/9111c65578a9.mp3"
+        "keynote": "voice/keynote/934685a1de28.mp3"
       }
     },
     {
-      "id": "jobs_a_creatively_ambitious_perso",
-      "caption": "A creatively ambitious person with an interest in operations. It makes for slightly unusual conversations about spreadsheets.",
-      "spoken": "A creatively ambitious person with an interest in operations. It makes for slightly unusual conversations about spreadsheets.",
+      "id": "jobs_yes_i_am_steve_steve_jobs_wa",
+      "caption": "Yes, I am Steve. Steve Jobs. Wanted to introduce you to Akshaan!",
+      "spoken": "Yes, I am Steve. Steve Jobs. Wanted to introduce you to Akshaan!",
       "takes": {
-        "keynote": "voice/keynote/718c5f8e488d.mp3"
+        "keynote": "voice/keynote/1a7729ab4627.mp3"
       }
     },
     {
-      "id": "jobs_he_built_this_with_claude_an",
-      "caption": "He built this with Claude and Codex. I asked him to remove a button. He built an entire character.",
-      "spoken": "He built this with Claude and Codex. I asked him to remove a button. He built an entire character.",
+      "id": "jobs_yes_i_made_pixar_and_apple_m",
+      "caption": "Yes! I made Pixar and Apple. Move on! Focus on Akshaan.",
+      "spoken": "Yes! I made Pixar and Apple. Move on! Focus on Akshaan.",
       "takes": {
-        "keynote": "voice/keynote/5d596ade5d7b.mp3"
+        "keynote": "voice/keynote/9354b67cd734.mp3"
       }
     },
     {
-      "id": "jobs_his_three_favourite_words_po",
-      "caption": "His three favourite words? Possibly 'what if we…' Unfortunately, the sentence rarely stops there.",
-      "spoken": "His three favourite words? Possibly 'what if we...' Unfortunately, the sentence rarely stops there.",
+      "id": "jobs_filmmaker_creative_technolog",
+      "caption": "Filmmaker, creative technologist and engineer.",
+      "spoken": "Filmmaker, creative technologist and engineer.",
       "takes": {
-        "keynote": "voice/keynote/62c337f20cb6.mp3"
+        "keynote": "voice/keynote/46132a3408ce.mp3"
       }
     },
     {
-      "id": "jobs_he_wants_the_machine_to_do_t",
-      "caption": "He wants the machine to do the repetition and the artist to keep the judgement. Not the other way around.",
-      "spoken": "He wants the machine to do the repetition and the artist to keep the judgement. Not the other way around.",
+      "id": "jobs_i_don_t_have_more_time_for_t",
+      "caption": "I don't have more time for this. My ghost has to look after the design team of iPhone 20. They really need some new features.",
+      "spoken": "I don't have more time for this. My ghost has to look after the design team of iPhone 20. They really need some new features.",
       "takes": {
-        "keynote": "voice/keynote/ee39399f1fe8.mp3"
-      }
-    },
-    {
-      "id": "jobs_he_has_an_inconvenient_tende",
-      "caption": "He has an inconvenient tendency to ask how something could work better just as everyone is about to go home.",
-      "spoken": "He has an inconvenient tendency to ask how something could work better just as everyone is about to go home.",
-      "takes": {
-        "keynote": "voice/keynote/79038739762d.mp3"
-      }
-    },
-    {
-      "id": "jobs_a_pitch_deck_a_film_a_protot",
-      "caption": "A pitch deck, a film, a prototype. To Akshaan they're different ways of making an idea understandable.",
-      "spoken": "A pitch deck, a film, a prototype. To Akshaan they're different ways of making an idea understandable.",
-      "takes": {
-        "keynote": "voice/keynote/184f734b6510.mp3"
-      }
-    },
-    {
-      "id": "jobs_he_called_this_a_portfolio_i",
-      "caption": "He called this a portfolio. I suspect it's a small creative technology project that happens to have a CV attached.",
-      "spoken": "He called this a portfolio. I suspect it's a small creative technology project that happens to have a CV attached.",
-      "takes": {
-        "keynote": "voice/keynote/58d3c1258714.mp3"
-      }
-    },
-    {
-      "id": "jobs_my_job_is_to_explain_why_his",
-      "caption": "My job is to explain why his résumé looks like six people with remarkably similar names.",
-      "spoken": "My job is to explain why his résumé looks like six people with remarkably similar names.",
-      "takes": {
-        "keynote": "voice/keynote/f593591d1c62.mp3"
-      }
-    },
-    {
-      "id": "jobs_he_trained_in_classical_musi",
-      "caption": "He trained in classical music. Which explains his obsession with timing, rhythm and knowing when not to add another thing.",
-      "spoken": "He trained in classical music. Which explains his obsession with timing, rhythm and knowing when not to add another thing.",
-      "takes": {
-        "keynote": "voice/keynote/11e0e7bb1078.mp3"
-      }
-    },
-    {
-      "id": "jobs_ask_him_a_question_he_ll_pro",
-      "caption": "Ask him a question. He'll probably come back with a prototype instead of an answer.",
-      "spoken": "Ask him a question. He'll probably come back with a prototype instead of an answer.",
-      "takes": {
-        "keynote": "voice/keynote/3956e16f33ab.mp3"
+        "keynote": "voice/keynote/2935629e9555.mp3"
       }
     }
   ]

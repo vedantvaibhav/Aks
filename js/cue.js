@@ -1499,7 +1499,11 @@
     var text = String(list[n] == null ? '' : list[n]).replace(/\s+/g, ' ').trim();
     if (!text) return false;
     if (list.length > 1) lastQuip = n;
-    quipAt = now;
+    return aside(text);
+  }
+  // say something in the caption of the seat Cue is at (or in the note beside it), then give the seat its own line back
+  function aside(text) {
+    var now = quipAt = performance.now();
     var say = active.querySelector('.seat-say'), own = quipNow && quipNow.say === say ? quipNow.own : say ? (say.dataset.line || say.textContent.replace(/\s+/g, ' ').trim()) : '';
     if (quipNow && quipNow.say !== say) endQuip();
     clearTimeout(quipTimer); Voice.stop();
@@ -1526,6 +1530,26 @@
     }, reduce ? 0 : 140);
     return true;
   }
+  // Something said once because of what the visitor did, not where they are: it waits until nobody is speaking, and is
+  // dropped if `still` says the moment has passed.
+  function remark(text, still) {
+    if (!text || heard(text) || (still && !still())) return;
+    if (!active || ownBusy || quipNow || document.documentElement.classList.contains('intro-on')) { setTimeout(function () { remark(text, still); }, 400); return; }
+    heard(text, true); aside(text);
+  }
+  // Back from another browser tab: a look's `tabs` lines, one for each return, counted for as long as this tab is open (a
+  // reload does not start again). Leaving for another page and coming back to this one does not count.
+  var tabLeft = false, pageGone = false;
+  addEventListener('pagehide', function () { pageGone = true; });
+  addEventListener('pageshow', function () { pageGone = false; });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { tabLeft = !pageGone; return; }
+    var own = lookOwn(), lines = own && own.tabs, n = 0;
+    if (!tabLeft || !lines || !active || document.documentElement.classList.contains('intro-on')) return;
+    tabLeft = false;
+    try { n = +sessionStorage.getItem('cue-tabs') || 0; sessionStorage.setItem('cue-tabs', n + 1); } catch (e) {}
+    setTimeout(function () { remark(lines[n]); }, 500);
+  });
   // turning the voice on says the line Cue is sitting next to, out loud
   document.addEventListener('sound-change', function (e) { if (e.detail) setTimeout(replay, 350); });
   function pickSeat() {
@@ -1533,7 +1557,8 @@
     // during the hello Cue belongs to its opening spot, wherever on the screen that is
     if (document.documentElement.classList.contains('intro-on')) { var hi = seats.filter(function (x) { return x.hasAttribute('data-intro'); })[0]; if (hi) return hi; }
     // at the very foot of the page nothing below can ever reach the middle of the screen: the lowest seat in view has it
-    var foot = innerHeight + scrollY >= document.documentElement.scrollHeight - 4, low = null, lowY = -1;
+    // (80px of slack: a longer joke in the last caption makes the page a line or two taller, and he must not leave over that; on a phone jokes sit in a note)
+    var foot = innerHeight + scrollY >= document.documentElement.scrollHeight - (innerWidth > 640 ? 80 : 4), low = null, lowY = -1;
     seats.forEach(function (s) {
       var r = s.querySelector('.seat-slot').getBoundingClientRect();
       if (!r.width) return;
@@ -1890,7 +1915,7 @@
     },
     poke: poke, don: don, tell: tell, at: function () { return active; }, version: function () { return wantVar != null ? wantVar : skinVar; }, replay: replay, style: style, styles: LOOKSETS, currentStyle: function () { return styleId; },
     look: look, expression: function () { return expr; }, expressions: EXPRESSIONS,
-    accent: function (kind, hold) { showAccent(kind, hold); }, quip: quip,
+    accent: function (kind, hold) { showAccent(kind, hold); }, quip: quip, remark: remark,
     // rays('sun') sets the marks round the orb until Cue moves to another seat (which brings its own); rays() reads them
     rays: function (kind) { return arguments.length ? setRays(kind) : rays.kind; }, raysKinds: RAY_KINDS,
     // fidget(true): eyes open, looking about, until fidget(false). Safe before init, and to call twice.
